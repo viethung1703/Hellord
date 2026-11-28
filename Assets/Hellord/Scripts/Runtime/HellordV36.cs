@@ -263,8 +263,8 @@ namespace Hellord
         {
             var tp = _tp; if (tp == null) return;
             if (HInput.Down(HKey.Escape)) { _tp = null; return; } // back to the cards / the shop
-            HKey[] keys = { HKey.One, HKey.Two, HKey.Three, HKey.Four, HKey.Five };
-            for (int i = 0; i < tp.targets.Count && i < 5; i++) if (HInput.Down(keys[i])) { ConfirmTarget(i); return; }
+            HKey[] keys = { HKey.One, HKey.Two, HKey.Three, HKey.Four, HKey.Five, HKey.Six, HKey.Seven }; // t1837: 7 keys, a picker row can run past 5 skills
+            for (int i = 0; i < tp.targets.Count && i < keys.Length; i++) if (HInput.Down(keys[i])) { ConfirmTarget(i); return; }
         }
         void DrawTargetPickB()
         {

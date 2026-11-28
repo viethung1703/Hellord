@@ -146,8 +146,8 @@ namespace Hellord
             if (mode == Mode.LevelUp && HInput.Down(HKey.Space)) Reroll();
             if (FX26CardsLocked) return; // v0.0.26: cards are still sliding in (0.45 s) - no accidental picks
             if ((mode == Mode.LevelUp || (mode == Mode.Chest && !_bossReward37)) && HInput.Down(HKey.Escape)) { SkipCards(); return; }
-            HKey[] keys = { HKey.One, HKey.Two, HKey.Three, HKey.Four, HKey.Five };
-            for (int i = 0; i < cards.Count && i < 5; i++)
+            HKey[] keys = { HKey.One, HKey.Two, HKey.Three, HKey.Four, HKey.Five, HKey.Six, HKey.Seven }; // t1837: 7 keys, the 7-card start pick (Leizu, Gonggong) shows 1-7
+            for (int i = 0; i < cards.Count && i < keys.Length; i++)
                 if (HInput.Down(keys[i]))
                 {
                     var c = cards[i]; HellordAudio.Play("ui_card_select"); // v0.0.34

@@ -80,6 +80,9 @@ namespace Hellord
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cardsV2Playtest") >= 0) StartCoroutine(CardLayoutPlaytestCo1823());
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-fixF8d3426Playtest") >= 0) StartCoroutine(FixPlaytestCoF8d());
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cardsDPlaytest") >= 0) StartCoroutine(CardsDPlaytestCo1831()); // t1831 frame D cards
+            { var a1837 = System.Environment.GetCommandLineArgs(); int ix1837 = System.Array.IndexOf(a1837, "-levelUpIdentity"); if (ix1837 >= 0 && ix1837 + 1 < a1837.Length) StartCoroutine(LevelUpIdentityCo1837(a1837[ix1837 + 1])); } // t1837 row identity shots
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-levelUpPlaytest") >= 0) StartCoroutine(LevelUpPlaytestCo1837()); // t1837 level-up layout test
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-startPickPlaytest") >= 0) StartCoroutine(StartPickPlaytestCo1837()); // t1837 start pick layout
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cardsAPlaytest") >= 0) StartCoroutine(CardsAPlaytestCo1825()); // t1825 Option A cards
         }
 

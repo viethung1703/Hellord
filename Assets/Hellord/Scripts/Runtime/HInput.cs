@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 // Works with the new Input System package (if installed + active) or the legacy Input Manager.
 namespace Hellord
 {
-    public enum HKey { Tab, F1, F2, F3, F4, F5, F6, F7, F8, F9, K, R, Space, One, Two, Three, Four, Five, Escape, F10, SkillCycle, Glow, Traps, Atmos, HookThrower, GossipImp } // v0.0.21: G = CRT glow cycle, T = spawn tongue traps (typed g / t aliases)
+    public enum HKey { Tab, F1, F2, F3, F4, F5, F6, F7, F8, F9, K, R, Space, One, Two, Three, Four, Five, Escape, F10, SkillCycle, Glow, Traps, Atmos, HookThrower, GossipImp, Six, Seven } // v0.0.21: G = CRT glow cycle, T = spawn tongue traps (typed g / t aliases)
     public static class HInput
     {
         /// <summary>v0.0.9 WebGL-safe debug aliases: Shift+1..9 = F1..F9, Shift+0 or M = F10 (browsers eat F5 reload, F10/F11/F12).</summary>
@@ -28,7 +28,7 @@ namespace Hellord
             {
                 case HKey.Tab: return Key.Tab; case HKey.F1: return Key.F1; case HKey.F2: return Key.F2; case HKey.F3: return Key.F3; case HKey.F4: return Key.F4; case HKey.F5: return Key.F5; case HKey.F6: return Key.F6; case HKey.F7: return Key.F7; case HKey.F8: return Key.F8; case HKey.F9: return Key.F9; case HKey.K: return Key.K; case HKey.R: return Key.R;
                 case HKey.Space: return Key.Space; case HKey.One: return Key.Digit1; case HKey.Two: return Key.Digit2; case HKey.Three: return Key.Digit3;
-                case HKey.Four: return Key.Digit4; case HKey.Five: return Key.Digit5; case HKey.F10: return Key.F10; case HKey.SkillCycle: return Key.N; case HKey.Glow: return Key.G; case HKey.Traps: return Key.T; case HKey.Atmos: return Key.H; case HKey.HookThrower: return Key.J; case HKey.GossipImp: return Key.I; default: return Key.Escape;
+                case HKey.Four: return Key.Digit4; case HKey.Five: return Key.Digit5; case HKey.Six: return Key.Digit6; case HKey.Seven: return Key.Digit7; case HKey.F10: return Key.F10; case HKey.SkillCycle: return Key.N; case HKey.Glow: return Key.G; case HKey.Traps: return Key.T; case HKey.Atmos: return Key.H; case HKey.HookThrower: return Key.J; case HKey.GossipImp: return Key.I; default: return Key.Escape;
             }
         }
         // v0.0.16: robust Shift+digit debug keys in browsers. Three sources, deduped per digit:
@@ -64,7 +64,7 @@ namespace Hellord
         {
             var kb = Keyboard.current; if (kb == null) return false; Hook();
             if (k == HKey.Glow || k == HKey.Traps || k == HKey.Atmos || k == HKey.HookThrower || k == HKey.GossipImp) return LetterKey(kb[Map(k)].wasPressedThisFrame, k == HKey.Glow ? 1 : k == HKey.Traps ? 2 : k == HKey.Atmos ? 4 : k == HKey.HookThrower ? 8 : 16); // v0.0.25: I = Gossip Imp
-            if (k >= HKey.One && k <= HKey.Five && Shift()) return false; if (kb[Map(k)].wasPressedThisFrame) return true;
+            if (((k >= HKey.One && k <= HKey.Five) || k == HKey.Six || k == HKey.Seven) && Shift()) return false; /* t1837: 6 and 7 are card keys too; Shift+6/7 stay the debug F6/F7 */ if (kb[Map(k)].wasPressedThisFrame) return true;
             int d = DebugDigit(k); if (d < 0) return k == HKey.F10 && kb.mKey.wasPressedThisFrame;
             return ShiftDigit(kb, d);
         }
@@ -127,13 +127,13 @@ namespace Hellord
             {
                 case HKey.Tab: return KeyCode.Tab; case HKey.F1: return KeyCode.F1; case HKey.F2: return KeyCode.F2; case HKey.F3: return KeyCode.F3; case HKey.F4: return KeyCode.F4; case HKey.F5: return KeyCode.F5; case HKey.F6: return KeyCode.F6; case HKey.F7: return KeyCode.F7; case HKey.F8: return KeyCode.F8; case HKey.F9: return KeyCode.F9; case HKey.K: return KeyCode.K; case HKey.R: return KeyCode.R;
                 case HKey.Space: return KeyCode.Space; case HKey.One: return KeyCode.Alpha1; case HKey.Two: return KeyCode.Alpha2; case HKey.Three: return KeyCode.Alpha3;
-                case HKey.Four: return KeyCode.Alpha4; case HKey.Five: return KeyCode.Alpha5; case HKey.F10: return KeyCode.F10; case HKey.SkillCycle: return KeyCode.N; case HKey.Glow: return KeyCode.G; case HKey.Traps: return KeyCode.T; case HKey.Atmos: return KeyCode.H; case HKey.HookThrower: return KeyCode.J; case HKey.GossipImp: return KeyCode.I; default: return KeyCode.Escape;
+                case HKey.Four: return KeyCode.Alpha4; case HKey.Five: return KeyCode.Alpha5; case HKey.Six: return KeyCode.Alpha6; case HKey.Seven: return KeyCode.Alpha7; case HKey.F10: return KeyCode.F10; case HKey.SkillCycle: return KeyCode.N; case HKey.Glow: return KeyCode.G; case HKey.Traps: return KeyCode.T; case HKey.Atmos: return KeyCode.H; case HKey.HookThrower: return KeyCode.J; case HKey.GossipImp: return KeyCode.I; default: return KeyCode.Escape;
             }
         }
         public static bool BackQuote() { return Input.GetKeyDown(KeyCode.BackQuote); }
         public static bool Down(HKey k)
         {
-            if (k >= HKey.One && k <= HKey.Five && Shift()) return false;
+            if (((k >= HKey.One && k <= HKey.Five) || k == HKey.Six || k == HKey.Seven) && Shift()) return false; /* t1837: 6 and 7 are card keys too; Shift+6/7 stay the debug F6/F7 */
             if (k == HKey.Glow || k == HKey.Traps || k == HKey.Atmos || k == HKey.HookThrower || k == HKey.GossipImp) { string tx = Input.inputString; bool typed = !string.IsNullOrEmpty(tx) && tx.IndexOf(k == HKey.Glow ? 'g' : k == HKey.Traps ? 't' : k == HKey.Atmos ? 'h' : k == HKey.HookThrower ? 'j' : 'i') >= 0; return Input.GetKeyDown(Map(k)) || typed; }
             if (Input.GetKeyDown(Map(k))) return true;
             int d = DebugDigit(k); if (d < 0) return k == HKey.F10 && Input.GetKeyDown(KeyCode.M);

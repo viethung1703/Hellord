@@ -599,16 +599,20 @@ namespace Hellord
             if (ar != null) ar.hotkeyInkL = CardPad;
         }
 
-        /// <summary>t1831: DrawCardsB body (level-up / start pick / chest / kit) with frame D cards.</summary>
+        /// <summary>t1831: DrawCardsB body (level-up / start pick / chest / kit) with frame D cards.
+        /// t1837: a row that does not fit the 640x360 canvas is drawn by TryDrawRowsD1837 (HellordStartPickLayout1837.cs); the rest below is the old code, unchanged.</summary>
         void DrawCardsD1831(string title, string sub, bool levelUp)
         {
+            int n = cards.Count;
+            var faces = new List<CardFaceD>(n); for (int i = 0; i < n; i++) faces.Add(BuildFaceD1831(cards[i]));
+            EvenSupTagsD1831(faces);
+            if (TryDrawRowsD1837(faces, OfferCfgD1837(title, sub, levelUp))) return;
             FloorTex();
             DimScreen(new Color(HInk.r, HInk.g, HInk.b, 0.69f * (levelUp ? FX26Dim : 1f)));
             _guiA = levelUp ? FX26Reveal(-1) : 1f; TextC(title, CardScreenTitleY, HCyan, 2); TextC(sub, CardScreenSubY, Color.white); _guiA = 1f;
-            int n = cards.Count; int x0 = CardRowX0(n), rowY = CardRowY();
+            int x0 = CardRowX0(n), rowY = CardRowY();
             var ev = Event.current; Card picked = null;
-            var faces = new List<CardFaceD>(n); for (int i = 0; i < n; i++) faces.Add(BuildFaceD1831(cards[i]));
-            EvenSupTagsD1831(faces); var r = LayoutRowD1831(faces);
+            var r = LayoutRowD1831(faces);
             for (int i = 0; i < n; i++)
             {
                 var c = cards[i]; int x = x0 + i * (CardW + CardGap); var rect = new Rect(x, rowY, CardW, r.cardH);
@@ -620,33 +624,27 @@ namespace Hellord
                 _guiA = 1f; GUI.color = Color.white;
             }
             int footY = rowY + r.cardH + CardPad; _lastFootY1825 = footY; _lastCardH1825 = r.cardH;
-            string foot;
-            if (levelUp)
-            {
-                string rr;
-                if (freeRerolls > 0) rr = $"SPACE REROLL (FREE x{freeRerolls})";
-                else if (CanReroll1058()) rr = $"SPACE REROLL ({RerollBoneCost1058()} BONES)";
-                else rr = $"SPACE REROLL ({RerollBoneCost1058()} BONES) - NEED MORE";
-                foot = $"{rr} - ESC SKIP (+10 BONES) - {CardKeyRange1831(n)} PICK";
-            }
-            else foot = mode == Mode.Chest ? (_bossReward37 ? $"{CardKeyRange1831(n)} TAKE" : $"{CardKeyRange1831(n)} TAKE - ESC SKIP (+10 BONES)") : $"{CardKeyRange1831(n)} PICK";
-            TextC(foot, footY, CDim);
+            TextC(OfferFootD1837(levelUp, n), footY, CDim);
             if (!string.IsNullOrEmpty(warning)) TextC(warning, footY + CardLine, CRed);
-            if (mode == Mode.Chest) TextC(_bossReward37 ? "BOSS REWARD: THIS PICK CANNOT BE SKIPPED" : "PICK A SUPPORT. IF SEVERAL SKILLS CAN TAKE IT YOU CHOOSE WHICH", footY + (string.IsNullOrEmpty(warning) ? CardLine : CardLine * 2), CDim);
-            if (picked != null)
-            {
-                if (picked.kind == CardKind.Support) { PickSupTarget1831u(picked.support, SupportTargets(picked.support), false, tIx => Choose(picked, tIx)); } /* t1831u */
-                else Choose(picked);
-            }
+            string help = OfferHelpD1837(); if (help != null) TextC(help, footY + (string.IsNullOrEmpty(warning) ? CardLine : CardLine * 2), CDim);
+            if (picked != null) PickOfferD1837(picked);
         }
         void DrawTargetPickD1831()
         {
-            var tp = _tp; if (tp == null) return; FloorTex(); SkillBarTex();
+            var tp = _tp; if (tp == null) return;
+            int n = tp.targets.Count; var faces = PickFacesD1831();
+            var cf = new RowCfg1837
+            {
+                title = "WHICH SKILL?", sub = Sanitize(tp.sd.name) + (tp.swap ? " - SWAP" : ""), foot = $"{CardKeyRange1831(n)} PICK THE SKILL - ESC BACK", dim = () => 0.8f,
+                pre = () => { FloorTex(); SkillBarTex(); }, icon = i => SkillIconSrcD1831(SupInst1651(tp.targets[i]).def.id), skip = i => SupInst1651(tp.targets[i]) == null, pick = i => ConfirmTarget(i), locked = () => false
+            };
+            if (TryDrawRowsD1837(faces, cf)) return; // t1837: more skills than fit the 640 canvas
+            FloorTex(); SkillBarTex();
             DimScreen(new Color(HInk.r, HInk.g, HInk.b, 0.8f));
             TextC("WHICH SKILL?", CardScreenTitleY, HCyan, 2); TextC(Sanitize(tp.sd.name) + (tp.swap ? " - SWAP" : ""), CardScreenSubY, Color.white);
-            int n = tp.targets.Count; int x0 = CardRowX0(n), rowY = CardRowY();
+            int x0 = CardRowX0(n), rowY = CardRowY();
             var ev = Event.current; int picked = -1;
-            var faces = PickFacesD1831(); var r = LayoutRowD1831(faces);
+            var r = LayoutRowD1831(faces);
             for (int i = 0; i < n; i++)
             {
                 var sk = SupInst1651(tp.targets[i]); if (sk == null) continue;
@@ -658,7 +656,7 @@ namespace Hellord
                 if (ev.type == EventType.MouseDown && ev.button == 0 && hover) { picked = i; ev.Use(); }
             }
             int footY = rowY + r.cardH + CardPad; _lastFootY1825 = footY; _lastCardH1825 = r.cardH;
-            TextC($"{CardKeyRange1831(n)} PICK THE SKILL - ESC BACK", footY, CDim);
+            TextC(cf.foot, footY, CDim);
             if (picked >= 0) ConfirmTarget(picked);
         }
     }
