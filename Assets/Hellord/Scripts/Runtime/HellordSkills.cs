@@ -129,8 +129,8 @@ namespace Hellord
                 case SkillId.Teeth: if (!CastTeeth1713(s, dmg)) return; break; // t1713
                 case SkillId.SkeletonWarriors:
                 case SkillId.SkeletonArchers: if (!CastNkCommand1713(s)) return; break; // t1713 LMB command
-                case SkillId.HeadsmansChop: if (!CastHeadsmansChop1567(s, dmg)) return; break;
-                case SkillId.EarthSplittingSlam: if (!CastEarthSlam1567(s, dmg)) return; break;
+                case SkillId.HeadsmansChop: XtArmAfter1838(); /* t1838 Roar aftershock */ if (!CastHeadsmansChop1567(s, dmg)) return; break;
+                case SkillId.EarthSplittingSlam: XtArmAfter1838(); /* t1838 Roar aftershock */ if (!CastEarthSlam1567(s, dmg)) return; break;
                 case SkillId.TwinAxeThrow: if (!CastTwinAxe1567(s, dmg)) return; break;
                 case SkillId.PhantomAxes: if (!CastPhantomAxes1567(s, dmg)) return; break;
             }

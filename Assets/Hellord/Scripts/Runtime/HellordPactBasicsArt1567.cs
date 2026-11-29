@@ -248,7 +248,7 @@ namespace Hellord
         bool AxeBasic1567(SkillId id) => id == SkillId.HeadsmansChop || id == SkillId.EarthSplittingSlam || id == SkillId.TwinAxeThrow || id == SkillId.PhantomAxes;
         void AxeOverlay1567(int f, bool flip, int ord, bool pose)
         {
-            var T = HellordTuning.I; var b = _basic1517; bool on = T.axeHeldOverlay1567 && Hero47On && b != null && AxeBasic1567(b.def.id) && !pose && _pbAxe == null;
+            var T = HellordTuning.I; var b = _basic1517; bool on = T.axeHeldOverlay1567 && (T.xtHeldAxe1838 || _pactPath51 != 3) /* t1838 VH: Xingtian holds no weapon */ && Hero47On && b != null && AxeBasic1567(b.def.id) && !pose && _pbAxe == null;
             if (on && !_axeOvTried1567) { _axeOvTried1567 = true; string n = Art47 + "hero_axe_held_overlay_36"; if (!HArt.Missing(n)) _axeOvF1567 = HArt.Strip(n, 16, T.hero36CellPx, T.hero36CellPx, T.hero36PivotPx); }
             if (on && _axeOvF1567 != null && _axeOv1567 == null && _hero != null) { _axeOv1567 = new GameObject("axeHeld1567").AddComponent<SpriteRenderer>(); _axeOv1567.transform.SetParent(_hero, false); if (_heroBase != null) _axeOv1567.sortingLayerID = _heroBase.sortingLayerID; }
             if (_axeOv1567 == null) return; on = on && _axeOvF1567 != null && f >= 0 && f < _axeOvF1567.Length; _axeOv1567.enabled = on;

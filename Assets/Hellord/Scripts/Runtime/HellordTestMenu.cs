@@ -3,8 +3,10 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// v0.0.38: in-game TEST MENU for the designer. F1 (or the small TEST button, top left) opens it and PAUSES the game.
-// Mouse-clickable, plus keyboard (arrows + Enter, Esc / F1 closes). Switch off with HellordTuning.testMenuEnabled for a release.
+// v0.0.38: in-game TEST MENU for the designer. F1, Shift+1, backtick (`), or the small TEST F1 button opens it and PAUSES the game.
+// Mouse-clickable, plus keyboard (arrows + Enter, Esc / F1 / ` closes). Switch off with HellordTuning.testMenuEnabled for a release.
+// t1850: the on-screen TEST F1 badge (removed at t1175) is back — Unity Editor often eats F1 (Help), so the button is how you find the menu.
+// Also: Hellord > Toggle Test Menu (Play Mode) in the Editor menu bar.
 // Everything here is a debug tool: it goes through the normal game code paths (transitions, spawns, reward picks), no cheats in shipped logic
 // except the god-mode check in HurtHero and the speed toggle.
 namespace Hellord
@@ -14,7 +16,7 @@ namespace Hellord
         bool _tmOpen, _tmGod, _tmFast; int _tmTab, _tmSel, _tmCount, _tmCols = 3, _tmTarget, _tmSpawnN = 1, _tmI, _jumpFloor = -1;
         Vector2 _tmScroll; float _tmContentH, _tmSelY, _tmViewH; // t1822: scroll the tab body so rows never overlap the footer
         string _tmMsg = "Click a button, or arrows + Enter. F1 / ` / Esc closes."; Action _tmPending; bool _tmAct, _tmDownK, _tmUpK, _tmLeftK, _tmRightK;
-        GUIStyle _tmBtn, _tmTab0, _tmHead, _tmTxt;
+        GUIStyle _tmBtn, _tmTab0, _tmHead, _tmTxt, _tmBadge1850;
         static readonly string[] TmTabs = { "FLOOR", "PLAYER", "SKILLS", "SUPPORTS", "ENEMIES", "BOSS", "PACT", "SINS", "KEYS" }; // t770u: SINS tab // v0.0.53 pt480u: PACT tab (souls / sigils / reset save)
         static readonly string[] TmFloorNames = { "Ox Pit", "Frozen Hell", "Burning Hell" }; // v0.0.42: themes (any depth)
 
@@ -36,6 +38,17 @@ namespace Hellord
         }
 
         void TmClose() { _tmOpen = false; }
+
+        /// <summary>t1850: Editor menu / batch hook. Toggles the TEST MENU when a run, the start-skill pick, or the main menu / altar can host it. Returns the new open state (false if the menu is disabled or the current mode cannot host it).</summary>
+        public bool TmToggle1850()
+        {
+            if (!TestMenuOn) return false;
+            bool ok = mode == Mode.Play || mode == Mode.StartPick || MenuMode53;
+            if (!ok) return false;
+            _tmOpen = !_tmOpen; _tmSel = 0; _tmResetArm53 = false;
+            if (_tmOpen && MenuMode53) _tmTab = TmPactTab53;
+            return _tmOpen;
+        }
         void TmSay(string s) { _tmMsg = s; Toast(s); }
 
         // ---------- GUI ----------
@@ -58,7 +71,15 @@ namespace Hellord
             var ev = Event.current;
             if (!_tmOpen)
             {
-                // t1175 (VH): no on-screen 'TEST F1' badge; the test menu still opens with F1.
+                // t1850: restore the TEST F1 badge (removed at t1175). Drawn on the 640x360 HUD canvas so it is 3x-crisp at 1920x1080.
+                // Sits under the HP / XP / blood-bone counters (counters at y=33, height 11, end y=44); badge at (4, 48) = 4 px below, left-aligned with the HP widget (x=4).
+                var oldM = GUI.matrix;
+                float z = Mathf.Min(Mathf.Floor(Screen.width / (float)HW), Mathf.Floor(Screen.height / (float)HH));
+                if (z < 1f) z = Mathf.Min(Screen.width / (float)HW, Screen.height / (float)HH);
+                GUI.matrix = Matrix4x4.TRS(new Vector3(Mathf.Round((Screen.width - HW * z) / 2f), Mathf.Round((Screen.height - HH * z) / 2f), 0f), Quaternion.identity, new Vector3(z, z, 1f));
+                if (_tmBadge1850 == null) _tmBadge1850 = new GUIStyle(_tmTab0) { fontSize = 8, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Overflow };
+                if (GUI.Button(new Rect(4, 48, 56, 14), "TEST F1", _tmBadge1850)) { _tmOpen = true; _tmSel = 0; _tmResetArm53 = false; if (MenuMode53) _tmTab = TmPactTab53; }
+                GUI.matrix = oldM;
             }
             else
             {
@@ -297,6 +318,10 @@ namespace Hellord
         void TabPact53()
         {
             var T = HellordTuning.I; PactLoad51();
+            string pactNm = _pactPath51 >= 0 && _pactPath51 < System.Enum.GetNames(typeof(PactPath)).Length ? ((PactPath)_pactPath51).ToString() : "none";
+            string kitNm = XtOn1838 ? "Xingtian" : NkOn1713 ? "Zhong Kui" : LzOn1666 ? "Leizu" : GgOn1682 ? "Gonggong" : ZhOn1618 ? "Zhurong" : "none";
+            TmLabel("This run: pact " + pactNm + "   active kit: " + kitNm + "   slots: " + (T.kitSlotOverride1639 ? "TEST OVERRIDE" : "LEVEL-UP PICKS"));
+            TmLabel("A kit is only ACTIVE on its own pact. Turn Slots to TEST OVERRIDE to drive the selectors below.");
             TmBtn("Souls: " + _souls51 + "   Sigils: " + _sigils51, false);
             if (TmBtn("+100 souls")) TmSouls53(100);
             if (TmBtn("+1000 souls")) TmSouls53(1000);
@@ -327,6 +352,19 @@ namespace Hellord
             if (TmBtn("Special (RMB): " + NkSpecNames1713[Mathf.Clamp(T.nkSpecial1713, 0, 4)])) { T.nkSpecial1713 = (T.nkSpecial1713 + 1) % 5; ZhSpecCd = 0; }
             if (TmBtn("Ultimate (R): " + NkUltNames1713[Mathf.Clamp(T.nkUlt1713, 0, 3)])) { T.nkUlt1713 = (T.nkUlt1713 + 1) % 4; ZhUltCd = 0; }
             if (TmBtn("Zhong Kui kit: reset cooldowns + fill the ultimate condition")) NkFillUlt1713();
+            TmLabel("XINGTIAN KIT (t1838 debug selector; Xingtian / Blood Reaver runs, Slots = TEST OVERRIDE)" + (XtOn1838 ? " (active)" : " (not active: start a Blood Reaver run)"));
+            if (TmBtn("Xingtian kit " + (T.xtKit1838 ? "ON" : "OFF") + (XtOn1838 ? " (active)" : ""))) T.xtKit1838 = !T.xtKit1838;
+            if (TmBtn("Movement (Space): " + XtMoveNames1838[Mathf.Clamp(T.xtMove1838, 0, 4)])) { T.xtMove1838 = (T.xtMove1838 + 1) % 5; ZhMoveCd = 0; }
+            if (TmBtn("Special (RMB): " + XtSpecNames1838[Mathf.Clamp(T.xtSpecial1838, 0, 5)])) { T.xtSpecial1838 = (T.xtSpecial1838 + 1) % 6; ZhSpecCd = 0; }
+            if (TmBtn("Ultimate (R): " + XtUltNames1838[Mathf.Clamp(T.xtUlt1838, 0, 4)])) { T.xtUlt1838 = (T.xtUlt1838 + 1) % 5; ZhUltCd = 0; }
+            if (TmBtn("Xingtian kit: reset cooldowns + fill the ultimate condition")) XtFillUlt1838();
+            int xtNeed = Mathf.Max(1, T.xtRageNeed1838);
+            if (TmBtn("Rage " + XtRage1838 + "/" + xtNeed + "  (click: +20, wrap to 0 at full)"))
+            {
+                XtRage1838 = XtRage1838 + 20 >= xtNeed ? 0 : Mathf.Min(xtNeed, XtRage1838 + 20);
+                if (XtRage1838 > 0) _xtRageGainAt1838 = runTime;
+                TmSay("Rage " + XtRage1838 + "/" + xtNeed);
+            }
             TmLabel("NECROMANCER (t536u TEST)");
             if (TmBtn("Unlock all 18 Necromancer nodes")) { PactLoad51(); _unlock51[(int)PactPath.Necromancer] = (1 << PactData.Nodes[(int)PactPath.Necromancer].Length) - 1; PactSave51(); TmSay("All Necromancer nodes unlocked (take them in the Altar)"); }
             if (TmBtn("TEST skeletons: give Skeleton Warriors + Skeleton Archers (Lv1)")) { foreach (var d in HData.Skills) if (HData.Summon561(d) && skills.Find(x => x.def.id == d.id) == null) skills.Add(new SkillInst { def = d }); TmSay("Summons given: " + SummonStatus561()); } // t561u
@@ -369,12 +407,13 @@ namespace Hellord
         void TabKeys(Rect P)
         {
             string s =
-                "OPEN / CLOSE:  F1 or the TEST button (top left).  Esc also closes.  The game is paused while the menu is open.\n" +
+                "OPEN / CLOSE:  F1, Shift+1, the ` key (backquote), or the TEST F1 button (top left, under the HP / XP / counters).  Esc also closes.\n" +
+                "The Unity Editor often eats F1 (it opens Help): use Shift+1, `, the TEST F1 button, or Hellord > Toggle Test Menu (Play Mode).  The game is paused while the menu is open.\n" +
                 "MENU KEYS:  arrows move, Enter / Space press, Tab or PageUp / PageDown change tab.  Mouse: click anything.\n\n" +
                 "OLD DEBUG KEYS (in play, menu closed):  F2 elite  |  F3 transformation  |  F4 boss room  |  F5 hit-stop  |  F6 stun wobble  |  F7 impact frames\n" +
                 "F8 clear room  |  F9 debug text  |  F10 secret rooms  |  J hook thrower  |  I gossip imp  |  T tongue traps  |  K kill counter  |  G glow  |  Tab aim\n" +
                 "(F1 used to give a level: use PLAYER > +1 level now.  Shift+1..9 = F1..F9 on keyboards without F-keys.)\n\n" +
-                "Tuning: HellordTuning.testMenuEnabled turns this whole menu off for a release build.\n" +
+                "Tuning: HellordTuning.testMenuEnabled turns this whole menu off for a release build.  Default is ON in Editor Play and in builds until you turn it off.\n" +
                 "Known limits: x2 speed also speeds the boss tells; god mode only blocks damage (no knock-back change); floor jumps build a fresh random layout.";
             TmRow(); GUI.Label(new Rect(_gx, _gy, _gw * 3f + 16, 330), s, _tmTxt); _gy += 330;
         }
@@ -460,6 +499,65 @@ namespace Hellord
         {
             int c = 0; foreach (var e in _en) if (e.alive && !e.boss) { e.splitDone = true; KillEnemy(e); c++; }
             TmSay("Killed " + c + " demons");
+        }
+
+        /// <summary>t1850: 1920x1080 shots of the restored TEST F1 badge and the open TEST MENU (PACT tab with every kit including Xingtian). Flag: -testMenuShot.</summary>
+        System.Collections.IEnumerator TestMenuShotCo1850()
+        {
+            const string dir = "/workspace/tmp/xingtian_impl/testfn";
+            var log = new System.Text.StringBuilder();
+            void L(string m) { Debug.Log("[t1850] " + m); log.AppendLine(m); }
+            yield return null;
+#if UNITY_EDITOR
+            try
+            {
+                var t = System.Type.GetType("Hellord.EditorTools.HellordMenu, Hellord.Editor");
+                t?.GetMethod("ForceGameView1920x1080_1808", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.Invoke(null, null);
+            }
+            catch (System.Exception e) { Debug.LogWarning("[t1850] ForceGameView invoke failed: " + e.Message); }
+            for (int g = 0; g < 8; g++) yield return null;
+#endif
+            System.IO.Directory.CreateDirectory(dir);
+            L("screen " + Screen.width + "x" + Screen.height);
+            Time.captureFramerate = 60;
+            var T = HellordTuning.I; T.testMenuEnabled = true; T.kit1618 = true; T.xtKit1838 = true; T.nkKit1713 = true; T.lzKit1666 = true; T.ggKit1682 = true;
+            T.kitAnyPact1618 = false; T.kitSlotOverride1639 = true; T.kitBar1641 = true;
+            T.xtMove1838 = 1; T.xtSpecial1838 = 1; T.xtUlt1838 = 2; // Stampede / Mark / Berserker Fury, so the Rage button is meaningful
+            PreloadStop1675();
+            _souls51 = 0; _sigils51 = 0; _pactPath51 = 3; _pactSel51 = 3; _pactSealed51 = true;
+            ResetRun();
+            _pactPath51 = 3; _pactSel51 = 3; _pactSealed51 = true; PactApply51();
+            PreloadStop1675();
+            pendingLevels = 0; mode = Mode.Play; _tmOpen = false; _tmGod = true;
+            skills.Clear(); skills.Add(new SkillInst { def = HData.Skill(SkillId.HeadsmansChop), level = 1 }); SetHeroLayers();
+            XtRage1838 = 45; _xtRageGainAt1838 = runTime;
+            L("testMenuEnabled=" + T.testMenuEnabled + " XtOn=" + XtOn1838 + " path=" + _pactPath51 + " override=" + T.kitSlotOverride1639 + " rage=" + XtRage1838);
+            for (int i = 0; i < 8; i++) yield return null;
+            ScreenCapture.CaptureScreenshot(dir + "/test_badge_closed_1920x1080.png");
+            for (int i = 0; i < 4; i++) yield return null;
+            _tmOpen = true; _tmTab = TmPactTab53; _tmSel = 0; _tmScroll = Vector2.zero; _tmMsg = "PACT tab — kits + slot override (top).";
+            for (int i = 0; i < 8; i++) yield return null;
+            ScreenCapture.CaptureScreenshot(dir + "/test_menu_pact_top_1920x1080.png");
+            for (int i = 0; i < 4; i++) yield return null;
+            _tmScroll.y = Mathf.Max(0f, _tmContentH - _tmViewH); _tmMsg = "PACT tab — Xingtian 13 skills + Rage (scroll to bottom).";
+            for (int i = 0; i < 8; i++) yield return null;
+            ScreenCapture.CaptureScreenshot(dir + "/test_menu_pact_xingtian_1920x1080.png");
+            for (int i = 0; i < 4; i++) yield return null;
+            _tmTab = TmTabs.Length - 1; _tmScroll = Vector2.zero; _tmMsg = "KEYS tab — how to open the menu.";
+            for (int i = 0; i < 8; i++) yield return null;
+            ScreenCapture.CaptureScreenshot(dir + "/test_menu_keys_1920x1080.png");
+            for (int i = 0; i < 4; i++) yield return null;
+            bool exists = System.IO.File.Exists(dir + "/test_badge_closed_1920x1080.png") && System.IO.File.Exists(dir + "/test_menu_pact_xingtian_1920x1080.png");
+            L("XtOn after shots=" + XtOn1838 + " menu was opened, PACT+KEYS captured, files=" + exists);
+            L("RESULT " + (Screen.width == 1920 && Screen.height == 1080 && T.testMenuEnabled && XtOn1838 && exists ? "PASS" : "CHECK") + " screen " + Screen.width + "x" + Screen.height);
+            System.IO.File.WriteAllText(dir + "/report.txt", log.ToString());
+            Time.captureFramerate = 0;
+            yield return null;
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.Exit(Screen.width == 1920 && Screen.height == 1080 && T.testMenuEnabled && XtOn1838 && exists ? 0 : 1);
+#else
+            Application.Quit(Screen.width == 1920 && Screen.height == 1080 && T.testMenuEnabled && XtOn1838 && exists ? 0 : 1);
+#endif
         }
     }
 }

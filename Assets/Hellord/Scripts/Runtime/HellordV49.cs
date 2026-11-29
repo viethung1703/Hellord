@@ -88,13 +88,14 @@ namespace Hellord
                 _dashDir49 = DashDir716(mv); _dashT49 = T49.dashTimeS49; _dashCd49 = T49.dashCooldownS49 * PactDashCdMul53() * _sinDashMul737;
                 _iframe = Mathf.Max(_iframe, T49.dashIFrameS49); _heroVel37 = Vector2.zero; _holdT49 = 0;
                 if (T49.dashBreaksHook49 && _dragBy != null) { if (_dragBy.hookH >= 0) HookChainFX.Release(_dragBy.hookH); _dragBy = null; }
-                HordeFX.CheapBurst(_heroPos + Vector2.up * 0.4f, E32(0xc0cbdc), 6); HellordAudio.Play("oxhead_lunge_dash", 2f); PactDash53(); SinDash818(); LzDashAfter1666(); /* t1666 Thunder Step blink */ GgDashAfter1682(); /* t1682 */ NkDashAfter1713(); /* t1713 */ // t818u #19 // v0.0.53 pact dash hooks
+                HordeFX.CheapBurst(_heroPos + Vector2.up * 0.4f, E32(0xc0cbdc), 6); HellordAudio.Play("oxhead_lunge_dash", 2f); PactDash53(); SinDash818(); LzDashAfter1666(); /* t1666 Thunder Step blink */ GgDashAfter1682(); /* t1682 */ NkDashAfter1713(); /* t1713 */ XtDashAfter1838(); /* t1838 */ // t818u #19 // v0.0.53 pact dash hooks
             }
             if (_dashT49 > 0)
             {
                 float step = Mathf.Min(dt, _dashT49); _dashT49 -= dt;
                 ZDisc(_heroPos, 0.45f, E32(0xc0cbdc, 0.35f), 0.6f, 3);
-                _heroPos += _dashDir49 * (T49.dashDistU49 / Mathf.Max(0.02f, T49.dashTimeS49)) * step;
+                _heroPos += _dashDir49 * (T49.dashDistU49 * XtDashDistMul1838() /* t1838 Earthshaker Leap */ / Mathf.Max(0.02f, T49.dashTimeS49)) * step;
+                XtDashTick1838(); if (_dashT49 <= 0) XtDashEnd1838(); // t1838 Shield Stampede strip / landing, spin, guard
             }
             if (_dashCd49 > 0) { float p = 1f - Mathf.Clamp01(_dashCd49 / Mathf.Max(0.05f, T49.dashCooldownS49)); Vector2 a = _heroPos + new Vector2(-0.5f, -0.3f); ZSeg(a, a + Vector2.right, 0.1f, E32(0x181425, 0.6f), 4); ZSeg(a, a + Vector2.right * p, 0.1f, E32(0x2ce8f5, 0.9f), 5); }
         }
@@ -109,7 +110,7 @@ namespace Hellord
         }
 
         // ---------------- enemy bullets ----------------
-        class EB49 { public bool alive, vis, st53; public Vector2 p, v; public float r, dmg, life; public int chill; public string src; public SpriteRenderer sr, core; }
+        class EB49 { public Enemy by1838; /* t1838 who fired (Armour Broken weakness) */ public bool alive, vis, st53; public Vector2 p, v; public float r, dmg, life; public int chill; public string src; public SpriteRenderer sr, core; }
         readonly List<EB49> _eb49 = new List<EB49>(64); Sprite _disc49; int _ebAlive49;
         Sprite Disc49()
         {
@@ -133,7 +134,7 @@ namespace Hellord
         void Fire49(Vector2 p, Vector2 v, float r, float dmg, Color col, string src, int chill = 0)
         {
             var b = NewBullet49(false); if (b == null) return;
-            b.p = p; b.v = v; b.r = r; b.dmg = dmg; b.life = T49.bulletLifeS49; b.chill = chill; b.src = src;
+            b.p = p; b.v = v; b.r = r; b.dmg = dmg; b.life = T49.bulletLifeS49; b.chill = chill; b.src = src; b.by1838 = XtShooter1838(p);
             b.sr.color = col; b.core.color = new Color(1f, 1f, 1f, 0.95f); b.sr.transform.localScale = Vector3.one * r * 2.6f; b.core.transform.localScale = Vector3.one * 0.5f;
             PlaceBullet49(b);
         }
@@ -155,9 +156,10 @@ namespace Hellord
                 if (GgBulletBlock1682(b.p) || NkBulletBlock1713(b.p)) { KillBullet49(b, true); continue; } // t1682 Floodgate / t1713 Bone Wall
                 float dh = (_heroPos - b.p).magnitude;
                 if (ring && Mathf.Abs(dh - _auraR) < T49.stormEraseBandU49) { KillBullet49(b, true); continue; }
+                if (mode == Mode.Play && XtGuardCatch1838(b, b.r + T49.bulletHeroR49 * HeroHitK47)) { KillBullet49(b, true); continue; } // t1838 Gan Shield Guard
                 if (mode == Mode.Play && dh < b.r + T49.bulletHeroR49 * HeroHitK47)
                 {
-                    int h0 = heroHits; HurtHero(b.dmg, b.src); if (heroHits > h0) { if (b.chill > 0) AddChill44(b.chill); KillBullet49(b, true); continue; }
+                    int h0 = heroHits; _xtBulletBy1838 = b.by1838; HurtHero(b.dmg, b.src); _xtBulletBy1838 = null; if (heroHits > h0) { if (b.chill > 0) AddChill44(b.chill); KillBullet49(b, true); continue; }
                 }
                 PlaceBullet49(b);
             }

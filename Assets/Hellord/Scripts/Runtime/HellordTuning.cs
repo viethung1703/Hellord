@@ -315,7 +315,7 @@ namespace Hellord
         [Tooltip("Bones paid when the reward pick finds nothing to offer")] public int bossRewardBones = 40;
 
         [Header("v0.0.38 Test menu (designer tool) and new skill sounds")]
-        [Tooltip("Master switch of the in-game TEST MENU (F1 or the TEST button, top right). Turn OFF for a release build")] public bool testMenuEnabled = true;
+        [Tooltip("Master switch of the in-game TEST MENU (F1, Shift+1, backtick, or the TEST F1 button under the HP / XP counters, top left). The Unity Editor can eat F1. Turn OFF for a release build")] public bool testMenuEnabled = true;
         [Tooltip("Test menu: demons spawned this far from the hero (world units), bones the +BONES button gives, game speed of the x2 toggle")] public float testSpawnDistU = 5f; public int testBones = 100; public float testFastSpeed = 2f;
         [Tooltip("pt483u: broken / damaged decor, ice blocks and damned souls stay as left when you leave a room and come back (same run)")] public bool decorPersist53 = true;
         [Tooltip("pt483u: destroyed decor drops loot like a demon kill (never attacks)")] public bool brkDrops53 = true;
@@ -1850,6 +1850,58 @@ namespace Hellord
     [Tooltip("t1713 temp ghost (Hell Gate / Banquet) placeholder dmg / hp")] public float nkGhostDmg1713 = 6f, nkGhostHp1713 = 16f;
     [Tooltip("t1736 ZhongKuiFX hook: draw Resources/ZhongKuiFX/Materials/ZKFX_* when present (spec Art/fx_zhongkui_kit_v3/spec.md). Off / missing = placeholders. Army wave, Banquet ghosts and Hell Gate ghost are not hooked.")] public bool nkFx1736 = true;
     [Tooltip("t1736 material folder under Resources")] public string nkFxDir1736 = "ZhongKuiFX/Materials/";
+
+    // ================================================================= t1838 Xingtian kit (HellordXingtian1838.cs, spec /workspace/tmp/xingtian_kit_final.md)
+    [Tooltip("t1838 master switch: Xingtian's 4-slot kit (movement on the dash, RMB special, R ultimate) in a Xingtian / Blood Reaver run (pact path 3). Needs kit1618 on")] public bool xtKit1838 = true;
+    [Tooltip("t1838 TESTING selector (kitSlotOverride1639 on): movement 0 none, 1 Shield Stampede, 2 Earthshaker Leap, 3 Whirling Dance Step, 4 Gan Shield Guard")] [Range(0, 4)] public int xtMove1838 = 1;
+    [Tooltip("t1838 TESTING selector: special 0 none, 1 Mark of the Headsman, 2 Sundering Curse, 3 Roar of the Headless, 4 Shield-and-Axe Dance, 5 Blood Rite")] [Range(0, 5)] public int xtSpecial1838 = 1;
+    [Tooltip("t1838 TESTING selector: ultimate 0 none, 1 Heaven-Cleaver, 2 Berserker Fury, 3 Fight On Headless, 4 Mountain-Splitter")] [Range(0, 4)] public int xtUlt1838 = 1;
+    [Tooltip("t1838 icon hook: Resources folder of the 13 Xingtian kit icons (icon_<key>_24.png, keys HellordGame.XtKeys1838). Holds Hellord Art's t1839 MOCKUP set (PixelLab, pending VH's OK; 7 being re-rolled): swap by replacing the files here, or point this at another folder (\"\" = procedural placeholders). Missing file = procedural PLACEHOLDER")] public string xtIconDir1838 = "HellordArt/Xingtian1838/icons";
+    [Tooltip("t1838 FX hook (Hellord FX delivery): draw Resources/<xtFxDir1838>/XTFX_* materials when present (spectral axe / shield in the Frost Cleave style). Off / missing = live-radius placeholders")] public bool xtFx1838 = true;
+    [Tooltip("t1838 material folder under Resources")] public string xtFxDir1838 = "XingtianFX/Materials/";
+    [Tooltip("t1838 Armour Broken (new status): base s / Physical hit amp / their outgoing damage less / brass colour for the pip + tint")] public float xtBreakS1838 = 6f, xtBreakAmp1838 = 0.25f, xtBreakWeak1838 = 0.15f;
+    [Tooltip("t1838 Armour Broken legend colour (#d4a04a)")] public Color xtBreakCol1838 = new Color32(0xd4, 0xa0, 0x4a, 255);
+    [Tooltip("t1838 HFX v3 hook: cap on every XTFX_*_Glow twin's _GlowCap (HOOKS.md flash cap: rim-only, k <= 0.38). Lower material values are kept")] public float xtFxGlowCap1838 = 0.38f;
+    [Tooltip("t1838 HFX v3 hook: cap on every XTFX_*_Glow twin's _GlowGain (HOOKS.md: gain <= 0.7)")] public float xtFxGlowGain1838 = 0.7f;
+    [Tooltip("t1838 HFX v5 hook: Mark glyph rect (HOOKS v5 (-23,-2,46,64) relative to the head point): half width px / bottom px / height px")] public float xtFxMarkHalfW1838 = 23f, xtFxMarkBot1838 = 2f, xtFxMarkH1838 = 64f;
+    [Tooltip("t1838 HFX v5 hook: Gan Shield Guard tick ring paint radius px (the material default 40; the rect scales with it) / Dance echo and Fury pips start at this many stacks (HOOKS: echo from 5)")] public float xtFxGuardTickR1838 = 40f; public int xtFxEchoStacks1838 = 5;
+    [Tooltip("t1838 HFX v5 game-side (cosmetic only): hit-stop via the existing HitStop.Play; seconds per skill (HOOKS v5: rush 0.05, leap 0.10, mark chop 0.06, cleaver 0.08, fight on 0.05). 0 = none")] public float xtFxStopRush1838 = 0.05f, xtFxStopLeap1838 = 0.10f, xtFxStopMark1838 = 0.06f, xtFxStopCleaver1838 = 0.08f, xtFxStopFight1838 = 0.05f;
+    [Tooltip("t1838 HFX v5 game-side: master switch for the cosmetic hit-stop (the playtest turns it off so clips keep real timings)")] public bool xtFxHitStop1838 = true;
+    [Tooltip("t1838 HFX v5 game-side (cosmetic camera shake, art px / s via the existing ScreenShake): rush first hit / whirl check / guard block / mark chop / roar / fury cast")] public Vector2 xtFxShRush1838 = new Vector2(2f, 0.12f), xtFxShWhirl1838 = new Vector2(1.5f, 0.12f), xtFxShGuard1838 = new Vector2(1.5f, 0.12f), xtFxShMark1838 = new Vector2(2.5f, 0.2f), xtFxShRoar1838 = new Vector2(2f, 0.3f), xtFxShFury1838 = new Vector2(2f, 0.2f);
+    [Tooltip("t1838 HFX v5 game-side (cosmetic camera shake): leap land / cleaver land / splitter wave tick / splitter tremor (last xtFxTremorS s of the hold) / splitter erupt")] public Vector2 xtFxShLeap1838 = new Vector2(3f, 0.22f), xtFxShCleaver1838 = new Vector2(4f, 0.26f), xtFxShWave1838 = new Vector2(1.2f, 0.08f), xtFxShTremor1838 = new Vector2(1f, 0.04f), xtFxShErupt1838 = new Vector2(4f, 0.3f);
+    [Tooltip("t1838 HFX v5: the splitter tremor runs in the last this many seconds of the ground hold (HOOKS v5: 1.5)")] public float xtFxTremorS1838 = 1.5f;
+    [Tooltip("t1838 HFX v4 hook: the Headsman glyph sorts at least this far above the floating damage number layer (HordeFX.numberSortingOrder) so numbers never hide it")] public int xtFxMarkAboveNum1838 = 4;
+    [Tooltip("t1838 HFX v3 flash cap: a kit hit on a demon flashes blood-tinted at this strength instead of the white sprite flash (HOOKS.md: <= 0.35)")] public float xtFxFlash1838 = 0.35f;
+    [Tooltip("t1838 HFX v3 flash cap: kit hit flash length, s (HOOKS.md: ~0.08)")] public float xtFxFlashS1838 = 0.08f;
+    [Tooltip("t1838 HFX v3 flash colour (blood, Endesga #a22633)")] public Color xtFxFlashCol1838 = new Color32(0xa2, 0x26, 0x33, 255);
+    [Tooltip("t1838 HFX v3 Whirling Dance Step smear ellipse squash (HOOKS.md 0.72; HellFX.GroundYSquash 0.6 = the smear rim lies on the hit oval)")] public float xtFxSmearSq1838 = 0.72f;
+    [Tooltip("t1838 HFX v3 Whirling Dance Step smear centre lift above the feet, px (HOOKS.md 10 = chest; 0 = on the hit centre)")] public float xtFxSmearLift1838 = 10f;
+    [Tooltip("t1838 HFX v3 Berserker Fury hero tint (SpriteRenderer multiply; HOOKS.md (1.15, 0.55, 0.55))")] public Color xtFuryTint1838 = new Color(1.15f, 0.55f, 0.55f, 1f);
+    [Tooltip("t1838 HFX v3 Fight On, Headless hero tint while the window is open (HOOKS.md (0.75, 0.55, 0.58))")] public Color xtFightTint1838 = new Color(0.75f, 0.55f, 0.58f, 1f);
+    [Tooltip("t1838 HFX v3 Armour Broken demon tint (SpriteRenderer multiply; HOOKS.md brass (0.83, 0.63, 0.29) = #d4a04a). Frozen wins, then broken, then cursed")] public Color xtBreakTint1838 = new Color(0.83f, 0.63f, 0.29f, 1f);
+    [Tooltip("t1838 Rage (Berserker Fury meter): need / per normal hit / elite hit / boss hit / per hit taken / grace s / decay per s")] public int xtRageNeed1838 = 80, xtRageOnHit1838 = 1, xtRageOnElite1838 = 3, xtRageOnBoss1838 = 8, xtRageOnTaken1838 = 2;
+    [Tooltip("t1838 Rage grace s / decay per s after the grace")] public float xtRageGrace1838 = 4f, xtRageDecay1838 = 5f;
+    [Tooltip("t1838 life-cost floor: a spend never takes you below this x max HP (Static Field sfFloor1666)")] public float xtLifeFloor1838 = 0.4f;
+    [Tooltip("t1838 Shield Stampede: cooldown s / strip width u / stagger s / dmg x kit hit / shove u")] public float xtRushCd1838 = 9f, xtRushW1838 = 1.6f, xtRushStag1838 = 0.4f, xtRushDmg1838 = 0.6f, xtRushShove1838 = 2f;
+    [Tooltip("t1838 Earthshaker Leap: cooldown s / distance x dash / dmg x / radius u / knockback u")] public float xtLeapCd1838 = 10f, xtLeapDistMul1838 = 1.25f, xtLeapDmg1838 = 2f, xtLeapR1838 = 3.2f, xtLeapKnock1838 = 2f;
+    [Tooltip("t1838 Whirling Dance Step: cooldown s / radius u / dmg x per check")] public float xtWhirlCd1838 = 8f, xtWhirlR1838 = 2.2f, xtWhirlDmg1838 = 0.8f;
+    [Tooltip("t1838 Gan Shield Guard: cooldown s / window s / front arc deg / bolt dmg x / bolt range u / bolt speed u/s")] public float xtGuardCd1838 = 12f, xtGuardDur1838 = 3f, xtGuardArc1838 = 120f, xtGuardDmg1838 = 0.7f, xtGuardBoltR1838 = 8f, xtGuardBoltSpd1838 = 14f;
+    [Tooltip("t1838 Gan Shield Guard: bullets caught")] public int xtGuardN1838 = 4;
+    [Tooltip("t1838 Gan Shield Guard: the shield face sits this far in front of you (u); bullets are caught inside the hero hit radius + this, within the front arc")] public float xtGuardShieldU1838 = 0.6f;
+    [Tooltip("t1838 Mark of the Headsman: cooldown s / pick radius u / mark life s / share of the bank / burst radius u")] public float xtMarkCd1838 = 12f, xtMarkPick1838 = 5.5f, xtMarkLife1838 = 8f, xtMarkShare1838 = 0.5f, xtMarkR1838 = 3.8f;
+    [Tooltip("t1838 Sundering Curse: cooldown s / delay s / radius u / zone life s")] public float xtBreakCd1838 = 14f, xtBreakDelay1838 = 1.5f, xtBreakR1838 = 3.8f, xtBreakDur1838 = 6f;
+    [Tooltip("t1838 Roar of the Headless: cooldown s / radius u / dmg x / stun s / knockback u / aftershock window s / aftershock dmg x (radius = chopWaveRU1567)")] public float xtRoarCd1838 = 15f, xtRoarR1838 = 4.8f, xtRoarDmg1838 = 1f, xtRoarStun1838 = 0.8f, xtRoarKnock1838 = 2f, xtRoarChargeS1838 = 8f, xtRoarAfter1838 = 0.6f;
+    [Tooltip("t1838 Roar of the Headless: aftershock charges")] public int xtRoarCharges1838 = 3;
+    [Tooltip("t1838 Shield-and-Axe Dance: cooldown s / window s / attack speed per stack / move speed per stack")] public float xtDanceCd1838 = 14f, xtDanceDur1838 = 6f, xtDanceAtk1838 = 0.02f, xtDanceMove1838 = 0.01f;
+    [Tooltip("t1838 Shield-and-Axe Dance: stack cap")] public int xtDanceCap1838 = 10;
+    [Tooltip("t1838 Blood Rite: cooldown s / cost x current HP / radius u / life s / aggravated bleed x / heal per melee hit HP / heal cap HP per s")] public float xtRiteCd1838 = 16f, xtRiteCost1838 = 0.08f, xtRiteR1838 = 3.8f, xtRiteDur1838 = 5f, xtRiteAggro1838 = 2f, xtRiteHeal1838 = 0.4f, xtRiteHealCap1838 = 1.5f;
+    [Tooltip("t1838 Heaven-Cleaver: cooldown s / fall s / radius u / dmg x / boss dmg x")] public float xtCleaverCd1838 = 45f, xtCleaverFall1838 = 0.6f, xtCleaverR1838 = 4.9f, xtCleaverDmg1838 = 8f, xtCleaverBoss1838 = 10f;
+    [Tooltip("t1838 Heaven-Cleaver: melee hits on bleeding demons to arm")] public int xtCleaverNeed1838 = 30;
+    [Tooltip("t1838 Berserker Fury: cooldown s / window s / your damage x / basic attack speed + / bleed tick x / damage taken x")] public float xtFuryCd1838 = 60f, xtFuryDur1838 = 8f, xtFuryDmg1838 = 1.5f, xtFuryAtk1838 = 0.3f, xtFuryBleed1838 = 2f, xtFuryTaken1838 = 1.5f;
+    [Tooltip("t1838 Fight On, Headless: cooldown s / armed below x max HP / disarmed above x / window s / bank cap x max HP / heal per melee hit x max HP / payout s")] public float xtFightCd1838 = 60f, xtFightArm1838 = 0.35f, xtFightDisarm1838 = 0.6f, xtFightDur1838 = 6f, xtFightBank1838 = 1f, xtFightHeal1838 = 0.02f, xtFightPay1838 = 4f;
+    [Tooltip("t1838 Mountain-Splitter: cooldown s / cost x current HP / reach u / width u / wave gap s / dmg x per wave / ground s / ground slow / erupt dmg x")] public float xtSunderCd1838 = 40f, xtSunderCost1838 = 0.2f, xtSunderLen1838 = 12.75f, xtSunderW1838 = 2f, xtSunderGap1838 = 0.12f, xtSunderDmg1838 = 1.5f, xtSunderGround1838 = 4f, xtSunderSlow1838 = 0.4f, xtSunderErupt1838 = 0.6f;
+    [Tooltip("t1838 Mountain-Splitter: waves")] public int xtSunderWaves1838 = 6;
+    [Tooltip("t1838 VH: Xingtian holds NO weapon. Off = the held axe overlay (hero_axe_held_overlay_36) is never drawn in a Xingtian / Blood Reaver run; axe and shield appear only as skill FX")] public bool xtHeldAxe1838 = false;
 }
 
 

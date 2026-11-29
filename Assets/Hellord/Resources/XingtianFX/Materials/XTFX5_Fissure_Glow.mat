@@ -1,0 +1,106 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: XTFX5_Fissure_Glow
+  m_Shader: {fileID: 4800000, guid: d01b8ec81d6f9228046922925413991e, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _FlipTex:
+        m_Texture: {fileID: 2800000, guid: 9a79b817bb3c87b41445d2eb7320f1d9, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DataTex:
+        m_Texture: {fileID: 2800000, guid: 2eaa8b1f1867a80659d56f70f011984c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _PPU: 16
+    - _FxTime: 0
+    - _StepFps: 15
+    - _Seed: 0.61
+    - _Layer: 1
+    - _GlowGain: 0.7
+    - _GlowCap: 0.38
+    - _Fade: 0
+    - _Mode: 3
+    - _Cols: 8
+    - _OutroT: -1
+    - _Dirs: 1
+    - _DirStride: 0
+    - _Angle: 0
+    - _Radius: 51
+    - _RefR: 0
+    - _GroundSq: 1
+    - _ArtSq: 0
+    - _FlowAmt: 0
+    - _FlowScale: 0.12
+    - _FlowGlint: 1
+    - _Length: 204
+    - _Width: 32
+    - _T0: 0.12
+    - _DashDur: 0.3
+    - _StampN: 0
+    - _Ghost: 0
+    - _Count: 0
+    - _Arc: 120
+    - _RingMax: 0
+    - _RingSq: 0
+    - _RingLift: 0
+    - _RingIn: 0
+    - _RingT: 0.6
+    - _RingStag: 0
+    - _WaveN: 6
+    - _WaveGap: 0.12
+    - _GroundDur: 4.0
+    - _SpireN: 9
+    - _SpireIdx: -1
+    - _SrcBlend: 1
+    - _DstBlend: 1
+    m_Colors:
+    - _Origin: {r: 0, g: 0, b: 0, a: 0}
+    - _Atlas: {r: 320, g: 192, b: 40, a: 48}
+    - _Pivot: {r: 20, g: 40, b: 0, a: 0}
+    - _SeqA: {r: 0, g: 1, b: 15, a: 1}
+    - _SeqB: {r: 0, g: 1, b: 15, a: 0}
+    - _SeqC: {r: 0, g: 1, b: 15, a: 0}
+    - _AutoFade: {r: -1, g: 0, b: 0, a: 0}
+    - _EdgeCol: {r: 0.45098039215686275, g: 0.24313725490196078, b: 0.2235294117647059, a: 1.0}
+    - _FlowCol: {r: 0.918, g: 0.831, b: 0.667, a: 1}
+    - _FlowVel: {r: 0.6, g: 0.3, b: 0, a: 0}
+    - _StampSeq: {r: 0, g: 1, b: 15, a: 1}
+    - _TrailDark: {r: 0.24313725490196078, g: 0.15294117647058825, b: 0.19215686274509805, a: 1.0}
+    - _StreakCore: {r: 0.918, g: 0.831, b: 0.667, a: 1}
+    - _StreakEdge: {r: 0.761, g: 0.522, b: 0.412, a: 1}
+    - _StreakRim: {r: 0.6352941176470588, g: 0.14901960784313725, b: 0.2, a: 1.0}
+    - _StreakMid: {r: 0.7450980392156863, g: 0.2901960784313726, b: 0.1843137254901961, a: 1.0}
+    - _StreakWarm: {r: 0.8431372549019608, g: 0.4627450980392157, b: 0.2627450980392157, a: 1.0}
+    - _StreakHot: {r: 0.91, g: 0.718, b: 0.588, a: 1}
+    - _GhostCol: {r: 0.635, g: 0.149, b: 0.2, a: 1}
+    - _GhostHi: {r: 0.91, g: 0.718, b: 0.588, a: 1}
+    - _TrailLip: {r: 0.8941176470588236, g: 0.6509803921568628, b: 0.4470588235294118, a: 1.0}
+    - _SeqK: {r: 0, g: 6, b: 15, a: 2}
+    - _SeqT: {r: 12, g: 4, b: 12, a: 1}
+    - _SeqE: {r: 16, g: 8, b: 15, a: 2}
+    - _CrackInk: {r: 0.09411764705882353, g: 0.0784313725490196, b: 0.1450980392156863, a: 1.0}
+    - _CrackRidge: {r: 0.45098039215686275, g: 0.24313725490196078, b: 0.2235294117647059, a: 1.0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

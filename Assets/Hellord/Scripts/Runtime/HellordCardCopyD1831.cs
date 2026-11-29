@@ -108,6 +108,19 @@ namespace Hellord
             { SkillId.NkHellGate, new[] { "H:A GATE AT YOUR AIM SPAWNS GHOSTS.", "R:COOLDOWN ~ {T.nkGateCd1713*cdm|s}S", "R:LASTS ~ {T.nkGateDur1713*dm|s}S", "F:READY WHEN YOU HAVE {T.nkGateNeed1713|i} MINIONS." } },
             { SkillId.NkBanquet, new[] { "H:MINION KILLS CALL A GHOST RETINUE.", "R:COOLDOWN ~ {T.nkBanquetCd1713*cdm|s}S", "R:LASTS ~ {T.nkBanquetDur1713*dm|s}S", "F:READY AFTER {T.nkBanquetNeed1713|i} MINION KILLS. AN ELITE COUNTS AS {T.nkBanquetElite1713|i}.", "F:GHOSTS GROW WITH EVERY KILL." } },
             { SkillId.NkGraveLegion, new[] { "H:AT MINION CAP EVERY SKELETON RISES.", "R:COOLDOWN ~ {T.nkLegionCd1772*cdm|s}S", "R:LASTS ~ {T.nkLegionDur1772*dm|s}S", "R:MINION CAP ~ +{G.NkLegionMul1825-1|p}%", "F:THEY RISE AT FULL STRENGTH.", "X:EXTRA SKELETONS CRUMBLE WHEN IT ENDS." } },
+            { SkillId.XtShieldStampede, new[] { "H:YOUR DASH BECOMES A SHIELD RUSH.", "R:DAMAGE ~ {kit*T.xtRushDmg1838|i}", "R:COOLDOWN ~ {T.xtRushCd1838*cdm|s}S", "F:DEMONS IN YOUR PATH ARE SHOVED ASIDE AND STAGGERED.", "F:HITS CAUSE BLEED." } }, // t1838 Xingtian
+            { SkillId.XtEarthshakerLeap, new[] { "H:YOU LEAP AND SLAM WHERE YOU LAND.", "R:DAMAGE ~ {kit*T.xtLeapDmg1838|i}", "R:COOLDOWN ~ {T.xtLeapCd1838*cdm|s}S", "F:IT LEAVES A CRACK THAT SLOWS, THEN ERUPTS.", "F:HITS CAUSE BLEED." } }, // t1838 Xingtian
+            { SkillId.XtWhirlingDanceStep, new[] { "H:YOUR DASH BECOMES A SPIN THAT CUTS TWICE.", "R:DAMAGE ~ {kit*T.xtWhirlDmg1838|i} PER CUT", "R:COOLDOWN ~ {T.xtWhirlCd1838*cdm|s}S", "F:HITS CAUSE BLEED." } }, // t1838 Xingtian
+            { SkillId.XtGanShieldGuard, new[] { "H:AFTER A DASH THE SHIELD THROWS BULLETS BACK.", "R:DAMAGE ~ {kit*T.xtGuardDmg1838|i}", "R:COOLDOWN ~ {T.xtGuardCd1838*cdm|s}S", "R:LASTS ~ {T.xtGuardDur1838*dm|s}S", "F:IT CATCHES UP TO {T.xtGuardN1838|i} BULLETS FROM THE FRONT.", "X:MELEE HITS STILL LAND." } }, // t1838 Xingtian
+            { SkillId.XtMarkOfTheHeadsman, new[] { "H:MARK A DEMON TO BANK ITS DAMAGE, THEN BURST.", "R:BURST ~ {T.xtMarkShare1838|p}% OF THE BANK", "R:COOLDOWN ~ {T.xtMarkCd1838*cdm|s}S", "R:MARK LASTS ~ {T.xtMarkLife1838*dm|s}S", "F:IT BURSTS WHEN THE DEMON DIES OR THE MARK ENDS.", "F:THE BURST CAUSES BLEED." } }, // t1838 Xingtian
+            { SkillId.XtSunderingCurse, new[] { "H:CURSE AN AREA SO DEMONS ARE ARMOUR BROKEN.", "R:COOLDOWN ~ {T.xtBreakCd1838*cdm|s}S", "R:CURSE LASTS ~ {T.xtBreakDur1838*dm|s}S", "F:THEY TAKE {T.xtBreakAmp1838|p}% MORE DAMAGE FROM PHYSICAL HITS AND DEAL {T.xtBreakWeak1838|p}% LESS.", "F:THEY DO NOT EXPLODE ON DEATH." } }, // t1838 Xingtian
+            { SkillId.XtRoarOfTheHeadless, new[] { "H:A ROAR THAT STUNS, THEN ADDS AFTERSHOCKS.", "R:DAMAGE ~ {kit*T.xtRoarDmg1838|i}", "R:AFTERSHOCK ~ {kit*T.xtRoarAfter1838|i}", "R:COOLDOWN ~ {T.xtRoarCd1838*cdm|s}S", "F:THE NEXT {T.xtRoarCharges1838|i} CHOPS OR SLAMS THAT HIT EACH ADD AN AFTERSHOCK." } }, // t1838 Xingtian
+            { SkillId.XtShieldAndAxeDance, new[] { "H:A DANCE THAT SPEEDS YOU WITH EVERY MELEE HIT.", "R:COOLDOWN ~ {T.xtDanceCd1838*cdm|s}S", "R:LASTS ~ {T.xtDanceDur1838*dm|s}S", "F:EACH HIT ADDS A STACK, UP TO {T.xtDanceCap1838|i}: +{T.xtDanceAtk1838|p}% ATTACK SPEED AND +{T.xtDanceMove1838|p}% MOVE SPEED EACH." } }, // t1838 Xingtian
+            { SkillId.XtBloodRite, new[] { "H:A BLOOD CIRCLE WHERE BLEED HITS HARDER.", "R:BLEED ~ {kit*G.StBleedDps1825*T.xtRiteAggro1838|i}/S", "R:COOLDOWN ~ {T.xtRiteCd1838*cdm|s}S", "R:LASTS ~ {T.xtRiteDur1838*dm|s}S", "F:YOUR MELEE HITS ON DEMONS IN IT HEAL YOU.", "X:COSTS {T.xtRiteCost1838|p}% OF CURRENT LIFE, NEVER BELOW {T.xtLifeFloor1838|p}%." } }, // t1838 Xingtian
+            { SkillId.XtHeavenCleaver, new[] { "H:A GIANT AXE FALLS AT YOUR AIM.", "R:DAMAGE ~ {kit*T.xtCleaverDmg1838|i}", "R:COOLDOWN ~ {T.xtCleaverCd1838*cdm|s}S", "F:READY AFTER {T.xtCleaverNeed1838|i} MELEE HITS ON BLEEDING DEMONS.", "F:IT LEAVES A CRACK THAT SLOWS, THEN ERUPTS." } }, // t1838 Xingtian
+            { SkillId.XtBerserkerFury, new[] { "H:A FURY THAT HITS HARDER AND LEAVES YOU OPEN.", "R:COOLDOWN ~ {T.xtFuryCd1838*cdm|s}S", "R:LASTS ~ {T.xtFuryDur1838*dm|s}S", "F:YOU DEAL {T.xtFuryDmg1838-1|p}% MORE DAMAGE, ATTACK {T.xtFuryAtk1838|p}% FASTER AND BLEED HITS {T.xtFuryBleed1838-1|p}% HARDER.", "F:READY WHEN RAGE IS FULL.", "X:YOU TAKE {T.xtFuryTaken1838-1|p}% MORE DAMAGE." } }, // t1838 Xingtian
+            { SkillId.XtFightOnHeadless, new[] { "H:AT LOW LIFE, FIGHT ON AND BANK THE HITS.", "R:COOLDOWN ~ {T.xtFightCd1838*cdm|s}S", "R:LASTS ~ {T.xtFightDur1838*dm|s}S", "F:READY BELOW {T.xtFightArm1838|p}% LIFE. IT DISARMS ABOVE {T.xtFightDisarm1838|p}%.", "F:MELEE HITS HEAL YOU. WHEN IT ENDS THE BANK BLEEDS OFF BUT CANNOT KILL YOU." } }, // t1838 Xingtian
+            { SkillId.XtMountainSplitter, new[] { "H:A FISSURE SPLITS THE GROUND ALONG YOUR AIM.", "R:DAMAGE ~ {kit*T.xtSunderDmg1838|i} PER WAVE", "R:COOLDOWN ~ {T.xtSunderCd1838*cdm|s}S", "R:WAVES ~ {T.xtSunderWaves1838|i}", "F:THE GROUND SLOWS, THEN ERUPTS.", "X:COSTS {T.xtSunderCost1838|p}% OF CURRENT LIFE, NEVER BELOW {T.xtLifeFloor1838|p}%." } }, // t1838 Xingtian
         };
         public static readonly Dictionary<SupportId, string[]> Support = new Dictionary<SupportId, string[]>
         {
@@ -146,11 +159,12 @@ namespace Hellord
         /// <summary>Status keywords (multi-word first) and their legend hue (wr3 legend: burn orange, chill blue, shock cyan,
         /// bleed pink, curse magenta).</summary>
         public static readonly string[] StatusWords = { "FIRE TRAIL", "BURNING", "BURNS", "BURN", "CHILLING", "CHILLED", "CHILLS", "CHILL", "FREEZES", "FREEZE", "FROZEN",
-            "SHOCKED", "SHOCKING", "SHOCKS", "SHOCK", "BLEEDING", "BLEEDS", "BLEED", "CURSED", "CURSES", "CURSE" };
+            "SHOCKED", "SHOCKING", "SHOCKS", "SHOCK", "BLEEDING", "BLEEDS", "BLEED", "CURSED", "CURSES", "CURSE", "ARMOUR BROKEN", "BROKEN ARMOUR" }; // t1838: + Armour Broken (multi-word, brass)
         static readonly Color CBurn = new Color32(0xf7, 0x76, 0x22, 255), CChill = new Color32(0x00, 0x99, 0xdb, 255), CShock = new Color32(0x2c, 0xe8, 0xf5, 255),
             CBleed = new Color32(0xf6, 0x75, 0x7a, 255), CCurse = new Color32(0xb5, 0x50, 0x88, 255);
         public static Color StatusCol(string w)
         {
+            if (w.StartsWith("ARMOUR") || w == "BROKEN ARMOUR") return HellordTuning.I.xtBreakCol1838; // t1838 Armour Broken: brass #d4a04a (tuning)
             if (w.StartsWith("BURN") || w == "FIRE TRAIL") return CBurn;
             if (w.StartsWith("CHILL") || w.StartsWith("FREEZ") || w == "FROZEN") return CChill;
             if (w.StartsWith("SHOCK")) return CShock;

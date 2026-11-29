@@ -40,21 +40,21 @@ namespace Hellord
 
         // ---------------------------------------------------------------- slots
         public bool LzOn1666 => TZ != null && TZ.kit1618 && TZ.lzKit1666 && !TZ.kitAnyPact1618 && _pactPath51 == 2;
-        public bool KitOn1666 => ZhOn1618 || LzOn1666 || GgOn1682 || NkOn1713; // t1713: + Zhong Kui // t1682: + Gonggong
+        public bool KitOn1666 => ZhOn1618 || LzOn1666 || GgOn1682 || NkOn1713 || XtOn1838; /* t1838: + Xingtian */ // t1713: + Zhong Kui // t1682: + Gonggong
         public int LzMove1666 => LzOn1666 ? Mathf.Clamp(ZhSlotOverride1639 ? TZ.lzMove1666 : ZhRunMove1639, 0, 4) : 0;
         public int LzSpec1666 => LzOn1666 ? Mathf.Clamp(ZhSlotOverride1639 ? TZ.lzSpecial1666 : ZhRunSpec1639, 0, 4) : 0;
         public int LzUlt1666 => LzOn1666 ? Mathf.Clamp(ZhSlotOverride1639 ? TZ.lzUlt1666 : ZhRunUlt1639, 0, 4) : 0;
-        public int KitMove1666 => NkOn1713 ? NkMove1713 : GgOn1682 ? GgMove1682 : LzOn1666 ? LzMove1666 : ZhMove1618;
-        public int KitSpec1666 => NkOn1713 ? NkSpec1713 : GgOn1682 ? GgSpec1682 : LzOn1666 ? LzSpec1666 : ZhSpec1618;
-        public int KitUlt1666 => NkOn1713 ? NkUlt1713 : GgOn1682 ? GgUlt1682 : LzOn1666 ? LzUlt1666 : ZhUlt1618;
-        public bool KitUltArmed1666 => NkOn1713 ? NkUltArmed1713 : GgOn1682 ? GgUltArmed1682 : LzOn1666 ? LzUltArmed1666 : ZhUltArmed1618;
+        public int KitMove1666 => XtOn1838 ? XtMove1838 : NkOn1713 ? NkMove1713 : GgOn1682 ? GgMove1682 : LzOn1666 ? LzMove1666 : ZhMove1618;
+        public int KitSpec1666 => XtOn1838 ? XtSpec1838 : NkOn1713 ? NkSpec1713 : GgOn1682 ? GgSpec1682 : LzOn1666 ? LzSpec1666 : ZhSpec1618;
+        public int KitUlt1666 => XtOn1838 ? XtUlt1838 : NkOn1713 ? NkUlt1713 : GgOn1682 ? GgUlt1682 : LzOn1666 ? LzUlt1666 : ZhUlt1618;
+        public bool KitUltArmed1666 => XtOn1838 ? XtUltArmed1838 : NkOn1713 ? NkUltArmed1713 : GgOn1682 ? GgUltArmed1682 : LzOn1666 ? LzUltArmed1666 : ZhUltArmed1618;
         /// <summary>kit index (ZkI1651) of slot 0/1/2 pick p for the running pact.</summary>
-        public int KitK1666(int slot, int pick) => NkOn1713 ? NkK1713(slot, pick) : GgOn1682 ? GgK1682(slot, pick) : LzOn1666 ? LzK0 + slot * 4 + pick - 1 : ZkK1651(slot, pick);
+        public int KitK1666(int slot, int pick) => XtOn1838 ? XtK1838(slot, pick) : NkOn1713 ? NkK1713(slot, pick) : GgOn1682 ? GgK1682(slot, pick) : LzOn1666 ? LzK0 + slot * 4 + pick - 1 : ZkK1651(slot, pick);
         static int LzK1666(int slot, int pick) => LzK0 + slot * 4 + pick - 1;
-        string KitMoveKey1666() => NkOn1713 ? (NkMove1713 > 0 ? NkKeys1713[NkMove1713 - 1] : null) : GgOn1682 ? (GgMove1682 > 0 ? GgKeys1682[GgMove1682 - 1] : null) : LzOn1666 ? (LzMove1666 > 0 ? LzKeys1666[LzMove1666 - 1] : null) : MoveKey1618();
-        string KitSpecKey1666() => NkOn1713 ? (NkSpec1713 > 0 ? NkKeys1713[2 + NkSpec1713] : null) : GgOn1682 ? (GgSpec1682 > 0 ? GgKeys1682[3 + GgSpec1682] : null) : LzOn1666 ? (LzSpec1666 > 0 ? LzKeys1666[3 + LzSpec1666] : null) : SpecKey1618();
-        string KitUltKey1666() => NkOn1713 ? (NkUlt1713 > 0 ? NkKeys1713[6 + NkUlt1713] : null) : GgOn1682 ? (GgUlt1682 > 0 ? GgKeys1682[8 + GgUlt1682] : null) : LzOn1666 ? (LzUlt1666 > 0 ? LzKeys1666[7 + LzUlt1666] : null) : UltKey1618();
-        Texture2D KitIcon1666(string key) => NkOn1713 ? NkIcon1713(key) : GgOn1682 ? GgIcon1682(key) : LzOn1666 ? LzIcon1666(key) : ZhIcon1618(key);
+        string KitMoveKey1666() => XtOn1838 ? (XtMove1838 > 0 ? XtKeys1838[XtMove1838 - 1] : null) : NkOn1713 ? (NkMove1713 > 0 ? NkKeys1713[NkMove1713 - 1] : null) : GgOn1682 ? (GgMove1682 > 0 ? GgKeys1682[GgMove1682 - 1] : null) : LzOn1666 ? (LzMove1666 > 0 ? LzKeys1666[LzMove1666 - 1] : null) : MoveKey1618();
+        string KitSpecKey1666() => XtOn1838 ? (XtSpec1838 > 0 ? XtKeys1838[3 + XtSpec1838] : null) : NkOn1713 ? (NkSpec1713 > 0 ? NkKeys1713[2 + NkSpec1713] : null) : GgOn1682 ? (GgSpec1682 > 0 ? GgKeys1682[3 + GgSpec1682] : null) : LzOn1666 ? (LzSpec1666 > 0 ? LzKeys1666[3 + LzSpec1666] : null) : SpecKey1618();
+        string KitUltKey1666() => XtOn1838 ? (XtUlt1838 > 0 ? XtKeys1838[8 + XtUlt1838] : null) : NkOn1713 ? (NkUlt1713 > 0 ? NkKeys1713[6 + NkUlt1713] : null) : GgOn1682 ? (GgUlt1682 > 0 ? GgKeys1682[8 + GgUlt1682] : null) : LzOn1666 ? (LzUlt1666 > 0 ? LzKeys1666[7 + LzUlt1666] : null) : UltKey1618();
+        Texture2D KitIcon1666(string key) => XtOn1838 ? XtIcon1838(key) : NkOn1713 ? NkIcon1713(key) : GgOn1682 ? GgIcon1682(key) : LzOn1666 ? LzIcon1666(key) : ZhIcon1618(key);
 
         // ---------------------------------------------------------------- state
         [System.NonSerialized] public int LzCasts1666, LzBlinks1666, LzWardAbsorbs1666, LzDazzled1666, LzMarkPays1666, LzCursed1666, LzSpreads1666, LzDrumBooms1666, LzStaticHits1666,
@@ -363,9 +363,9 @@ namespace Hellord
             if ((MouseWorld() - (_lzDrum1666.p + Vector2.up * 0.5f)).magnitude <= TZ.tdHitR1666 + 0.3f) LzDrumBoom1666();
         }
         /// <summary>hero move speed x: Live Wire held (slower), Storm Stride (faster).</summary>
-        float LzMoveMul1666() { float m = 1f; if (_lzWire1666 != null) m *= TZ.lwMoveMul1666; if (LzStrideT1666 > 0f && LzOn1666) m *= 1f + TZ.ssMove1666; return m; }
+        float LzMoveMul1666() { float m = 1f; if (_lzWire1666 != null) m *= TZ.lwMoveMul1666; if (LzStrideT1666 > 0f && LzOn1666) m *= 1f + TZ.ssMove1666; m *= XtMoveMul1838(); /* t1838 Shield-and-Axe Dance */ return m; }
         /// <summary>basic cooldown x: Storm Stride attack speed.</summary>
-        float LzBasicCdK1666(SkillInst s) => LzStrideT1666 > 0f && LzOn1666 && s != null && s == _basic1517 ? 1f / (1f + TZ.ssAtk1666) : 1f;
+        float LzBasicCdK1666(SkillInst s) => (LzStrideT1666 > 0f && LzOn1666 && s != null && s == _basic1517 ? 1f / (1f + TZ.ssAtk1666) : 1f) * XtBasicCdK1838(s); /* t1838 Dance / Fury */
 
         // =============================================================== MOVEMENT (SPACE layer on Dash49; own cooldown ZhMoveCd; no damage)
         static bool LzLightning1666(SkillInst s) => s != null && s.def != null && (s.def.tags & STag.Lightning) != 0;

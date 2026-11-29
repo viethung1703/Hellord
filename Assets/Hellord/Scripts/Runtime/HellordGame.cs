@@ -15,7 +15,7 @@ namespace Hellord
         public SpriteRenderer sr; public Transform tr; public Sprite[] frames; public int xp, cx, cy; public float hitT; public PixelFX fx; public int shockH = -1, bleedH = -1, burnH = -1, chillH = -1; public bool boss;
         public float stag1434, stagDur1434, stagCd1434, kbT1434, kbDur1434, kbDist1434, kbDone1434; public Vector2 kbDir1434; public bool fbKill1481; public bool over1434, frozenDeath1434, d2scaled1434, gib1434, burn1434, fx1434, fxFrozen1434; public float corpseLife1434; public bool pop1434, slam1434; public D2Corpse1434 cp1434; public float agT1447, atkV1457; public Sprite[] fxFr1434; public Vector2 deathDir1434; public bool fxHold1434, fxFlip1434; /* t1446 PixelLab death events */ /* t1434 D2 feel */ public float hitY, deathT; public bool dying, splitDone, nest; public int walkRow; // v0.6: hurt-circle height (units above feet), death anim, facing row
         public float ggHypo1682; /* t1682 Gonggong Hypothermia curse expiry (runTime) */
-        public float nkDecr1713, nkDecrFrom1713, nkPlague1713, nkPlagueDps1713; /* t1713 Decrepify / Soul Plague expiry (runTime); t1790 nkDecrFrom = when the mark started */ public float lzCond1666; /* t1666 Conductivity curse expiry (runTime) */ public float lzShockAt1669 = -9f, lzShockDur1669, lzDazzT1669, lzDazzS1669; /* t1669 FX only: LZFX_ShockStatus / MirrorDazzled overlays */ public bool lured1651; /* t1651 probe: drawn by Ember Effigy */ public SkillInst burnSrc1651, bleedSrc1651; /* t1651: the skill whose burn / bleed this is */ public float zFlam1618; /* t1618 Flammability curse expiry (runTime) */ public float zCry1625; /* t1625 War Cry: explodes on death until (runTime) */ public float tint948Until, tint948Amt; public Color tint948Col; /* t948u brief status tint */ public float knock818; public int burnStk818; /* t818u sin #9 knock mark (runTime expiry) / #31 burn stacks */ public float slowT, slowAmt; /* v0.0.36 Grave Pool slow */ public float iceBuild; /* t1393u shared chill->freeze buildup */ public float shockAmp = 0.25f; public float burnT, burnDps, chillT, shockT, bleedT, bleedDps, curseT, freezeT, dotTick, orbitCd, auraCd; public int chillHits;
+        public float xtBrk1838, xtBrkAmp1838, xtRite1838, xtBrkAt1838; public bool xtTint1838; /* t1838 HFX: Armour Broken brass tint applied */ /* t1838 Xingtian: Armour Broken expiry (runTime) + amp; inside Blood Rite until */ public float nkDecr1713, nkDecrFrom1713, nkPlague1713, nkPlagueDps1713; /* t1713 Decrepify / Soul Plague expiry (runTime); t1790 nkDecrFrom = when the mark started */ public float lzCond1666; /* t1666 Conductivity curse expiry (runTime) */ public float lzShockAt1669 = -9f, lzShockDur1669, lzDazzT1669, lzDazzS1669; /* t1669 FX only: LZFX_ShockStatus / MirrorDazzled overlays */ public bool lured1651; /* t1651 probe: drawn by Ember Effigy */ public SkillInst burnSrc1651, bleedSrc1651; /* t1651: the skill whose burn / bleed this is */ public float zFlam1618; /* t1618 Flammability curse expiry (runTime) */ public float zCry1625; /* t1625 War Cry: explodes on death until (runTime) */ public float tint948Until, tint948Amt; public Color tint948Col; /* t948u brief status tint */ public float knock818; public int burnStk818; /* t818u sin #9 knock mark (runTime expiry) / #31 burn stacks */ public float slowT, slowAmt; /* v0.0.36 Grave Pool slow */ public float iceBuild; /* t1393u shared chill->freeze buildup */ public float shockAmp = 0.25f; public float burnT, burnDps, chillT, shockT, bleedT, bleedDps, curseT, freezeT, dotTick, orbitCd, auraCd; public int chillHits;
         public byte variant; public float fuseT = -1; /* v0.0.37: 1 frost, 2 exploding */ public float hookCd; public int hookWind = -1, hookH = -1, strafe = 1; public Vector2 hookPrevTip, hookAim; public bool hookTipOk; // v0.0.24 Hook Thrower
         public int v44St, v44Face; public float v44T, v44HurtT, v44CastT, v44AnimT; public byte k49; public int s49, n49; public float t49, cd49; public Vector2 a49, b49; /* v0.0.49 patterns */ public bool v44West; public Vector2 v44Dir, v44Prev; public bool v44Hit; /* v0.0.44 Frost Caster / Fire Wheel */ public float gossipCd, gossipT; public int gossipSt, gossipH = -1; public Vector2 gossipC; // v0.0.25 Gossip Imp (state 0 hover, 1 approach, 2 shouting, 3 recover)
     }
@@ -84,6 +84,8 @@ namespace Hellord
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-levelUpPlaytest") >= 0) StartCoroutine(LevelUpPlaytestCo1837()); // t1837 level-up layout test
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-startPickPlaytest") >= 0) StartCoroutine(StartPickPlaytestCo1837()); // t1837 start pick layout
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cardsAPlaytest") >= 0) StartCoroutine(CardsAPlaytestCo1825()); // t1825 Option A cards
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-xingtianPlaytest") >= 0) StartCoroutine(XingtianPlaytestCo1838()); // t1838 Xingtian kit
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-testMenuShot") >= 0) StartCoroutine(TestMenuShotCo1850()); // t1850 TEST MENU badge + open-menu shots
         }
 
         static void EnsureGlobalLight()
@@ -429,6 +431,7 @@ namespace Hellord
             if (_room != null) { _room.SortAgainstHero(_heroPos, HeroSort, HellordTuning.I.heroBehindProps); UpdateRoomGrade(); }
             _iframe -= dt; _hurtT -= dt;
             _heroBase.color = _hurtT > 0 && !HellordTuning.I.fxHeroHurt ? new Color(1, 0.4f, 0.4f) : _heroSlowT > 0 ? new Color(0.62f, 0.85f, 1f) : Color.white; // v0.0.26: HurtFX replaces the whole-sprite red tint
+            XtHeroTint1838(); // t1838 HFX: Berserker Fury / Fight On hero tint (SpriteRenderer multiply)
             UpdateChill47(dt, lf1517, flip, ord); UpdateIFrameFX969(); Bs950Frame();
             var m = HInput.MouseScreen(); if ((m - _lastMouse).sqrMagnitude > 4) { _mouseT = Time.unscaledTime; _lastMouse = m; }
         }
@@ -565,8 +568,9 @@ namespace Hellord
             if (contact && !boss && V49) dmg *= T49.enemyDmgMul49b; // v0.0.49b
             if (!boss && FloorIdx == 0 && Cur != null && Cur.type == RoomType.Survive) dmg *= HellordTuning.I.surviveF1DmgMul53; // v0.0.53 O1
             if (boss) dmg *= HellordTuning.I.bossDamageMul * (1 + HellordTuning.I.floorBossDmgGrowth * FloorIdx); // v0.0.26
-            dmg *= SinHurtMul818(); /* t818u #24 */ dmg *= 100f / (100f + armor * 4f); if (!boss) dmg = Mathf.Min(dmg, maxHp * NonBossHitCap);
+            dmg *= XtHurtMul1838(contact); /* t1838 Armour Broken attacker / Berserker Fury taken */ dmg *= SinHurtMul818(); /* t818u #24 */ dmg *= 100f / (100f + armor * 4f); if (!boss) dmg = Mathf.Min(dmg, maxHp * NonBossHitCap);
             dmg = PactHurt53(dmg, contact); if (dmg < 0) return; // v0.0.53 pact: steam miss / shield / frenzy / inferno
+            if (XtHurtBank1838(dmg, contact)) return; // t1838 Rage on hits taken; Fight On, Headless banks the hit
             hp -= dmg; _iframe = contact ? HeroIFrame / Mathf.Max(0.5f, HellordTuning.I.contactIFrameDiv) : HeroIFrame; _hurtT = 0.12f; // v0.0.27: demon touches land more often
             Mercy49(dmg); lastHitDmg = dmg; lastHitTime = runTime; lastHitSrc = src; heroHits++; GgHeroHit1682(dmg, contact, ggBy1682); /* t1682 Ram wrath / Rime Coat */
             HordeFX.Number(HeroCenter + Vector2.up * 1.2f, Mathf.Max(1, Mathf.RoundToInt(dmg)), true, 7771);
@@ -628,8 +632,8 @@ namespace Hellord
             e.dmg *= TT.contactDamageMul * (1 + (TT.soften679 ? TT.enemyDmgGrowth679 : TT.floorEnemyDmgGrowth) * fl); e.speed *= TT.enemySpeedMul * (1 + TT.floorSpeedGrowth * fl); // v0.0.26 pressure
             e.maxHp *= hpMul; e.hp = e.maxHp; e.alive = true; e.agT1447 = 0f; e.animT = Random.value * 4; e.dying = false; e.splitDone = false; e.nest = false; e.deathT = 0; e.walkRow = 0; e.variant = 0; e.m53 = 0; e.k49 = 0; e.s49 = 0; e.n49 = 0; e.t49 = 0; e.cd49 = 0.8f + Random.value * 1.5f; e.fuseT = -1; e.v44St = 0; e.v44T = 0; e.tr.rotation = Quaternion.identity;
             e.lured1651 = false; e.burnSrc1651 = e.bleedSrc1651 = null; /* t1651 */
-            e.burnT = e.chillT = e.shockT = e.bleedT = e.curseT = e.freezeT = e.orbitCd = e.auraCd = e.slowT = e.stun53 = e.brit536 = e.zFlam1618 = e.zCry1625 = e.ggHypo1682 = e.lzCond1666 = e.lzShockDur1669 = e.lzDazzT1669 = e.nkDecr1713 = e.nkDecrFrom1713 = e.nkPlague1713 = e.nkPlagueDps1713 = 0; e.lzShockAt1669 = -9f; /* t1618, t1625, t1713 */ e.lured1651 = false; e.chillHits = 0; e.iceBuild = 0; e.push = Vector2.zero; D2Reset1434(e);
-            e.sr.sprite = e.frames[0]; e.sr.color = Color.white; e.sr.flipX = false; e.sr.enabled = true; e.sr.gameObject.SetActive(true); HordeFX.Prepare(e.sr);
+            e.burnT = e.chillT = e.shockT = e.bleedT = e.curseT = e.freezeT = e.orbitCd = e.auraCd = e.slowT = e.stun53 = e.brit536 = e.zFlam1618 = e.zCry1625 = e.ggHypo1682 = e.lzCond1666 = e.lzShockDur1669 = e.lzDazzT1669 = e.nkDecr1713 = e.nkDecrFrom1713 = e.nkPlague1713 = e.nkPlagueDps1713 = e.xtBrk1838 = e.xtBrkAmp1838 = e.xtRite1838 = 0; e.lzShockAt1669 = -9f; /* t1618, t1625, t1713 */ e.lured1651 = false; e.chillHits = 0; e.iceBuild = 0; e.push = Vector2.zero; D2Reset1434(e);
+            e.sr.sprite = e.frames[0]; e.sr.color = Color.white; e.xtTint1838 = false; e.sr.flipX = false; e.sr.enabled = true; e.sr.gameObject.SetActive(true); HordeFX.Prepare(e.sr);
             StopStatuses(e); e.tr.localScale = Vector3.one * EnemyArtMap.Map[t].scale; e.tr.position = e.pos; e.hitT = 0;
             return e;
         }
@@ -677,7 +681,7 @@ namespace Hellord
                 e.burnT -= dt; e.chillT -= dt; e.shockT -= dt; e.bleedT -= dt; e.curseT -= dt; e.freezeT -= dt; e.orbitCd -= dt; e.auraCd -= dt; e.slowT -= dt; e.stun53 -= dt; D2StagTick1434(e, dt);
                 // DoTs tick every 0.5s
                 e.dotTick -= dt;
-                if (e.dotTick <= 0) { e.dotTick = 0.5f; float d = e.bleedT > 0 ? e.bleedDps : 0; /* v0.0.21: burn damage comes from BurnFX.OnTick */ if (d > 0) { DotDamage1651(e, d * 0.5f, e.bleedSrc1651, false); /* t1651: the bleed carries its skill */ if (!e.alive) continue; } }
+                if (e.dotTick <= 0) { e.dotTick = 0.5f; float d = e.bleedT > 0 ? e.bleedDps : 0; /* v0.0.21: burn damage comes from BurnFX.OnTick */ if (d > 0) { DotDamage1651(e, d * 0.5f * XtBleedK1838(e) /* t1838 Blood Rite aggravate / Berserker Fury */, e.bleedSrc1651, false); /* t1651: the bleed carries its skill */ if (!e.alive) continue; } }
                 if (e.boss) { e.hitT -= dt; D2Aggro1447(e, 0f, dt); UpdateBoss(e, dt); UpdateStatusFx(e); UpdateStatusHandles(e); continue; }
                 if (e.nest) { UpdateNest(e, dt); continue; }
                 Vector2 to = _heroPos - e.pos; float dist = to.magnitude; D2Aggro1447(e, dist, dt);
@@ -722,8 +726,8 @@ namespace Hellord
         /// <summary>Hit with a skill: applies supports' statuses and reactions.</summary>
         void Hit(Enemy e, float dmg, SkillInst s, Vector2 knock, bool tick = false)
         {
-            if (!e.alive) return; if (!tick) AtHits1651++; /* t1651 probe */ HitLight661(e, s, tick); // t661u elemental hit light
-            dmg = SupportsBeforeHit(e, dmg, s, ref knock, tick); dmg *= NkVuln1713(e); /* t1713 Decrepify */ dmg = PactPreHit53(e, dmg, s, tick); dmg = SinPreHit818(e, dmg, s, tick); dmg = ZhPreHit1618(dmg, s); /* t1618 Pyre Mark payoff */ // t818u sins // v0.0.53 pact // v0.0.36 Executioner / Knockback / Life Leech
+            if (!e.alive) return; bool xtBleed0 = e.bleedT > 0f; /* t1838 Heaven-Cleaver counts hits on already-bleeding demons */ if (!tick) AtHits1651++; /* t1651 probe */ HitLight661(e, s, tick); // t661u elemental hit light
+            dmg = SupportsBeforeHit(e, dmg, s, ref knock, tick); dmg *= NkVuln1713(e); /* t1713 Decrepify */ dmg *= XtPreHit1838(e, s, tick); /* t1838 Armour Broken (Physical hits) + Berserker Fury */ dmg = PactPreHit53(e, dmg, s, tick); dmg = SinPreHit818(e, dmg, s, tick); dmg = ZhPreHit1618(dmg, s); /* t1618 Pyre Mark payoff */ // t818u sins // v0.0.53 pact // v0.0.36 Executioner / Knockback / Life Leech
             bool burnNow = e.burnT > 0, shockNow = e.shockT > 0;
             // v0.0.27: status strength comes from the support's LEVEL (was a flat 1.5 for a matching innate support, 1 for the others)
             ApplyStatus(e, s.def.innate, dmg, s.sup.Contains(SupportIdFor(s.def.innate)) ? StatusK(s, SupportIdFor(s.def.innate)) : 1f, s);
@@ -738,7 +742,7 @@ namespace Hellord
                 _blasts.Add(new Blast { pos = e.pos + Vector2.up * 0.5f, r = 1.8f, dmg = dmg * 2.5f + 10, kind = 1, skip = -1 });
             }
             if (!e.elite) e.push += knock;
-            D2SetDir1434(knock, s); Damage(e, dmg, !tick, tick); _d2DirSet = false; _d2Fire = false; PactPostHit53(e, dmg, s, tick); SinPostHit818(e, dmg, s, tick); LzPostHit1666(e, dmg, s, tick); /* t1666 */ GgPostHit1682(e, dmg, s, tick); /* t1682 Drowning Mark relay */ // t818u sins // v0.0.53 pact
+            D2SetDir1434(knock, s); Damage(e, dmg, !tick, tick); _d2DirSet = false; _d2Fire = false; PactPostHit53(e, dmg, s, tick); SinPostHit818(e, dmg, s, tick); LzPostHit1666(e, dmg, s, tick); /* t1666 */ GgPostHit1682(e, dmg, s, tick); /* t1682 Drowning Mark relay */ XtPostHit1838(e, s, tick, xtBleed0); /* t1838 Rage / Cleaver / Dance / heals */ // t818u sins // v0.0.53 pact
             if (!e.alive) { NkOnKill1713(e, s); /* t1713 */ OnSkillKill(e, s); } // v0.0.36 Soul Harvest / Explode on Kill
         }
         static SupportId SupportIdFor(Status st) => st == Status.Burn ? SupportId.Burn : st == Status.Chill ? SupportId.Chill : st == Status.Shock ? SupportId.Shock : st == Status.Bleed ? SupportId.Bleed : SupportId.AddedDamage;
@@ -771,6 +775,7 @@ namespace Hellord
                     if (!HFX.Alive(e.bleedH)) e.bleedH = HFX.BleedStatus(e.tr, 3f, e.radius);
                     break;
                 case Status.Curse: e.curseT = StCurseS1825 * k * sd; break; // t818u Duration
+                case Status.ArmourBroken: XtApplyBreak1838(e, TZ.xtBreakS1838 * k * sd, TZ.xtBreakAmp1838); break; // t1838 Xingtian
             }
         }
         void Damage(Enemy e, float dmg, bool canCrit, bool dot, bool noNumber = false)
@@ -780,12 +785,12 @@ namespace Hellord
             if (e.shockT > 0 && !lzX) dmg *= 1f + e.shockAmp;
             if (e.boss && BossStunned && !lzX) dmg *= 2f; // punish window
             bool c = canCrit && !lzX && Random.value < crit; if (c) dmg *= 2f;
-            float d2hp = e.hp; e.hp -= dmg; if (lzX && e.hp < LzFloorHp1666) { e.hp = Mathf.Min(d2hp, LzFloorHp1666); dmg = d2hp - e.hp; }
-            if (!dot && !FbNoBlob1481()) e.hitT = 0.08f; // t1511b: no white sprite flash on fire-basic hits (their own impact FX plays)
+            float d2hp = e.hp; e.hp -= dmg; if (lzX && e.hp < LzFloorHp1666) { e.hp = Mathf.Min(d2hp, LzFloorHp1666); dmg = d2hp - e.hp; } XtOnDamage1838(e, Mathf.Min(dmg, Mathf.Max(0f, d2hp)), dot); // t1838 Mark of the Headsman bank (damage actually dealt)
+            bool xtNb = !dot && XtNoBlob1838(e); /* t1838 HFX flash cap: kit hits flash blood-tinted, not white */ if (!dot && !FbNoBlob1481() && !xtNb) e.hitT = 0.08f; // t1511b: no white sprite flash on fire-basic hits (their own impact FX plays)
             int shown = Mathf.Max(1, Mathf.RoundToInt(dmg));
             // v0.5: every hit shows a number; HordeFX (pack v1.8.4) merges hits per target into one rising total, keeps them apart and on a plate.
             if (noNumber || FbNoNumber1481()) { } // v0.0.21: BurnFX draws its own tick number // t1511b: fire-basic secondary hits (strands, burning ground) show no number
-            else if (e.fx != null || FbNoBlob1481()) HordeFX.Number(e.pos + Vector2.up * (e.boss ? BossHeadY : e.hitY * 1.8f), shown, c, e.sr.GetInstanceID()); // Uber material: flash via PixelFX
+            else if (e.fx != null || FbNoBlob1481() || xtNb) HordeFX.Number(e.pos + Vector2.up * (e.boss ? BossHeadY : e.hitY * 1.8f), shown, c, e.sr.GetInstanceID()); // Uber material: flash via PixelFX
             else HordeFX.Hit(e.sr, shown, c, true);
             if (!dot && !FbNoBlob1481()) HitShards934(e.pos + Vector2.up * e.hitY, c); // t934u mode 19 // t1511b: not on fire-basic hits (own impact FX)
             if (!dot) { HitJuice(e, dmg, c); if (!D2Impact1434()) HellordAudio.Play("enemy_hit"); D2Hit1434(e, dmg, d2hp, c); } // v0.0.29 (rate-limited 0.04 s, cap 4)
@@ -802,6 +807,7 @@ namespace Hellord
         void KillEnemy(Enemy e)
         {
             ZhOnKill1618(e); // t1618 Pyre Mark: activates on death
+            XtOnKill1838(e); // t1838 Mark of the Headsman burst
             LzOnKill1666(e); // t1666 Heaven-Splitting Arc infusion drops
             GgOnKill1682(e); // t1682 Eternal Winter count + shatter
             ZhCryKill1625(e); // t1625 War Cry: roared-at enemies explode on death

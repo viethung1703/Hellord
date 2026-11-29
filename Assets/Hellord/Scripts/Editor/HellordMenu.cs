@@ -2,6 +2,7 @@ using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using Hellord;
 
 namespace Hellord.EditorTools
 {
@@ -26,6 +27,34 @@ namespace Hellord.EditorTools
 
         [MenuItem("Hellord/Create Prototype Scene and Play", priority = 1)]
         public static void CreateAndPlay() { CreateScene(); EditorApplication.isPlaying = true; }
+
+        /// <summary>t1850: open or close the in-game TEST MENU while Play Mode is running.
+        /// The Unity Editor often eats F1 (Help); use this, Shift+1, backtick, or the on-screen TEST F1 button.</summary>
+        [MenuItem("Hellord/Toggle Test Menu (Play Mode)", priority = 5)]
+        public static void ToggleTestMenu1850()
+        {
+            if (!Application.isPlaying)
+            {
+                Debug.LogWarning("[Hellord] Enter Play Mode first, then use Hellord > Toggle Test Menu (Play Mode). In Play, F1 / Shift+1 / ` / the TEST F1 button also open it. The Unity Editor can eat F1 (Help).");
+                return;
+            }
+            var g = Object.FindObjectOfType<HellordGame>();
+            if (g == null) { Debug.LogWarning("[Hellord] No HellordGame in the open scene."); return; }
+            bool open = g.TmToggle1850();
+            Debug.Log("[Hellord] TEST MENU " + (open ? "open" : "closed (or the current screen cannot host it)."));
+        }
+
+        /// <summary>t1850: 1920x1080 shots of the TEST F1 badge and the open TEST MENU.
+        /// -executeMethod Hellord.EditorTools.HellordMenu.RunTestMenuShot1850 -testMenuShot (needs a GL context; no -nographics).</summary>
+        public static void RunTestMenuShot1850()
+        {
+            string scene = "Assets/Hellord/Scenes/Hellord_Prototype.unity";
+            if (!System.IO.File.Exists(scene)) scene = "Assets/Hellord/Scenes/Hellord_Prototype_Generated.unity";
+            if (!System.IO.File.Exists(scene)) CreateScene();
+            else UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scene);
+            ForceGameView1920x1080_1808();
+            EditorApplication.isPlaying = true;
+        }
 
         /// <summary>t1796: batch Play-mode Jiangshi verification. Run Unity with
         /// -executeMethod Hellord.EditorTools.HellordMenu.RunJiangshiPlaytest1796 -jiangshiPlaytest
@@ -96,6 +125,18 @@ namespace Hellord.EditorTools
         /// <summary>t1831 frame D cards: Play-mode shots + in-engine audit at 1920x1080 (CAM 640x360 SAFE).
         /// -executeMethod Hellord.EditorTools.HellordMenu.RunCardsDPlaytest1831 -cardsDPlaytest (needs a GL context; no -nographics).</summary>
         public static void RunCardsDPlaytest1831()
+        {
+            string scene = "Assets/Hellord/Scenes/Hellord_Prototype.unity";
+            if (!System.IO.File.Exists(scene)) scene = "Assets/Hellord/Scenes/Hellord_Prototype_Generated.unity";
+            if (!System.IO.File.Exists(scene)) CreateScene();
+            else UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scene);
+            ForceGameView1920x1080_1808();
+            EditorApplication.isPlaying = true;
+        }
+
+        /// <summary>t1838 Xingtian kit: Play-mode verification at 1920x1080 (every skill, Armour Broken, Rage, life floor, supports) + shots / clip frames.
+        /// -executeMethod Hellord.EditorTools.HellordMenu.RunXingtianPlaytest1838 -xingtianPlaytest (needs a GL context; no -nographics).</summary>
+        public static void RunXingtianPlaytest1838()
         {
             string scene = "Assets/Hellord/Scenes/Hellord_Prototype.unity";
             if (!System.IO.File.Exists(scene)) scene = "Assets/Hellord/Scenes/Hellord_Prototype_Generated.unity";
@@ -205,7 +246,7 @@ namespace Hellord.EditorTools
             if (!assetPath.StartsWith("Assets/Hellord/")) return;
             // t1688: GonggongFX shader data textures keep their authored .meta import (noise = Repeat + Bilinear, ramp = Point + Clamp).
             // Forcing Clamp + Point here broke every noise lookup outside 0..1 (Eternal Winter v2 drew a flat white wash with smeared rows).
-            if (assetPath.StartsWith("Assets/Hellord/Resources/GonggongFX/") || assetPath.StartsWith("Assets/Hellord/Resources/ZhongKuiFX/")) return;
+            if (assetPath.StartsWith("Assets/Hellord/Resources/GonggongFX/") || assetPath.StartsWith("Assets/Hellord/Resources/ZhongKuiFX/") || assetPath.StartsWith("Assets/Hellord/Resources/XingtianFX/") /* t1838: Xingtian HFX v3 noise = Repeat + Bilinear (Clamp cut the Roar shock to one shard) */) return;
             var ti = (TextureImporter)assetImporter;
             ti.filterMode = FilterMode.Point; ti.textureCompression = TextureImporterCompression.Uncompressed; ti.mipmapEnabled = false;
             ti.npotScale = TextureImporterNPOTScale.None; ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp;

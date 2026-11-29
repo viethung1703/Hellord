@@ -81,7 +81,7 @@ namespace Hellord
             if (m < 0.0001f) { v = PbAim1567(); m = 1f; at = _heroPos + v * minU; } else if (m > maxU) at = _heroPos + v / m * maxU; else if (m < minU) at = _heroPos + v / m * minU;
             ClampToRoom(ref at, 4); return at;
         }
-        void PbHit1567(Enemy e, float dmg, SkillInst s, Vector2 knock) { if (!PbOk(e)) return; Hit(e, dmg, s, knock); int i = PbIx1567(s.def.id); PbHitFlash1567(e, i); if (i >= 0 && i < 7) PbHits1567[i]++; }
+        void PbHit1567(Enemy e, float dmg, SkillInst s, Vector2 knock) { if (!PbOk(e)) return; Hit(e, dmg, s, knock); XtBasicHit1838(e, s); /* t1838 Roar aftershock */ int i = PbIx1567(s.def.id); PbHitFlash1567(e, i); if (i >= 0 && i < 7) PbHits1567[i]++; }
         /// <summary>arc test on the ground (hero / ghost feet = c): inside inner = always; else within range and within half + the body's angular size.</summary>
         bool PbInArc1567(Enemy e, Vector2 c, Vector2 dir, float r, float halfDeg, float innerU)
         {
