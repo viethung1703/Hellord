@@ -952,10 +952,11 @@ float4 ZFX_Frag(float2 p, float2 w)
     else if (_Mode > 1.5) r = z6wall(p, w, t);
     else if (_Mode > 0.5) r = z6arc(p, w, t);
     else r = z6sheet(p, w, t);
-    if (_Layer < 0.5)
-    {
-        if (_ColN > 0.5) { float4 cc = z6columns(p, w, t, _Half); if (cc.a > 0.5) r = cc; }
-        if (_ScN > 0.5) { float4 sc = z6scatter(p, w, t); if (sc.a > 0.5) r = sc; }
-    }
+    // t1956: base-layer gate folded into the counts instead of an `if (_Layer < 0.5) { ... }` block. Same result (1 x n = n,
+    // 0 x n = 0), but the nested _Layer block sent FXC's optimiser (Unity D3D11, d3dcompiler_47) into runaway recursion: a stack
+    // overflow that kills the Editor's shader compiler worker ("Shader Compiler IPC Exception", 0x80000004). Keep this form.
+    float zBase = (_Layer < 0.5) ? 1.0 : 0.0;
+    if (zBase * _ColN > 0.5) { float4 cc = z6columns(p, w, t, _Half); if (cc.a > 0.5) r = cc; }
+    if (zBase * _ScN > 0.5) { float4 sc = z6scatter(p, w, t); if (sc.a > 0.5) r = sc; }
     return r;
 }
