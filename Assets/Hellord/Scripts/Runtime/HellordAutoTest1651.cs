@@ -284,7 +284,7 @@ namespace Hellord
                   det = n1.dmg == n2.dmg && n1.hits == n2.hits && n1.affected == n2.affected; if (!det) { skOk = false; noise++; } line.Append(det ? "deterministic | " : $"NOISE dmg {n1.dmg:0.##}/{n2.dmg:0.##} hits {n1.hits}/{n2.hits} | "); mx.AppendLine($"{def.name}\t(repeat)\t-\tnoise\t{n1.dmg:0.###}\t-\t{n2.dmg:0.###}\t{(det ? "deterministic" : "NOISE")}"); }
                 foreach (var sd in HData.Supports)
                 {
-                    if (!HData.Offered1654(sd) || sd.metric1651 == SupMetric1651.None) continue; bool fit = HData.Fits(sd, def);
+                    if (!HData.Offered1654(sd) || sd.metric1651 == SupMetric1651.None || sd.metric1651 == SupMetric1651.Custom1868) continue; /* t1868: covered by HellordSupportPlaytest1868 */ bool fit = HData.Fits(sd, def);
                     if (!fit && (sd.needs == STag.Any || sd.needs == STag.Hit || sd.metric1651 == SupMetric1651.Orbitals || sd.metric1651 == SupMetric1651.Repeat)) continue; // Echo needs Area by RULE (not a capability), so no missing-tag probe // missing-tag probe only for the shape tags (Projectile / Area / Duration / Chain)
                     if (!fit && SmKitIds1651 != null && SmIsKit1651(id) && sd.metric1651 != SupMetric1651.Area && sd.metric1651 != SupMetric1651.Duration) continue;
                     var fxs = sd.metric1651 == SupMetric1651.Area ? SmAreaFix1651 : sd.metric1651 == SupMetric1651.Distinct ? SmDistFix1651 : new[] { SmFixFor1651(sd.metric1651) }; /* Area: dense pack first; reach-type areas (chain jump reach, nearest-first zaps) only show on the sparse layouts */

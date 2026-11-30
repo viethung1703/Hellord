@@ -151,7 +151,7 @@ namespace Hellord
             int pierce = s.PierceN, bounce = s.BounceN;
             for (int i = 0; i < n; i++)
             {
-                float a = (i - (n - 1) * 0.5f) * spread; var d = (Vector2)(Quaternion.Euler(0, 0, a) * dir);
+                float a = (i - (n - 1) * 0.5f) * spread; var d = (Vector2)(Quaternion.Euler(0, 0, a) * dir); d = NovaDir1868(s, dir, i, n, d); // t1868
                 SpawnProj(s, o, d * spd, dmg, pierce, s.ForkN > 0, bounce, 0f);
                 if (_lastProj53 != null) { _lastProj53.life = T.nkTeethRange1713 / Mathf.Max(1f, spd); _lastProj53.sr.color = NB; }
             }
@@ -302,7 +302,7 @@ namespace Hellord
                 if (src.curseT > 0f) e.curseT = Mathf.Max(e.curseT, src.curseT);
             }
         }
-        public float NkVuln1713(Enemy e) => e != null && e.nkDecr1713 > runTime ? 1f + TZ.nkDecrVuln1713 : 1f;
+        public float NkVuln1713(Enemy e) => e != null && e.nkDecr1713 > runTime ? 1f + TZ.nkDecrVuln1713 * CurseMul1868(SkillId.NkDecrepify) /* t1868 Heightened Curse */ : 1f;
 
         int NkMageCap1713() { if (NHas536(16) || NkSpec1713 != 3) return 0; int lv = Mathf.Max(1, ZkI1651(NkK1713(1, 3)).level); int n = HData.At(TZ.nkMageCount1713, lv, 1); if (n > 0 && NHas536(0)) n++; return n * NkLegionMul1772(); }
         int NkGolemCap1713() { if (NHas536(16) || NkSpec1713 != 4) return 0; return 1 * NkLegionMul1772(); }

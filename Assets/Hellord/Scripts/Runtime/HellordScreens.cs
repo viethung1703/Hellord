@@ -352,7 +352,7 @@ namespace Hellord
                     SkillId? psk = c.kind == CardKind.NewSkill ? c.skill.id : c.kind == CardKind.SkillLevel ? skills[c.skillIndex].def.id : (SkillId?)null; var pt = psk.HasValue ? PhTint(psk.Value) : Color.white;
                     GUI.color = new Color(pt.r, pt.g, pt.b, ra); BlitInset(_tSkillIcons, icon * 16, 0, 16, 16, ix, iy, CardIcon, CardIcon); GUI.color = new Color(1, 1, 1, ra);
                 }
-                else if (newSup && _tSup20 != null) { int si = SupIx(c.support.id); BlitInset(_tSup20, (si % 10) * 20, (si / 10) * 20, 20, 20, ix, iy, CardIcon, CardIcon); }
+                else if (newSup && _tSup20 != null) { int si = SupIx(c.support.id); BlitSupCard1910(si, ix, iy, CardIcon); /* t1910: 32 px = whole zoom, centred */ }
                 else BlitInset(_tRoomIcons, (c.kind == CardKind.Support ? 5 : 0) * 8, 0, 8, 8, ix, iy, CardIcon, CardIcon);
             }
             if (showNew && _tNew) Blit(_tNew, 0, 0, CardBadgeW, CardBadgeH, x + CardW - CardPad - CardBadgeW, iy);

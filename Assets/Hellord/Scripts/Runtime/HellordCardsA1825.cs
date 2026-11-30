@@ -93,7 +93,24 @@ namespace Hellord
         }
 
         // ---------------------------------------------------------------- tag line
-        static string TagName1825(STag t) => t == STag.Area ? "AOE" : t.ToString().ToUpperInvariant();
+        /// <summary>t1868: the new Strike / Slam / Duration / LifeCost tags can push a skill past its tag-line budget. When the greedy
+        /// pack needs more than maxLines lines of maxC chars, drop the lowest-signal tags (Blood, Zone, Mark, Melee, then Hit) until it fits.
+        /// Gameplay tags are unchanged; only the printed line is shortened.</summary>
+        static readonly STag[] TagDrop1868 = { STag.Blood, STag.Zone, STag.Mark, STag.Melee, STag.Hit }; // flavour tags first (no support needs them), Hit last
+        static int TagLinesGreedy1868(List<STag> ts, int maxC)
+        {
+            int lines = 0, cur = -1;
+            for (int i = 0; i < ts.Count; i++) { int w = TagName1825(ts[i]).Length + (i < ts.Count - 1 ? 1 : 0); if (cur < 0) { cur = w; lines = 1; } else if (cur + 1 + w > maxC) { lines++; cur = w; } else cur += 1 + w; }
+            return lines;
+        }
+        static List<STag> TrimTags1868(List<STag> names, int maxC, int maxLines)
+        {
+            if (TagLinesGreedy1868(names, maxC) <= maxLines) return names;
+            var o = new List<STag>(names);
+            foreach (var d in TagDrop1868) { if (o.Count > 1 && o.Remove(d) && TagLinesGreedy1868(o, maxC) <= maxLines) break; }
+            return o;
+        }
+        static string TagName1825(STag t) => t == STag.Area ? "AOE" : t == STag.LifeCost ? "LIFE COST" /* t1868 */ : t.ToString().ToUpperInvariant();
         /// <summary>Comma tag line, element tags in their colour, mechanics dim, packed in at most 2 lines of CardTextW.
         /// Canonical order when it fits greedily, else the first order-keeping 2-line split.</summary>
         static List<List<CSeg>> TagLines1825(STag tags, out bool overflow)
@@ -102,6 +119,7 @@ namespace Hellord
             foreach (var t in HData.TagOrder1825) if ((tags & t) != 0 && (t & CardCopyA1825.HiddenTags) == 0) names.Add(t);
             if (names.Count == 0) foreach (var t in HData.TagOrder1825) if ((tags & t) != 0) names.Add(t); // only hidden tags (a plain movement): show them
             int maxC = (CardTextW + 1) / 6;
+            names = TrimTags1868(names, maxC, CardTagMax);
             int L(List<STag> ts) { int n = 0; for (int i = 0; i < ts.Count; i++) n += TagName1825(ts[i]).Length + (i > 0 ? 2 : 0); return n; }
             var lines = new List<List<STag>>(); var cur = new List<STag>();
             for (int k = 0; k < names.Count; k++)
@@ -174,12 +192,12 @@ namespace Hellord
             CardCopyA1825.Support.TryGetValue(sd.id, out var src); if (src == null) f.errs.Add("no copy for support " + sd.id);
             if (header != null) f.stats.Add(Colorize(header, 'H'));
             AddLines(f, f.stats, CardEval1825.Lines(src, "SD", ctx, f.errs));
-            if (sd.excludes != 0) f.facts.Add(Colorize(ExcludeLine1825(sd.excludes), 'F'));
+            if (sd.excludes != 0) f.facts.Add(Colorize(ExcludeLineA1868(sd.excludes), 'F'));
             AddLines(f, f.facts, CardEval1825.Lines(src, "FUX", ctx, f.errs));
             // tag block: SUPPORT / NEEDS: <tag> (green when the TO skill has it, red when not)
             bool fit = tgt != null ? HData.Fits(sd, tgt.def) : anyFit;
             var l1 = new List<CSeg>(); Add(l1, "SUPPORT", CDim); f.tags.Add(l1);
-            var l2 = new List<CSeg>(); Add(l2, "NEEDS: ", CDim); Add(l2, sd.needs == STag.Any ? "ANY" : HData.TagText(sd.needs, " / ", true), fit ? CGreen : CRed); f.tags.Add(l2);
+            var l2 = new List<CSeg>(); Add(l2, "NEEDS: ", CDim); Add(l2, NeedsText1868(sd.needs), fit ? CGreen : CRed); f.tags.Add(l2);
             if (withTo)
             {
                 f.to.Add(Colorize("TO:", 'N'));
@@ -188,6 +206,20 @@ namespace Hellord
                 else f.to.Add(Colorize(anyFit ? "NO OPEN SLOT" : "NO MATCHING SKILL", 'X'));
             }
             f.dots = L;
+        }
+        /// <summary>t1868: A's one-line limit fact. Long lists ("NOT MINION OR TOTEM OR KIT") fall back to "NO MINION/TOTEM/KIT" so the line fits.</summary>
+        static string ExcludeLineA1868(STag ex)
+        {
+            string a = ExcludeLine1825(ex); if (a.Length * 6 - 1 <= CardTextW) return a;
+            return "NO " + a.Substring(4).Replace(" OR ", "/");
+        }
+        /// <summary>t1868: "NEEDS:" text; Fire + Cold + Lightning together print as ELEMENTAL.</summary>
+        static string NeedsText1868(STag needs)
+        {
+            const STag el = STag.Fire | STag.Cold | STag.Lightning;
+            if (needs == STag.Any) return "ANY";
+            if ((needs & el) == el && (needs & ~el) == 0) return "ELEMENTAL";
+            return HData.TagText(needs, " / ", true);
         }
         static string ExcludeLine1825(STag ex)
         {
@@ -348,7 +380,7 @@ namespace Hellord
                 if (tp.swap && sk.sup.Count > 0) { f.stats.Add(Colorize("SWAP OUT:", 'H')); f.stats.Add(Colorize(HData.Support(sk.sup[sk.sup.Count - 1]).name, 'D')); }
                 else f.stats.Add(Colorize(cur > 0 ? $"UPGRADE LV {cur} - {cur + 1}" : "NEW LV 1", 'H'));
                 AddLines(f, f.stats, CardEval1825.Lines(src, "SD", ctx, f.errs));
-                var nd = new List<CSeg>(); Add(nd, "NEEDS: ", CDim); Add(nd, tp.sd.needs == STag.Any ? "ANY" : HData.TagText(tp.sd.needs, " / ", true), HData.Fits(tp.sd, sk.def) ? CGreen : CRed); f.facts.Add(nd);
+                var nd = new List<CSeg>(); Add(nd, "NEEDS: ", CDim); Add(nd, NeedsText1868(tp.sd.needs), HData.Fits(tp.sd, sk.def) ? CGreen : CRed); f.facts.Add(nd);
                 f.facts.Add(Colorize($"SKILL LV {sk.level}", 'F'));
                 f.facts.Add(Colorize($"SLOTS {sk.sup.Count}/{Mathf.Min(sk.level, HData.MaxSupports)}", 'F'));
                 f.tags.AddRange(TagLines1825(sk.def.tags, out f.tagOverflow));

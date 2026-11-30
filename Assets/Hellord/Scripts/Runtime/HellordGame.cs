@@ -54,12 +54,12 @@ namespace Hellord
         readonly Dictionary<EType, Sprite[]> _eSprites = new Dictionary<EType, Sprite[]>();
 
         // hash grid
-        const int Buckets = 4096; const float Cell = 1.5f; int[] _head = new int[Buckets]; int[] _next;
+        const int Buckets = 4096; const float Cell = 1.5f; int[] _head = NewGrid1874(Buckets); int[] _next; // t1874: -1 = empty. A zero-filled grid (the old `new int[]`) made bucket heads and _next[0] all 0, so slot 0 pointed at itself and any Query before the first RebuildGrid spun forever
 
         void Awake()
         {
             FireWallDefs948(); // t948u
-            PbDefs1567(); LzDefs1666(); /* t1666 Leizu basics */ GgDefs1682(); /* t1682 Gonggong basics */ // t1567: pact basics' damage / cooldown from HellordTuning
+            PbDefs1567(); LzDefs1666(); /* t1666 Leizu basics */ GgDefs1682(); /* t1682 Gonggong basics */ XtTotemDefs1853(); /* t1853 Xingtian totem basics */ // t1567: pact basics' damage / cooldown from HellordTuning
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-runinbg") >= 0) { Application.runInBackground = true; Debug.Log("[Hellord] -runinbg: runInBackground = true"); } // v0.0.21
             // v0.0.17: '-volume <0..1>' command-line arg sets the master volume (stream-friendly playtests); no arg = full volume
             { var a = System.Environment.GetCommandLineArgs(); int vi = System.Array.IndexOf(a, "-volume");
@@ -85,6 +85,8 @@ namespace Hellord
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-startPickPlaytest") >= 0) StartCoroutine(StartPickPlaytestCo1837()); // t1837 start pick layout
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cardsAPlaytest") >= 0) StartCoroutine(CardsAPlaytestCo1825()); // t1825 Option A cards
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-xingtianPlaytest") >= 0) StartCoroutine(XingtianPlaytestCo1838()); // t1838 Xingtian kit
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-xtTotemPlaytest") >= 0) StartCoroutine(XtTotemPlaytestCo1853()); // t1853 Xingtian totem basics
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-supportPlaytest1868") >= 0) StartCoroutine(SupportPlaytestCo1868()); // t1868 PoE 2 support batch
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-testMenuShot") >= 0) StartCoroutine(TestMenuShotCo1850()); // t1850 TEST MENU badge + open-menu shots
         }
 
@@ -168,7 +170,7 @@ namespace Hellord
         void BuildPools()
         {
             var root = new GameObject("Horde").transform;
-            _en = new Enemy[maxEnemies]; _next = new int[maxEnemies];
+            _en = new Enemy[maxEnemies]; _next = NewGrid1874(maxEnemies);
             for (int i = 0; i < maxEnemies; i++)
             {
                 var sr = NewSR("enemy", root, null, 0); HordeFX.Prepare(sr); sr.gameObject.SetActive(false);
@@ -244,7 +246,7 @@ namespace Hellord
             if (HInput.Down(HKey.F3)) { _tf = (_tf + 1) % 4; SetHeroLayers(); Toast(_tf == 0 ? "Transformation: none" : "Transformation (debug): " + TfSheets[_tf]); }
             float dt = Mathf.Min(Time.deltaTime, 1f / 20f); if (dt <= 0) { UpdateCamera(); return; }
             runTime += dt; if (hp > maxHp) hp = maxHp; // v0.0.14 safety clamp
-            Z37Begin(); UpdateHero(dt); if (floorMode) UpdateFloor(dt); else { UpdateSpawner(dt); UpdateBossSpawn(); } RebuildGrid(); UpdateEnemies(dt); UpdateSkills(dt); PactTick53(dt); UpdateProjectiles(dt); UpdateIce(dt); UpdateFireBasics1481(dt); UpdatePb1567(dt); /* t1567 */ UpdateZh1618(dt); /* t1618 */ UpdateOrbLight667(); UpdateBBullets(dt); Update49(dt); UpdateTongueTraps(dt); UpdateHooks(dt); UpdateGossip(dt); ProcessBlasts(); UpdatePickups(dt);
+            Z37Begin(); UpdateHero(dt); if (floorMode) UpdateFloor(dt); else { UpdateSpawner(dt); UpdateBossSpawn(); } RebuildGrid(); UpdateEnemies(dt); UpdateSkills(dt); PactTick53(dt); UpdateProjectiles(dt); UpdateIce(dt); UpdateFireBasics1481(dt); UpdatePb1567(dt); /* t1567 */ UpdateZh1618(dt); SecondWind1868(dt); UpdateAftershocks1868(dt); /* t1868 */ /* t1618 */ UpdateOrbLight667(); UpdateBBullets(dt); Update49(dt); UpdateTongueTraps(dt); UpdateHooks(dt); UpdateGossip(dt); ProcessBlasts(); UpdatePickups(dt);
             if (_room != null) _room.Tick(dt); if (_lane != null) _lane.Tick(dt); BodyDebug1595(); Z37End(); // t1595 debug overlay
             UpdateCamera();
             if (pendingLevels > 0 && mode == Mode.Play) OpenLevelUp();
@@ -655,9 +657,12 @@ namespace Hellord
         {
             outList.Clear(); float rr = r + 2.0f; // cell window covers radius + typical enemy radius
             int x0 = Mathf.FloorToInt((p.x - rr) / Cell), x1 = Mathf.FloorToInt((p.x + rr) / Cell), y0 = Mathf.FloorToInt((p.y - rr) / Cell), y1 = Mathf.FloorToInt((p.y + rr) / Cell);
+            long cells = ((long)x1 - x0 + 1) * ((long)y1 - y0 + 1); int steps = 0;
+            if (cells <= 0 || cells > 65536 || float.IsNaN(p.x) || float.IsNaN(p.y) || float.IsNaN(r)) { GridDiag1874("window", p, r, x0, x1, y0, y1, -1); return; }
             for (int cx = x0; cx <= x1; cx++) for (int cy = y0; cy <= y1; cy++)
                 for (int i = _head[Bucket(cx, cy)]; i >= 0; i = _next[i])
                 {
+                    if (++steps > maxEnemies * 4 + 64) { GridDiag1874("chain", p, r, x0, x1, y0, y1, i); return; }
                     var e = _en[i]; if (!e.alive || e.cx != cx || e.cy != cy) continue;
                     Vector2 q = ground ? e.pos : e.pos + Vector2.up * e.hitY;
                     float d = r + e.radius; if ((q - p).sqrMagnitude <= d * d) outList.Add(i);
@@ -726,14 +731,16 @@ namespace Hellord
         /// <summary>Hit with a skill: applies supports' statuses and reactions.</summary>
         void Hit(Enemy e, float dmg, SkillInst s, Vector2 knock, bool tick = false)
         {
-            if (!e.alive) return; bool xtBleed0 = e.bleedT > 0f; /* t1838 Heaven-Cleaver counts hits on already-bleeding demons */ if (!tick) AtHits1651++; /* t1651 probe */ HitLight661(e, s, tick); // t661u elemental hit light
+            if (!e.alive) return; float dmg01868 = dmg; /* t1868 Second Chop: incoming hit */ bool xtBleed0 = e.bleedT > 0f; /* t1838 Heaven-Cleaver counts hits on already-bleeding demons */ if (!tick) AtHits1651++; /* t1651 probe */ HitLight661(e, s, tick); // t661u elemental hit light
             dmg = SupportsBeforeHit(e, dmg, s, ref knock, tick); dmg *= NkVuln1713(e); /* t1713 Decrepify */ dmg *= XtPreHit1838(e, s, tick); /* t1838 Armour Broken (Physical hits) + Berserker Fury */ dmg = PactPreHit53(e, dmg, s, tick); dmg = SinPreHit818(e, dmg, s, tick); dmg = ZhPreHit1618(dmg, s); /* t1618 Pyre Mark payoff */ // t818u sins // v0.0.53 pact // v0.0.36 Executioner / Knockback / Life Leech
             bool burnNow = e.burnT > 0, shockNow = e.shockT > 0;
             // v0.0.27: status strength comes from the support's LEVEL (was a flat 1.5 for a matching innate support, 1 for the others)
-            ApplyStatus(e, s.def.innate, dmg, s.sup.Contains(SupportIdFor(s.def.innate)) ? StatusK(s, SupportIdFor(s.def.innate)) : 1f, s);
-            if (s.def.innate != Status.Burn && s.Has(SupportId.Burn)) ApplyStatus(e, Status.Burn, dmg, StatusK(s, SupportId.Burn), s);
-            if (s.def.innate != Status.Chill && s.Has(SupportId.Chill)) ApplyStatus(e, Status.Chill, dmg, StatusK(s, SupportId.Chill), s);
-            if (s.def.innate != Status.Shock && s.Has(SupportId.Shock)) ApplyStatus(e, Status.Shock, dmg, StatusK(s, SupportId.Shock), s);
+            bool noEl1868 = s.Stat(SStat1651.NoElemAil) > 0f; // t1868 Elemental Purity / Brutality: this skill can't Burn, Chill or Shock (innate too)
+            if (noEl1868 && (s.def.innate == Status.Burn || s.def.innate == Status.Chill || s.def.innate == Status.Shock)) AtNoElemBlock1868++;
+            else ApplyStatus(e, s.def.innate, dmg, s.sup.Contains(SupportIdFor(s.def.innate)) ? StatusK(s, SupportIdFor(s.def.innate)) : 1f, s);
+            if (!noEl1868 && s.def.innate != Status.Burn && s.Has(SupportId.Burn)) ApplyStatus(e, Status.Burn, dmg, StatusK(s, SupportId.Burn), s);
+            if (!noEl1868 && s.def.innate != Status.Chill && s.Has(SupportId.Chill)) ApplyStatus(e, Status.Chill, dmg, StatusK(s, SupportId.Chill), s);
+            if (!noEl1868 && s.def.innate != Status.Shock && s.Has(SupportId.Shock)) ApplyStatus(e, Status.Shock, dmg, StatusK(s, SupportId.Shock), s);
             if (s.def.innate != Status.Bleed && s.Has(SupportId.Bleed)) ApplyStatus(e, Status.Bleed, dmg, StatusK(s, SupportId.Bleed), s);
             // Reaction: Burn + Shock = Overload explosion
             if ((burnNow && e.shockT > 0 && !shockNow) || (shockNow && e.burnT > 0 && !burnNow) || (burnNow && shockNow && Random.value < 0.15f))
@@ -742,8 +749,10 @@ namespace Hellord
                 _blasts.Add(new Blast { pos = e.pos + Vector2.up * 0.5f, r = 1.8f, dmg = dmg * 2.5f + 10, kind = 1, skip = -1 });
             }
             if (!e.elite) e.push += knock;
+            dmg *= s.Stat(SStat1651.HitOnlyMul); // t1868 Festering Wounds: ailments above were rolled from the full hit; the hit itself deals less
             D2SetDir1434(knock, s); Damage(e, dmg, !tick, tick); _d2DirSet = false; _d2Fire = false; PactPostHit53(e, dmg, s, tick); SinPostHit818(e, dmg, s, tick); LzPostHit1666(e, dmg, s, tick); /* t1666 */ GgPostHit1682(e, dmg, s, tick); /* t1682 Drowning Mark relay */ XtPostHit1838(e, s, tick, xtBleed0); /* t1838 Rage / Cleaver / Dance / heals */ // t818u sins // v0.0.53 pact
             if (!e.alive) { NkOnKill1713(e, s); /* t1713 */ OnSkillKill(e, s); } // v0.0.36 Soul Harvest / Explode on Kill
+            if (!tick && (s.def.tags & STag.Strike) != 0 && !_chopInside1868 && s.Has(SupportId.SecondChop)) SecondChop1868(e, dmg01868, s); // t1868 Second Chop
         }
         static SupportId SupportIdFor(Status st) => st == Status.Burn ? SupportId.Burn : st == Status.Chill ? SupportId.Chill : st == Status.Shock ? SupportId.Shock : st == Status.Bleed ? SupportId.Bleed : SupportId.AddedDamage;
         float StatusK(SkillInst s, SupportId id)
@@ -755,6 +764,7 @@ namespace Hellord
         {
             var TT = HellordTuning.I; if (st == Status.Burn && SinOn818(43)) st = Status.Chill; /* t818u #43 Endless Winter */ if (PactStatus53(e, ref st, ref dmg, ref k, src)) return; // v0.0.53 pact
             if (st == Status.Burn) k *= ZhBurnK1618(e); // t1618 Pyre Mark / Flammability: burn builds faster
+            if (src != null && (st == Status.Burn || st == Status.Bleed)) k *= Mathf.Max(0f, src.Stat(SStat1651.AilMul)); // t1868 Festering Wounds
             float sd = SinDuration737; // t818u Duration stat
             switch (st)
             {
@@ -818,7 +828,7 @@ namespace Hellord
             if (mode != Mode.Dead && mode != Mode.Won) kills++; FloorKill(e); SinOnKill737(e); // v0.0.53 B14: no kills counted after death (HUD vs death screen mismatch)
             Vector2 c = e.pos + Vector2.up * e.hitY;
             if (e.freezeT > 0) _blasts.Add(new Blast { pos = c, r = 1.5f, dmg = (e.maxHp * 0.35f + 5) * SinShatterMul818(), kind = 2, skip = e.id }); // t818u #27
-            if (e.curseT > 0) { _blasts.Add(new Blast { pos = c, r = 1.7f * SinCurseBlastR818(), dmg = (e.maxHp * 0.5f + 6) * SinCurseBlastDmg818(), kind = 3, skip = e.id }); SinCurseKill818(e, c); } // t818u #26 / #39
+            if (e.curseT > 0) { _blasts.Add(new Blast { pos = c, r = 1.7f * SinCurseBlastR818(), dmg = (e.maxHp * 0.5f + 6) * SinCurseBlastDmg818() * CurseMul1868(SkillId.CurseRune) /* t1868 Heightened Curse */, kind = 3, skip = e.id }); SinCurseKill818(e, c); } // t818u #26 / #39
             SinKill818(e); // t818u #3 #14 #36
             DropPickup(e.pos, false, e.xp);
             if (Random.value < (e.type == EType.Brute ? 0.5f : 0.08f)) DropPickup(e.pos + Random.insideUnitCircle * 0.4f, true, 1);

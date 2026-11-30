@@ -1,0 +1,58 @@
+ui_v44_supports_16.png: 10 per row, 16px cells (160x96), same cell order as ui_v44_supports_32.png (cell i -> x=(i%10)*16, y=(i//10)*16). Cells 56-59 empty.
+index | file | name | frame tag (chip)
+0 | support_multiple_projectiles_16.png | Multiple Projectiles | Projectile
+1 | support_pierce_16.png | Pierce | Projectile
+2 | support_fork_16.png | Fork | Projectile
+3 | support_bounce_16.png | Bounce | Projectile
+4 | support_homing_16.png | Homing | Projectile
+5 | support_faster_projectiles_16.png | Faster Projectiles | Projectile
+6 | support_bigger_area_16.png | Bigger Area | Area
+7 | support_echo_16.png | Echo | Area (+Melee chip)
+8 | support_pulse_16.png | Pulse | Aura (+Zone chip)
+9 | support_more_orbitals_16.png | More Orbitals | Orbital
+10 | support_faster_spin_16.png | Faster Spin | Orbital
+11 | support_burn_16.png | Burn | Hit
+12 | support_chill_16.png | Chill | Hit
+13 | support_shock_16.png | Shock | Hit
+14 | support_bleed_16.png | Bleed | Hit
+15 | support_curse_16.png | Curse | Hit
+16 | support_fire_ground_16.png | Fire Ground | Hit
+17 | support_shatter_16.png | Shatter | Hit
+18 | support_chain_arc_16.png | Chain Arc | Hit
+19 | support_added_damage_16.png | Added Damage | Any
+20 | support_faster_casting_16.png | Faster Casting | Any
+21 | support_life_leech_16.png | Life Leech | Hit
+22 | support_knockback_16.png | Knockback | Hit
+23 | support_elemental_swap_16.png | Elemental Swap | Hit
+24 | support_fire_penetration_16.png | Fire Penetration | Hit
+25 | support_wildfire_16.png | Wildfire | Hit
+26 | support_searing_flame_16.png | Searing Flame | Hit
+27 | support_burning_ground_16.png | Burning Ground | Hit
+28 | support_detonate_16.png | Detonate | Hit
+29 | support_deep_freeze_16.png | Deep Freeze | Hit
+30 | support_freezefork_16.png | Freezefork | Projectile
+31 | support_frost_nexus_16.png | Frost Nexus | Hit
+32 | support_creeping_chill_16.png | Creeping Chill | Hit
+33 | support_coursing_current_16.png | Coursing Current | Hit
+34 | support_shock_conduction_16.png | Shock Conduction | Hit
+35 | support_thrill_of_the_kill_16.png | Thrill of the Kill | Any
+36 | support_overcharge_16.png | Overcharge | Hit
+37 | support_shock_siphon_16.png | Shock Siphon | Hit
+38 | support_bone_shrapnel_16.png | Bone Shrapnel | Hit
+39 | support_impale_16.png | Impale | Hit
+40 | support_maim_16.png | Maim | Hit
+41 | support_ruthless_16.png | Ruthless | Hit
+42 | support_fortress_16.png | Fortress | Any
+43 | support_withering_touch_16.png | Withering Touch | Hit
+44 | support_heightened_curse_16.png | Heightened Curse | Curse
+45 | support_abiding_hex_16.png | Abiding Hex | Curse
+46 | support_minion_pact_16.png | Minion Pact | Minion
+47 | support_elemental_army_16.png | Elemental Army | Minion
+48 | support_last_gasp_16.png | Last Gasp | Minion
+49 | support_spell_echo_16.png | Spell Echo | Any
+50 | support_spell_cascade_16.png | Spell Cascade | Any
+51 | support_unleash_16.png | Unleash | Any
+52 | support_cast_on_crit_16.png | Cast on Crit | Any
+53 | support_executioner_16.png | Executioner | Hit
+54 | support_soul_harvest_16.png | Soul Harvest | Hit
+55 | support_explode_on_kill_16.png | Explode on Kill | Hit

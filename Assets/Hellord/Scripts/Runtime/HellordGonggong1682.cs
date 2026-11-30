@@ -268,7 +268,7 @@ namespace Hellord
         float GgFreezeMul1682(Enemy e)
         {
             if (!GgOn1682 || e == null || e.boss) return 1f; float m = 1f;
-            if (e.ggHypo1682 > runTime) m *= 1f + TZ.hyFreeze1682;
+            if (e.ggHypo1682 > runTime) m *= 1f + TZ.hyFreeze1682 * CurseMul1868(SkillId.GgHypothermia); /* t1868 Heightened Curse */
             if (GgMark1682 == e && GgMarkT1682 > 0f) m *= 1f + TZ.dmFreeze1682;
             return m;
         }

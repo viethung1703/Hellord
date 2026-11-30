@@ -1,0 +1,106 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: XTFX5_TotemRingDebris
+  m_Shader: {fileID: 4800000, guid: d01b8ec81d6f9228046922925413991e, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _FlipTex:
+        m_Texture: {fileID: 2800000, guid: 8142a057708ab98f3063280af4ffa3ad, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DataTex:
+        m_Texture: {fileID: 2800000, guid: 1aedb6cd83d00fea99b78782a3a32e63, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _PPU: 16
+    - _FxTime: 0
+    - _StepFps: 15
+    - _Seed: 0.79
+    - _Layer: 0
+    - _GlowGain: 0.7
+    - _GlowCap: 0.38
+    - _Fade: 0
+    - _Mode: 0
+    - _Cols: 8
+    - _OutroT: -1
+    - _Dirs: 1
+    - _DirStride: 0
+    - _Angle: 0
+    - _Radius: 51
+    - _RefR: 48
+    - _GroundSq: 1
+    - _ArtSq: 0.6
+    - _FlowAmt: 0
+    - _FlowScale: 0.12
+    - _FlowGlint: 1
+    - _Length: 51
+    - _Width: 26
+    - _T0: 0.12
+    - _DashDur: 0.3
+    - _StampN: 0
+    - _Ghost: 0
+    - _Count: 0
+    - _Arc: 120
+    - _RingMax: 0
+    - _RingSq: 0
+    - _RingLift: 0
+    - _RingIn: 0
+    - _RingT: 0.6
+    - _RingStag: 0
+    - _WaveN: 6
+    - _WaveGap: 0.12
+    - _GroundDur: 4
+    - _SpireN: 9
+    - _SpireIdx: -2
+    - _SrcBlend: 5
+    - _DstBlend: 10
+    m_Colors:
+    - _Origin: {r: 0, g: 0, b: 0, a: 0}
+    - _Atlas: {r: 896, g: 240, b: 112, a: 80}
+    - _Pivot: {r: 56, g: 44, b: 0, a: 0}
+    - _SeqA: {r: 14, g: 10, b: 15, a: 0}
+    - _SeqB: {r: 0, g: 1, b: 15, a: 0}
+    - _SeqC: {r: 0, g: 1, b: 15, a: 0}
+    - _AutoFade: {r: -1, g: 0, b: 0, a: 0}
+    - _EdgeCol: {r: 0.45098039215686275, g: 0.24313725490196078, b: 0.2235294117647059, a: 1.0}
+    - _FlowCol: {r: 0.918, g: 0.831, b: 0.667, a: 1}
+    - _FlowVel: {r: 0.6, g: 0.3, b: 0, a: 0}
+    - _StampSeq: {r: 0, g: 1, b: 15, a: 1}
+    - _TrailDark: {r: 0.243, g: 0.153, b: 0.192, a: 1}
+    - _StreakCore: {r: 0.918, g: 0.831, b: 0.667, a: 1}
+    - _StreakEdge: {r: 0.761, g: 0.522, b: 0.412, a: 1}
+    - _StreakRim: {r: 0.635, g: 0.149, b: 0.2, a: 1}
+    - _StreakMid: {r: 0.745, g: 0.29, b: 0.184, a: 1}
+    - _StreakWarm: {r: 0.843, g: 0.463, b: 0.263, a: 1}
+    - _StreakHot: {r: 0.91, g: 0.718, b: 0.588, a: 1}
+    - _GhostCol: {r: 0.635, g: 0.149, b: 0.2, a: 1}
+    - _GhostHi: {r: 0.91, g: 0.718, b: 0.588, a: 1}
+    - _TrailLip: {r: 0.894, g: 0.651, b: 0.447, a: 1}
+    - _SeqK: {r: 0, g: 6, b: 15, a: 2}
+    - _SeqT: {r: 12, g: 4, b: 12, a: 1}
+    - _SeqE: {r: 16, g: 8, b: 15, a: 2}
+    - _CrackInk: {r: 0.094, g: 0.078, b: 0.145, a: 1}
+    - _CrackRidge: {r: 0.451, g: 0.243, b: 0.224, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

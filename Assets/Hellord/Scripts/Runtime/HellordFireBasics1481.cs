@@ -100,8 +100,8 @@ namespace Hellord
         {
             if (mode == Mode.StartPick) return false; var T = HellordTuning.I; EnsureFX44();
             if (FbCasts1481(0) >= T.msMaxCasts1481) { s.cd = 0.1f; return false; }
-            int n = 1 + PCount49; Vector2 d0 = FbAimDir1481(); bool west = d0.x < 0f; float distU = Mathf.Clamp((MouseWorld() - _heroPos).magnitude * FbPx, T.msRangeMinPx1481, T.msRangeMaxPx1481) / FbPx; // aimed point, clamped to the range
-            for (int i = 0; i < n; i++) _fbPend.Add(new FbPend { kind = 0, t = 0f, distU = distU, dir = FbUnit(FbSpread(i, n, T.msSpreadDeg1481), d0), dmg = dmg, west = west, s = s });
+            int n = 1 + PCount49; if (Nova1868(s)) n = ProjCount1651(s, n); /* t1868 Nova Volley (Molten Spit never read Multi; Nova adds its own rocks) */ Vector2 d0 = FbAimDir1481(); bool west = d0.x < 0f; float distU = Mathf.Clamp((MouseWorld() - _heroPos).magnitude * FbPx, T.msRangeMinPx1481, T.msRangeMaxPx1481) / FbPx; // aimed point, clamped to the range
+            for (int i = 0; i < n; i++) _fbPend.Add(new FbPend { kind = 0, t = 0f, distU = distU, dir = FbUnit(NovaDeg1868(s, i, n, FbSpread(i, n, T.msSpreadDeg1481)), d0) /* t1868 */, dmg = dmg, west = west, s = s });
             return true;
         }
         void FbRockRelease1481(FbPend p)
@@ -165,8 +165,8 @@ namespace Hellord
             if (mode == Mode.StartPick) return false; var T = HellordTuning.I; EnsureFX44();
             if (!_echo738 && FbCasts1481(1) >= T.rrMaxRocks1481) { s.cd = 0.1f; return false; } // t1651: Echo ignores the cap
             Vector2 dir = FbAimDir1481(); int n = ProjCount1651(s, 1 + PCount49); /* t1651: + Multi */ float spread = T.rrSpreadDeg1481;
-            _fbPend.Add(new FbPend { kind = 1, t = 0f, dir = dir, dmg = dmg, s = s });
-            for (int i = 1; i < n; i++) _fbPend.Add(new FbPend { kind = 2, t = 0f, dir = FbUnit(FbSpread(i, n, spread), dir), dmg = dmg, s = s }); // extra balls share the one ring (kind 2 draws nothing)
+            _fbPend.Add(new FbPend { kind = 1, t = 0f, dir = FbUnit(NovaDeg1868(s, 0, n, 0f), dir) /* t1874: ball 0 is ring heading 0 (= the aim) */, dmg = dmg, s = s });
+            for (int i = 1; i < n; i++) _fbPend.Add(new FbPend { kind = 2, t = 0f, dir = FbUnit(NovaDeg1868(s, i, n, FbSpread(i, n, spread)) /* t1868 Nova Volley */, dir), dmg = dmg, s = s }); // extra balls share the one ring (kind 2 draws nothing)
             return true;
         }
         void FbBallLaunch1481(FbPend p)

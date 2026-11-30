@@ -185,7 +185,7 @@ namespace Hellord
             float spread = n > 1 ? Mathf.Min(T.spearFanDeg, 150f / (n - 1)) : 0f;
             for (int i = 0; i < n; i++)
             {
-                float a = (i - (n - 1) * 0.5f) * spread; var d = (Vector2)(Quaternion.Euler(0, 0, a) * dir);
+                float a = (i - (n - 1) * 0.5f) * spread; var d = (Vector2)(Quaternion.Euler(0, 0, a) * dir); d = NovaDir1868(s, dir, i, n, d); // t1868
                 SpawnProj(s, o1528, d * T.spearSpeed * SinSpearSpeed818(), dmg, pierce, s.ForkN > 0, bounce, 0f);
             }
             if (!T44.fxV44Pack) ProjectileFX.CastFlash(c + dir * 0.5f, dir, ProjElement.Soul); Flash661(c + dir * 0.5f, ElemCol661(s)); SL667(SkillLightHooks.SoulSpearsMuzzle, c + dir * 0.5f, dir); // t661u/t667u muzzle light
@@ -214,7 +214,7 @@ namespace Hellord
             EnsureFX44();
             slow = SinPoolSlow818(slow); secs *= SinDuration737 * (s != null ? s.DurMul : 1f); // t818u #7 + Duration; t1651 duration stat
             int pk930 = _sfxMush930 && ShaderFx928(5) ? 5 : 1; // t930u ghost mushroom pool look
-            _pools44.Add(new Pool44 { at = at, r = r, life = secs, tick = HellordTuning.I.graveTickSeconds, dmg = dmg, slow = slow, s = s, fx = ShaderFx928(pk930) ? -1 : HeroSkillFX.GravePool(at, r, secs), sfx928 = ShaderFxSpawn928(pk930, at, r, secs) }); // t928u: shader pool, pack pool = fallback
+            _pools44.Add(new Pool44 { at = at, r = r, life = secs, tick = 0f /* t1941u: first slow + hit on the first frame (was graveTickSeconds = 0.5 s late); Grave Anchor already did this */, dmg = dmg, slow = slow, s = s, fx = ShaderFx928(pk930) ? -1 : HeroSkillFX.GravePool(at, r, secs), sfx928 = ShaderFxSpawn928(pk930, at, r, secs) }); // t928u: shader pool, pack pool = fallback
         }
 
         // ================= placeholder icons for the new skills =================

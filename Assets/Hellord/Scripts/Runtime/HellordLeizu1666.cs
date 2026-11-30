@@ -455,7 +455,7 @@ namespace Hellord
                 if (!c.done && c.t >= delay)
                 {
                     c.done = true; Query(c.p, c.r, _lzq1666); LzFxO1666(0, c.p, c.r, 0.3f);
-                    foreach (int ei in _lzq1666) { var e = _en[ei]; if (!LzOk1666(e) || !InGroundOval(c.p, e.pos, c.r, e.radius)) continue; e.lzCond1666 = runTime + c.dur; LzCursed1666++; e.lured1651 = true; /* probe */ if (e.shockT > 0f) e.shockAmp = Mathf.Min(TZ.cdAmpCap1666, Mathf.Max(e.shockAmp, TZ.cdAmp1666)); }
+                    foreach (int ei in _lzq1666) { var e = _en[ei]; if (!LzOk1666(e) || !InGroundOval(c.p, e.pos, c.r, e.radius)) continue; e.lzCond1666 = runTime + c.dur; LzCursed1666++; e.lured1651 = true; /* probe */ if (e.shockT > 0f) e.shockAmp = Mathf.Min(TZ.cdAmpCap1666 * CurseMul1868(SkillId.LzConductivity), Mathf.Max(e.shockAmp, TZ.cdAmp1666 * CurseMul1868(SkillId.LzConductivity))); /* t1868 Heightened Curse */ }
                     HellordAudio.Play("storm_ring", 0.8f);
                 }
                 if (c.t >= delay + 0.4f) { _lzCond1666.RemoveAt(i); continue; }
@@ -473,7 +473,7 @@ namespace Hellord
             if (!LzOn1666) return; var T = TZ;
             if (e.lzCond1666 > runTime)
             {
-                e.shockAmp = Mathf.Min(T.cdAmpCap1666, Mathf.Max(e.shockAmp, T.cdAmp1666)); e.shockT *= T.cdShockDur1666;
+                float hc1868 = CurseMul1868(SkillId.LzConductivity); e.shockAmp = Mathf.Min(T.cdAmpCap1666 * hc1868, Mathf.Max(e.shockAmp, T.cdAmp1666 * hc1868)); e.shockT *= T.cdShockDur1666; /* t1868 Heightened Curse: amp (and its cap) */
                 if (!_lzSpreading1666)
                 {
                     Enemy best = null; float bd = T.cdSpreadR1666; Query(e.pos, bd, _lzq1666);

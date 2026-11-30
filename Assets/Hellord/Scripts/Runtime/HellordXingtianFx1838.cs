@@ -16,7 +16,7 @@ namespace Hellord
     public partial class HellordGame
     {
         const int XtTG = 0, XtTY = 1, XtTO = 2, XtTS = 3, XtTB = 4; // tiers: ground / ysort (front) / over / screen / ysort_back
-        class XtH { public string mat; public Vector2 p, off; public Enemy e; public bool hero; public Vector4 rc; public int tier, ordMin = int.MinValue; public float t, life, delay, seed, endAt = -1f; public System.Func<XtH, ZP[]> ps; }
+        class XtH { public string mat; public Vector2 p, off; public Enemy e; public bool hero; public Vector4 rc; public int tier, ordMin = int.MinValue, ordExact = int.MinValue; public float t, life, delay, seed, endAt = -1f; public System.Func<XtH, ZP[]> ps; }
         readonly List<XtH> _xtH1838 = new List<XtH>();
         [System.NonSerialized] public int XtHDraws1838; // probe: HFX quads drawn (base, glow not counted)
         [System.NonSerialized] public readonly Dictionary<string, int> XtHByMat1838 = new Dictionary<string, int>(); // probe: draws per material
@@ -101,7 +101,7 @@ namespace Hellord
                 var o = _xtH1838[i]; if (o.delay > 0f) { o.delay -= dt; continue; }
                 o.t += dt; if (o.t >= o.life || (o.e != null && !o.e.alive)) { _xtH1838.RemoveAt(i); continue; }
                 Vector2 pv = XtHPivot1838(o); var ps = o.ps != null ? o.ps(o) : null;
-                XtHQuad1838(o.mat, pv, o.rc, Mathf.Max(XtHOrd1838(o.tier, o.hero || o.e != null ? pv : o.p, o.hero), o.ordMin), o.t, o.seed, ps);
+                XtHQuad1838(o.mat, pv, o.rc, o.ordExact != int.MinValue ? o.ordExact : Mathf.Max(XtHOrd1838(o.tier, o.hero || o.e != null ? pv : o.p, o.hero), o.ordMin), o.t, o.seed, ps);
             }
         }
         void ClearXtH1838()
@@ -251,12 +251,18 @@ namespace Hellord
             XtHAdd1838("XTFX5_RoarGround", at, XtScRc("XTFX5_RoarGround", XtV4(-93, -51, 186, 114), R), XtTG, 1.1f, o => new[] { ZP.F("_Radius", R) });
         }
         /// <summary>Sundering Curse (SunderZone appears at xtBreakDelay, silent before) and Blood Rite (BloodPool + BloodMotes for the rite).</summary>
+        /// <summary>t1944u: draw the Sundering Curse cast tell during the delay (false = the HFX v5 silent delay).</summary>
+        public static bool XtSunderTell1944 = true;
         void XtHZoneFrame1838(XtZone z)
         {
             float R = XPx(z.r); Vector2 p = z.p; int ord = XtHOrd1838(XtTG, p, false);
             if (z.kind == 0)
             {
-                if (z.t < z.delay) return;
+                if (z.t < z.delay)
+                {   // t1944u: cast tell during xtBreakDelay (HFX spec kept the delay silent, so the cast showed nothing for 1.5 s). Earth ring + a disc filling to the live R; the real zone still lands at the delay.
+                    if (XtSunderTell1944) { float k = z.delay > 0f ? Mathf.Clamp01(z.t / z.delay) : 1f; ZRingO1618(p, z.r, new Color(XE.r, XE.g, XE.b, 0.55f + 0.3f * k), ord, XtSq1838); ZDiscO1618(p, z.r * k, new Color(XE.r, XE.g, XE.b, 0.22f), ord - 1, XtSq1838); }
+                    return;
+                }
                 XtHQuad1838("XTFX5_SunderZone", p, XtScRc("XTFX5_SunderZone", XtV4(-77, -49, 154, 98), R), ord, z.t - z.delay, 0.31f + 0.07f * (z.p.x % 3f), new[] { ZP.F("_Radius", R), ZP.F("_Fade", XtFadeIn(z.t, z.life - 0.3f, 0.3f)) });
             }
             else

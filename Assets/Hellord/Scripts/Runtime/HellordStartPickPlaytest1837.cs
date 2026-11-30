@@ -97,7 +97,7 @@ namespace Hellord
                         Ok(R - L == 0 || R - L == 1, who + " " + SecD[c[3]] + " not ink-centred L" + L + " R" + R);
                     }
                     for (int q = 0; q < r.rows.Count; q++) { var w = r.rows[q]; int L = w[0] - r.x, R = r.x + CardW - 1 - w[3]; Ok(L == CardTextPad && R == CardTextPad, who + " row " + q + " insets " + L + "/" + R); }
-                    if (r.icon != null) { int il = r.icon[0] - r.x, ir = r.x + CardW - (r.icon[0] + CardIcon); Ok(il == ir, who + " icon not centred L" + il + " R" + ir); }
+                    if (r.icon != null) { int il = r.icon[0] - r.x, ir = r.x + CardW - (r.icon[0] + CardIconD1910) /* t1910 */; Ok(il == ir, who + " icon not centred L" + il + " R" + ir); }
                     if (r.tagsBottom >= 0) Ok(r.tagsBottom + CardPad == r.cardH - CardPad - CardDot, who + " tags bottom");
                 }
                 yield return Shot1822(dir + "/startpick_" + tag + "_layout.png");

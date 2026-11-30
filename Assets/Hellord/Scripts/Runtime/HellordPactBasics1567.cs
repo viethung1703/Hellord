@@ -103,17 +103,17 @@ namespace Hellord
             {
                 if (T.sparkChaos1567)
                 {   // t1578 D2 / PoE 2 chaotic crawl: fan base heading, re-jittered every sparkChaosJitMin..MaxS, bounces off walls, lives sparkChaosLifeS
-                    float f0 = i >= n0 ? SparkXA1651(i - n0) : fan != null && i < fan.Length ? fan[i] : 0f; float ba = aimA + f0 * Mathf.Deg2Rad;
+                    float f0 = NovaDeg1868(s, i, n, i >= n0 ? SparkXA1651(i - n0) : fan != null && i < fan.Length ? fan[i] : 0f); /* t1868 Nova Volley */ float ba = aimA + f0 * Mathf.Deg2Rad;
                     var k = new PbSpark { a = g, p = g, dir = dir, nrm = new Vector2(-dir.y, dir.x), aimA = aimA, baseA = ba, life = HData.At(T.sparkChaosLifeS1567, i + 1, 1.2f), idx = i, seed = _pbSparkSeed1567 * 16 + i, z0 = Mathf.Max(0f, o.y - g.y), dmg = dmg * T.sparkDmgMul1567, s = s, chaos = true, v = new Vector2(Mathf.Cos(ba), Mathf.Sin(ba)) };
                     k.pc = ProjCoreFor1651(s); k.jitT = SparkJitDt1567(k); _pbSparks.Add(k); SparkChaosN1567++; continue;
                 }
                 if (T.sparkSteer1567)
                 {
-                    float f0 = i >= n0 ? SparkXA1651(i - n0) : fan != null && i < fan.Length ? fan[i] : 0f; float life = HData.At(T.sparkLifeF1567, i + 1, 36) / 30f;
+                    float f0 = NovaDeg1868(s, i, n, i >= n0 ? SparkXA1651(i - n0) : fan != null && i < fan.Length ? fan[i] : 0f); /* t1868 */ float life = HData.At(T.sparkLifeF1567, i + 1, 36) / 30f;
                     _pbSparks.Add(new PbSpark { a = g, p = g, dir = dir, nrm = new Vector2(-dir.y, dir.x), aimA = aimA, hr = f0 * Mathf.Deg2Rad, life = life, range = T.sparkSpeedU1567 * life, idx = i, z0 = Mathf.Max(0f, o.y - g.y), dmg = dmg * T.sparkDmgMul1567, s = s, steer = true, pc = ProjCoreFor1651(s) });
                     continue;
                 }
-                Vector2 d = PbRot(dir, i >= n0 ? SparkXA1651(i - n0) : HData.At(T.sparkFanDeg1567, i + 1, 0f)); float range = T.sparkRangeU1567 * HData.At(T.sparkRangeMul1567, i + 1, 1f);
+                Vector2 d = PbRot(dir, NovaDeg1868(s, i, n, i >= n0 ? SparkXA1651(i - n0) : HData.At(T.sparkFanDeg1567, i + 1, 0f))); /* t1868 */ float range = T.sparkRangeU1567 * HData.At(T.sparkRangeMul1567, i + 1, 1f);
                 _pbSparks.Add(new PbSpark { a = g, p = g, dir = d, nrm = new Vector2(-d.y, d.x), range = range, idx = i, wob = HData.At(T.sparkWobbleU1567, i + 1, 0.3f), hz = T.sparkWobbleHz1567 * HData.At(T.sparkHzMul1567, i + 1, 1f), ph = HData.At(T.sparkPhase1567, i + 1, 0f), z0 = Mathf.Max(0f, o.y - g.y), dmg = dmg * T.sparkDmgMul1567, s = s, pc = ProjCoreFor1651(s) });
             }
             AtProj1651 += n; /* t1651 probe */ _pbSparkSeed1567++; SparkLastN1567 = n; SparkSpawned1567 += n; PbCasts1567[0]++; PbFlash1567(0, _heroPos + PbAim1567() * 0.6f); PbShake1567(0); HellordAudio.Play("storm_ring", PbPitch1567(0));
@@ -262,7 +262,7 @@ namespace Hellord
         bool CastThunderJavelin1567(SkillInst s, float dmg)
         {
             var T = HellordTuning.I; Vector2 dir = PbAim1567(); Vector2 o = CastOrigin1528(HeroCenter + dir * 0.4f, ref dir); dir.Normalize();
-            Vector2 g = o - Vector2.up * T.javHeightU1567; int nj = ProjCount1651(s, 1); /* t1651: Multi = more javelins, fanned */ for (int q = 0; q < nj; q++) { _pbJavs.Add(new PbJav { a = g, p = g, dir = ProjFan1651(dir, q, nj), range = T.javRangeU1567, dmg = dmg, s = s, pc = ProjCoreFor1651(s) }); AtProj1651++; /* t1651 probe */ }
+            Vector2 g = o - Vector2.up * T.javHeightU1567; int nj = ProjCount1651(s, 1); /* t1651: Multi = more javelins, fanned */ for (int q = 0; q < nj; q++) { _pbJavs.Add(new PbJav { a = g, p = g, dir = NovaDir1868(s, dir, q, nj, ProjFan1651(dir, q, nj)) /* t1868 */, range = T.javRangeU1567, dmg = dmg, s = s, pc = ProjCoreFor1651(s) }); AtProj1651++; /* t1651 probe */ }
             PbCasts1567[2]++; HellordAudio.Play("storm_ring", PbPitch1567(2)); return true;
         }
         void UpdateJavs1567(float dt)
@@ -412,6 +412,7 @@ namespace Hellord
             Vector2 dir = PbAim1567(); Vector2 hero0 = _heroPos; Vector2 at = _heroPos + dir * T.slamAheadU1567; ClampToRoom(ref at, 4); float area = s.RA(1f);
             float r = T.slamRU1567 * area; Query(at, r + 1f, _pbQ);
             foreach (int ei in _pbQ) { var e = _en[ei]; if (!PbOk(e)) continue; Vector2 v = e.pos - at; float m = v.magnitude; if (m > r + e.radius * 0.5f) continue; PbHit1567(e, dmg, s, (m > 0.05f ? v / m : dir) * T.slamKnock1567); }
+            AftershockRoll1868(s, at, r, dmg); // t1868 Aftershock
             while (_pbCracks.Count >= Mathf.Max(1, T.crackCap1567)) _pbCracks.RemoveAt(0);
             _pbCracks.Add(new PbCrack { p = at, life = T.crackLifeS1567, dmg = dmg * T.eruptMul1567, s = s, seed = SlamImpacts1567 });
             SlamImpacts1567++; SlamCracks1567 = _pbCracks.Count; SlamCracksPeak1567 = Mathf.Max(SlamCracksPeak1567, _pbCracks.Count); SlamLastAt1567 = at; SlamLastHeroMove1567 = (_heroPos - hero0).magnitude;
@@ -462,7 +463,7 @@ namespace Hellord
             }
             ClampToRoom(ref b, 4);
             var nx = new PbAxe { a = g, b = b, p = g, dmg = dmg, s = s }; if (_pbAxe == null) _pbAxe = nx; else _pbAxeX1651.Add(nx); AxeThrows1567++; AtProj1651++; /* t1651 probe */
-            int na = ProjCount1651(s, 1); for (int q = 1; q < na; q++) { Vector2 off = b - g; Vector2 rb = g + PbRot(off, 2f * SparkXA1651(q - 1)); ClampToRoom(ref rb, 4); _pbAxeX1651.Add(new PbAxe { a = g, b = rb, p = g, dmg = dmg, s = s }); AtProj1651++; } /* t1651 Multi: extra axes fanned around the throw */ PbCasts1567[5]++; PbShake1567(5); HellordAudio.Play("hook_chain_throw", PbPitch1567(5)); return true;
+            int na = ProjCount1651(s, 1); NovaDeg1868(s, 0, na, 0f); /* t1874: the main axe is ring heading 0 (= the throw) */ for (int q = 1; q < na; q++) { Vector2 off = b - g; Vector2 rb = g + PbRot(off, NovaDeg1868(s, q, na, 2f * SparkXA1651(q - 1))); /* t1868 Nova Volley */ ClampToRoom(ref rb, 4); _pbAxeX1651.Add(new PbAxe { a = g, b = rb, p = g, dmg = dmg, s = s }); AtProj1651++; } /* t1651 Multi: extra axes fanned around the throw */ PbCasts1567[5]++; PbShake1567(5); HellordAudio.Play("hook_chain_throw", PbPitch1567(5)); return true;
         }
         public static Vector2 AxeLastDir1595, AxeLastFlash1595; public static Enemy AxeLastHitE1595;
         /// <summary>t1595 debug overlay: the axe / javelin hit circles at their drawn positions</summary>

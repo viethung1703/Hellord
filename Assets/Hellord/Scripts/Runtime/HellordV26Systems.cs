@@ -104,7 +104,7 @@ namespace Hellord
         // the padlock, the FREE SLOT frame, the sweep mask and the digit font are code-drawn PH. Sizes come from HellordTuning (skillCdDigitScale, skillBarSupportPx).
         const float SbGap = 4, SbY0 = 356; // bar bottom edge (canvas y)
         static readonly int[] SupIcon = { 0, 1, 2, 3, 4, 6, 7, 9, 11, 12, 13, 14, 19, 20, 41, 21, 22, 35, 28, 8, 10 }; /* t1651: + Chain, Duration (stand-in cells) */ // v0.0.36: + Executioner(Ruthless), Life Leech, Knockback, Soul Harvest(Thrill of the Kill), Explode on Kill(Detonate) stand-ins // SupportId order -> sheet index (supports_all.json)
-        float SbSup => Mathf.Clamp(Mathf.Round(HellordTuning.I.skillBarSupportPx), 8, 20);
+        float SbSup => Sup32_1910 ? SupIconPx1910 : Mathf.Clamp(Mathf.Round(HellordTuning.I.skillBarSupportPx), 8, 20); /* t1910: 32 px icons 1:1 (old bar, skillBelt720 off) */
         float SbW => 4 + 24 + 3 + 2 * SbSup + 1 + 4;
         float SbH => Mathf.Max(4 + 24 + 2 + 7 + 3, 8 + 2 * SbSup + 1);
         float SbY => HellordTuning.I.hudCornerV45 ? 360 - HellordTuning.I.hudSkillBarBottomPx - SbH : SbY0 - SbH;
@@ -116,6 +116,7 @@ namespace Hellord
         bool _icons44;
         int SupIx(SupportId id)
         {
+            if ((int)id >= (int)SupportId.TwinIdols) return SupIx1886(id); // t1886: Hellord Art's final sheet (PH sheet only as fallback)
             if (_icons44) switch (id) { case SupportId.Executioner: return 53; case SupportId.SoulHarvest: return 54; case SupportId.ExplodeOnKill: return 55; }
             return SupIcon[(int)id];
         }
@@ -217,7 +218,7 @@ namespace Hellord
                         bool open = p < Mathf.Min(k.level, 4), fill = p < k.sup.Count;
                         if (fill && _tSup20 != null)
                         {
-                            int si = SupIx(k.sup[p]); GUI.color = new Color(1, 1, 1, _sbA); Blit(_tSup20, (si % 10) * 20, (si / 10) * 20, 20, 20, sx, sy, sup, sup);
+                            int si = SupIx(k.sup[p]); GUI.color = new Color(1, 1, 1, _sbA); BlitSup1910(si, sx, sy, sup, sup); /* t1910: cell from the sheet */
                             { int sl = k.Lvl(k.sup[p]); float ga = _guiA; _guiA = _sbA; Text(sl.ToString(), sx + sup - 5, sy + sup - 7, sl >= 5 ? (Color)new Color32(0xfe, 0xe7, 0x61, 255) : Color.white); _guiA = ga; } // v0.0.27: support level digit (code-drawn)
                         }
                         else

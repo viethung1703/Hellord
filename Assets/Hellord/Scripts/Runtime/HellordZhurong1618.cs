@@ -64,7 +64,7 @@ namespace Hellord
         readonly List<ZHy> _zHy1625 = new List<ZHy>(); readonly List<ZBolt> _zBolt1625 = new List<ZBolt>();
         public int ZhHydras1625 => _zHy1625.Count;
 
-        bool ZhNoOffer1618(SkillDef d) => d.id == SkillId.ZhurongKit || HData.IsKit1651(d.id) || (d.id == SkillId.FireWall || d.id == SkillId.Hydra || IsLzBasic1666(d.id) /* t1666 */ || IsGgBasic1682(d.id) /* t1682 */) && HellordTuning.I.pbNoLevelUp1567;
+        bool ZhNoOffer1618(SkillDef d) => d.id == SkillId.ZhurongKit || HData.IsKit1651(d.id) || (d.id == SkillId.FireWall || d.id == SkillId.Hydra || IsLzBasic1666(d.id) /* t1666 */ || IsGgBasic1682(d.id) /* t1682 */ || IsXtTotem1853(d.id) /* t1853 */) && HellordTuning.I.pbNoLevelUp1567;
         bool ZhNoSlow1618 => ZhHeartT1618 > 0f || ZhHearthT1618 > 0f;
         bool ZhCleanse1618 => ZhHearthT1618 > 0f;
 
@@ -101,6 +101,7 @@ namespace Hellord
             int gg = System.Array.IndexOf(GgIds1682, id); if (gg >= 0) return GgIcon1682(GgKeys1682[gg]);
             int nk = System.Array.IndexOf(NkIds1713, id); if (nk >= 0) return NkIcon1713(NkKeys1713[nk]);
             int xt = System.Array.IndexOf(XtIds1838, id); if (xt >= 0) return XtIcon1838(XtKeys1838[xt]); // t1838
+            if (IsXtTotem1853(id)) return XtTotemIcon1853(id); // t1853
             return null;
         }
         static Vector2 ZSnap1618(Vector2 p) => new Vector2(Mathf.Round(p.x * 16f) / 16f, Mathf.Round(p.y * 16f) / 16f);
@@ -279,12 +280,12 @@ namespace Hellord
         float ZhBurnK1618(Enemy e)
         {
             float k = 1f; if (!ZhOn1618 || e == null) return k;
-            if (e == ZhMark1618) k *= TZ.pmBurnK1618; if (e.zFlam1618 > runTime) k *= TZ.flBurnK1618; return k;
+            if (e == ZhMark1618) k *= TZ.pmBurnK1618; if (e.zFlam1618 > runTime) k *= CurseK1868(SkillId.ZkFlammability, TZ.flBurnK1618); /* t1868 Heightened Curse */ return k;
         }
         /// <summary>Burn tick (BurnFX.OnTick): Flammability multiplier; feeds the Pyre Mark gauge and the Sun's Wrath meter.</summary>
         float ZhBurnTick1618(Enemy e, float dmg)
         {
-            if (!ZhOn1618) return 1f; float m = e.zFlam1618 > runTime ? TZ.flBurnDmg1618 : 1f; float d = dmg * m;
+            if (!ZhOn1618) return 1f; float m = e.zFlam1618 > runTime ? CurseK1868(SkillId.ZkFlammability, TZ.flBurnDmg1618) /* t1868 */ : 1f; float d = dmg * m;
             if (e == ZhMark1618) ZhMarkGauge1618 += d;
             if (ZhUlt1618 == 1) ZhSunMeter1618 = Mathf.Min(TZ.swMeter1618, ZhSunMeter1618 + d);
             return m;
@@ -562,7 +563,7 @@ namespace Hellord
                     {   // 0.27 s after the windup started: the bolt leaves the jaw
                         o.armed[h] = false; Vector2 m = o.p + HydraMouthPx1625(h, o.t, ZHyRise1625(o), ZHyFade1625(o), o.spitT[h], o.aim[h]) / 16f; Vector2 dir = new Vector2(Mathf.Cos(o.aim[h]), Mathf.Sin(o.aim[h]));
                         int nb = ProjCount1651(o.s, 1); // t1651: Multi = more bolts per spit, fanned
-                        for (int q = 0; q < nb; q++) { Vector2 bdir = ProjFan1651(dir, q, nb); _zBolt1625.Add(new ZBolt { p = m, v = bdir * T.hyBoltSpeed1625, t = 0f, life = T.hySight1625 / Mathf.Max(0.1f, T.hyBoltSpeed1625), dmg = o.dmg * T.hyBoltDmg1625, s = o.s, seed = Random.value, pc = ProjCoreFor1651(o.s) }); ZhBoltsShot1625++; AtProj1651++; /* t1651 probe */ }
+                        for (int q = 0; q < nb; q++) { Vector2 bdir = NovaDir1868(o.s, dir, q, nb, ProjFan1651(dir, q, nb)); /* t1868 */ _zBolt1625.Add(new ZBolt { p = m, v = bdir * T.hyBoltSpeed1625, t = 0f, life = T.hySight1625 / Mathf.Max(0.1f, T.hyBoltSpeed1625), dmg = o.dmg * T.hyBoltDmg1625, s = o.s, seed = Random.value, pc = ProjCoreFor1651(o.s) }); ZhBoltsShot1625++; AtProj1651++; /* t1651 probe */ }
                         HellordAudio.Play("fireball_cast", 1.6f);
                     }
                     if (fading || o.armed[h] || o.t < o.next[h]) continue;

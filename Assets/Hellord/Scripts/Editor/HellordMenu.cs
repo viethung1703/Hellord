@@ -146,6 +146,30 @@ namespace Hellord.EditorTools
             EditorApplication.isPlaying = true;
         }
 
+        /// <summary>t1853 Xingtian totem LMB basics: Play-mode verification at 1920x1080 + placeholder clips.
+        /// -executeMethod Hellord.EditorTools.HellordMenu.RunXtTotemPlaytest1853 -xtTotemPlaytest (needs a GL context; no -nographics).</summary>
+        public static void RunXtTotemPlaytest1853()
+        {
+            string scene = "Assets/Hellord/Scenes/Hellord_Prototype.unity";
+            if (!System.IO.File.Exists(scene)) scene = "Assets/Hellord/Scenes/Hellord_Prototype_Generated.unity";
+            if (!System.IO.File.Exists(scene)) CreateScene();
+            else UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scene);
+            ForceGameView1920x1080_1808();
+            EditorApplication.isPlaying = true;
+        }
+
+        /// <summary>t1868 PoE 2 support batch (14): Play-mode verification at 1920x1080 (effects, numbers, tag gating, exclusions, test menu, cards, PH icons).
+        /// -executeMethod Hellord.EditorTools.HellordMenu.RunSupportPlaytest1868 -supportPlaytest1868 (needs a GL context; no -nographics).</summary>
+        public static void RunSupportPlaytest1868()
+        {
+            string scene = "Assets/Hellord/Scenes/Hellord_Prototype.unity";
+            if (!System.IO.File.Exists(scene)) scene = "Assets/Hellord/Scenes/Hellord_Prototype_Generated.unity";
+            if (!System.IO.File.Exists(scene)) CreateScene();
+            else UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scene);
+            ForceGameView1920x1080_1808();
+            EditorApplication.isPlaying = true;
+        }
+
         /// <summary>t1825 Option A cards: Play-mode shots + in-engine OCD audit at 1920x1080 (CAM 640x360 SAFE).
         /// -executeMethod Hellord.EditorTools.HellordMenu.RunCardsAPlaytest1825 -cardsAPlaytest (needs a GL context; no -nographics).</summary>
         public static void RunCardsAPlaytest1825()

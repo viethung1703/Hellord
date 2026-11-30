@@ -188,7 +188,7 @@ namespace Hellord
         }
         static Rect Cell716(int i)
         {
-            var T = HellordTuning.I; bool kb = T.kitBar1641 && T.skillBelt720; float cw = kb ? T.kitBarCellW1641 : T.beltCellW716, ch = kb ? T.kitBarCellH1641 : T.beltCellH716; // t1641 kit bar cells
+            var T = HellordTuning.I; bool kb = T.kitBar1641 && T.skillBelt720; float cw = kb ? (T.kitBarA1917 ? KbCellW1917 : T.kitBarCellW1641) : T.beltCellW716, ch = kb ? T.kitBarCellH1641 : T.beltCellH716; // t1641 kit bar cells; t1917 option A = 67 wide
             float y0 = HH - T.beltBottom716 - ch; // t818u: one row of up to 5 (was 2x4)
             return new Rect(Mathf.Round(T.beltX716 + i * (cw + T.beltGap716)), Mathf.Round(y0), cw, ch);
         }
@@ -288,7 +288,7 @@ namespace Hellord
                     for (int p = 0; p < 4; p++)
                     {
                         float sx = gx0 + (p % 2) * (gm + 1), sy = gy0 + (p / 2) * (gm + 1); bool open = p < Mathf.Min(k.level, 4), fill = p < k.sup.Count;
-                        if (fill && _tSup20 != null) { int si = SupIx(k.sup[p]); GUI.color = Color.white; Blit(_tSup20, (si % 10) * 20, (si / 10) * 20, 20, 20, sx, sy, gm, gm); }
+                        if (fill && _tSup20 != null) { int si = SupIx(k.sup[p]); GUI.color = Color.white; BlitSup1910(si, sx, sy, gm, gm); /* t1910: cell from the sheet */ }
                         else { Frame716(sx, sy, gm, gm, open ? C716(0x5a6988) : C716(0x262b44)); if (!open) Fill716(sx + 1, sy + 1, gm - 2, gm - 2, C716(0x262b44)); }
                     }
                     GUI.color = Color.white; DrawLvTag(k.level, gx0, gy0 + 2 * (gm + 1) + 1, Mathf.Max(1, Mathf.RoundToInt(2 * gm + 1)), k.level >= 5 ? C716(0xfee761) : C716(0x8b9bb4), true);
@@ -315,6 +315,7 @@ namespace Hellord
                 var sd = HData.Supports[(int)k.sup[p]]; string d = sd.desc ?? ""; if (d.Length > 44) d = d.Substring(0, 43) + ".";
                 string l = (p + 1) + " " + sd.name.ToUpperInvariant() + " " + k.Lvl(k.sup[p]) + ": " + d.ToUpperInvariant(); lines.Add(l); w = Mathf.Max(w, TextW(l));
             }
+            if (k.sup.Count > 0 && _tSup20 != null && Sup32_1910) { DrawTip32_1910(k, cell, lines, head); return; } // t1910: 32 px icon rows, 1:1
             if (lines.Count == 0) lines.Add("NO SUPPORTS YET");
             w = Mathf.Max(w, TextW(lines[0])) + 24; float h = 18 + lines.Count * 12, x = Mathf.Min(cell.x, HW - w - 4), y = Cell716(0).y - h - 6;
             Fill716(x - 1, y - 1, w + 2, h + 2, Color.black); Fill716(x, y, w, h, C716(0x181425)); Frame716(x, y, w, h, C716(0x3a4466));
@@ -322,7 +323,7 @@ namespace Hellord
             for (int i = 0; i < lines.Count; i++)
             {
                 float ly = y + 17 + i * 12;
-                if (i < k.sup.Count && _tSup20 != null) { int si = SupIx(k.sup[i]); GUI.color = Color.white; Blit(_tSup20, (si % 10) * 20, (si / 10) * 20, 20, 20, x + 6, ly - 1, 9, 9); }
+                if (i < k.sup.Count && _tSup20 != null) { int si = SupIx(k.sup[i]); GUI.color = Color.white; BlitSup1910(si, x + 6, ly - 1, 9, 9); /* t1910 fallback path */ }
                 Text(lines[i], x + 18, ly, Color.white);
             }
             GUI.color = Color.white;

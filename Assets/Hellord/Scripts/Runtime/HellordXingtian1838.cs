@@ -84,7 +84,7 @@ namespace Hellord
         {   // per room (ClearZh1618): effects / entities. Meters (Rage, Cleaver count) + ultimate cooldown carry over.
             _xtPendMove1838 = 0; _xtRushHit1838.Clear(); _xtGuardT1838 = 0f; _xtGuardN1838 = 0; _xtBolts1838.Clear();
             _xtMark1838 = null; _xtMarkUntil1838 = _xtMarkBank1838 = 0f; _xtZones1838.Clear(); _xtFalls1838.Clear(); _xtFis1838.Clear();
-            _xtDanceUntil1838 = 0f; XtDanceStacks1838 = 0; _xtAfterArm1838 = false; _xtBulletBy1838 = null; ClearXtFx1838();
+            _xtDanceUntil1838 = 0f; XtDanceStacks1838 = 0; _xtAfterArm1838 = false; _xtBulletBy1838 = null; ClearXtFx1838(); ClearXtTotems1853(); /* t1853 */ ClearSupports1868(); /* t1868 */
         }
         void XtRunReset1838()
         {
@@ -118,6 +118,25 @@ namespace Hellord
             for (int y = 4; y < 20; y++) t.SetPixel(8, y, tint);                                   // haft
             for (int y = 12; y < 20; y++) for (int x = 9; x < 9 + (y - 11); x++) if (x < 18) t.SetPixel(x, y, tint); // blade
             int pip = ix < 0 ? 0 : (ix < 4 ? ix : ix < 9 ? ix - 4 : ix - 9); for (int q = 0; q <= pip; q++) t.SetPixel(3 + q * 2, 21, XW);
+            if (key == "headlesswarriortotem" || key == "earthshakertotem")
+            {   // t1853 PLACEHOLDER 24x24 until Hellord Art delivers icon_<key>_24.png
+                for (int y = 0; y < 24; y++) for (int x = 0; x < 24; x++) t.SetPixel(x, y, x == 0 || y == 0 || x == 23 || y == 23 ? fr : bg);
+                Color tt = key == "headlesswarriortotem" ? (Color)XRh : (Color)XE;
+                for (int y = 3; y <= 10; y++) for (int x = 9; x <= 14; x++) t.SetPixel(x, y, tt); // post
+                if (key == "headlesswarriortotem")
+                {
+                    for (int x = 6; x <= 17; x++) t.SetPixel(x, 11, XS); // shoulders, no head
+                    for (int i = 0; i < 7; i++) t.SetPixel(16 + i / 3, 12 + i, new Color(0.45f, 0.22f, 0.12f)); // haft
+                    for (int y = 17; y <= 20; y++) for (int x = 16; x <= 21; x++) t.SetPixel(x, y, XS); // axe
+                }
+                else
+                {
+                    for (int y = 11; y <= 16; y++) for (int x = 7; x <= 16; x++) { float dx = x - 11.5f, dy = y - 13.5f; if (dx * dx + dy * dy <= 22f) t.SetPixel(x, y, XS); } // drum
+                    for (int a = 0; a < 16; a++) { float r = a * 3.1416f / 8f; t.SetPixel(11 + (int)(Mathf.Cos(r) * 8), 12 + (int)(Mathf.Sin(r) * 5), tt); } // ring
+                }
+                // PH letters on the top row so the icon is obviously a placeholder
+                t.SetPixel(3, 21, new Color(1f, 0.92f, 0.2f)); t.SetPixel(4, 21, new Color(1f, 0.92f, 0.2f)); t.SetPixel(6, 21, new Color(1f, 0.92f, 0.2f)); t.SetPixel(7, 21, new Color(1f, 0.92f, 0.2f));
+            }
             t.Apply(false, true); return t;
         }
 
@@ -294,6 +313,7 @@ namespace Hellord
                 TickXtMeters1838(dt); TickXtMove1838(dt); TickXtSpec1838(dt); TickXtUlt1838(dt); TickXtStatus1838();
                 if (XtHfx1838) { XtHGuardFrame1838(); XtHDanceFrame1838(); XtHFuryFrame1838(); XtHFightFrame1838(); } // t1838 HFX v3 per-frame hooks
             }
+            UpdateXtTotems1853(dt); /* t1853 totem LMB basics (also tick when the kit is off, if a totem skill is equipped) */
             XtFxTick1838(dt); XtHTick1838(dt);
         }
         void TickXtMeters1838(float dt)
@@ -364,7 +384,7 @@ namespace Hellord
                 int k = XtK1838(0, 2); float r = ZkR1651(k, T.xtLeapR1838), dmg = ZkHit1651(k) * T.xtLeapDmg1838; var s = ZkI1651(k); Vector2 at = _heroPos;
                 Query(at, r, _xtq1838, true);
                 foreach (int ei in _xtq1838) { var e = _en[ei]; if (!XtOk1838(e)) continue; Vector2 v = e.pos - at; float d = v.magnitude; if (!XtIn1838(at, e, r)) continue; Hit(e, dmg, s, (d > 0.05f ? v / d : Vector2.up) * T.xtLeapKnock1838); }
-                XtPlantCrack1838(at, k); if (!XtHfx1838) ScreenShake.Add(2f, 0.15f); else { XtShake1838(T.xtFxShLeap1838); XtHitStop1838(T.xtFxStopLeap1838); } HellordAudio.Play("oxhead_stomp_strike", 0.9f);
+                AftershockRoll1868(s, at, r, dmg); /* t1868 Aftershock (Slam): the landing repeats on the same spot */ XtPlantCrack1838(at, k); if (!XtHfx1838) ScreenShake.Add(2f, 0.15f); else { XtShake1838(T.xtFxShLeap1838); XtHitStop1838(T.xtFxStopLeap1838); } HellordAudio.Play("oxhead_stomp_strike", 0.9f);
                 XtFxAdd1838("XTFX_LeapSlam", 0, at, at, r, 0f, 0.35f, XE); XtHSlam1838(at, r, Mathf.Atan2(_dashDir49.y, _dashDir49.x), false);
             }
             else if (m == 3) XtWhirlCheck1838();
@@ -481,7 +501,7 @@ namespace Hellord
                     XtFxDraw1838("XTFX_SunderCurse", live ? 1 : 6, z.p, z.p, z.r, 0f, 0f, ch, XB, ord); if (XtHfx1838) XtHZoneFrame1838(z);
                     if (!live) continue; int k = XtK1838(1, 2); float dur = ZkDur1651(k, T.xtBreakS1838);
                     Query(z.p, z.r, _xtq1838, true);
-                    foreach (int ei in _xtq1838) { var e = _en[ei]; if (XtOk1838(e) && XtIn1838(z.p, e, z.r)) XtApplyBreak1838(e, dur, T.xtBreakAmp1838); }
+                    foreach (int ei in _xtq1838) { var e = _en[ei]; if (XtOk1838(e) && XtIn1838(z.p, e, z.r)) XtApplyBreak1838(e, dur, T.xtBreakAmp1838 * CurseMul1868(SkillId.XtSunderingCurse) /* t1868 Heightened Curse */); }
                 }
                 else
                 {

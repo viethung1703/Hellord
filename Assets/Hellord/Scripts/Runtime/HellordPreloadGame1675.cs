@@ -47,6 +47,8 @@ namespace Hellord
             HellordPreload.Register("LeizuFX", PlLeizu1675);            // Leizu kit: LZFX materials, Thunder Hound sheets, kit icons
             HellordPreload.Register("GonggongFX", PlGonggong1682);      // t1682 Gonggong kit: GGFX materials (Resources/GonggongFX, HFX t1682), kit + basic icons
             HellordPreload.Register("ZhurongFX", PlZhurong1675);        // Zhurong kit: ZFX materials, kit icons, fire basics strips
+            HellordPreload.Register("XingtianFX", PlXingtian1944);       // t1944u: Xingtian kit + totems were never warmed (first cast stalled on Resources.Load + shader compile)
+            HellordPreload.Register("ZhongKuiFX", PlZhongKui1944);       // t1944u: same for the Zhong Kui kit
             HellordPreload.Register("shared FX", PlSharedFx1675);       // Fire / Frost / Nova / PixelAoE / FX934 / boss / room light, pools
             HellordPreload.Register("enemy feel", PlEnemyFeel1676);     // t1676: hit / death / corpse / blood art per enemy sheet
             HellordPreload.Register("hit + hero feedback", PlFeedback1676); // t1676: damage numbers, flash / burn / i-frame materials, drops, cast poses, generated FX sprites
@@ -89,6 +91,29 @@ namespace Hellord
             if (c.pact != 0) return;
             c.Step("ZFX materials", () => { foreach (var m in Resources.LoadAll<Material>("ZhurongFX/Materials")) { var got = ZhFxMat1625(m.name); if (got != null) c.Warm(got); } });
             c.Step("kit icons", () => { foreach (var k in ZhKeys1618) ZhIcon1618(k); ZhIcon1618("firewall"); ZhIcon1618("hydra"); });
+        }
+        /// <summary>t1944u (VH: FX shows a while after the cast): the Xingtian (pact 3) and Zhong Kui (pact 1) kits had no provider, so each FX material
+        /// loaded on its first cast and its shader compiled then (a stall; in the Editor an invisible async placeholder until done). Same pattern as Leizu / Gonggong.</summary>
+        void PlXingtian1944(HellordPreload.Ctx c)
+        {
+            if (c.pact != 3) return; var T = TZ;
+            c.Step("XTFX materials", () =>
+            {
+                string dir = T != null && !string.IsNullOrEmpty(T.xtFxDir1838) ? T.xtFxDir1838 : "XingtianFX/Materials/";
+                foreach (var m in Resources.LoadAll<Material>(dir.TrimEnd('/'))) { var got = XtFxMat1838(m.name); if (got != null) c.Warm(got); }
+            });
+            c.Step("totem art", () => XtTotArtOk1895());
+            c.Step("kit icons", () => { foreach (var k in XtKeys1838) XtIcon1838(k); });
+        }
+        void PlZhongKui1944(HellordPreload.Ctx c)
+        {
+            if (c.pact != 1) return; var T = TZ;
+            c.Step("ZKFX materials", () =>
+            {
+                string dir = T != null && !string.IsNullOrEmpty(T.nkFxDir1736) ? T.nkFxDir1736 : "ZhongKuiFX/Materials/";
+                foreach (var m in Resources.LoadAll<Material>(dir.TrimEnd('/'))) { var got = NkFxMat1736(m.name); if (got != null) c.Warm(got); }
+            });
+            c.Step("kit icons", () => { foreach (var k in NkKeys1713) NkIcon1713(k); });
         }
         void PlSharedFx1675(HellordPreload.Ctx c)
         {

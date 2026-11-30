@@ -301,11 +301,13 @@ namespace Hellord
         /// <summary>t1831 task 9: the skill's printed tag names (canonical order, hidden tags dropped), as TagLines1825 picks them.</summary>
         /// <summary>t1831 task 9: the support's red limit line as a plain phrase ("NOT FOR MINION OR KIT SKILLS.") instead of A's "NOT MINION OR KIT".</summary>
         static string ExcludeLineD1831(STag ex) { string a = ExcludeLine1825(ex); return "NOT FOR " + (a.StartsWith("NOT ") ? a.Substring(4) : a) + " SKILLS."; }
-        static List<string> TagNamesD1831(STag tags)
+        static List<string> TagNamesD1831(STag tags, int maxLines = CardDTagMax)
         {
-            var names = new List<string>();
-            foreach (var t in HData.TagOrder1825) if ((tags & t) != 0 && (t & CardCopyA1825.HiddenTags) == 0) names.Add(TagName1825(t));
-            if (names.Count == 0) foreach (var t in HData.TagOrder1825) if ((tags & t) != 0) names.Add(TagName1825(t));
+            var ts = new List<STag>();
+            foreach (var t in HData.TagOrder1825) if ((tags & t) != 0 && (t & CardCopyA1825.HiddenTags) == 0) ts.Add(t);
+            if (ts.Count == 0) foreach (var t in HData.TagOrder1825) if ((tags & t) != 0) ts.Add(t);
+            ts = TrimTags1868(ts, (CardTextW + 1) / 6, maxLines); // t1868
+            var names = new List<string>(); foreach (var t in ts) names.Add(TagName1825(t));
             return names;
         }
         /// <summary>t1831 task 9: pack whole tags into grey lines of CardTextW. Breaks only BETWEEN tags (a tag or phrase is never
@@ -364,7 +366,7 @@ namespace Hellord
             CardCopyA1825.Skill.TryGetValue(def.id, out var srcA);
             FillD1831(f, src, srcA, ctx);
             if (!string.IsNullOrEmpty(header)) { var h = new List<CSeg>(); Add(h, Sanitize(header), CDim); f.tags.Add(h); }
-            var tn = TagNamesD1831(def.tags);
+            var tn = TagNamesD1831(def.tags, string.IsNullOrEmpty(header) ? CardDTagMax : CardDTagMax - 1); // t1868: the kit-type line uses one tag line
             if (!string.IsNullOrEmpty(header)) { string type = header.Trim().Split(' ')[0]; tn.RemoveAll(t => t == type); } // kit-type line already names MOVEMENT / SPECIAL / ULTIMATE
             f.tags.AddRange(PackTagsD1831(tn, true, out bool ov)); if (ov) f.errs.Add("tag overflow");
             f.dots = L;
@@ -455,7 +457,7 @@ namespace Hellord
             int mT = 1, mH = 1, mTag = 1, mB = 0;
             foreach (var f in faces) { mT = Mathf.Max(mT, f.title.Count); mH = Mathf.Max(mH, f.head.Count); mTag = Mathf.Max(mTag, f.tags.Count); mB = Mathf.Max(mB, BodyHD(f)); }
             var r = new RowD(); r.plateH = CardPlateH(mT); r.iconY = r.plateH + CardPad;
-            r.headY = r.iconY + CardIcon + CardPad; r.headN = mH;
+            r.headY = r.iconY + CardIconD1910 + CardPad; /* t1910 */ r.headN = mH;
             r.ruleY = r.headY + THA(mH) + CardRuleGap; r.bodyY = r.ruleY + 1 + CardRuleGap; r.bodyH = mB;
             r.tagsY = r.bodyY + mB + CardDTagGap; r.tagN = mTag; r.dotsY = r.tagsY + THA(mTag) + CardPad; r.cardH = r.dotsY + CardDot + CardPad;
             return r;
@@ -465,7 +467,7 @@ namespace Hellord
         readonly Dictionary<long, Texture2D> _frameD1831 = new Dictionary<long, Texture2D>();
         Texture2D FrameTexD1831(bool support, RowD r, int dots)
         {
-            long key = ((((long)(support ? 1 : 0) * 1024 + r.cardH) * 1024 + r.plateH) * 1024 + r.ruleY) * 1024 + r.iconY; key = key * 16 + (dots + 1); key = key * 1024 + r.dotsY;
+            long key = ((((long)(support ? 1 : 0) * 1024 + r.cardH) * 1024 + r.plateH) * 1024 + r.ruleY) * 1024 + r.iconY; key = key * 16 + (dots + 1); key = key * 1024 + r.dotsY; key = key * 128 + CardIconD1910; /* t1910 */
             if (_frameD1831.TryGetValue(key, out var tex) && tex) return tex;
             if (_frameD1831.Count > 64) { foreach (var t in _frameD1831.Values) if (t) Destroy(t); _frameD1831.Clear(); }
             var K = support ? FrameDSupport : FrameDSkill; int W = CardW, H = r.cardH;
@@ -477,10 +479,10 @@ namespace Hellord
             for (int y = CardDTitleTop; y <= r.plateH - 5; y++) HL(y, bw, K.lo);                                   // flat title plate
             int fy = r.plateH - FrameDWave.Length, period = FrameDWave[0].Length;                                     // fret under the plate
             for (int x = FrameDFretX0; x <= W - 1 - FrameDFretX0; x++) { int col = (x - FrameDFretX0) % period; for (int q = 0; q < FrameDWave.Length; q++) if (FrameDWave[q][col] == '#') P(x, fy + q, K.fret); }
-            int ix = (W - CardIcon) / 2, iy = r.iconY;                                                                   // 2 px icon ring
-            HL(iy - FrameDRingW, ix - FrameDRingW, K.ringOut); HL(iy + CardIcon + 1, ix - FrameDRingW, K.ringOut);
-            HL(iy - 1, ix - 1, K.ringIn); HL(iy + CardIcon, ix - 1, K.ringIn);
-            for (int y = iy - 1; y <= iy + CardIcon; y++) { P(ix - 2, y, K.ringOut); P(W - 1 - (ix - 2), y, K.ringOut); P(ix - 1, y, K.ringIn); P(W - 1 - (ix - 1), y, K.ringIn); }
+            int box = CardIconD1910, ix = (W - box) / 2, iy = r.iconY;                                                 // 2 px icon ring (t1910: box from CardIconD1910)
+            HL(iy - FrameDRingW, ix - FrameDRingW, K.ringOut); HL(iy + box + 1, ix - FrameDRingW, K.ringOut);
+            HL(iy - 1, ix - 1, K.ringIn); HL(iy + box, ix - 1, K.ringIn);
+            for (int y = iy - 1; y <= iy + box; y++) { P(ix - 2, y, K.ringOut); P(W - 1 - (ix - 2), y, K.ringOut); P(ix - 1, y, K.ringIn); P(W - 1 - (ix - 1), y, K.ringIn); }
             HL(r.ruleY, (W - CardRuleW) / 2, K.fret);                                                                      // 40 px rule
             if (dots >= 0)
             {
@@ -525,7 +527,7 @@ namespace Hellord
             if (c.kind == CardKind.Support)
             {
                 int si = SupportIcon(c.support.id); if (si >= 0) return IconCellD(_tSkillIcons, si * 16, 0, 16, 16, "sheet16", Color.white);
-                if (_tSup20 != null) { int k = SupIx(c.support.id); return IconCellD(_tSup20, (k % 10) * 20, (k / 10) * 20, 20, 20, "sup20", Color.white); }
+                if (_tSup20 != null) { int k = SupIx(c.support.id); SupCell1910(k, out int csx, out int csy, out int cc); return IconCellD(SupTex1868(k), csx, csy, cc, cc, (k >= SupNewBase1886 ? "sup1886_" : k >= SupPhBase1868 ? "supPH1868_" : "sup_") + cc, Color.white); /* t1910: 32 px cells when live */ }
                 return RoomIconD1831(5);
             }
             int st = c.stat != null ? StatIcon(c.stat.id) : -1;
@@ -537,9 +539,10 @@ namespace Hellord
         void DrawIconD1831(IconSrcD s, int ix, int iy, float ra, AuditRecD ar)
         {
             if (s.t == null) { ar?.log.Add("icon none"); return; }
-            int sx = s.sx, sy = s.sy, sw = s.sw, sh = s.sh, sc = Mathf.Min(CardIcon / Mathf.Max(1, sw), CardIcon / Mathf.Max(1, sh)); bool crop = false;
-            if (sc < 1) { sc = 1; int cw = Mathf.Min(sw, CardIcon), ch = Mathf.Min(sh, CardIcon); sx += (sw - cw) / 2; sy += (sh - ch) / 2; sw = cw; sh = ch; crop = true; }
-            int dw = sw * sc, dh = sh * sc, mL = (CardIcon - dw) / 2, mT = (CardIcon - dh) / 2, dx = ix + mL, dy = iy + mT;
+            int B = CardIconD1910; // t1910: 72 px box with the 32 px support icons (else CardIcon = 48)
+            int sx = s.sx, sy = s.sy, sw = s.sw, sh = s.sh, sc = Mathf.Min(B / Mathf.Max(1, sw), B / Mathf.Max(1, sh)); bool crop = false;
+            if (sc < 1) { sc = 1; int cw = Mathf.Min(sw, B), ch = Mathf.Min(sh, B); sx += (sw - cw) / 2; sy += (sh - ch) / 2; sw = cw; sh = ch; crop = true; }
+            int dw = sw * sc, dh = sh * sc, mL = (B - dw) / 2, mT = (B - dh) / 2, dx = ix + mL, dy = iy + mT;
             if (s.t.filterMode != FilterMode.Point) s.t.filterMode = FilterMode.Point;
             float W = s.t.width, H = s.t.height;
             GUI.color = new Color(s.tint.r, s.tint.g, s.tint.b, ra);
@@ -547,8 +550,8 @@ namespace Hellord
             GUI.color = new Color(1, 1, 1, ra);
             if (ar != null)
             {
-                ar.iconD = new[] { dx - ar.x, dy - ar.y, dw, dh, sc, mL, CardIcon - dw - mL, mT, CardIcon - dh - mT };
-                ar.log.Add("icon dx=" + (dx - ar.x) + " dy=" + (dy - ar.y) + " dw=" + dw + " dh=" + dh + " sc=" + sc + " m=" + mL + "," + (CardIcon - dw - mL) + "," + mT + "," + (CardIcon - dh - mT)
+                ar.iconD = new[] { dx - ar.x, dy - ar.y, dw, dh, sc, mL, B - dw - mL, mT, B - dh - mT };
+                ar.log.Add("icon dx=" + (dx - ar.x) + " dy=" + (dy - ar.y) + " dw=" + dw + " dh=" + dh + " sc=" + sc +  " m=" + mL + "," + (B - dw - mL) + "," + mT + "," + (B - dh - mT)
                     + " tex='" + s.t.name + "' tw=" + s.t.width + " th=" + s.t.height + " src=" + sx + "," + sy + "," + sw + "," + sh + " tint=" + (s.tint == Color.white ? "white" : ColorUtility.ToHtmlStringRGB(s.tint)) + " via=" + s.via + (crop ? " CROPPED" : ""));
             }
         }
@@ -577,8 +580,8 @@ namespace Hellord
             GUI.color = new Color(1, 1, 1, ra); GUI.DrawTexture(new Rect(x, y, CardW, r.cardH), tex); GUI.color = new Color(1, 1, 1, ra);
             int nT = Mathf.Max(1, f.title.Count), plateFill = r.plateH - 5 - CardDTitleTop + 1, ty = y + CardDTitleTop + (plateFill - (THA(nT) + 1)) / 2;
             for (int i = 0; i < f.title.Count; i++) { var tl = new List<CSeg>(); Add(tl, f.title[i], Color.white); CentredD(tl, x, ty + i * CardLine, ar, 0); }
-            int ix = BoxCenterX(x, CardW, CardIcon), iy = y + r.iconY;
-            GUI.color = new Color(1, 1, 1, ra); StampCardWell(0, ix, iy); DrawIconD1831(icon, ix, iy, ra, ar);
+            int ix = BoxCenterX(x, CardW, CardIconD1910), iy = y + r.iconY; // t1910: the icon box comes from CardIconD1910
+            GUI.color = new Color(1, 1, 1, ra); StampWellD1910(ix, iy); DrawIconD1831(icon, ix, iy, ra, ar);
             if (f.showNew && _tNew) Blit(_tNew, 0, 0, CardBadgeW, CardBadgeH, x + CardW - CardPad - CardBadgeW, iy);
             if (ar != null) ar.icon = new[] { ix, iy };
             for (int i = 0; i < f.head.Count; i++) CentredD(f.head[i], x, y + r.headY + i * CardLine, ar, 1);

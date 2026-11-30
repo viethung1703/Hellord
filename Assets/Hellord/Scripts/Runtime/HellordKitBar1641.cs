@@ -9,6 +9,7 @@ namespace Hellord
     //  Kit slots are empty + locked (padlock, dim label) until picked on level-up. Replaces the t1618 MOV / SPC / ULT debug text.
     //  Geometry (HUD px, 640x360), measured for VH: cell 57 x 48 (inner 55 x 46, odd width so every 5x7 label centres exactly), gap 2.
     //   rows: border | 3 pad | 7 label | 3 gap | 30 content | 3 pad | border (kit icon frame: 5 | 26 | 5 between label and border).   basic content: 2 pad | 26 frame | 4 | 21 gems | 2 pad.
+    //  t1917 (VH option A): when kitBarA1917 is on, DrawKitBelt1917 replaces this layout (cell 67x48, no LV, 16 px 2x2, hover tooltip on every slot). This file is the fallback bar.
     // =====================================================================================================================
     public partial class HellordGame
     {
@@ -74,7 +75,7 @@ namespace Hellord
             for (int p = 0; p < 4; p++)
             {
                 float sx = gx0 + (p % 2) * (gm + 1), sy = gy0 + (p / 2) * (gm + 1); bool open = p < Mathf.Min(k.level, 4), fill = p < k.sup.Count;
-                if (fill && _tSup20 != null) { int si = SupIx(k.sup[p]); GUI.color = Color.white; Blit(_tSup20, (si % 10) * 20, (si / 10) * 20, 20, 20, sx, sy, gm, gm); }
+                if (fill && _tSup20 != null) { int si = SupIx(k.sup[p]); GUI.color = Color.white; BlitSup1910(si, sx, sy, gm, gm); /* t1910: cell from the sheet */ }
                 else { Frame716(sx, sy, gm, gm, open ? C716(0x5a6988) : C716(0x262b44)); if (!open) Fill716(sx + 1, sy + 1, gm - 2, gm - 2, C716(0x262b44)); }
             }
             GUI.color = Color.white; DrawLvTag(k.level, gx0, gy0 + 2 * (gm + 1) + 1, Mathf.Max(1, Mathf.RoundToInt(2 * gm + 1)), k.level >= 5 ? C716(0xfee761) : C716(0x8b9bb4), true);
@@ -84,6 +85,7 @@ namespace Hellord
 
         void DrawKitBelt1641()
         {
+            if (HellordTuning.I.kitBarA1917) { DrawKitBelt1917(); return; } // t1917 option A
             var g = GUI.color; float gm = HellordTuning.I.beltGem716; Vector2 mp = Event.current.mousePosition; int hov = -1;
             int[] pick = { 0, KitMove1666, KitSpec1666, KitUlt1666 }; /* t1666: running pact's kit */ float[] cd = { 0f, ZhMoveCd, ZhSpecCd, ZhUltCd };
             string[] key = { null, KitMoveKey1666(), KitSpecKey1666(), KitUltKey1666() };
@@ -146,6 +148,7 @@ namespace Hellord
                             CdNumber(Mathf.CeilToInt(sresp), ix, iy, true);
                         }
                     }
+                    if (i == 1 || i == 2) KbWind1874(i - 1, ix, iy); // t1874 Second Wind stored uses
                     if (i == 3) KbUltProgress1646(ix, iy, c > 0.05f); // t1646: R slot condition fill / armed glow (replaces the t1641 'dark when not armed')
                     if (kk != null) KbDrawGems1812(kk, fx, cy, gm); // t1812: 2x2 gems + L# , same pixels as LMB
                 }

@@ -23,7 +23,7 @@ Shader "Hellord/Xingtian/Flip"
         _Pivot ("Pivot texel in the cell (x, y from the cell top-left)", Vector) = (32, 32, 0, 0)
         _SeqA ("Intro: first cell, count, fps, hold last (1) or end (0)", Vector) = (0, 1, 15, 1)
         _SeqB ("Loop after the intro: first cell, count, fps, on", Vector) = (0, 1, 15, 0)
-        _SeqC ("Outro from _OutroT >= 0: first cell, count, fps, on", Vector) = (0, 1, 15, 0)
+        _SeqC ("Outro from _OutroT >= 0: first cell, count, fps, on (1 = outro, 2 = pulse: back to intro/loop after it)", Vector) = (0, 1, 15, 0)
         _OutroT ("Seconds since the outro started (-1 = not yet). Slam crack: erupt", Float) = -1
         _AutoFade ("Self dissolve: start s, duration s (duration 0 = off). Hook _Fade still wins if larger", Vector) = (-1, 0, 0, 0)
         _Dirs ("1 = one view, 2 = mirror for left aims, 8 = eight drawn directions (cells + dir x _DirStride)", Float) = 1

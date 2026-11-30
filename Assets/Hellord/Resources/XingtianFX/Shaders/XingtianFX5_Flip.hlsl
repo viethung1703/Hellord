@@ -53,7 +53,10 @@ float z5seq(float t)
     if (_SeqC.w > 0.5 && _OutroT >= 0.0)
     {
         float tc = z5step(_OutroT); float durC = _SeqC.y / max(_SeqC.z, 0.01);
-        cell = (tc < durC) ? _SeqC.x + min(floor(tc * _SeqC.z + 0.001), _SeqC.y - 1.0) : -1.0;
+        // _SeqC.w = 1: outro (nothing after it). _SeqC.w = 2 (totems, v5e): PULSE, a one-shot body action driven by _OutroT = seconds
+        // since the last tick; after it the intro/loop cell comes back, so the hook never has to reset _OutroT.
+        if (tc < durC) cell = _SeqC.x + min(floor(tc * _SeqC.z + 0.001), _SeqC.y - 1.0);
+        else if (_SeqC.w < 1.5) cell = -1.0;
     }
     return cell;
 }

@@ -1,0 +1,145 @@
+{
+  "version": "v4",
+  "pass": "hand_anim_chop_m2_north_settle",
+  "fps": 15,
+  "notes": "t1942u wire: HA pass M2 directional chop (720x480, 9x6, rows S27 E33 N39 W45, strike f3; W is pre-flipped so flipX stays off) + PixelLab ES-M stomp (96x80, pivot 48,74, stomp 14-20, impact atlas 16). Game loader reads frames as [first, last] plus count / impact_frame. The front chop at 14-18 is superseded and kept so XtTotLead1895(0) stays 3/15 s. Directional rows are played from XtDirSlash1930.BodyClipStart. Pass M2: south/east keep pass-M pixminimax motion (S-M-F/E-M-F f0-f3); f4/f5 are PixelLab interpolations from impact to idle so the clip settles without a pop. North is a pixminimax re-roll (N-M2-K + N-M2-B recover) that slams the blade UP-SCREEN (strike tip (40, 3)). MINIMAL clean. Rise, idle and crumble keep their original atlas indices (0-13 and 19-26). The front-facing 5-frame chop at 14-18 is the superseded pass-E clip, kept only so those indices do not shift. Directional chop rows start at index 27 (south, east, north, west; 6 frames each; west = east mirrored and baked). Do not overwrite wired v4/, pixellab_anim/, or parent-folder v2.",
+  "warrior": {
+    "atlas": "xingtian_totem_warrior.png",
+    "cell": [
+      80,
+      80
+    ],
+    "pivot": [
+      40,
+      76
+    ],
+    "grid": [
+      9,
+      6
+    ],
+    "atlas_size": [
+      720,
+      480
+    ],
+    "anims": {
+      "rise": {
+        "frames": [
+          0,
+          5
+        ],
+        "count": 6
+      },
+      "idle": {
+        "frames": [
+          6,
+          13
+        ],
+        "count": 8
+      },
+      "chop": {
+        "frames": [
+          14,
+          18
+        ],
+        "count": 5,
+        "impact_frame": 17,
+        "impact_index_in_clip": 3
+      },
+      "chop_south": {
+        "frames": [
+          27,
+          32
+        ],
+        "count": 6,
+        "impact_frame": 30,
+        "impact_index_in_clip": 3
+      },
+      "chop_east": {
+        "frames": [
+          33,
+          38
+        ],
+        "count": 6,
+        "impact_frame": 36,
+        "impact_index_in_clip": 3
+      },
+      "chop_north": {
+        "frames": [
+          39,
+          44
+        ],
+        "count": 6,
+        "impact_frame": 42,
+        "impact_index_in_clip": 3
+      },
+      "chop_west": {
+        "frames": [
+          45,
+          50
+        ],
+        "count": 6,
+        "impact_frame": 48,
+        "impact_index_in_clip": 3
+      },
+      "crumble": {
+        "frames": [
+          19,
+          26
+        ],
+        "count": 8
+      }
+    }
+  },
+  "earthshaker": {
+    "atlas": "xingtian_totem_earthshaker.png",
+    "cell": [
+      96,
+      80
+    ],
+    "pivot": [
+      48,
+      74
+    ],
+    "grid": [
+      10,
+      3
+    ],
+    "atlas_size": [
+      960,
+      240
+    ],
+    "pass": "hand_anim_stomp_pixellab_strong",
+    "anims": {
+      "rise": {
+        "frames": [
+          0,
+          5
+        ],
+        "count": 6
+      },
+      "idle": {
+        "frames": [
+          6,
+          13
+        ],
+        "count": 8
+      },
+      "stomp": {
+        "frames": [
+          14,
+          20
+        ],
+        "count": 7,
+        "impact_frame": 16,
+        "impact_index_in_clip": 2
+      },
+      "crumble": {
+        "frames": [
+          21,
+          28
+        ],
+        "count": 8
+      }
+    }
+  }
+}

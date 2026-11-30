@@ -47,7 +47,7 @@ namespace Hellord
             int n = faces.Count; var g = new SpGeo1837 { rowN = SplitRows1837(n) };
             int R = g.rowN.Length;
             float zf = Mathf.Min(Mathf.Floor(Screen.width / (float)HW), Mathf.Floor(Screen.height / (float)HH)); int z0 = Mathf.Max(1, (int)zf);
-            if (R == 1 && zf >= 1 && CardRowWidth(n) + 2 * CardGap <= HW) { g.legacy = true; return g; }
+            if (R == 1 && zf >= 1 && CardRowWidth(n) + 2 * CardGap <= HW && LegacyFitsH1910(faces, footLines)) { g.legacy = true; return g; } // t1910: and the taller 32 px icon row still fits 360 high
             // layout per row; with several rows every card takes the tallest row's height (the extra goes above the tags, like a shorter card in a row)
             g.lay = new RowD[R]; int at = 0, maxH = 0;
             for (int i = 0; i < R; i++) { var sub = new List<CardFaceD>(); for (int k = 0; k < g.rowN[i]; k++) sub.Add(faces[at + k]); at += g.rowN[i]; g.lay[i] = LayoutRowD1831(sub); maxH = Mathf.Max(maxH, g.lay[i].cardH); }
@@ -67,6 +67,15 @@ namespace Hellord
             if (g.compact) g.hdrY = (g.rowsY - CardGlyph) / 2;
             else { g.subY = g.rowsY - CardGap - hSub; g.titleY = g.subY - CardGap - hTitle; g.footY = g.rowsY + g.hCards + CardGap; }
             return g;
+        }
+
+        /// <summary>t1910: the old one-row code keeps the row only if its cards + footer lines (+1 px text shadow) end inside the 360 px canvas.
+        /// Checked only with the 32 px support icons live (their 72 px card well makes every card 24 px taller); the 20 px fallback is unchanged.</summary>
+        bool LegacyFitsH1910(IList<CardFaceD> faces, int footLines)
+        {
+            if (!Sup32_1910) return true;
+            int bottom = CardRowY() + LayoutRowD1831(faces).cardH + CardPad + (Mathf.Max(1, footLines) - 1) * CardLine + CardGlyph + 1;
+            return bottom <= HH;
         }
 
         // ---- the texts the old row code and this one share (single source)

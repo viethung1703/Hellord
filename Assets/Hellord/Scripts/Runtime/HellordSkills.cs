@@ -46,7 +46,7 @@ namespace Hellord
                     for (int i = 0; i < n; i++)
                     {
                         float a = (i - (n - 1) * 0.5f) * spread;
-                        var d = (Vector2)(Quaternion.Euler(0, 0, a) * dir);
+                        var d = (Vector2)(Quaternion.Euler(0, 0, a) * dir); d = NovaDir1868(s, dir, i, n, d); // t1868 Nova Volley
                         SpawnProj(s, o1528, d * 11f, dmg, pierce, s.ForkN > 0, bounce, expl);
                     }
                     Vector2 mz1528 = o1528 + dir * 0.1f; ProjectileFX.CastFlash(mz1528, dir, ProjElement.Fire); Flash661(mz1528, ElemCol661(s)); /* t661u muzzle */ SL667(SkillLightHooks.FireballMuzzle, mz1528, dir); /* t667u */ HellordAudio.Play("fireball_cast");
@@ -133,6 +133,8 @@ namespace Hellord
                 case SkillId.EarthSplittingSlam: XtArmAfter1838(); /* t1838 Roar aftershock */ if (!CastEarthSlam1567(s, dmg)) return; break;
                 case SkillId.TwinAxeThrow: if (!CastTwinAxe1567(s, dmg)) return; break;
                 case SkillId.PhantomAxes: if (!CastPhantomAxes1567(s, dmg)) return; break;
+                case SkillId.HeadlessWarriorTotem: if (!CastHeadlessWarriorTotem1853(s, dmg)) return; break; // t1853
+                case SkillId.EarthshakerTotem: if (!CastEarthshakerTotem1853(s, dmg)) return; break; // t1853
             }
             _lastCast[(int)s.def.id] = Time.time; AtCasts1651++; // t1651 probe
         }
@@ -169,13 +171,15 @@ namespace Hellord
             Transform t = null; foreach (var z in _zoneAnchors) if (!z.gameObject.activeSelf) { t = z; break; }
             if (t == null) { t = new GameObject("curse_zone").transform; _zoneAnchors.Add(t); }
             t.position = at; t.gameObject.SetActive(true); var tt = t; int sfx928 = -1;
-            var job = HellFX.AuraField(t, CursePx738(r) * HArt.PPU / 16f, new Color(0.6f, 0.25f, 0.9f, 0.5f), 1.6f * SinDuration737, HellordTuning.I.curseZoneTick738, () =>
+            System.Action tick1941 = () =>
             {
                 if (sfx928 >= 0) ShaderFxPulse928(sfx928); // t928u
                 if (mode != Mode.Play) return; var l = _zoneQ; Query(at, r, l, true); SkillArea53(at, r, dmg * 0.15f, 21, true);
                 foreach (int i in l) { var e = _en[i]; if (!InGroundOval(at, e.pos, r, e.radius)) continue; e.curseT = Mathf.Max(e.curseT, 1f); Damage(e, dmg * 0.15f, false, true); }
-            }, 4);
+            };
+            var job = HellFX.AuraField(t, CursePx738(r) * HArt.PPU / 16f, new Color(0.6f, 0.25f, 0.9f, 0.5f), 1.6f * SinDuration737, HellordTuning.I.curseZoneTick738, tick1941, 4);
             if (job == null) { t.gameObject.SetActive(false); return; }
+            tick1941(); // t1941u: the zone curses (and ticks) the moment it lands; AuraField's own first tick only came after curseZoneTick738 (0.5 s)
             sfx928 = ShaderFxSpawn928(0, at, CursePx738(r) / 16f, 1.6f * SinDuration737); // t928u: shader veins, same radius as the aura sprite; AuraField stays as tick/damage driver
             var jsr = job.sr; if (sfx928 >= 0 && jsr) jsr.enabled = false; int sid = sfx928;
             job.end = _ => { tt.gameObject.SetActive(false); if (jsr) jsr.enabled = true; ShaderFxEnd928(sid); };

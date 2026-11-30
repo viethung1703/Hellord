@@ -48,9 +48,9 @@ namespace Hellord
             for (int i = _shots44.Count - 1; i >= 0; i--)
             {
                 var s = _shots44[i]; if (s.kind == 2) continue; // rolling fire wheel is not a bullet
-                if ((s.p - c).magnitude < s.r + r) { FxSpark561(s.p); if (!SinFreeBlock818(m)) m.hp -= s.dmg * PT.minionBulletHurt561; EndShot44(s, true); _shots44.RemoveAt(i); }
+                if ((s.p - c).magnitude < s.r + r) { FxSpark561(s.p); if (!SinFreeBlock818(m)) m.hp -= s.dmg * PT.minionBulletHurt561 * MinionTaken1868(m.kind); /* t1868 */ EndShot44(s, true); _shots44.RemoveAt(i); }
             }
-            if (_bb != null) foreach (var b in _bb) if (b.alive && (b.pos - c).magnitude < BBulletR + r) { FxSpark561(b.pos); m.hp -= BBulletDmg * PT.minionBulletHurt561; KillBB(b, true); }
+            if (_bb != null) foreach (var b in _bb) if (b.alive && (b.pos - c).magnitude < BBulletR + r) { FxSpark561(b.pos); m.hp -= BBulletDmg * PT.minionBulletHurt561 * MinionTaken1868(m.kind); /* t1868 */ KillBB(b, true); }
         }
 
         // ---- art

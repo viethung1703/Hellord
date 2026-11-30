@@ -158,7 +158,7 @@ namespace Hellord
             Vector2 a = _heroPos + dir * T.slamLineStartU1567; float len = T.slamLineLenU1567 * (T.slamLineAreaLen1567 ? area : 1f), w = T.slamLineWU1567 * area;
             for (float d = 0f; d <= len; d += 0.25f) { Vector2 p = a + dir * d, q = p; ClampToRoom(ref q, 4); if ((q - p).sqrMagnitude > 0.01f) { len = Mathf.Max(0.5f, d); break; } } // stops at walls
             while (_pbFis.Count >= Mathf.Max(1, T.crackCap1567)) { var old = _pbFis[0]; _pbFis.RemoveAt(0); _pbCracks.RemoveAll(k => k.fis == old); }
-            var f = new PbFis { a = a, dir = dir, len = len, w = w, dmg = dmg, s = s, id = _pbFisId1567++ }; _pbFis.Add(f);
+            var f = new PbFis { a = a, dir = dir, len = len, w = w, dmg = dmg, s = s, id = _pbFisId1567++ }; _pbFis.Add(f); AftershockLine1868(s, a, dir, len, w, dmg); // t1868 Aftershock
             SlamImpacts1567++; SlamCracks1567 = _pbFis.Count; SlamCracksPeak1567 = Mathf.Max(SlamCracksPeak1567, _pbFis.Count); SlamLastAt1567 = at; SlamLastHeroMove1567 = (_heroPos - hero0).magnitude; SlamLineLen1567 = len;
             string ik = PbEv1567("slam.impact", "xs_impact"); if (ik.Length > 0 && PbFxOnce1567(ik, at, YSort(at.y) + 4, 0, 0f, false, PbMatch1567(w * 0.5f, T.slamImpactArtPx1567))) SlamDust1567(at, T.slamDustPx1567, 1);
             else PbPop1567(at + Vector2.up * 0.2f, T.slamRingS1567, PbDust, 10, w * 0.4f);
@@ -232,7 +232,7 @@ namespace Hellord
             float L = T.slamV2LenPx1567 * kL / HArt.PPU * (T.slamLineAreaLen1567 ? area : 1f), W = T.slamV2WPx1567 * kW / HArt.PPU * area;
             float len = L; for (float d = 0f; d <= L; d += 0.25f) { Vector2 p = P + rd * d, q = p; ClampToRoom(ref q, 4); if ((q - p).sqrMagnitude > 0.01f) { len = Mathf.Max(0.5f, d); break; } } // hitbox stops at walls (the baked art does not)
             while (_pbFis.Count >= Mathf.Max(1, T.crackCap1567)) { var old = _pbFis[0]; _pbFis.RemoveAt(0); _pbCracks.RemoveAll(k => k.fis == old); }
-            var f = new PbFis { v2 = true, row = row, sq = kL, a = P, dir = rd, len = len, w = W, dmg = dmg, s = s, id = _pbFisId1567++ }; _pbFis.Add(f);
+            var f = new PbFis { v2 = true, row = row, sq = kL, a = P, dir = rd, len = len, w = W, dmg = dmg, s = s, id = _pbFisId1567++ }; _pbFis.Add(f); AftershockLine1868(s, P, rd, len, W, dmg); // t1868 Aftershock
             SlamImpacts1567++; SlamV2Casts1567++; SlamV2Last1567 = true; SlamV2L1567 = len; SlamV2W1567 = W; SlamCracks1567 = _pbFis.Count; SlamCracksPeak1567 = Mathf.Max(SlamCracksPeak1567, _pbFis.Count);
             SlamLastAt1567 = P; SlamLastHeroMove1567 = (_heroPos - hero0).magnitude; SlamLineLen1567 = len;
             // impact circle (r = 10 px at P)

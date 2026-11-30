@@ -1,0 +1,1 @@
+cell index (10 per row, 32px cells, same order as support_sheet_new13_20): 0=twin_idols, 1=war_drum, 2=second_chop, 3=concentrated_wrath, 4=swift_affliction, 5=second_wind, 6=elemental_purity, 7=brutality, 8=nova_volley, 9=aftershock, 10=feeding_frenzy, 11=corpse_pyre, 12=festering_wounds

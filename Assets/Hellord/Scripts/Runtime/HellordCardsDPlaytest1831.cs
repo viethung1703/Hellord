@@ -120,11 +120,11 @@ namespace Hellord
 
 
             // ---------------- t1831 task 9: icon sweep (every skill / kit skill / support / stat icon source -> integer scale)
-            met.AppendLine("== icon sweep (each icon source at the largest whole scale that fits the 48 px ring)"); int uneq = 0, nIc = 0;
+            met.AppendLine("== icon sweep (each icon source at the largest whole scale that fits the " + CardIconD1910 + " px ring)"); int uneq = 0, nIc = 0;
             void Sweep(string who, IconSrcD s)
             {
                 nIc++; if (s.t == null) { fails++; met.AppendLine("  FAIL icon " + who + " has no texture"); return; }
-                int sc = Mathf.Max(1, Mathf.Min(CardIcon / s.sw, CardIcon / s.sh)), mw = CardIcon - s.sw * sc, mh = CardIcon - s.sh * sc; bool un = mw % 2 != 0 || mh % 2 != 0; if (un) uneq++;
+                int B = CardIconD1910, sc = Mathf.Max(1, Mathf.Min(B / s.sw, B / s.sh)), mw = B - s.sw * sc, mh = B - s.sh * sc; /* t1910 */ bool un = mw % 2 != 0 || mh % 2 != 0; if (un) uneq++;
                 met.AppendLine("  icon " + who + " " + s.via + " '" + s.t.name + "' " + s.sw + "x" + s.sh + " x" + sc + " -> " + s.sw * sc + "x" + s.sh * sc + " margins L" + mw / 2 + " R" + (mw - mw / 2) + " T" + mh / 2 + " B" + (mh - mh / 2) + (un ? " UNEQUAL" : "") + (s.sw > CardIcon || s.sh > CardIcon ? " CROPPED" : ""));
             }
             foreach (var d in HData.Skills) if (d != null) Sweep("skill " + d.id, SkillIconSrcD1831(d.id));
@@ -477,14 +477,14 @@ namespace Hellord
                 else
                 {
                     var d = r.iconD; // {dx, dy, dw, dh, sc, mL, mR, mT, mB} card-relative
-                    if (d[4] < 1 || d[2] > CardIcon || d[3] > CardIcon) F(who + " icon scale " + d[4] + " size " + d[2] + "x" + d[3]);
+                    if (d[4] < 1 || d[2] > CardIconD1910 || d[3] > CardIconD1910) F(who + " icon scale " + d[4] + " size " + d[2] + "x" + d[3]);
                     if (d[2] % d[4] != 0 || d[3] % d[4] != 0) F(who + " icon size not a whole multiple of its scale");
                     if (d[5] < 0 || d[6] < 0 || d[7] < 0 || d[8] < 0) F(who + " icon outside the ring interior");
                     if (d[5] != d[6] || d[7] != d[8]) met.AppendLine("  UNEQUAL-MARGIN " + who + " icon margins L" + d[5] + " R" + d[6] + " T" + d[7] + " B" + d[8]);
                 }
                 if (r.icon != null)
                 {
-                    int il = r.icon[0] - r.x, ir = r.x + CardW - (r.icon[0] + CardIcon), off = r.icon[1] - r.y;
+                    int il = r.icon[0] - r.x, ir = r.x + CardW - (r.icon[0] + CardIconD1910) /* t1910 */, off = r.icon[1] - r.y;
                     if (il != ir) F(who + " icon not centred L" + il + " R" + ir);
                     if (iconRef == int.MinValue) iconRef = off; else if (iconRef != off) F(who + " icon y +" + off + " vs +" + iconRef);
                 }

@@ -1,0 +1,117 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: XTFX5j_QuakeGround
+  m_Shader: {fileID: 4800000, guid: 54bdb45cac5bf17d430242ec62a63dfc, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _FlipTex:
+        m_Texture: {fileID: 2800000, guid: 176246783ee3a529e07217e5f58b9032, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DataTex:
+        m_Texture: {fileID: 2800000, guid: 53fe5de28c575416a8bb67b16ff7f2ab, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BitsTex:
+        m_Texture: {fileID: 2800000, guid: 0d0e0070f29e47c073e8ec47daec799f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BitsData:
+        m_Texture: {fileID: 2800000, guid: e44048c87cf4e26a394570e8baf6356f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _PPU: 16
+    - _FxTime: 0
+    - _StepFps: 30
+    - _Seed: 0.17
+    - _Layer: 0
+    - _GlowGain: 0.7
+    - _GlowCap: 0.38
+    - _Fade: 0
+    - _Mode: 9
+    - _Cols: 1
+    - _Cell: 0
+    - _Radius: 96
+    - _RefR: 96
+    - _ScaleK: 1
+    - _GroundSq: 0.6
+    - _ArtSq: 0
+    - _Angle: 0
+    - _Dirs: 0
+    - _FrontT: 0.28
+    - _Half: 0
+    - _ColN: 0
+    - _ScN: 0
+    - _SrcBlend: 5
+    - _DstBlend: 10
+    m_Colors:
+    - _Origin: {r: 0, g: 0, b: 0, a: 0}
+    - _Atlas: {r: 96, g: 96, b: 96, a: 24}
+    - _Pivot: {r: 0, g: 12, b: 0, a: 0}
+    - _Seq: {r: 0, g: 1, b: 15, a: 0}
+    - _Off: {r: 0, g: 0, b: 0, a: 0}
+    - _Erode: {r: 0.3, g: 0.5, b: 0.35, a: 0}
+    - _EdgeCol: {r: 0.45098039215686275, g: 0.24313725490196078, b: 0.2235294117647059, a: 1.0}
+    - _Warp: {r: 1, g: 0.11, b: 2.5, a: 0}
+    - _Heat: {r: 0.06, g: 0.5, b: 0.6, a: 0.35}
+    - _Ramp4: {r: 0.996078431372549, g: 0.9058823529411765, b: 0.3803921568627451, a: 1.0}
+    - _Ramp3: {r: 0.996078431372549, g: 0.6823529411764706, b: 0.20392156862745098, a: 1.0}
+    - _Ramp2: {r: 0.9686274509803922, g: 0.4627450980392157, b: 0.13333333333333333, a: 1.0}
+    - _Ramp1: {r: 0.7450980392156863, g: 0.2901960784313726, b: 0.1843137254901961, a: 1.0}
+    - _Ramp0: {r: 0.45098039215686275, g: 0.24313725490196078, b: 0.2235294117647059, a: 1.0}
+    - _Band: {r: 12, g: 0.12, b: 1, a: 0}
+    - _Hit: {r: 40, g: 0, b: 28, a: 34}
+    - _Arc: {r: 125, g: 14, b: 28, a: 22}
+    - _ArcR: {r: 34, g: 20, b: 140, a: 0}
+    - _ArcT: {r: 0.2, g: 0.1333, b: 0.08, a: 0.16}
+    - _PathA: {r: -38, g: 61, b: -13, a: 85}
+    - _PathB: {r: 22, g: 83, b: 43, a: 61}
+    - _PathC: {r: 47, g: 41, b: 44, a: 29}
+    - _PathD: {r: 40, g: 20, b: 33, a: 11}
+    - _PathK: {r: 6, g: 4.5, b: 1, a: 0}
+    - _ColSeq: {r: 0, g: 6, b: 12, a: 2}
+    - _ColAtlas: {r: 192, g: 160, b: 24, a: 32}
+    - _ScSeq: {r: 12, g: 4, b: 15, a: 2}
+    - _ScR: {r: 0.3, g: 0.55, b: 1.0, a: 14}
+    - _ScT: {r: 0.0, g: 0.06, b: 0.32, a: 0.5}
+    - _ScCone: {r: 0, g: 3.2, b: 0, a: 0}
+    - _ScAlt: {r: -1, g: 0, b: 0, a: 0}
+    - _Hv: {r: 0, g: 0, b: 0, a: 0}
+    - _HvB: {r: 0, g: 0, b: 0, a: 0}
+    - _Imp: {r: 0, g: 0, b: 0, a: 0}
+    - _ImpB: {r: 0, g: 0, b: 0, a: 0}
+    - _ImpC: {r: 0, g: 0, b: 0, a: 0}
+    - _ImpT: {r: 0, g: 0, b: 0, a: 0}
+    - _Qk: {r: 8, g: 0.62, b: 0.38, a: 4}
+    - _QkB: {r: 0.07, g: 0.5, b: 5, a: 10}
+    - _QkC: {r: 0.42, g: 4, b: 0.5, a: 0.38}
+    - _QkT: {r: 0.03, g: 0.12, b: 0.8, a: 0.5}
+    - _QkO: {r: -7, g: 0, b: 1.3, a: 15}
+    - _Flash: {r: 0, g: 0, b: 0, a: 0}
+    - _FlashCol: {r: 1.0, g: 1.0, b: 1.0, a: 1.0}
+    - _DustHi: {r: 0.9176470588235294, g: 0.8313725490196079, b: 0.6666666666666666, a: 1.0}
+    - _DustLo: {r: 0.7607843137254902, g: 0.5215686274509804, b: 0.4117647058823529, a: 1.0}
+    - _CrackCol: {r: 0.24313725490196078, g: 0.15294117647058825, b: 0.19215686274509805, a: 1.0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

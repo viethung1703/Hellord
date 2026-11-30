@@ -93,6 +93,8 @@ namespace Hellord
             { SkillId.EarthSplittingSlam, new[] { "S:COOLDOWN {cd|s}S", "F:AXE SMASHES AHEAD", "F:CRACKS SLOW DEMONS", "F:ERUPT AFTER {T.eruptDelayS1567|s}S" } },
             { SkillId.TwinAxeThrow, new[] { "S:COOLDOWN {cd|s}S", "F:SPINS TO CURSOR", "F:PIERCES, RETURNS", "F:HITS AGAIN", "F:ONE AXE AT A TIME", "F:BLEEDS" } },
             { SkillId.PhantomAxes, new[] { "S:COOLDOWN {cd|s}S", "S:GHOSTS {T.phCount1567@L|i}", "F:GHOST XINGTIANS", "F:APPEAR AT CURSOR", "F:EACH CHOPS ONCE", "F:BLEEDS" } },
+            { SkillId.HeadlessWarriorTotem, new[] { "S:COOLDOWN {cd|s}S", "S:LASTS {T.xtHwLifeS1853*dm|s}S", "S:MAX {T.xtTotemLimit1868|i} TOTEM", "F:CHOPS EVERY {T.xtHwPeriodS1853|s}S", "F:NEAREST IN {T.xtHwChopRU1853|s} U", "F:BLEEDS", "F:UNTARGETABLE", "U:SHARED LIMIT" } }, // t1868 shared totem limit
+            { SkillId.EarthshakerTotem, new[] { "S:COOLDOWN {cd|s}S", "S:LASTS {T.xtEsLifeS1853*dm|s}S", "S:MAX {T.xtTotemLimit1868|i} TOTEM", "F:STOMPS EVERY {T.xtEsPeriodS1853|s}S", "F:RING {T.xtEsStompRU1853|s} U", "F:KNOCKS BACK {T.xtEsKnockU1853|s} U", "F:UNTARGETABLE", "U:SHARED LIMIT" } }, // t1868 shared totem limit
             // ---- Leizu basics
             { SkillId.ThunderDrumStrikes, new[] { "S:COOLDOWN {cd|s}S", "F:STRIKES NEAR AIM", "F:BEAT {G.LzClapBeat1825|i}: THUNDERCLAP", "F:X{T.dsClapShocked1666|x} VS SHOCKED", "F:SHOCKS" } },
             { SkillId.ThunderLash, new[] { "S:COOLDOWN {cd|s}S", "S:DAMAGE X{T.tlDmg1666|x}", "F:WIDE ARC IN FRONT", "F:PUSHES SHOCKED", "F:SHOCKS" } },
@@ -109,6 +111,20 @@ namespace Hellord
 
             // ================= kit skills (cooldowns are the kit tuning x the support cooldown mul; durations x Duration)
             // Zhurong
+            // t1874: Xingtian kit skills in the Option A style (the fallback when cardsD1831 is off)
+            { SkillId.XtShieldStampede, new[] { "S:COOLDOWN {T.xtRushCd1838*cdm|s}S", "F:SHIELD RUSH DASH", "F:SHOVES, STAGGERS", "F:CAUSES BLEED" } },
+            { SkillId.XtEarthshakerLeap, new[] { "S:COOLDOWN {T.xtLeapCd1838*cdm|s}S", "F:LEAP AND SLAM", "F:CRACK SLOWS", "F:THEN ERUPTS", "F:CAUSES BLEED" } },
+            { SkillId.XtWhirlingDanceStep, new[] { "S:COOLDOWN {T.xtWhirlCd1838*cdm|s}S", "F:DASH SPINS", "F:CUTS TWICE", "F:CAUSES BLEED" } },
+            { SkillId.XtGanShieldGuard, new[] { "S:COOLDOWN {T.xtGuardCd1838*cdm|s}S", "S:LASTS {T.xtGuardDur1838*dm|s}S", "F:AFTER A DASH", "F:CATCHES {T.xtGuardN1838|i} BULLETS", "F:THROWS THEM BACK" } },
+            { SkillId.XtMarkOfTheHeadsman, new[] { "S:COOLDOWN {T.xtMarkCd1838*cdm|s}S", "S:BURST {T.xtMarkShare1838|p}% OF BANK", "F:MARK BANKS DAMAGE", "F:BURSTS ON DEATH", "F:OR WHEN IT ENDS", "F:CAUSES BLEED" } },
+            { SkillId.XtSunderingCurse, new[] { "S:COOLDOWN {T.xtBreakCd1838*cdm|s}S", "S:LASTS {T.xtBreakDur1838*dm|s}S", "F:ARMOUR BROKEN", "F:+{T.xtBreakAmp1838|p}% PHYS HIT DMG", "F:DEAL {T.xtBreakWeak1838|p}% LESS", "F:NO DEATH EXPLOSION" } },
+            { SkillId.XtRoarOfTheHeadless, new[] { "S:COOLDOWN {T.xtRoarCd1838*cdm|s}S", "F:STUNS NEARBY", "F:NEXT {T.xtRoarCharges1838|i} CHOPS/SLAMS", "F:ADD AN AFTERSHOCK" } },
+            { SkillId.XtShieldAndAxeDance, new[] { "S:COOLDOWN {T.xtDanceCd1838*cdm|s}S", "S:LASTS {T.xtDanceDur1838*dm|s}S", "F:HITS ADD STACKS", "F:UP TO {T.xtDanceCap1838|i}", "F:+{T.xtDanceAtk1838|p}% ATK SPD EACH", "F:+{T.xtDanceMove1838|p}% MOVE EACH" } },
+            { SkillId.XtBloodRite, new[] { "S:COOLDOWN {T.xtRiteCd1838*cdm|s}S", "S:LASTS {T.xtRiteDur1838*dm|s}S", "F:BLEED HITS HARDER", "F:MELEE HITS HEAL", "F:COSTS {T.xtRiteCost1838|p}% LIFE", "F:NEVER BELOW {T.xtLifeFloor1838|p}%" } },
+            { SkillId.XtHeavenCleaver, new[] { "S:COOLDOWN {T.xtCleaverCd1838*cdm|s}S", "F:GIANT AXE FALLS", "F:NEEDS {T.xtCleaverNeed1838|i} HITS ON", "F:BLEEDING DEMONS", "F:CRACK THEN ERUPTS" } },
+            { SkillId.XtBerserkerFury, new[] { "S:COOLDOWN {T.xtFuryCd1838*cdm|s}S", "S:LASTS {T.xtFuryDur1838*dm|s}S", "S:+{T.xtFuryDmg1838-1|p}% DAMAGE", "D:TAKE +{T.xtFuryTaken1838-1|p}% DAMAGE", "F:NEEDS FULL RAGE", "F:+{T.xtFuryAtk1838|p}% ATTACK SPEED", "F:BLEED +{T.xtFuryBleed1838-1|p}%" } },
+            { SkillId.XtFightOnHeadless, new[] { "S:COOLDOWN {T.xtFightCd1838*cdm|s}S", "S:LASTS {T.xtFightDur1838*dm|s}S", "F:BELOW {T.xtFightArm1838|p}% LIFE", "F:MELEE HITS HEAL", "F:BANKS HITS TAKEN", "F:BLEEDS OFF LATER", "F:NEVER LETHAL" } },
+            { SkillId.XtMountainSplitter, new[] { "S:COOLDOWN {T.xtSunderCd1838*cdm|s}S", "S:WAVES {T.xtSunderWaves1838|i}", "F:FISSURE ALONG AIM", "F:SLOWS, THEN ERUPTS", "F:COSTS {T.xtSunderCost1838|p}% LIFE", "F:NEVER BELOW {T.xtLifeFloor1838|p}%" } },
             { SkillId.ZkEmberEffigy, new[] { "S:COOLDOWN {T.effCd1618*cdm|s}S", "S:DECOY {T.effLife1618*dm|s}S", "F:DASH LEAVES A", "F:BURNING DECOY", "F:IT LURES DEMONS" } },
             { SkillId.ZkEmberAnchor, new[] { "S:COOLDOWN {T.ancCd1618*cdm|s}S", "S:WINDOW {T.ancWindow1618*dm|s}S", "F:DASH MARKS EMBER", "F:DASH AGAIN TO SNAP", "F:BACK TO IT" } },
             { SkillId.ZkBackdraft, new[] { "S:COOLDOWN {T.bdCd1618*cdm|s}S", "S:PULL {T.bdPull1618|p}% OF GAP", "F:DASH START POINT", "F:PULLS DEMONS IN" } },
@@ -192,6 +208,21 @@ namespace Hellord
             { SupportId.ExplodeOnKill, new[] { "S:BLAST {T.supExplodeDmg@L|p}% HP +{T.explodeFlatDmg|i}", "F:KILLS EXPLODE", "F:HIT DEMONS NEAR", "F:MAX {T.explodeMaxDmg|i} DMG A BLAST", "F:MAX LV{len(T.supExplodeDmg)|i}: {T.supExplodeDmg@MAX|p}%" } },
             { SupportId.Chain, new[] { "S:EXTRA JUMPS {T.supChainExtra1651@L|i}", "D:-{1-T.chainDmgMul1651@L|p}% DAMAGE", "F:MORE CHAIN JUMPS", "F:MAX LV{len(T.supChainExtra1651)|i}: +{T.supChainExtra1651@MAX|i}, -{1-T.chainDmgMul1651@MAX|p}%" } },
             { SupportId.Duration, new[] { "S:+{T.supDurMul1651@L-1|p}% DURATION", "F:LASTS LONGER", "F:MAX LV{len(T.supDurMul1651)|i}: +{T.supDurMul1651@MAX-1|p}%" } },
+            // ---- t1868 PoE 2 batch (14)
+            { SupportId.TwinIdols, new[] { "S:+{T.supTwinLimit1868@L|i} TOTEM ALIVE", "D:-{1-T.supTwinDur1868@L|p}% TOTEM LIFE", "F:LIMIT IS SHARED", "F:NEVER ABOVE {T.xtTotemMax1868|i}", "F:MAX LV{len(T.supTwinDur1868)|i}: -{1-T.supTwinDur1868@MAX|p}% LIFE" } },
+            { SupportId.WarDrum, new[] { "S:-{1-T.supDrumRate1868@L|p}% TOTEM GAP", "D:-{1-T.supDrumDur1868@L|p}% TOTEM LIFE", "F:CHOPS AND STOMPS", "F:COME SOONER", "F:MAX LV{len(T.supDrumRate1868)|i}: -{1-T.supDrumRate1868@MAX|p}% GAP" } },
+            { SupportId.SecondChop, new[] { "S:+{T.supChopExtra1868@L|i} MORE STRUCK", "S:AT {T.supChopDmg1868@L|p}% DAMAGE", "F:NEAR THE TARGET", "F:WITHIN {T.supChopRadiusU1868|s} U", "F:MAX LV{len(T.supChopDmg1868)|i}: +{T.supChopExtra1868@MAX|i} AT {T.supChopDmg1868@MAX|p}%" } },
+            { SupportId.ConcentratedWrath, new[] { "S:+{T.supConcDmg1868@L-1|p}% DAMAGE", "D:-{1-T.supConcArea1868@L|p}% AREA", "F:NO BIGGER AREA", "F:MAX LV{len(T.supConcDmg1868)|i}: +{T.supConcDmg1868@MAX-1|p}%", "F:AND -{1-T.supConcArea1868@MAX|p}% AREA" } },
+            { SupportId.SwiftAffliction, new[] { "S:+{T.supSwiftDmg1868@L-1|p}% DAMAGE", "D:-{1-T.supSwiftDur1868@L|p}% DURATION", "F:NOT WITH DURATION", "F:MAX LV{len(T.supSwiftDmg1868)|i}: +{T.supSwiftDmg1868@MAX-1|p}%", "F:AND -{1-T.supSwiftDur1868@MAX|p}% DURATION" } },
+            { SupportId.SecondWind, new[] { "S:{T.supWindCharges1868@L|i} USES STORED", "D:+{T.supWindCd1868@L-1|p}% COOLDOWN", "?T.supWindHeal1868@L>0?S:HEAL {T.supWindHeal1868@L*100}%/S OF CD", "F:ONE REFILLS", "F:PER COOLDOWN", "F:MAX LV{len(T.supWindCd1868)|i}: +{T.supWindCd1868@MAX-1|p}% CD" } },
+            { SupportId.ElementalPurity, new[] { "S:+{T.supPurityDmg1868@L-1|p}% DAMAGE", "D:NO BURN/CHILL/SHOCK", "F:INNATE ONES TOO", "F:NOT WITH BRUTALITY", "F:MAX LV{len(T.supPurityDmg1868)|i}: +{T.supPurityDmg1868@MAX-1|p}%" } },
+            { SupportId.Brutality, new[] { "S:+{T.supBrutalDmg1868@L-1|p}% DAMAGE", "D:NO BURN/CHILL/SHOCK", "F:INNATE ONES TOO", "F:NOT WITH PURITY", "F:MAX LV{len(T.supBrutalDmg1868)|i}: +{T.supBrutalDmg1868@MAX-1|p}%" } },
+            { SupportId.NovaVolley, new[] { "S:+{T.supNovaExtra1868@L|i} PROJECTILES", "D:-{1-T.supNovaDmg1868@L|p}% DAMAGE", "F:FIRES IN A RING", "F:ALL AROUND YOU", "F:MAX LV{len(T.supNovaExtra1868)|i}: +{T.supNovaExtra1868@MAX|i}, -{1-T.supNovaDmg1868@MAX|p}%" } },
+            { SupportId.Aftershock, new[] { "S:{T.supShockChance1868@L|p}% AFTERSHOCK", "S:AT {T.supShockDmg1868@L|p}% DAMAGE", "F:SAME SPOT AGAIN", "F:{T.supShockDelayS1868|s}S LATER", "F:NOT WITH ECHO", "F:MAX LV{len(T.supShockChance1868)|i}: {T.supShockChance1868@MAX|p}%, {T.supShockDmg1868@MAX|p}%" } },
+            { SupportId.FeedingFrenzy, new[] { "S:+{T.supFrenzyDmg1868@L-1|p}% MINION DMG", "D:MINIONS TAKE +{T.supFrenzyTaken1868@L-1|p}%", "F:MAX LV{len(T.supFrenzyDmg1868)|i}: +{T.supFrenzyDmg1868@MAX-1|p}%", "F:TAKE +{T.supFrenzyTaken1868@MAX-1|p}%" } },
+            { SupportId.CorpsePyre, new[] { "S:BLAST {T.supPyreFrac1868@L|p}% OF LIFE", "S:RADIUS {T.supPyreR1868@L|s} U", "F:DEAD OR EXPIRED", "F:MINIONS EXPLODE", "F:FIRE, BURNS", "F:MAX LV{len(T.supPyreFrac1868)|i}: {T.supPyreFrac1868@MAX|p}%, {T.supPyreR1868@MAX|s} U" } },
+            { SupportId.HeightenedCurse, new[] { "S:+{T.supCurseMul1868@L-1|p}% CURSE EFFECT", "F:THE CURSE HITS", "F:HARDER", "F:MAX LV{len(T.supCurseMul1868)|i}: +{T.supCurseMul1868@MAX-1|p}%" } },
+            { SupportId.FesteringWounds, new[] { "S:BLEED/BURN X{T.supFesterAil1868@L|x}", "D:-{1-T.supFesterHit1868@L|p}% HIT DAMAGE", "F:NEEDS A BLEED", "F:OR BURN SOURCE", "F:MAX LV{len(T.supFesterAil1868)|i}: X{T.supFesterAil1868@MAX|x}" } },
         };
 
         public static readonly Dictionary<StatId, string[]> Stat = new Dictionary<StatId, string[]>

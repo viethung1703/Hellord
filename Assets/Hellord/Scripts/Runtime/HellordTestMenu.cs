@@ -234,6 +234,13 @@ namespace Hellord
         }
         void TabSkills()
         {
+            TmLabel("XINGTIAN LMB BASICS (sets belt slot 1 / the left-click basic). Start a Blood Reaver run so his kit is on.");
+            foreach (var id0 in XtLmbIds1853)
+            {
+                var id = id0; var def = HData.Skill(id); bool is0 = skills.Count > 0 && skills[0].def.id == id;
+                if (TmBtn((is0 ? "LMB: " : "Set LMB: ") + def.name, true, is0)) TmAction(() => TmSetLmb1853(def), false);
+            }
+            TmRow();
             TmLabel("Column 1: give  |  column 2: level up (max 5)  |  column 3: remove.   Owned: " + skills.Count + " / 3");
             foreach (var d in HData.Skills)
             {
@@ -247,12 +254,13 @@ namespace Hellord
         }
         void TabSupports()
         {
-            if (skills.Count == 0) { TmLabel("No skills yet - give one in the SKILLS tab."); return; }
-            _tmTarget = Mathf.Clamp(_tmTarget, 0, skills.Count - 1);
-            TmLabel("1) pick the target skill   (column order = skill bar order)");
-            for (int i = 0; i < skills.Count && i < 5; i++) if (TmBtn("Target: " + skills[i].def.name + " Lv" + skills[i].level, true, i == _tmTarget)) _tmTarget = i;
+            var pool = SupPool1651(); // t1868: basics + the picked kit skills (Second Wind / Heightened Curse etc. live on kit skills)
+            if (pool.Count == 0) { TmLabel("No skills yet - give one in the SKILLS tab."); return; }
+            _tmTarget = Mathf.Clamp(_tmTarget, 0, pool.Count - 1);
+            TmLabel("1) pick the target skill   (basics in skill bar order, then kit move / special / ultimate)");
+            for (int i = 0; i < pool.Count && i < 8; i++) if (TmBtn("Target: " + pool[i].def.name + " Lv" + pool[i].level, true, i == _tmTarget)) _tmTarget = i;
             TmRow();
-            var t = skills[_tmTarget];
+            var t = pool[_tmTarget];
             TmLabel("2) click a support: gives it (if it fits + has a slot) or levels it up (max " + SkillInst.MaxSupLevel + ").  Slots on " + t.def.name + ": " + t.sup.Count + "/" + Mathf.Min(t.level, HData.MaxSupports));
             foreach (var sd0 in HData.Supports)
             {
@@ -261,14 +269,14 @@ namespace Hellord
                 string lab = (lv > 0 ? "[Lv" + lv + "] " : "") + sd.name + "  (" + sd.needsLabel + ")" + (fits ? "" : " - no fit");
                 if (TmBtn(lab, true, lv > 0)) TmAction(() =>
                 {
-                    var s = skills[Mathf.Clamp(_tmTarget, 0, skills.Count - 1)]; string w = s.CanSocket(sd);
+                    var pl = SupPool1651(); var s = pl[Mathf.Clamp(_tmTarget, 0, pl.Count - 1)]; string w = s.CanSocket(sd);
                     if (w != null) { TmSay(w); return; }
                     bool had = s.Has(sd.id); s.AddSupport(sd.id); TmSay(s.def.name + ": " + sd.name + (had ? " leveled to Lv" : " added, Lv") + s.Lvl(sd.id));
                 });
             }
             TmRow();
-            if (TmBtn("Clear all supports on target")) TmAction(() => { var s = skills[Mathf.Clamp(_tmTarget, 0, skills.Count - 1)]; s.sup.Clear(); TmSay("Supports cleared on " + s.def.name); });
-            if (TmBtn("Target +1 skill level (more slots)", t.level < HData.MaxLv(t.def))) TmAction(() => { var s = skills[Mathf.Clamp(_tmTarget, 0, skills.Count - 1)]; if (s.level < HData.MaxSkillLevel) { s.level++; TmSay(s.def.name + " -> Lv " + s.level); } });
+            if (TmBtn("Clear all supports on target")) TmAction(() => { var pl = SupPool1651(); var s = pl[Mathf.Clamp(_tmTarget, 0, pl.Count - 1)]; s.sup.Clear(); TmSay("Supports cleared on " + s.def.name); });
+            if (TmBtn("Target +1 skill level (more slots)", t.level < HData.MaxLv(t.def))) TmAction(() => { var pl = SupPool1651(); var s = pl[Mathf.Clamp(_tmTarget, 0, pl.Count - 1)]; if (s.level < HData.MaxSkillLevel) { s.level++; TmSay(s.def.name + " -> Lv " + s.level); } });
         }
         void TabEnemies()
         {
@@ -358,6 +366,12 @@ namespace Hellord
             if (TmBtn("Special (RMB): " + XtSpecNames1838[Mathf.Clamp(T.xtSpecial1838, 0, 5)])) { T.xtSpecial1838 = (T.xtSpecial1838 + 1) % 6; ZhSpecCd = 0; }
             if (TmBtn("Ultimate (R): " + XtUltNames1838[Mathf.Clamp(T.xtUlt1838, 0, 4)])) { T.xtUlt1838 = (T.xtUlt1838 + 1) % 5; ZhUltCd = 0; }
             if (TmBtn("Xingtian kit: reset cooldowns + fill the ultimate condition")) XtFillUlt1838();
+            TmLabel("XINGTIAN LMB BASICS (sets belt slot 1 / the left-click basic)");
+            foreach (var id0 in XtLmbIds1853)
+            {
+                var id = id0; var def = HData.Skill(id); bool is0 = skills.Count > 0 && skills[0].def.id == id;
+                if (TmBtn((is0 ? "LMB: " : "Set LMB: ") + def.name, true, is0)) TmAction(() => TmSetLmb1853(def), false);
+            }
             int xtNeed = Mathf.Max(1, T.xtRageNeed1838);
             if (TmBtn("Rage " + XtRage1838 + "/" + xtNeed + "  (click: +20, wrap to 0 at full)"))
             {
@@ -430,6 +444,23 @@ namespace Hellord
             // Giving a specific skill from the menu replaces the starting pick; any other action grants Fireball so the hero can fight.
             cards.Clear(); mode = Mode.Play;
             if (autoFireball && skills.Count == 0) { skills.Add(new SkillInst { def = HData.Skills[0] }); SetHeroLayers(); }
+        }
+        void TmSetLmb1853(SkillDef d)
+        {   // t1853: the basics picker puts the chosen skill in belt slot 1 so it is the left-click basic (not a later auto-cast slot).
+            if (d == null) return;
+            int i = skills.FindIndex(x => x.def.id == d.id);
+            SkillInst s;
+            if (i >= 0) { s = skills[i]; skills.RemoveAt(i); }
+            else
+            {
+                s = new SkillInst { def = d, level = 1 };
+                if (skills.Count >= HellordTuning.I.skillSlotsMax818)
+                {
+                    if (skills.Count == 0) { TmSay(HellordTuning.I.skillSlotsMax818 + " skill slots full"); return; }
+                    skills.RemoveAt(0);
+                }
+            }
+            skills.Insert(0, s); SetHeroLayers(); TmSay("Left-click basic: " + d.name);
         }
         void TmGiveSkill(SkillDef d)
         {

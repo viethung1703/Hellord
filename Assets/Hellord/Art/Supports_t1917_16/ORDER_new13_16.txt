@@ -1,0 +1,15 @@
+ui_t1910_supports_new13_16.png: 10 per row, 16px cells (160x32), same cell order as ui_t1910_supports_new13_32.png (= final_32/support_sheet_new13_32.png). Cells 13-19 empty.
+index | file | name | frame tag
+0 | support_twin_idols_16.png | Twin Idols | Zone
+1 | support_war_drum_16.png | War Drum | Zone
+2 | support_second_chop_16.png | Second Chop | Melee
+3 | support_concentrated_wrath_16.png | Concentrated Wrath | Area
+4 | support_swift_affliction_16.png | Swift Affliction | Any
+5 | support_second_wind_16.png | Second Wind | Any
+6 | support_elemental_purity_16.png | Elemental Purity | Hit
+7 | support_brutality_16.png | Brutality | Hit
+8 | support_nova_volley_16.png | Nova Volley | Projectile
+9 | support_aftershock_16.png | Aftershock | Area
+10 | support_feeding_frenzy_16.png | Feeding Frenzy | Minion
+11 | support_corpse_pyre_16.png | Corpse Pyre | Minion
+12 | support_festering_wounds_16.png | Festering Wounds | Hit

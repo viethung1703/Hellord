@@ -36,7 +36,7 @@ namespace Hellord
         bool NCrest536 => Necro536 && Crest53;
         float NHpMul536() => (NHas536(1) ? PT.ironMarrowHp536 : 1f) * (NHas536(7) ? PT.cryptHp536 : 1f) * (NCrest536 ? PT.necroCrestMinion536 : 1f);
         float NDmg536(int kind) => NBaseDmg561(kind) * (1 + incDmg * PT.minionPlayerDmgShare561) * PDmg49() * (NCrest536 ? PT.necroCrestMinion536 : 1f) * (NHas536(7) ? PT.cryptDmg536 : 1f) * (NHas536(8) ? PT.legionDmg536 : 1f) * ((kind == 0 || kind == 3 || kind == 4) && NHas536(4) ? PT.graveEdgeMul536 : 1f) * NSupDmg614(kind) * NkFrenzyDmg1713();
-        float NSupDmg614(int kind) { var r = NSkill561(kind); return r != null ? r.Stat(SStat1651.DmgMul) / (r.ProjExtra > 0 && HData.MultiHonoured1651(r.def.id) ? Mathf.Max(0.01f, HData.MultiDmgMul1651(r)) : 1f) : 1f; } // t1651: damage stat (Multi penalty is applied per arrow in ArcMulti622) // v0.0.62 t614u
+        float NSupDmg614(int kind) { var r = NSkill561(kind); return r != null ? r.Stat(SStat1651.MinionDmgMul) /* t1868 Feeding Frenzy */ * r.Stat(SStat1651.DmgMul) / (r.ProjExtra > 0 && HData.MultiHonoured1651(r.def.id) ? Mathf.Max(0.01f, HData.MultiDmgMul1651(r)) : 1f) : 1f; } // t1651: damage stat (Multi penalty is applied per arrow in ArcMulti622) // v0.0.62 t614u
         float NRate536(int kind) => SinMinRate818(kind) * (kind == 0 || kind == 3 || kind == 4 ? (kind == 3 ? PT.skelWarRate561 * 1.6f : PT.skelWarRate561) : (kind == 2 ? PT.skelArcRate561 * 1.15f : PT.skelArcRate561)) / (NHas536(2) ? PT.hollowHaste536 : 1f) * NSupRate614(kind) / NkFrenzyRate1713();
         float NSupRate614(int kind) { var r = NSkill561(kind); return r != null ? r.Stat(SStat1651.CdMul) : 1f; } // t1651 stat // v0.0.62 t614u: Faster Casting = shorter minion attack interval
         int NCount536(int kind, bool temp) { int c = 0; foreach (var m in _nmin536) if (m.kind == kind && m.temp == temp) c++; return c; }
@@ -114,12 +114,12 @@ namespace Hellord
             {
                 var m = _nmin536[i]; if (m.temp) m.life -= dt; m.atk -= dt; // t1796: permanent summons (Jiangshi / mage / warriors) live by health float mx = NBaseHp561(m.kind) * NHpMul536(); if ((m.p - _heroPos).magnitude > PT.minionTeleport561) { Vector2 o = m.p; m.p = _heroPos + Random.insideUnitCircle; ClampToRoom(ref m.p, 6); m.prev = m.p; FxBlink561(o, m.p); } if (Mathf.Abs(mx - m.maxHp) > 0.01f) { m.hp *= mx / m.maxHp; m.maxHp = mx; }
                 // baseline: demons touching a minion hurt it
-                _pq53.Clear(); Query(m.p, 1.2f, _pq53); foreach (var q in _pq53) { var e = _en[q]; if (e.alive && !e.dying && e.stun53 <= 0 && (e.pos - m.p).magnitude < e.radius + 0.35f) m.hp -= e.dmg * PT.minionHurtMul536 * dt; }
+                _pq53.Clear(); Query(m.p, 1.2f, _pq53); foreach (var q in _pq53) { var e = _en[q]; if (e.alive && !e.dying && e.stun53 <= 0 && (e.pos - m.p).magnitude < e.radius + 0.35f) m.hp -= e.dmg * PT.minionHurtMul536 * dt * MinionTaken1868(m.kind); } /* t1868 Feeding Frenzy */
                 Block561(m);
                 if (m.lastHp >= 0 && m.hp < m.lastHp - 0.01f && m.hurtCd <= 0) { m.hurtT = PT.minionHurtFlash602; m.hurtCd = PT.minionHurtCd602; } m.lastHp = m.hp; m.hurtT -= dt; m.hurtCd -= dt; // t602u: tint flash only, never an anim reset
                 if (m.hp <= 0 || m.life <= 0)
                 {
-                    FxDeath561(m.p); _nmin536.RemoveAt(i); _dead561.Add(new Dead561 { p = m.p, kind = m.kind, t = 0f, face = m.face });
+                    FxDeath561(m.p); _nmin536.RemoveAt(i); _dead561.Add(new Dead561 { p = m.p, kind = m.kind, t = 0f, face = m.face }); CorpsePyre1868(m.p, m.kind, m.maxHp); /* t1868 Corpse Pyre (death or expiry) */
                     NkMinionDied1713(m);
                     if (!m.temp && m.kind < 2 && _nrespN536[m.kind] < 16) _nresp536[m.kind][_nrespN536[m.kind]++] = NResp561(m.kind) * (NHas536(3) ? PT.quickGrave536 : 1f);
                     continue;
