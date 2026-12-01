@@ -293,6 +293,7 @@ namespace Hellord
             if (TmBtn("Elite")) TmAction(() => TmSpawn(EType.Elite, 0));
             if (TmBtn("Hook Thrower")) TmAction(() => TmSpawn(EType.HookThrower, 0));
             if (TmBtn("Gossip Imp")) TmAction(() => TmSpawn(EType.GossipImp, 0));
+            TabEnemies1967(); // t1967 enemy redo: toggle, range kits, forced modifiers, room-rule override, counters
             TmLabel("CLEAN UP");
             if (TmBtn("Kill all demons (not the boss)")) TmAction(TmKillAll);
             if (TmBtn("Clear room (open doors)")) TmAction(() => { TmClose(); FloorClearRoom(); });

@@ -249,35 +249,45 @@ namespace Hellord
         void Think44(Enemy e, ref Vector2 v, Vector2 to, float dist, float sp, float dt, ref Color tint)
         {
             var T = T44; Vector2 dir = dist > 0.01f ? to / dist : Vector2.right; bool frozen = e.freezeT > 0;
+            if (Redo1967) Common1967(e, dt); // t1967 modifiers + spawn reticle
             if (e.variant == 3)
             {
                 if (e.v44St == 0)
                 {
                     if (dist < T.frostCasterMinU) v = -dir * sp; else if (dist > T.frostCasterMaxU) v = dir * sp; else v = new Vector2(-dir.y, dir.x) * sp * 0.35f * e.strafe;
-                    if (!frozen) e.v44T -= dt;
-                    if (e.v44T <= 0 && dist < T.frostCasterMaxU + 3f) { e.v44St = 1; e.v44T = T.frostCasterTellS; D2Atk1447(e); HellordAudio.Play("curse_rune_arm", 1.5f); if (FX44) e.v44Fx = MinionFX.FrostCharge(e.pos + Vector2.up * 0.6f, dir, Mathf.Min(dist, T.frostBoltSpeed * T.frostBoltLifeS), T.frostCasterTellS); if (Random.value < 0.3f) e.strafe = -e.strafe; }
+                    if (!frozen) e.v44T -= dt * RateMul1967(e);
+                    if (e.v44T <= 0 && dist < T.frostCasterMaxU + 3f && (!Redo1967 || CanStart1967(e)))
+                    {
+                        bool ring = Redo1967 && FcRingRoom1967 && TakeDashCheck1967(); e.s1967 = ring ? 1 : 0; // t1967 wall-stick rings (Elite / Curse rooms, dash-check token)
+                        e.v44St = 1; e.v44T = ring ? Mathf.Max(T.frostCasterTellS, Tell1967(T67.fcRingTellS1967)) : Redo1967 ? Tell1967(T.frostCasterTellS) : T.frostCasterTellS; e.a1967 = new Vector2(Random.value * 360f, 0f); D2Atk1447(e); HellordAudio.Play("curse_rune_arm", 1.5f);
+                        if (FX44 && !ring) e.v44Fx = MinionFX.FrostCharge(e.pos + Vector2.up * 0.6f, dir, Mathf.Min(dist, T.frostBoltSpeed * T.frostBoltLifeS), T.frostCasterTellS); if (Random.value < 0.3f) e.strafe = -e.strafe;
+                    }
                 }
                 else
                 {
-                    v = Vector2.zero; if (!frozen) e.v44T -= dt; float p = 1f - Mathf.Clamp01(e.v44T / Mathf.Max(0.1f, T.frostCasterTellS));
+                    float L44 = e.s1967 == 1 ? Mathf.Max(T.frostCasterTellS, Tell1967(T67.fcRingTellS1967)) : Redo1967 ? Tell1967(T.frostCasterTellS) : T.frostCasterTellS;
+                    v = Vector2.zero; if (!frozen) e.v44T -= dt; float p = 1f - Mathf.Clamp01(e.v44T / Mathf.Max(0.1f, L44));
                     e.v44Dir = dir; Vector2 o = e.pos + Vector2.up * 0.6f;
-                    if (e.v44Fx < 0) { ZSeg(o, o + dir * Mathf.Min(dist, T.frostBoltSpeed * T.frostBoltLifeS), 0.08f + 0.12f * p, E32(0x0099db, 0.25f + 0.4f * p), 2); ZDisc(o, 0.25f + 0.35f * p, E32(0xffffff, 0.5f + 0.4f * p), 1f, 7); }
+                    if (e.s1967 == 1) FcRingTell1967(e, p);
+                    else if (e.v44Fx < 0) { ZSeg(o, o + dir * Mathf.Min(dist, T.frostBoltSpeed * T.frostBoltLifeS), 0.08f + 0.12f * p, E32(0x0099db, 0.25f + 0.4f * p), 2); ZDisc(o, 0.25f + 0.35f * p, E32(0xffffff, 0.5f + 0.4f * p), 1f, 7); }
                     tint = Color.Lerp(Color.white, new Color(0.6f, 0.95f, 1f), p);
                     if (e.v44T <= 0)
                     {
                         e.v44Fx = -1;
-                        if (V49) FcFan49(e, dir, o); else _shots44.Add(new Shot44 { p = e.pos, v = dir * T.frostBoltSpeed, life = T.frostBoltLifeS, r = T.frostBoltRadiusU, dmg = T.frostBoltDmg * FloorDmg44, kind = 0, fx = FX44 ? MinionFX.FrostBolt(o, dir) : -1 });
+                        if (e.s1967 == 1) { FcRings1967(e); e.s1967 = 0; } else if (V49) FcFan49(e, dir, o); else _shots44.Add(new Shot44 { p = e.pos, v = dir * T.frostBoltSpeed, life = T.frostBoltLifeS, r = T.frostBoltRadiusU, dmg = T.frostBoltDmg * FloorDmg44, kind = 0, fx = FX44 ? MinionFX.FrostBolt(o, dir) : -1 });
                         HellordAudio.Play("frost_cleave", 1.6f); e.v44St = 0; e.v44T = T.frostCasterCooldownS / Cd44_49; e.v44CastT = 0;
                     }
                 }
                 return;
             }
             // Fire Wheel: 0 wander, 1 wind-up spin, 2 roll, 3 recover
+            if (Redo1967 && e.s1967 != 0) { WheelTurret1967(e, ref v, dir, dist, dt, ref tint); return; } // t1967 planted rotating cross (Nest / Curse rooms)
             switch (e.v44St)
             {
                 case 0:
-                    e.tr.rotation = Quaternion.identity; e.v44T -= dt;
-                    if (e.v44T <= 0 && dist < T.fireWheelTriggerU && !frozen) { e.v44St = 1; e.v44T = T.fireWheelWindS; D2Atk1447(e); e.v44Dir = V49 ? LeadDir49(e.pos, T.fireWheelRollSpeed * FwMul49) : dir; HellordAudio.Play("oxhead_horn_windup", 1.6f); if (FX44) e.v44Fx = MinionFX.WheelSpin(e.pos, e.v44Dir, Mathf.Min(T.fireWheelRollMaxU, RayToBox44(e.pos, e.v44Dir)), T.fireWheelHalfWidthU, T.fireWheelWindS); }
+                    e.tr.rotation = Quaternion.identity; e.v44T -= dt * RateMul1967(e);
+                    if (Redo1967 && !frozen && WheelStart1967(e, dist)) break;
+                    if (e.v44T <= 0 && dist < T.fireWheelTriggerU && !frozen) { e.n1967 = 0; e.v44St = 1; e.v44T = T.fireWheelWindS; D2Atk1447(e); e.v44Dir = V49 ? LeadDir49(e.pos, T.fireWheelRollSpeed * FwMul49) : dir; HellordAudio.Play("oxhead_horn_windup", 1.6f); if (FX44) e.v44Fx = MinionFX.WheelSpin(e.pos, e.v44Dir, Mathf.Min(T.fireWheelRollMaxU, RayToBox44(e.pos, e.v44Dir)), T.fireWheelHalfWidthU, T.fireWheelWindS); }
                     break;
                 case 1:
                 {

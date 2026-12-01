@@ -236,7 +236,7 @@ namespace Hellord
                 case RoomType.Survive: r.goalT = T.surviveSeconds * gm * (FloorIdx == 0 ? T.surviveF1SecondsMul53 : 1f); break; // v0.0.53 O1
                 case RoomType.Hunt: r.goalN = Mathf.Min(HuntGoalFor(r), KillGoalCap49i); break;
                 case RoomType.Treasure: r.goalN = Mathf.Min(Mathf.RoundToInt(T.treasureGoal * gm * fg), KillGoalCap49i); break;
-                case RoomType.Curse: r.goalT = T.curseSeconds; break;
+                case RoomType.Curse: r.goalT = T.curseSeconds; if (Redo1967) StartCurseWaves1967(); break; // t1967 authored waves on top of the horde
                 case RoomType.Nests:
                     r.goalN = 3;
                     var w = D0.w; var h = D0.h;
@@ -245,6 +245,7 @@ namespace Hellord
                 case RoomType.Elite:
                 {
                     float dy = Mathf.Min(120f, wkH * 0.2f), rx = Mathf.Min(70f, wkW * 0.14f), ry = Mathf.Min(50f, wkH * 0.17f); int guards = EliteGuardCount();
+                    if (StartEliteWaves1967(r, HellordRoom.Px(c.x, c.y - dy))) break; // t1967 authored waves (elite + guards now, shooter waves after reticles)
                     var el = SpawnEnemyAt(EType.Elite, HellordRoom.Px(c.x, c.y - dy));
                     for (int i = 0; i < guards; i++) { float a = i / (float)guards * Mathf.PI * 2; SpawnEnemyAt(i % 2 == 0 ? EType.Brute : EType.Ghoul, HellordRoom.Px(c.x + Mathf.Cos(a) * rx, c.y - dy + Mathf.Sin(a) * ry)); }
                     r.goalN = guards + 1; break;
@@ -452,9 +453,9 @@ namespace Hellord
                     FloorSpawn(dt, m, mul); if (r.goalHave >= r.goalN) GoalMet(r); break;
                 }
                 case RoomType.Treasure: FloorSpawn(dt, m, T.treasureDensityMul); if (r.goalHave >= r.goalN) GoalMet(r); break;
-                case RoomType.Curse: FloorSpawn(dt, m + 0.5f, T.curseDensityMul); r.goalT -= dt; if (r.goalT <= 0) GoalMet(r); break;
+                case RoomType.Curse: FloorSpawn(dt, m + 0.5f, T.curseDensityMul); CurseWaves1967(r); /* t1967 */ r.goalT -= dt; if (r.goalT <= 0) GoalMet(r); break;
                 case RoomType.Nests: FloorSpawn(dt, m, T.nestsDensityMul); if (r.goalHave >= r.goalN) GoalMet(r); break;
-                case RoomType.Elite: if (_roomT > 1 && RemainingCount() == 0) ClearRoom(r); break;
+                case RoomType.Elite: if (EliteWavesPending1967(r, dt)) break; /* t1967 waves still to come */ if (_roomT > 1 && RemainingCount() == 0) ClearRoom(r); break;
             }
         }
         /// <summary>v0.0.26: the goal is met. Spawning stops; the room clears when the remaining demons are dead (or instantly if clearInstant).</summary>

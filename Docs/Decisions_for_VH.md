@@ -2169,3 +2169,61 @@ After t1022 ShrinkBoss677, `v26_boss_base` SR is `localScale`d (~0.625×0.630) t
 **VH circled:** rock cluster = `oxpit_prop_rubble_2` (6 placements) / also `rubble_0` (2). Same float pattern on bonepile/hay/fallen_pillar — fixed same pass.
 
 **Previews:** `Docs/previews/t1030_rock_*`, sprite before/after boards, auto-test `bossroom1006_rock_close` / `_rock_feet_crop`.
+
+## t1967 — Enemy redo, Gungeon-style on the existing skins (2026-12-02, UTC+7) — compiled clean, NOT play-tested in Unity, NOT packaged
+
+No new art and no new skins. Every tell is a pause, a code squash/stretch, a tint pulse, or a floor/laser decal drawn from the live tuning values. All numbers are in `HellordTuning` → "t1967 enemy redo". Toggle: **`enemyRedo1967`** (off = the old enemy behaviour). Test menu → ENEMIES tab has a session-only flip, range-kit spawns, forced modifiers and a room-rule override. Design: `Docs/Enemy_Redo_Gungeon_Ideas.md` (v2). Tester list: `Docs/Test_enemy_redo.md`.
+
+**Spawn model**
+- Q: How do the new shooters get into rooms?
+- Options: A) mixed into the normal horde / B) authored waves in every room / A + B-lite) horde everywhere, authored waves only in Elite and Curse rooms
+- Rec: A + B-lite, because it keeps the survivor horde and gives the two special rooms a Gungeon-style shape. (Medium confidence.)
+- Assumed for now: A + B-lite. Wave lists per theme are text in `eliteWaves1967` / `curseWaves1967` (Elite rooms: elite + guards, then 2 shooter waves; Curse rooms: 3 drops at 5%, 40% and 75% of the timer, on top of the horde).
+
+**Herder, Hell-cat and Calf sheets**
+- Q: Wire the unused Herder, Hell-cat and Calf sheets as new enemies?
+- Options: Wire them / leave them unwired
+- Rec: Leave them unwired. This pass reworks behaviour on the enemies you already see. (High confidence.)
+- Assumed for now: not wired
+
+**Frost Caster attack B**
+- Q: Where does the Frost Caster use the wall-stick rings (3 rings of 10 shards that stick to the walls, then re-aim at you)?
+- Options: Elite and Curse rooms only / also from floor 3 / everywhere
+- Rec: Elite and Curse rooms only, because it is the room's dash-check pattern. (Medium confidence.)
+- Assumed for now: Elite and Curse rooms only. `fcRingAnyRoomFloor1967` = 99 (set it to 2 to add floor 3+).
+
+**Fire Wheel mode B**
+- Q: Where does the Fire Wheel plant and spin a rotating 4-arm cross?
+- Options: Nest and Curse rooms / everywhere / nowhere
+- Rec: Nest and Curse rooms, where a stationary turret makes sense. (Medium confidence.)
+- Assumed for now: Nest and Curse rooms, on 60% of its attacks (`fwTurretShare1967`). It still rolls the rest of the time.
+
+**Imp single shot**
+- Q: When do plain Imps start shooting (one slow bullet after a 0.5 s pause)?
+- Options: From floor 1 / from floor 2
+- Rec: From floor 2, so floor 1's early rooms stay melee-only. (High confidence.)
+- Assumed for now: floor 2+ (`redoRangedMinFloor1967` = 1). The same gate applies to the Ghoul bile spit and the frost-demon mist.
+
+**Orbit bullets vanish with their owner (flagged exception)**
+- Q: The rule is no bullet-cancel on kill. Can orbiting bullets that are attached to an enemy (Hook Thrower ring, Ember Spitter pearls before they launch) vanish when it dies?
+- Options: Vanish with the owner / keep flying outward
+- Rec: Vanish. They have no direction of their own, and killing the owner is the counterplay. (High confidence.)
+- Assumed for now: they vanish. This is the only exception. Pearls that have already launched, and every other bullet, keep flying.
+
+**Imp tell length**
+- Q: The design doc said the Imp's pause was 0.35 s, but the locked rule is that every tell lasts at least 0.5 s.
+- Options: 0.35 s / 0.5 s
+- Rec: 0.5 s, because it keeps the locked rule. (High confidence.)
+- Assumed for now: 0.5 s. `minTellS1967` also raises the old Imp lunge (0.4 s) and Elite X-slash (0.45 s) tells to 0.5 s while the redo is on.
+
+**Committed shots**
+- Q: What stops a tell once it has started?
+- Options: Nothing / stagger pauses it (old) / freeze and stun pause it, death cancels it
+- Rec: A stagger no longer pauses it. Freeze and hard stun still pause it (they are player powers), and death cancels it because no bullet exists yet. (Medium confidence.)
+- Assumed for now: as recommended (`committedTells1967`).
+
+**Bullet pool**
+- Q: Grow the 60-bullet pool?
+- Options: Keep 60 / 80 while the redo is on
+- Rec: 80, because the Elite spiral alone fires 45 over 3 s. Shooters hold fire above 45 live bullets, so most rooms stay far below 80. (Medium confidence.)
+- Assumed for now: 80 (`bulletMaxRedo1967`). The old `bulletMax49` = 60 still applies when the redo is off.

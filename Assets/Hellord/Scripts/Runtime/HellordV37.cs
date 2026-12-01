@@ -349,6 +349,7 @@ namespace Hellord
             var c = e.pos; float R = T.bomberRadiusU;
             HordeFX.CheapBurst(c + Vector2.up * 0.5f, E32(0xf77622), 22); HordeFX.CheapBurst(c + Vector2.up * 0.5f, E32(0xfee761), 10); ScreenShake.Add(2f, 0.2f); HellordAudio.Play("fireball_impact");
             if ((_heroPos - c).magnitude < R + 0.3f * HeroHitK47) HurtHero(T.bomberHeroDmg * (1 + (T.soften679 ? T.enemyDmgGrowth679 : T.floorEnemyDmgGrowth) * FloorIdx), "bomber");
+            if (Redo1967) { Vector2 tw = _heroPos - c; BomberLine1967(c, tw.sqrMagnitude > 1e-4f ? tw.normalized : Vector2.right); } // t1967 self-detonation: blast line runs at the hero
             e.fuseT = -1; e.variant = 0;
             Query(c, R, _bombQ);
             for (int i = 0; i < _bombQ.Count; i++) { var o = _en[_bombQ[i]]; if (o == e || !o.alive || o.dying || o.boss || o.nest || (o.pos - c).magnitude > R + o.radius) continue; Damage(o, T.bomberEnemyDmg, false, false); }

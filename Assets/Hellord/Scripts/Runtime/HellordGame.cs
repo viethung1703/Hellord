@@ -17,7 +17,8 @@ namespace Hellord
         public float ggHypo1682; /* t1682 Gonggong Hypothermia curse expiry (runTime) */
         public float xtBrk1838, xtBrkAmp1838, xtRite1838, xtBrkAt1838; public bool xtTint1838; /* t1838 HFX: Armour Broken brass tint applied */ /* t1838 Xingtian: Armour Broken expiry (runTime) + amp; inside Blood Rite until */ public float nkDecr1713, nkDecrFrom1713, nkPlague1713, nkPlagueDps1713; /* t1713 Decrepify / Soul Plague expiry (runTime); t1790 nkDecrFrom = when the mark started */ public float lzCond1666; /* t1666 Conductivity curse expiry (runTime) */ public float lzShockAt1669 = -9f, lzShockDur1669, lzDazzT1669, lzDazzS1669; /* t1669 FX only: LZFX_ShockStatus / MirrorDazzled overlays */ public bool lured1651; /* t1651 probe: drawn by Ember Effigy */ public SkillInst burnSrc1651, bleedSrc1651; /* t1651: the skill whose burn / bleed this is */ public float zFlam1618; /* t1618 Flammability curse expiry (runTime) */ public float zCry1625; /* t1625 War Cry: explodes on death until (runTime) */ public float tint948Until, tint948Amt; public Color tint948Col; /* t948u brief status tint */ public float knock818; public int burnStk818; /* t818u sin #9 knock mark (runTime expiry) / #31 burn stacks */ public float slowT, slowAmt; /* v0.0.36 Grave Pool slow */ public float iceBuild; /* t1393u shared chill->freeze buildup */ public float shockAmp = 0.25f; public float burnT, burnDps, chillT, shockT, bleedT, bleedDps, curseT, freezeT, dotTick, orbitCd, auraCd; public int chillHits;
         public byte variant; public float fuseT = -1; /* v0.0.37: 1 frost, 2 exploding */ public float hookCd; public int hookWind = -1, hookH = -1, strafe = 1; public Vector2 hookPrevTip, hookAim; public bool hookTipOk; // v0.0.24 Hook Thrower
-        public int v44St, v44Face; public float v44T, v44HurtT, v44CastT, v44AnimT; public byte k49; public int s49, n49; public float t49, cd49; public Vector2 a49, b49; /* v0.0.49 patterns */ public bool v44West; public Vector2 v44Dir, v44Prev; public bool v44Hit; /* v0.0.44 Frost Caster / Fire Wheel */ public float gossipCd, gossipT; public int gossipSt, gossipH = -1; public Vector2 gossipC; // v0.0.25 Gossip Imp (state 0 hover, 1 approach, 2 shouting, 3 recover)
+        public int v44St, v44Face; public float v44T, v44HurtT, v44CastT, v44AnimT; public byte k49; public int s49, n49; public float t49, cd49; public Vector2 a49, b49; /* v0.0.49 patterns */ public bool v44West; public Vector2 v44Dir, v44Prev; public bool v44Hit; /* v0.0.44 Frost Caster / Fire Wheel */ public float gossipCd, gossipT; public int gossipSt, gossipH = -1; public Vector2 gossipC; // v0.0.25 Gossip Imp (state 0 hover, 1 approach, 2 shouting, 3 recover; t1967: 4 glyph)
+        public int s1967, n1967, gen1967, mod1967; public float t1967, cd1967, cd2_1967, born1967, tellT1967, relT1967, inflate1967, fx1967; public Vector2 a1967; public bool roll1967, tell1967; /* t1967 enemy redo: own state / timers / spawn serial / modifier bits (1 Cursed, 2 Final Gasp, 4 Echo, 8 wave spawn) */
     }
     public class Proj
     {
@@ -637,6 +638,7 @@ namespace Hellord
             e.burnT = e.chillT = e.shockT = e.bleedT = e.curseT = e.freezeT = e.orbitCd = e.auraCd = e.slowT = e.stun53 = e.brit536 = e.zFlam1618 = e.zCry1625 = e.ggHypo1682 = e.lzCond1666 = e.lzShockDur1669 = e.lzDazzT1669 = e.nkDecr1713 = e.nkDecrFrom1713 = e.nkPlague1713 = e.nkPlagueDps1713 = e.xtBrk1838 = e.xtBrkAmp1838 = e.xtRite1838 = 0; e.lzShockAt1669 = -9f; /* t1618, t1625, t1713 */ e.lured1651 = false; e.chillHits = 0; e.iceBuild = 0; e.push = Vector2.zero; D2Reset1434(e);
             e.sr.sprite = e.frames[0]; e.sr.color = Color.white; e.xtTint1838 = false; e.sr.flipX = false; e.sr.enabled = true; e.sr.gameObject.SetActive(true); HordeFX.Prepare(e.sr);
             StopStatuses(e); e.tr.localScale = Vector3.one * EnemyArtMap.Map[t].scale; e.tr.position = e.pos; e.hitT = 0;
+            Spawned1967(e); // t1967 enemy redo state reset
             return e;
         }
 
@@ -695,7 +697,7 @@ namespace Hellord
                 if (_nmin536.Count > 0 && e.type != EType.HookThrower && e.type != EType.GossipImp) { Vector2 g = EnemyGoal584(e.pos, dist) - e.pos; if (g.sqrMagnitude > 0.0001f && g != to) v = g.normalized * sp; } // t584u: demons chase a closer minion
                 if (e.type == EType.HookThrower) v = HookThrowerMove(e, to, dist, sp);
                 else if (e.type == EType.GossipImp) v = GossipImpMove(e, to, dist, sp);
-                Color v37t = Color.white; if (e.stun53 > 0 || e.stag1434 > 0) { v = Vector2.zero; } else { if (e.variant == 2 && BomberThink37(e, ref v, dist, dt, out v37t)) continue; if (e.variant >= 3) Think44(e, ref v, to, dist, sp, dt, ref v37t); else if (V49) Think49(e, ref v, to, dist, sp, dt, ref v37t); } ZhLure1618(e, ref v, sp); /* t1618 Ember Effigy */ // v0.0.53 Calcify hard stun skips Think (no attacks) // v0.0.37 exploding demon
+                Color v37t = Color.white; bool cm1967 = Commit1967(e); /* t1967 committed shots: a stagger does not pause a started tell */ _cur1967 = e; if ((e.stun53 > 0 || e.stag1434 > 0) && !cm1967) { v = Vector2.zero; } else { if (e.variant == 2 && BomberThink37(e, ref v, dist, dt, out v37t)) { _cur1967 = null; continue; } if (e.variant >= 3) Think44(e, ref v, to, dist, sp, dt, ref v37t); else if (V49) Think49(e, ref v, to, dist, sp, dt, ref v37t); if (cm1967) v = Vector2.zero; } _cur1967 = null; ZhLure1618(e, ref v, sp); /* t1618 Ember Effigy */ // v0.0.53 Calcify hard stun skips Think (no attacks) // v0.0.37 exploding demon
                 // cheap separation against same-cell neighbours
                 Vector2 sep = Vector2.zero; int n = 0;
                 for (int j = _head[Bucket(e.cx, e.cy)]; j >= 0 && n < 6; j = _next[j])
@@ -713,7 +715,8 @@ namespace Hellord
                 e.hitT -= dt;
                 if (v.sqrMagnitude > 0.01f) e.walkRow = HArt.WalkRow(v); // 4-direction walk rows (west is its own row, no flip)
                 e.sr.sprite = e.frames[e.walkRow + (int)e.animT % HArt.EnemyWalkN]; e.sr.flipX = false; if (e.variant >= 3) Animate44(e, v, to, dt); if (e.m53 > 0) Animate53(e, v, dt); if (e.stag1434 > 0) D2StagVisual1434(e); // hit flash = HordeFX material swap (no hit frame)
-                var tint = EnemyArtMap.Map[e.type].tint * v37t;
+                Pose1967(e, dt); // t1967 code squash / stretch tell pose
+                var tint = EnemyArtMap.Map[e.type].tint * v37t * ModTint1967(e); // t1967 Cursed / Final Gasp tint
                 if (!HordeFXBusy(e)) SetCol(e.sr, tint * (e.fx != null ? (e.curseT > 0 ? new Color(0.8f, 0.6f, 1f) : Color.white) : e.curseT > 0 ? new Color(0.8f, 0.6f, 1f) : e.freezeT > 0 ? new Color(IceFX3.Ok ? 0.7f : 0.6f, 0.9f, 1f) : e.chillT > 0 ? new Color(0.85f, 0.94f, 1f) : Color.white)); // t1410u: light cold tint (+ IceFX3.Chips)
                 UpdateStatusFx(e);
                 if (e.bleedT > 0 && e.bleedH < 0 && e.dotTick > 0.45f) HFX.Bleed(e.pos + Vector2.up * e.hitY); // stand-in when BleedStatus failed
@@ -821,6 +824,7 @@ namespace Hellord
             LzOnKill1666(e); // t1666 Heaven-Splitting Arc infusion drops
             GgOnKill1682(e); // t1682 Eternal Winter count + shatter
             ZhCryKill1625(e); // t1625 War Cry: roared-at enemies explode on death
+            OnKill1967(e); // t1967 Final Gasp ring, bomber blast line, token release (before alive = false: orbit bullets see the owner gone next update)
             e.alive = false; e.burn1434 = e.burnT > 0 || _d2Fire; e.fbKill1481 = FbNoBlob1481(); /* t1511b */ if (e.type == EType.HookThrower || e.type == EType.GossipImp) HookCleanup(e);
             EndMinionFx44(e); // v0.0.44
             if (e.nest) { OnNestKilled(e); return; }
@@ -860,7 +864,7 @@ namespace Hellord
             if (e.type == EType.Splitter && !e.splitDone && k >= HArt.SplitFrame)
             {   // Viet Hung's rule: 2 children at death frame index 4, -13px / +13px on X from the pivot
                 e.splitDone = true;
-                for (int s = -1; s <= 1; s += 2) { var c = SpawnEnemyAt(EType.SplitChild, e.pos + new Vector2(s * 13f / HArt.PPU, 0)); if (c != null) c.push = new Vector2(s * 1.5f, 0); }
+                for (int s = -1; s <= 1; s += 2) { var c = SpawnEnemyAt(EType.SplitChild, e.pos + new Vector2(Redo1967 ? s * T67.splitSpreadU1967 * 0.5f : s * 13f / HArt.PPU, 0)); if (c != null) c.push = new Vector2(s * 1.5f, 0); } // t1967: children land splitSpreadU1967 apart
             }
             if (k >= HArt.EnemyDeathN || e.deathT > 2f) { e.dying = false; e.sr.enabled = false; e.sr.gameObject.SetActive(false); return; }
             e.sr.sprite = e.frames[HArt.EnemyDeath0 + k];

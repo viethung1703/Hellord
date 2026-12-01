@@ -83,13 +83,15 @@ namespace Hellord
                         if (e.gossipCd <= 0) { e.gossipSt = 1; e.gossipT = 0; } break;
                     case 1:
                         e.gossipT += dt;
-                        if (d <= T.gossipShoutTriggerU && e.freezeT <= 0 && ShoutsInPlay() < Mathf.Max(1, T.gossipMaxShouts))
+                        if (d <= T.gossipShoutTriggerU && e.freezeT <= 0 && GlyphStart1967(e)) { } // t1967 glyph barrage instead of a shout
+                        else if (d <= T.gossipShoutTriggerU && e.freezeT <= 0 && ShoutsInPlay() < Mathf.Max(1, T.gossipMaxShouts))
                         {
                             e.gossipC = e.pos; e.gossipH = GossipHookFX.Shout(e.pos, GossipR49 * HArt.PPU, GossipTell49);
                             if (e.gossipH >= 0) { e.gossipSt = 2; gossipShouts++; D2Atk1447(e); HellordAudio.Play("gossip_shout_warning"); } else { e.gossipSt = 0; e.gossipCd = 1f; }
                         }
                         else if (e.gossipT > T.gossipApproachMaxSeconds) { e.gossipSt = 0; e.gossipCd = T.gossipCooldown * 0.5f; }
                         break;
+                    case 4: if (!Redo1967) { e.gossipSt = 3; e.gossipT = 0; } else if (e.freezeT <= 0) Glyph1967(e, dt); break; // t1967
                     case 3: e.gossipT += dt; if (e.gossipT >= T.gossipRecoverSeconds) { e.gossipSt = 0; e.gossipCd = T.gossipCooldown; } break;
                 }
             }
