@@ -67,7 +67,7 @@ namespace Hellord
             float g = T.roomMaxPerFloor49d * (_genFloor49 - 1); return (t == RoomType.Survive ? T.roomSurviveMaxU2_49 : T.roomWalkMaxU2_49) + g;
         }
         float Density49 => T49.density49hOn ? (FloorIdx == 0 ? T49.floor0Density49h : T49.floor2Density49h + (T49.soften679 ? T49.densityPerFloor679 : T49.densityPerFloor49h) * (FloorIdx - 1)) : FloorIdx == 0 ? T49.floor0Density49d : T49.density49 + T49.densityPerFloor49d * (FloorIdx - 1);
-        bool Complex49 => FloorIdx >= T49.complexFloor49d;
+        bool Complex49 => FloorIdx >= T49.complexFloor49d || _tmIgnoreFloor1967; // t1967: the test menu can ignore the floor gate
         int FightsCleared49() { int n = 0; foreach (var r in floor) if (r.IsFight && r.cleared && r.type != RoomType.Boss) n++; return n; }
         /// <summary>v0.0.49d floor-1 ladder: melee first, then simple range, then other types.</summary>
         bool Floor0MeleeOnly49 => V49 && floorMode && FloorIdx == 0 && FightsCleared49() < T49.floor0MeleeOnlyRooms49d;

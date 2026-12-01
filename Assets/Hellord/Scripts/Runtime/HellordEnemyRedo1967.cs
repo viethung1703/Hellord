@@ -11,10 +11,38 @@ namespace Hellord
 {
     public partial class HellordGame
     {
-        static HellordTuning T67 => HellordTuning.I;
+        static HellordTuning T67 { get { var t = HellordTuning.I; if (!_mig1967) Migrate1967(t); return t; } }
+        static bool _mig1967;
+        /// <summary>One-time guard: an asset saved before t1967 (or one that loads t1967 numbers as 0) must not leave the redo dead. Resets every field ending in 1967 to its C# default when the version differs or a key number is 0.</summary>
+        static void Migrate1967(HellordTuning t)
+        {
+            _mig1967 = true; if (t == null) return;
+            var def = ScriptableObject.CreateInstance<HellordTuning>(); string why = null;
+            if (t.redoVer1967 != def.redoVer1967) why = "redoVer1967 " + t.redoVer1967 + " != " + def.redoVer1967;
+            else if (t.minTellS1967 <= 0f || t.holdFireAbove1967 <= 0 || t.bulletMaxRedo1967 <= 0 || t.impShotSpeed1967 <= 0f || t.gunFanN1967 <= 0 || t.gunFanSpeed1967 <= 0f || t.eliteSpiralArms1967 <= 0 || t.cursedChance1967 == null || t.cursedChance1967.Length == 0) why = "a key t1967 number loaded as 0 / empty";
+            if (why != null)
+            {
+                int n = 0;
+                foreach (var f in typeof(HellordTuning).GetFields(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance))
+                {
+                    if (!f.Name.EndsWith("1967")) continue; object v = f.GetValue(def); if (v is System.Array a) v = a.Clone(); f.SetValue(t, v); n++;
+                }
+                Debug.LogWarning("[t1967] tuning asset was stale (" + why + "): reset " + n + " t1967 fields to their defaults (not saved to the asset)");
+            }
+            Object.DestroyImmediate(def);
+        }
+        readonly HashSet<string> _once1967 = new HashSet<string>(), _src1967 = new HashSet<string>();
+        /// <summary>One log line per reason per run, so the Console shows what is gating the redo.</summary>
+        void Once1967(string key, string msg) { if (_once1967.Add(key)) Debug.Log("[t1967] " + msg); }
+        void StartLog1967()
+        {
+            var T = T67; _once1967.Clear(); _src1967.Clear();
+            Debug.Log("[t1967] enemy redo " + (Redo1967 ? "ON" : "OFF") + " (enemyRedo1967=" + T.enemyRedo1967 + ", combatV49=" + T49.combatV49 + ", testOverride=" + (_tmRedo1967.HasValue ? _tmRedo1967.Value.ToString() : "none") + ") ver=" + T.redoVer1967
+                + " minTell=" + T.minTellS1967 + " noFire=" + T.noFireAfterSpawnS1967 + " budget=" + T.holdFireAbove1967 + " pool=" + T.bulletMaxRedo1967 + " impShot floor>=" + (T.redoRangedMinFloor1967 + 1) + " (Brute arc / Elite spiral / lunge floor>=" + (T49.complexFloor49d + 1) + ") impShotSpeed=" + T.impShotSpeed1967 + " gunFan=" + T.gunFanN1967 + "x" + T.gunFanDeg1967 + "deg@" + T.gunFanSpeed1967);
+        }
         /// <summary>t1967 master switch (needs the v0.0.49 combat layer it extends).</summary>
         bool Redo1967 => V49 && (_tmRedo1967 ?? T67.enemyRedo1967);
-        bool? _tmRedo1967; int _tmMod1967, _tmRoom1967; // test menu (session only, never written to the tuning asset): redo override, forced modifiers, room-rule override
+        bool? _tmRedo1967; bool _tmIgnoreFloor1967; int _tmMod1967, _tmRoom1967; // test menu (session only, never written to the tuning asset): redo override, forced modifiers, room-rule override
         Enemy _cur1967; bool _noEcho1967; int _gen1967;
         Enemy _snipeBy1967; int _snipeGen1967; float _snipeFree1967, _dashCheckFree1967;
         struct Echo1967 { public float t; public Vector2 p, v; public float r, dmg; public Color col, core; public string src; public int chill; }
@@ -49,7 +77,7 @@ namespace Hellord
         bool CanStart1967(Enemy e)
         {
             if (runTime - e.born1967 < T67.noFireAfterSpawnS1967) return false;
-            if (_ebAlive49 > T67.holdFireAbove1967) { RedoHolds1967++; return false; }
+            if (_ebAlive49 > T67.holdFireAbove1967) { RedoHolds1967++; Once1967("budget", "shooters are holding fire: " + _ebAlive49 + " live enemy bullets > budget " + T67.holdFireAbove1967); return false; }
             return true;
         }
         bool SnipeFree1967()
@@ -57,7 +85,7 @@ namespace Hellord
             if (_snipeBy1967 != null && (!_snipeBy1967.alive || _snipeBy1967.gen1967 != _snipeGen1967)) { _snipeBy1967 = null; _snipeFree1967 = runTime; }
             return _snipeBy1967 == null && runTime >= _snipeFree1967;
         }
-        bool TakeSnipe1967(Enemy e) { if (!SnipeFree1967()) { RedoSnipeBlocks1967++; return false; } _snipeBy1967 = e; _snipeGen1967 = e.gen1967; return true; }
+        bool TakeSnipe1967(Enemy e) { if (!SnipeFree1967()) { RedoSnipeBlocks1967++; Once1967("snipe", "sniper token held (one laser at a time)"); return false; } _snipeBy1967 = e; _snipeGen1967 = e.gen1967; return true; }
         void ReleaseSnipe1967(Enemy e) { if (_snipeBy1967 == e) { _snipeBy1967 = null; _snipeFree1967 = runTime + T67.snipeHoldAfterS1967; } }
         bool TakeDashCheck1967() { if (runTime < _dashCheckFree1967) { RedoDashBlocks1967++; return false; } _dashCheckFree1967 = runTime + T67.dashCheckHoldS1967; return true; }
 
@@ -107,7 +135,7 @@ namespace Hellord
         /// <summary>Hooked into Fire49: Cursed bullets (darker, x damage) and Echo copies, for the demon currently thinking.</summary>
         void FireMods1967(ref Vector2 p, ref Vector2 v, ref float r, ref float dmg, ref Color col, ref Color core, string src, int chill)
         {
-            if (!Redo1967 || _cur1967 == null) return; var e = _cur1967;
+            if (!Redo1967) return; if (_src1967.Add(src)) Debug.Log("[t1967] first bullet from '" + src + "' (floor " + (FloorIdx + 1) + ", room " + (RoomT1967.HasValue ? RoomT1967.Value.ToString() : "none") + ")"); if (_cur1967 == null) return; var e = _cur1967;
             if ((e.mod1967 & 1) != 0) { dmg *= T67.cursedDmgMul1967; col = T67.cursedBullet1967; core = T67.cursedCore1967; }
             if ((e.mod1967 & 4) != 0 && !_noEcho1967) QueueEcho1967(p, v, r, dmg, col, core, src, chill);
             RedoShots1967++;
@@ -205,6 +233,7 @@ namespace Hellord
         }
         void Clear1967()
         {
+            _once1967.Clear(); _src1967.Clear();
             _echo1967.Clear(); _delay1967.Clear(); _pend1967.Clear(); _snipeBy1967 = null; _snipeFree1967 = 0; _dashCheckFree1967 = 0; _waveRoom1967 = -1; _waves1967 = null;
         }
 
@@ -253,7 +282,7 @@ namespace Hellord
             if (e.type == EType.HookThrower) { Hook1967(e, ref v, dir, dist, dt, ref tint); return false; }
             if (e.type == EType.GossipImp || e.k49 != 0) return false;
             if (e.type == EType.Elite && e.s49 >= 5) { EliteSpiral1967(e, ref v, dir, dist, dt, ref tint); return true; }
-            if (FloorIdx < T67.redoRangedMinFloor1967 || !Complex49) return false;
+            if (!_tmIgnoreFloor1967 && FloorIdx < T67.redoRangedMinFloor1967) { if (e.type == EType.Imp || e.type == EType.Ghoul) Once1967("floorgate", "plain Imps / Ghouls do not shoot or spit here: floor " + (FloorIdx + 1) + " < floor " + (T67.redoRangedMinFloor1967 + 1) + " (tunable redoRangedMinFloor1967; Test menu > ENEMIES > 'Floor gates' ignores it)"); return false; } // t1969: no longer also tied to complexFloor49d - with the redo ON, floor 1 Imps shoot / Ghouls spit from the first room (playtest: floor 1 showed zero bullets)
             if (e.variant == 1) return Mist1967(e, ref v, dt, ref tint); // true while inflating (no lunge / grab on top)
             if (e.variant != 0) return false;
             if (e.type == EType.Imp) return Shot1967(e, ref v, dir, dist, dt, ref tint, false);
@@ -269,7 +298,7 @@ namespace Hellord
             if (e.s1967 == 0)
             {
                 if (e.s49 != 0 || e.cd1967 > 0) return false;
-                if (ghoul && e.cd49 <= 0) return false; // the grab is ready: grab first
+                if (ghoul && e.cd49 <= 0 && Complex49) return false; // the grab is ready: grab first (t1969: floor 1 has no grab, so spit on the spit cooldown alone)
                 float lo = ghoul ? T.ghoulSpitMinU1967 : T.impShotMinU1967, hi = ghoul ? T.ghoulSpitMaxU1967 : T.impShotMaxU1967;
                 if (dist < lo || dist > hi || !CanStart1967(e)) return false;
                 e.s1967 = 1; e.t1967 = L; D2Atk1447(e);
@@ -631,6 +660,7 @@ namespace Hellord
             TmRow();
             foreach (var k in TmKits1967) { string w = k; if (TmBtn(w)) TmAction(() => TmSpawn1967(w)); }
             TmRow();
+            if (TmBtn("Floor gates: " + (_tmIgnoreFloor1967 ? "IGNORED (test)" : "on (Brute arc, Elite spiral, lunge / grab need floor 2+; Imp/Ghoul shots from floor " + (T67.redoRangedMinFloor1967 + 1) + ")") + "  (click)")) { _tmIgnoreFloor1967 = !_tmIgnoreFloor1967; TmSay("Floor gates " + (_tmIgnoreFloor1967 ? "ignored" : "on")); }
             if (TmBtn("New demons get: " + TmModNames1967[_tmMod1967] + "  (click to change)")) _tmMod1967 = (_tmMod1967 + 1) % TmModNames1967.Length;
             if (TmBtn("Room rules: " + TmRoomNames1967[_tmRoom1967] + "  (click to change)")) _tmRoom1967 = (_tmRoom1967 + 1) % TmRoomNames1967.Length;
             TmBtn("Live enemy bullets " + _ebAlive49 + "/" + (Redo1967 ? T67.bulletMaxRedo1967 : T49.bulletMax49) + "  shots " + RedoShots1967 + "  echoes " + RedoEchoes1967 + "  gasps " + RedoGasps1967 + "  holds " + RedoHolds1967 + "  sniper waits " + RedoSnipeBlocks1967 + "  dash-check waits " + RedoDashBlocks1967 + "  waves " + RedoWaves1967 + "  orbit cancels " + RedoOrbitCancels1967, false);

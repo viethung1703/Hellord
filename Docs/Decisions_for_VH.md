@@ -2227,3 +2227,8 @@ No new art and no new skins. Every tell is a pause, a code squash/stretch, a tin
 - Options: Keep 60 / 80 while the redo is on
 - Rec: 80, because the Elite spiral alone fires 45 over 3 s. Shooters hold fire above 45 live bullets, so most rooms stay far below 80. (Medium confidence.)
 - Assumed for now: 80 (`bulletMaxRedo1967`). The old `bulletMax49` = 60 still applies when the redo is off.
+
+### t1969: enemy redo on floor 1 (real-player playtest)
+- Playtest (Linux player, 60 fps capture): the redo code ran without errors, but on floor 1 with the default gates it fired 0 bullets in a fight room. The only enemies there are plain Imp / Ghoul / Brute (floor-1 rooms 1-3 are melee-only, v0.0.49d), and their redo attacks needed floor 2 (`redoRangedMinFloor1967` = 1 AND `complexFloor49d`). Shooter kits spawned from the Test menu did fire on floor 1; on floor 2 every type fired.
+- Change: `redoRangedMinFloor1967` now defaults to 0 and no longer also needs `complexFloor49d`. With the redo ON, floor-1 Imps fire their single aimed shot and Ghouls spit (Ghouls no longer wait for a grab that floor 1 never does). Brute arc, Elite spiral and lunge / grab still start on floor 2. `redoVer1967` is now 2, so any saved t1967 values reset to these defaults.
+- To restore the old feel (floor 1 melee-only), set `redoRangedMinFloor1967` = 1.
