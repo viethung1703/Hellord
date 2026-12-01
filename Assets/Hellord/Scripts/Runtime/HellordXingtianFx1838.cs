@@ -250,20 +250,47 @@ namespace Hellord
             XtHAdd1838("XTFX5_Roar", at, XtScRc("XTFX5_Roar", XtV4(-93, -55, 186, 138), R), XtTO, 0.6f, o => new[] { ZP.F("_Radius", R) });
             XtHAdd1838("XTFX5_RoarGround", at, XtScRc("XTFX5_RoarGround", XtV4(-93, -51, 186, 114), R), XtTG, 1.1f, o => new[] { ZP.F("_Radius", R) });
         }
-        /// <summary>Sundering Curse (SunderZone appears at xtBreakDelay, silent before) and Blood Rite (BloodPool + BloodMotes for the rite).</summary>
-        /// <summary>t1944u: draw the Sundering Curse cast tell during the delay (false = the HFX v5 silent delay).</summary>
+        /// <summary>Sundering Curse (t1960 v6: SunderTell2 during xtBreakDelay, SunderZone from it) and Blood Rite (BloodPool + BloodMotes for the rite).</summary>
+        /// <summary>t1944u: draw the Sundering Curse cast tell during the delay (false = the HFX v5 silent delay). Only used when XtSunderV6Tell1960 is false.</summary>
         public static bool XtSunderTell1944 = true;
+        /// <summary>t1960 (VH OK 1 Dec): HF-4 v6 Sundering tell = XTFX5_SunderTell2 (Flip shader, _SunderV6 1, shader time z.t - z.delay < 0) during the delay, at the live radius.
+        /// false = the t1944 stand-in ring tell comes back (XtSunderTell1944). The zone after the delay is v6 either way (XTFX5_SunderZone, _SunderV6 1).</summary>
+        public static bool XtSunderV6Tell1960 = true;
+        /// <summary>t1960 v6 per-floor MPB set (_V6FloorK, _V6Band, _V6Tint) by ThemeSlot53: 1 = Frozen Hell; 3 = Mortar Hell (Ox Pit / Burning / no floor use the Mortar values until checked).</summary>
+        Vector3 XtSunderV6Floor1960() => ThemeSlot53 == 1 ? new Vector3(1.3f, 1f, 0.30f) : new Vector3(1f, 1f, 0.22f);
+        /// <summary>t1960 v6 MPB: live _Radius, live _V6Delay (z.delay), _V6Start (hero side at the cast, fixed for the zone's life), per-floor values, _Fade (last 0.3 s).</summary>
+        ZP[] XtSunderV6Ps1960(XtZone z, float R, bool tell)
+        {
+            if (z.v6s1960 < 0f) { Vector2 h = _heroPos - z.p; z.v6s1960 = h.sqrMagnitude < 1e-4f ? 0.55f : Mathf.Repeat(Mathf.Atan2(h.y / Mathf.Max(XtSq1838, 0.05f), h.x) / (2f * Mathf.PI), 1f); } // the tell sparks leave from the hero's side
+            Vector3 f = XtSunderV6Floor1960();
+            return new[] { ZP.F("_Radius", R), ZP.F("_V6Delay", z.delay), ZP.F("_V6Start", z.v6s1960), ZP.F("_V6FloorK", f.x), ZP.F("_V6Band", f.y), ZP.F("_V6Tint", f.z),
+                           ZP.F("_Fade", tell ? 0f : XtFadeIn(z.t, z.life - 0.3f, 0.3f)) };
+        }
+        /// <summary>t1960 v6 quad rect from the LIVE radius: the HA v1b crack cell (scaled by _RefR like before) united with the analytic ring (R x R*sq ellipse,
+        /// + 6 px for the fringe / scorch band, + 14 px on top for the dark-fire tongues (<= 9 px) and rising embers (<= 12 px)), so nothing clips at any radius.</summary>
+        Vector4 XtSunderV6Rc1960(float R)
+        {
+            var a = XtScRc("XTFX5_SunderZone", XtV4(-77, -49, 154, 98), R); float ry = R * XtSq1838;
+            float l = Mathf.Min(a.x, -Mathf.Ceil(R + 6f)), b = Mathf.Min(a.y, -Mathf.Ceil(ry + 6f)), r = Mathf.Max(a.x + a.z, Mathf.Ceil(R + 6f) + 1f), t = Mathf.Max(a.y + a.w, Mathf.Ceil(ry + 14f) + 1f);
+            return new Vector4(l, b, r - l, t - b);
+        }
         void XtHZoneFrame1838(XtZone z)
         {
             float R = XPx(z.r); Vector2 p = z.p; int ord = XtHOrd1838(XtTG, p, false);
             if (z.kind == 0)
             {
+                float sd0 = 0.31f + 0.07f * (z.p.x % 3f);
+                if (z.t < z.delay && XtSunderV6Tell1960 && XtFxMat1838("XTFX5_SunderTell2") != null)
+                {   // t1960 v6 tell: shader time = z.t - z.delay (< 0): the ember front runs round the rim from the hero side over the live delay
+                    XtHQuad1838("XTFX5_SunderTell2", p, XtSunderV6Rc1960(R), ord, z.t - z.delay, sd0, XtSunderV6Ps1960(z, R, true));
+                    return;
+                }
                 if (z.t < z.delay)
                 {   // t1944u: cast tell during xtBreakDelay (HFX spec kept the delay silent, so the cast showed nothing for 1.5 s). Earth ring + a disc filling to the live R; the real zone still lands at the delay.
                     if (XtSunderTell1944) { float k = z.delay > 0f ? Mathf.Clamp01(z.t / z.delay) : 1f; ZRingO1618(p, z.r, new Color(XE.r, XE.g, XE.b, 0.55f + 0.3f * k), ord, XtSq1838); ZDiscO1618(p, z.r * k, new Color(XE.r, XE.g, XE.b, 0.22f), ord - 1, XtSq1838); }
                     return;
                 }
-                XtHQuad1838("XTFX5_SunderZone", p, XtScRc("XTFX5_SunderZone", XtV4(-77, -49, 154, 98), R), ord, z.t - z.delay, 0.31f + 0.07f * (z.p.x % 3f), new[] { ZP.F("_Radius", R), ZP.F("_Fade", XtFadeIn(z.t, z.life - 0.3f, 0.3f)) });
+                XtHQuad1838("XTFX5_SunderZone", p, XtSunderV6Rc1960(R), ord, z.t - z.delay, sd0, XtSunderV6Ps1960(z, R, false)); // t1960 v6 zone (land flash, collapse ring, settled dark fire, fade)
             }
             else
             {
@@ -272,7 +299,7 @@ namespace Hellord
                 XtHQuad1838("XTFX5_BloodMotes", p, XtScRc("XTFX5_BloodMotes", XtV4(-73, -41, 146, 130), R), XtHOrd1838(XtTO, p, false), z.t, sd, new[] { ZP.F("_Radius", R), ZP.F("_Fade", fade) });
             }
         }
-        /// <summary>Armour Broken: pip at feet + (0, head - 6) for the status (flipbook clock from the apply), _Fade over the last 0.3 s; SpriteRenderer brass multiply while broken (Frozen wins, then broken, then cursed).</summary>
+        /// <summary>Armour Broken (t1960: HA head mark v2, option V2-A offset split; XTFX5_ArmourBroken _SeqA cells 0-3 once at 10 fps from the apply, then _SeqB cells 4-7 loop at 4 fps; a refresh while still broken keeps the clock, so the break plays once): pip at feet + (0, head - 6) for the status, _Fade over the last 0.3 s; SpriteRenderer brass multiply while broken (Frozen wins, then broken, then cursed).</summary>
         void XtHBrokenFrame1838()
         {
             if (_en == null) return; var T = TZ;

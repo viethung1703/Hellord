@@ -74,6 +74,22 @@ Shader "Hellord/Xingtian/Flip"
         _SeqE ("Fissure erupt spire stamp: first cell, frames, fps, variants", Vector) = (16, 8, 15, 2)
         _CrackInk ("Fissure crack depth (181425)", Color) = (0.094, 0.078, 0.145, 1)
         _CrackRidge ("Fissure side-lip crease (733e39)", Color) = (0.451, 0.243, 0.224, 1)
+        _SunderV6 ("HF-4 v6 Sundering (t1960, opt-in): 1 = draw XingtianFX5_SunderV6.hlsl zs6Frag (live-radius analytic dark-fire ring; base = opaque fire pixels, glow twin = 2x multiply floor re-light, set _SrcBlend 2 + _DstBlend 3 on the twin); 0 = as before", Float) = 0
+        _V6FloorK ("HF-4 v6: HA v1b crack multiply strength (per-floor MPB: Mortar 1, Frozen 1.3)", Float) = 1
+        _V6Shade ("HF-4 v6: twin multiply target for the scorch band / smoke / runes (957b9d)", Color) = (0.584, 0.482, 0.616, 1)
+        _V6Col0 ("HF-4 v6 fire ramp 0 (3e2731)", Color) = (0.243, 0.153, 0.192, 1)
+        _V6Col1 ("HF-4 v6 fire ramp 1 (68386c)", Color) = (0.408, 0.22, 0.424, 1)
+        _V6Col2 ("HF-4 v6 fire ramp 2 (be4a2f)", Color) = (0.745, 0.29, 0.184, 1)
+        _V6Col3 ("HF-4 v6 fire ramp 3 (f77622)", Color) = (0.969, 0.463, 0.133, 1)
+        _V6Hot ("HF-4 v6 fire ramp 4 (feae34)", Color) = (0.996, 0.682, 0.204, 1)
+        _V6Core ("HF-4 v6 fire ramp 5, 1 px cores only (fee761)", Color) = (0.996, 0.906, 0.380, 1)
+        _V6Pulse ("HF-4 v6: breath period s, hot-spot crawl rev/s, embers (<= 14), ember rise px", Vector) = (2.4, 0.11, 10, 12)
+        _V6Band ("HF-4 v6: scorch band strength under the rim (per-floor MPB)", Float) = 1
+        _V6Tint ("HF-4 v6: drifting smoke tint inside the zone (per-floor MPB: Mortar 0.22, Frozen 0.30)", Float) = 0.22
+        _V6Delay ("HF-4 v6: tell length s (the hook sends the live z.delay)", Float) = 1.5
+        _V6Start ("HF-4 v6: where the tell sparks start, 0..1 round the rim (the hook sends the hero side)", Float) = 0.55
+        _V6Runes ("HF-4 v6: rune ring on (x 0/1), turn rev/s (y), ring radius share of R (z)", Vector) = (1, 0.025, 0.8, 0)
+        _V6Crack ("HF-4 v6: HA v1b crack atlas timing: land cells, land fps, idle cells, idle fps", Vector) = (4, 15, 4, 4)
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Src blend (base 5 SrcAlpha, glow 1 One)", Float) = 5
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Dst blend (base 10 OneMinusSrcAlpha, glow 1 One)", Float) = 10
     }
@@ -158,6 +174,22 @@ Shader "Hellord/Xingtian/Flip"
                 float4 _CrackInk;
                 float4 _CrackRidge;
                 float _SrcBlend; float _DstBlend;
+                float _SunderV6;
+                float _V6FloorK;
+                float4 _V6Shade;
+                float4 _V6Col0;
+                float4 _V6Col1;
+                float4 _V6Col2;
+                float4 _V6Col3;
+                float4 _V6Hot;
+                float4 _V6Core;
+                float4 _V6Pulse;
+                float _V6Band;
+                float _V6Tint;
+                float _V6Delay;
+                float _V6Start;
+                float4 _V6Runes;
+                float4 _V6Crack;
             CBUFFER_END
             sampler2D _FlipTex;
             sampler2D _DataTex;
@@ -246,6 +278,22 @@ Shader "Hellord/Xingtian/Flip"
                 float4 _CrackInk;
                 float4 _CrackRidge;
                 float _SrcBlend; float _DstBlend;
+                float _SunderV6;
+                float _V6FloorK;
+                float4 _V6Shade;
+                float4 _V6Col0;
+                float4 _V6Col1;
+                float4 _V6Col2;
+                float4 _V6Col3;
+                float4 _V6Hot;
+                float4 _V6Core;
+                float4 _V6Pulse;
+                float _V6Band;
+                float _V6Tint;
+                float _V6Delay;
+                float _V6Start;
+                float4 _V6Runes;
+                float4 _V6Crack;
             CBUFFER_END
             sampler2D _FlipTex;
             sampler2D _DataTex;

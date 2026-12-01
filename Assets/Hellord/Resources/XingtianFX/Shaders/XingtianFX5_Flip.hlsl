@@ -10,6 +10,9 @@
   #define ZCONST static const
   #define ZTEX(t, uv) tex2Dlod(t, float4((uv), 0.0, 0.0))
 #endif
+#ifndef ZFX_GLSL
+  #include "XingtianFX5_SunderV6.hlsl"   // t1960 HF-4 v6 Sundering (opt-in _SunderV6 1). Needs ZCONST / ZTEX above.
+#endif
 float z5mod(float x, float y) { return x - y * floor(x / y); }
 float z5sat(float x) { return clamp(x, 0.0, 1.0); }
 float2 z5rot(float2 v, float a) { float c = cos(a), s = sin(a); return float2(c * v.x - s * v.y, s * v.x + c * v.y); }
@@ -425,6 +428,10 @@ float4 ZFX_Frag(float2 p, float2 w)
 {
     float t = z5step(_FxTime);
     float4 r = float4(0.0, 0.0, 0.0, 0.0);
+#ifdef ZS6_SUNDER_V6
+    if (_SunderV6 > 0.5) r = zs6Frag(p, _FxTime);   // t1960 HF-4 v6 Sundering (zone: _FxTime = z.t - z.delay >= 0; t < 0 plays the tell)
+    else
+#endif
     if (_Mode > 2.5) r = z5fissure(p, w, t);
     else if (_Mode > 1.5) r = z5ring(p, w, t);
     else if (_Mode > 0.5) r = z5trail(p, w, t);

@@ -127,6 +127,8 @@ One instance per demon: one timer, one amp. Reapplying refreshes the timer to th
 
 A small cracked-plate pip over the demon, brass-coloured, plus a brief body tint on apply (same idea as `bleedTint948` / `bleedTintS948`, using the brass colour). The status keyword on cards is always the words **ARMOUR BROKEN**, in `#d4a04a`.
 
+t1960 (VH, 1 Dec): the head mark is Hellord Art's **v2 option V2-A "offset split"**: a whole heater shield (13x15, outline never broken) that a jagged black split runs through from the top rim to the point, the right half sagging 1 px. `XTF5_ArmourBroken.png` + `_Data.png` (192x24, 8 cells of 24x24, pivot (12,23), same metas / GUIDs) on `XTFX5_ArmourBroken`: cells 0-3 play once at 10 fps from the moment the status is applied (struck, crack, crack runs, split + 2 chips), then cells 4-7 loop at 4 fps (hold, 1-2 px glint on cell 6). Refreshing a still-broken demon keeps the clock, so the break plays once. The legacy `XTFX_ArmourBroken` material (old art) is never drawn: with the HFX kit off, the placeholder brass discs draw instead.
+
 ---
 
 ## 3. New meter: Rage
@@ -272,6 +274,12 @@ Cursor-aimed unless noted. Own cooldown `ZhSpecCd = ZkCd1651(...)`.
 - **Tuning:** `xtBreakCd`, `xtBreakDelay`, `xtBreakR`, `xtBreakDur`, plus the status fields in §2.1.
 - **Supports:** Bigger Area, Duration, Faster Casting. No damage supports (no Hit). Armour Break support is legal on *other* Physical Hit skills, not on this one (no Hit / the curse already applies the status).
 - **FX / art:** delayed cracked-plate zone (Flammability’s delay-then-rune language, brass not fire). Pip + tint on affected demons. Icon key: `sunderingcurse`.
+- **FX / art, t1960 (VH OK 1 Dec): HF-4 v6 "dark-fire curse"** (MoneyMaker, PoE2-referenced; replaces the HFX v5 zone and the t1944 stand-in ring tell). All of it is drawn by `XingtianFX5_SunderV6.hlsl` (`zs6Frag`, included by the Flip shader, opt-in `_SunderV6 1`) as an analytic ellipse at the **live radius** (`_Radius = XPx(z.r)`, so Bigger Area etc. resize it; the quad rect is also built from the live R):
+  - **Tell (during `xtBreakDelay`, `XTFX5_SunderTell2` + `_Glow`):** an ember spark front runs both ways round the rim from the hero's side over the live delay (`_V6Delay = z.delay`), carving the rune ring as it passes; short dark-fire tongues and embers swell in the last part.
+  - **Land:** ember-orange flash on the rim, a collapse ring sweeping rim → centre in 0.28 s with an ember-lit floor wash, then HA's v1b cracks snap open from the fault.
+  - **Settled (`XTFX5_SunderZone` + `_Glow`):** a 1 px hot rim with crawling hot spots and gaps (arcs, never a closed decal line), tapered dark-fire tongues (≤ 9 px), up to 10 rising 1 px embers, slow burning 5x5 rune glyphs at 0.8 R, all on the game's fire ramp (3e2731 → 68386c → be4a2f → f77622 → feae34 → fee761); the glow twin is a **2x multiply** (blend 2/3, not additive) that darkens a scorch band under the rim and a faint smoke tint inside, so the floor stays readable. Fade: the last 0.3 s dissolve into embers.
+  - **Per floor (by `ThemeSlot53`):** Frozen `_V6FloorK` 1.3 / `_V6Band` 1 / `_V6Tint` 0.30; Mortar (and Ox Pit / Burning until checked) 1.0 / 1 / 0.22.
+  - **Switches:** `XtSunderV6Tell1960 = false` brings back the t1944 stand-in ring tell (`XtSunderTell1944`); the zone after the delay stays v6. `XTFX5_SunderZone` is still not drawn before the delay (Playtest1838 S2).
 
 *Card: “H: CURSE AN AREA SO DEMONS ARE ARMOUR BROKEN.” R: COOLDOWN. R: CURSE LASTS ~ {T.xtBreakDur*dm|s}S. F: THEY TAKE {T.xtBreakAmp|p}% MORE DAMAGE FROM PHYSICAL HITS AND DEAL {T.xtBreakWeak|p}% LESS. F: THEY DO NOT EXPLODE ON DEATH.*
 

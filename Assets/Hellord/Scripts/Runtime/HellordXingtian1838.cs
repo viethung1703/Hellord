@@ -65,7 +65,7 @@ namespace Hellord
         class XtBolt { public Vector2 p, v; public float life, dmg, age; }
         readonly List<XtBolt> _xtBolts1838 = new List<XtBolt>();
         Enemy _xtMark1838; float _xtMarkUntil1838, _xtMarkBank1838;
-        class XtZone { public int kind; public Vector2 p; public float r, t, delay, life; }
+        class XtZone { public int kind; public Vector2 p; public float r, t, delay, life; public float v6s1960 = -1f; /* t1960 v6 tell start angle (hero side at the cast), set on the first frame */ }
         readonly List<XtZone> _xtZones1838 = new List<XtZone>();
         int _xtRoarN1838; float _xtRoarUntil1838; bool _xtAfterArm1838;
         float _xtDanceUntil1838;
@@ -325,15 +325,15 @@ namespace Hellord
             _xtRiteHealBudget1838 = Mathf.Min(T.xtRiteHealCap1838, _xtRiteHealBudget1838 + T.xtRiteHealCap1838 * dt);
         }
         void TickXtStatus1838()
-        {   // Armour Broken pip (PLACEHOLDER until XTFX_ArmourBroken): a 2 px brass plate over the head of each broken demon
+        {   // Armour Broken pip: HFX kit on = XTFX5_ArmourBroken (HA v2 V2-A head mark, t1960); kit off = a 2 px brass plate placeholder.
             if (XtHfx1838) { XtHBrokenFrame1838(); return; } // t1838 HFX v3: pip + brass tint
-            if (_en == null) return; bool fx = false;
+            // t1960: the legacy XTFX_ArmourBroken material (old v1 art) is never drawn: this kit-off path only draws the placeholder discs.
+            if (_en == null) return;
             for (int i = 0; i < _en.Length; i++)
             {
                 var e = _en[i]; if (e == null || !e.alive || e.xtBrk1838 <= runTime) continue;
                 Vector2 p = e.pos + Vector2.up * (e.hitY * 1.8f + 0.25f);
-                if (fx) XtFxQuad1838("XTFX_ArmourBroken", p, new Vector4(-4, -4, 8, 8), YSort(e.pos.y) + 9, runTime, null);
-                else { ZDiscO1618(p, 0.16f, XD, YSort(e.pos.y) + 8); ZDiscO1618(p, 0.11f, XB, YSort(e.pos.y) + 9); }
+                ZDiscO1618(p, 0.16f, XD, YSort(e.pos.y) + 8); ZDiscO1618(p, 0.11f, XB, YSort(e.pos.y) + 9);
             }
         }
 

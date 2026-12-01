@@ -47,9 +47,9 @@ Material:
     - _Dirs: 1
     - _DirStride: 0
     - _Angle: 0
-    - _Radius: 51
+    - _Radius: 60.8
     - _RefR: 61
-    - _GroundSq: 1
+    - _GroundSq: 0.6
     - _ArtSq: 0.6
     - _FlowAmt: 0
     - _FlowScale: 0.22
@@ -73,8 +73,14 @@ Material:
     - _GroundDur: 4
     - _SpireN: 9
     - _SpireIdx: -2
-    - _SrcBlend: 1
-    - _DstBlend: 1
+    - _SrcBlend: 2
+    - _DstBlend: 3
+    - _SunderV6: 1
+    - _V6FloorK: 1
+    - _V6Band: 1
+    - _V6Tint: 0.22
+    - _V6Delay: 1.5
+    - _V6Start: 0.55
     m_Colors:
     - _Origin: {r: 0, g: 0, b: 0, a: 0}
     - _Atlas: {r: 1216, g: 96, b: 152, a: 96}
@@ -102,5 +108,15 @@ Material:
     - _SeqE: {r: 16, g: 8, b: 15, a: 2}
     - _CrackInk: {r: 0.094, g: 0.078, b: 0.145, a: 1}
     - _CrackRidge: {r: 0.451, g: 0.243, b: 0.224, a: 1}
+    - _V6Shade: {r: 0.584, g: 0.482, b: 0.616, a: 1}
+    - _V6Col0: {r: 0.243, g: 0.153, b: 0.192, a: 1}
+    - _V6Col1: {r: 0.408, g: 0.22, b: 0.424, a: 1}
+    - _V6Col2: {r: 0.745, g: 0.29, b: 0.184, a: 1}
+    - _V6Col3: {r: 0.969, g: 0.463, b: 0.133, a: 1}
+    - _V6Hot: {r: 0.996, g: 0.682, b: 0.204, a: 1}
+    - _V6Core: {r: 0.996, g: 0.906, b: 0.38, a: 1}
+    - _V6Pulse: {r: 2.4, g: 0.11, b: 10, a: 12}
+    - _V6Runes: {r: 1, g: 0.025, b: 0.8, a: 0}
+    - _V6Crack: {r: 4, g: 15, b: 4, a: 4}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
