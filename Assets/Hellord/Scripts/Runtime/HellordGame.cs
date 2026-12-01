@@ -352,7 +352,7 @@ namespace Hellord
             float ms = Mathf.Clamp(HellordTuning.I.hudMinimapScale, 1f, 3f); _hudBlocks45[1] = new Rect(640 - 140 * ms, 0, 140 * ms, 46 * ms); return _hudBlocks45;
         } /* v0.0.45: counters moved bottom-right */
         /// <summary>World units per HUD canvas pixel.</summary>
-        float HudPxToWorld() { float z = Mathf.Max(1f, Mathf.Min(Mathf.Floor(Screen.width / 640f), Mathf.Floor(Screen.height / 360f))); return z / (HArt.PPU * CamZoom()); }
+        float HudPxToWorld() { float z = Mathf.Max(1f, HellordUiScale.Zoom); /* t1962: shared UI scale */ return z / (HArt.PPU * CamZoom()); }
         void SnapCamera() { if (_camRig && _hero) { var p = CamTarget(CamFocusStep(0, true)); _camRig.position = new Vector3(Snap(p.x), Snap(p.y), 0); } }
         /// <summary>v0.7 camera rule: an axis where the room is smaller than (or equal to) the view stays fixed on the room centre;
         /// otherwise follow, clamped so the view never leaves the room. Uses the real view (integer zoom can show more than 640x360).</summary>

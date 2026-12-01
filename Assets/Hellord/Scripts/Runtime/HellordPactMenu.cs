@@ -121,8 +121,7 @@ namespace Hellord
             if (yours) { bool ch = false, again = true; while (again) { again = false; for (int i = 0; i < nodes.Length; i++) if (Taken97(p, i) && !SignReq130(p, nodes[i])) { _pactSel51 &= ~Bit(i); ch = again = true; } } if (ch) { if (_pactSel51 == 0) _pactPath51 = -1; PactSave51(); Msg51("UNSIGNED NODES WITHOUT A SIGNED PARENT"); } }
             if (_focus97 < 0 || _focus97 >= nodes.Length) { _focus97 = 0; for (int i = 0; i < nodes.Length; i++) if (Unlocked51(p, i) && !Taken97(p, i)) { _focus97 = i; break; } }
             var G = GUI.matrix; _mtRep = Event.current.type == EventType.Repaint;
-            float W = Screen.width, H = Screen.height, fit = Mathf.Min(W / 640f, H / 360f); int s = Mathf.Max(1, Mathf.FloorToInt(fit + 0.001f)), sr = Mathf.RoundToInt(fit);
-            if (sr > s && W / sr >= 576f && H / sr >= 324f) s = sr; if (MenuThemeScale > 0) s = MenuThemeScale;
+            float W = Screen.width, H = Screen.height; int s = HellordUiScale.MenuZoom(MenuThemeScale); // t1962: shared UI scale (t1555 menu rule, one copy)
             _mtS = s; MenuThemeScaleUsed = s; _mtOx = Mathf.Round(W / 2 - s * 320f); _mtOy = Mathf.Round(H / 2 - s * 180f);
             GUI.matrix = Matrix4x4.identity;
             try { PmBody(p, nodes, yours, locked); }

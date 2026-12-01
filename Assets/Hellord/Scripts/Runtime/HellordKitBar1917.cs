@@ -352,7 +352,7 @@ namespace Hellord
             }
             int w = P + tw + P; int h = P + hdrH + P; if (rows.Count > 0) h += 1 + P + rowsH; h += P;
             int x = Mathf.RoundToInt(cell.x), y = Mathf.RoundToInt(Cell716(0).y - h - TipGapBar1917);
-            if (x + w > HW - 4) x = HW - w - 4; if (x < 4) x = 4; if (y < 4) y = 4;
+            if (x + w > UiCW - 4) x = UiCW - w - 4; if (x < 4) x = 4; if (y < 4 + HH - UiCH) y = 4 + HH - UiCH; // t1962: belt space (bottom-left anchor): canvas right / top edges
             Fill716(x - 1, y - 1, w + 2, h + 2, Color.black); Fill716(x, y, w, h, C716(0x181425)); Frame716(x, y, w, h, C716(0x3a4466));
             int iconY = y + P + (hdrH - SK) / 2; BlitSkill48_1917(slot, k, x + P, iconY);
             int ty = y + P + (hdrH - hb) / 2, tx = x + P + SK + P;

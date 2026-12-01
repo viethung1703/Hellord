@@ -22,9 +22,7 @@ namespace Hellord
                 _tPanel = UiTex("minimap_panel"); _tCells = UiTex("minimap_cells"); _tIcons5 = UiTex("minimap_icons_5"); _tCorr = UiTex("minimap_corridor");
                 _tCIcons = UiTex("hud_counter_icons"); _tCBg = UiTex("hud_counter_bg"); _tFont = UiTex("font_5x7");
             }
-            float z = Mathf.Min(Mathf.Floor(Screen.width / (float)HW), Mathf.Floor(Screen.height / (float)HH));
-            if (z < 1) z = Mathf.Min(Screen.width / (float)HW, Screen.height / (float)HH);
-            GUI.matrix = Matrix4x4.TRS(new Vector3(Mathf.Round((Screen.width - HW * z) / 2), Mathf.Round((Screen.height - HH * z) / 2), 0), Quaternion.identity, new Vector3(z, z, 1));
+            GUI.matrix = HellordUiScale.Centre; // t1962: one shared UI scale (whole zoom, canvas grown to the window); centred 640x360 by default
         }
 
         /// <summary>Draws source rect (sx,sy,w,h; y from the top) of t at (x,y), optionally stretched to dw x dh.</summary>
@@ -104,6 +102,7 @@ namespace Hellord
         void DrawHudB()
         {
             float dt = Event.current.type == EventType.Repaint ? Time.unscaledDeltaTime : 0;
+            UiAnchor(UiL, 0); // t1962: HP / XP / LV top-left corner of the real canvas
             // HP widget (4,4): frame 0 full / 1 low (<30%) / 2 empty; fill 70x6 at (14,5); damage ghost shrinks over ~0.3 s
             float f = maxHp > 0 ? Mathf.Clamp01(hp / maxHp) : 0; if (_ghostHp < 0 || hp > _ghostHp) _ghostHp = hp;
             _ghostHp = Mathf.MoveTowards(_ghostHp, hp, Mathf.Max(maxHp * 0.05f, (_ghostHp - hp) / 0.3f * 3f) * dt);
@@ -123,18 +122,21 @@ namespace Hellord
             // v0.8: goal box shows the current room's goal; minimap is built from the floor layout (HellordFloor.cs)
             if (floorMode)
             {
+                UiAnchor(UiC, 0); // t1962: goal box top-centre
                 { float gs = HellordTuning.I.hudCornerV45 ? Mathf.Clamp(Mathf.Round(HellordTuning.I.hudGoalScale), 1, 3) : 1; var gm0 = GUI.matrix; /* v0.0.45: goal box scaled by a whole number around top-centre (crisp) */
-                  if (gs != 1) GUIUtility.ScaleAroundPivot(new Vector2(gs, gs), new Vector2(320, 4));
+                  if (gs != 1) GUI.matrix = gm0 * ScaleAt1962(gs, 320, 4); // t1962: pivot in design px (was GUIUtility.ScaleAroundPivot, same result)
                   DrawGoalB(); GUI.matrix = gm0;
+                  UiAnchor(UiR, 0); // t1962: floor name + minimap top-right
                   if (HellordTuning.I.hudFloorName) { string fn = FloorLabel53(ThemeSlot53, true); int fs = Mathf.Clamp(Mathf.RoundToInt(HellordTuning.I.hudFloorNameScale), 1, 3); /* v0.0.45: hell floor name under the minimap + FLOOR label, right-aligned */
                     float mms = Mathf.Clamp(HellordTuning.I.hudMinimapScale, 1f, 3f), fnw = TextW(fn) * fs, fnx = 636 - fnw, fy = Mathf.Round(4 + (floorRows * 8 + 9) * mms + HellordTuning.I.hudFloorNameGapPx + 2); /* v0.0.45: top edge right under the map frame, right edge = frame right edge (636); +2 = backing pad */
                     if (HellordTuning.I.hudFloorNameBg) { GUI.color = new Color(HInk.r, HInk.g, HInk.b, 0.7f); GUI.DrawTexture(new Rect(fnx - 3, fy - 2, fnw + 6, 7 * fs + 5), Texture2D.whiteTexture); GUI.color = Color.white; }
                     Text(fn, fnx, fy, Theme == 0 ? (Color)new Color32(0xf7, 0x76, 0x22, 255) : Theme == 1 ? (Color)new Color32(0x2c, 0xe8, 0xf5, 255) : (Color)new Color32(0xfe, 0xae, 0x34, 255), true, fs); }
                 }
                 float ms = Mathf.Clamp(HellordTuning.I.hudMinimapScale, 1f, 3f); var gm = GUI.matrix; /* v0.0.45: minimap + floor label scaled around the top-right corner */
-                if (ms != 1f) GUIUtility.ScaleAroundPivot(new Vector2(ms, ms), new Vector2(636, 4));
+                if (ms != 1f) GUI.matrix = gm * ScaleAt1962(ms, 636, 4); // t1962: pivot in design px
                 DrawMinimapB(); GUI.matrix = gm;
             }
+            UiAnchor(UiL, 0); // t1962: counters + minion strip top-left (old bottom-left counters re-anchor below)
             // Counters bottom-left: blood, bone, (kills if K)
             if (HellordTuning.I.hudCornerV45)
             {   // v0.0.45: counters directly under the LV / XP bar, top-left (blood, bone, kills)
@@ -142,13 +144,18 @@ namespace Hellord
                 float tw = CounterW(blood) + CounterW(bones) + (showKills ? CounterW(kills) : 0) - 4;
                 float bx = HellordTuning.I.hudCounterLeftPx; Counter(ref bx, 0, blood, cy); Counter(ref bx, 1, bones, cy); if (showKills) Counter(ref bx, 2, kills, cy);
             }
-            else { float bx = 4; Counter(ref bx, 0, blood); Counter(ref bx, 1, bones); if (showKills) Counter(ref bx, 2, kills); }
+            else { UiAnchor(UiL, 1); float bx = 4; Counter(ref bx, 0, blood); Counter(ref bx, 1, bones); if (showKills) Counter(ref bx, 2, kills); UiAnchor(UiL, 0); }
             float lblUp = 0;
             DrawMinionHudD21808(); // t1808: Option D2 minion strip, right of HP/XP, Play only
-            DrawBossHudB(); DrawBossArrowB(); // t1641: the t1618 MOV / SPC / ULT debug text is gone (the kit lives in the skill bar)
+            UiAnchor(UiC, 0); DrawBossHudB(); // t1962: boss bar top-centre
+            UiAnchorCentre(); DrawBossArrowB(); // world-attached: centre canvas, clamps to the whole canvas
+            UiAnchor(UiR, 1); // t1962: G / H key labels bottom-right // t1641: the t1618 MOV / SPC / ULT debug text is gone (the kit lives in the skill bar)
             if (glowLabelT > 0) { glowLabelT -= Time.unscaledDeltaTime; string gl = "CRT GLOW " + crtGlow.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + (!crtEnabled ? " (CRT OFF)" : ""); Text(gl, 640 - TextW(gl) - 6, 350 - lblUp, new Color32(0xfe, 0xe7, 0x61, 255)); } // v0.0.21 G key label
             if (atmosLabelT > 0) { atmosLabelT -= Time.unscaledDeltaTime; string al = "HELL ATMOSPHERE " + (atmosOn ? "ON" : "OFF"); Text(al, 640 - TextW(al) - 6, 340 - lblUp, new Color32(0xfe, 0xe7, 0x61, 255)); } // v0.0.22 H key label
+            UiAnchorCentre();
         }
+        /// <summary>t1962: scale s around design point (px, py), applied inside the current GUI matrix.</summary>
+        static Matrix4x4 ScaleAt1962(float s, float px, float py) => Matrix4x4.TRS(new Vector3(px, py, 0), Quaternion.identity, Vector3.one) * Matrix4x4.Scale(new Vector3(s, s, 1)) * Matrix4x4.TRS(new Vector3(-px, -py, 0), Quaternion.identity, Vector3.one);
         /// <summary>v0.0.45: the FLOOR n/N label drops below the big floor name (minimap-local px, the minimap is drawn scaled).</summary>
         float FloorLblDy45()
         {
@@ -182,8 +189,9 @@ namespace Hellord
             Vector3 v = _cam.WorldToViewportPoint(_boss.pos + Vector2.up * 1.5f);
             _bossArrowFrame = Time.frameCount;
             Vector2 d = new Vector2(v.x - 0.5f, 0.5f - v.y); if (d.sqrMagnitude < 1e-6f) return; d.Normalize();
-            float t = Mathf.Min((HW / 2f - 18) / Mathf.Max(0.001f, Mathf.Abs(d.x)), (HH / 2f - 18) / Mathf.Max(0.001f, Mathf.Abs(d.y)));
-            Vector2 c = new Vector2(HW / 2f, HH / 2f) + d * t; c.y = Mathf.Max(c.y, Mathf.Abs(c.x - HW / 2f) < 110 ? MsgStackBottom() + 10 : 20 + HArt.HpBarH + 22); // v0.0.17: never inside the message stack; v0.0.14: stay below the boss bar + name
+            var cb = HellordUiScale.CentreBounds; // t1962: the whole canvas (wider than 640 on 21:9), centred on the 640x360 layout
+            float t = Mathf.Min((cb.width / 2f - 18) / Mathf.Max(0.001f, Mathf.Abs(d.x)), (cb.height / 2f - 18) / Mathf.Max(0.001f, Mathf.Abs(d.y)));
+            Vector2 c = new Vector2(HW / 2f, HH / 2f) + d * t; c.y = Mathf.Max(c.y, cb.y + (Mathf.Abs(c.x - HW / 2f) < 110 ? MsgStackBottom() + 10 : 20 + HArt.HpBarH + 22)); // t1962: stack offsets are top-anchored // v0.0.17: never inside the message stack; v0.0.14: stay below the boss bar + name
             float ang = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
             bool blink = ((int)(Time.unscaledTime * 4) & 1) == 0;
             var m = GUI.matrix; _bossArrowPos = c;
@@ -194,25 +202,23 @@ namespace Hellord
             GUI.color = blink ? new Color(0.95f, 0.2f, 0.15f) : new Color(1f, 0.86f, 0.62f);
             for (int i = 0; i < 4; i++) GUI.DrawTexture(new Rect(c.x - 3 + i, c.y - 3 + i, 2, 8 - 2 * i), Texture2D.whiteTexture);
             GUI.matrix = m; GUI.color = Color.white;
-            if (_bossOffT > 0.4f) { const string w = "BOSS OFF-SCREEN"; float tw = TextW(w); GUI.color = new Color(HInk.r, HInk.g, HInk.b, 0.7f); float sy = MsgSlotY(1); MsgRect(new Rect(320 - tw / 2 - 3, sy - 2, tw + 6, 12), "offscreen"); GUI.DrawTexture(new Rect(320 - tw / 2 - 3, sy - 2, tw + 6, 12), Texture2D.whiteTexture); GUI.color = Color.white; Text(w, Mathf.Round(320 - tw / 2), sy, blink ? new Color(1f, 0.35f, 0.3f) : new Color(1f, 0.86f, 0.62f)); }
+            if (_bossOffT > 0.4f) { UiAnchor(UiC, 0); /* t1962: message stack is top-centre */ const string w = "BOSS OFF-SCREEN"; float tw = TextW(w); GUI.color = new Color(HInk.r, HInk.g, HInk.b, 0.7f); float sy = MsgSlotY(1); MsgRect(new Rect(320 - tw / 2 - 3, sy - 2, tw + 6, 12), "offscreen"); GUI.DrawTexture(new Rect(320 - tw / 2 - 3, sy - 2, tw + 6, 12), Texture2D.whiteTexture); GUI.color = Color.white; Text(w, Mathf.Round(320 - tw / 2), sy, blink ? new Color(1f, 0.35f, 0.3f) : new Color(1f, 0.86f, 0.62f)); UiAnchorCentre(); }
             Text("BOSS", Mathf.Round(c.x - d.x * 18 - TextW("BOSS") / 2f), Mathf.Round(c.y + (d.y < -0.5f ? 8 : -d.y * 14 - 3)), new Color(1f, 0.86f, 0.62f));
         }
         // v0.0.15: 'BLOODRAGE!' banner anchored above the boss (HUD canvas coords; clamped on-screen, below the boss bar)
         public Vector2 _bossArrowPos; public float _rageBannerT; public Vector2 _rageBannerPos; public int _rageBannerFrame = -9;
         public Vector2 WorldToHud(Vector2 w)
         {
-            float z = Mathf.Min(Mathf.Floor(Screen.width / (float)HW), Mathf.Floor(Screen.height / (float)HH));
-            if (z < 1) z = Mathf.Min(Screen.width / (float)HW, Screen.height / (float)HH);
-            float ox = Mathf.Round((Screen.width - HW * z) / 2), oy = Mathf.Round((Screen.height - HH * z) / 2);
             var v = _cam.WorldToViewportPoint(w); float sx = v.x * Screen.width, sy = (1 - v.y) * Screen.height;
-            return new Vector2((sx - ox) / z, (sy - oy) / z);
+            return HellordUiScale.ScreenToDesign(new Vector2(sx, sy)); // t1962: centre-anchored design px (shared UI scale)
         }
         void DrawRageBannerB()
         {
             if (_rageBannerT <= 0 || !BossAlive || _cam == null || mode != Mode.Play) return;
             const string t = "BLOODRAGE!"; float w = TextW(t);
             Vector2 c = WorldToHud(_boss.pos + Vector2.up * 3.4f);
-            c.x = Mathf.Clamp(c.x, w / 2 + 6, HW - w / 2 - 6); c.y = _bossOffT > 0 ? MsgSlotY(2) + 4 : Mathf.Clamp(c.y, MsgStackBottom() + 8, HH - 24); // v0.0.17: slot 2 when off view, else below the stack // v0.0.16: below the OFF-SCREEN banner when the boss is off view
+            var cb = HellordUiScale.CentreBounds; // t1962: clamp to the whole canvas; the message stack is top-anchored
+            c.x = Mathf.Clamp(c.x, cb.x + w / 2 + 6, cb.xMax - w / 2 - 6); c.y = _bossOffT > 0 ? cb.y + MsgSlotY(2) + 4 : Mathf.Clamp(c.y, cb.y + MsgStackBottom() + 8, cb.yMax - 24); // v0.0.17: slot 2 when off view, else below the stack // v0.0.16: below the OFF-SCREEN banner when the boss is off view
             _rageBannerPos = c; _rageBannerFrame = Time.frameCount;
             float x = Mathf.Round(c.x - w / 2), y = Mathf.Round(c.y - 4); MsgRect(new Rect(x - 3, y - 2, w + 6, 12), "rage");
             GUI.color = new Color(HInk.r, HInk.g, HInk.b, 0.75f); GUI.DrawTexture(new Rect(x - 3, y - 2, w + 6, 12), Texture2D.whiteTexture); GUI.color = Color.white;
@@ -312,7 +318,7 @@ namespace Hellord
             if (_hpTex == null) _hpTex = HArt.HpBar(); if (_hpTex == null) return;
             float frac = Mathf.Clamp01(_boss.hp / _boss.maxHp), x = 320 - HArt.HpBarW / 2, y = 20;
             // v0.0.19: when Ox-Head walks up under the bar (head/horns inside the bar + name band) the bar fades to 35% so the boss stays readable
-            Vector2 bhd = WorldToHud(_boss.pos + Vector2.up * (BossHeadY + 0.4f)), bft = WorldToHud(_boss.pos);
+            Vector2 bhd = HudToAnchor(WorldToHud(_boss.pos + Vector2.up * (BossHeadY + 0.4f)), UiC, 0), bft = HudToAnchor(WorldToHud(_boss.pos), UiC, 0); // t1962: the bar is top-anchored
             bool under = bhd.y < y + HArt.HpBarH + 12 && bft.y > y - 4 && Mathf.Abs(bhd.x - 320) < HArt.HpBarW / 2 + 24;
             _bossBarA = Mathf.MoveTowards(_bossBarA, under ? 0.35f : 1f, Time.unscaledDeltaTime * 4f); bossBarFaded = _bossBarA < 0.99f;
             GUI.color = new Color(1, 1, 1, _bossBarA);

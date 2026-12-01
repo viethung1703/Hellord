@@ -65,8 +65,7 @@ namespace Hellord
                 _tmTxt = new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = true, normal = { textColor = new Color(0.92f, 0.9f, 0.96f) } };
             }
             var old = GUI.matrix; var oc = GUI.color; bool oe = GUI.enabled; int od = GUI.depth;
-            float sc = Mathf.Min(Screen.width / VW, Screen.height / VH);
-            GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width - VW * sc) / 2, (Screen.height - VH * sc) / 2, 0), Quaternion.identity, new Vector3(sc, sc, 1));
+            GUI.matrix = HellordUiScale.DebugMatrix(VW, VH); // t1962: shared UI scale
             GUI.depth = -10; GUI.enabled = true; GUI.color = Color.white;
             var ev = Event.current;
             if (!_tmOpen)
@@ -74,9 +73,7 @@ namespace Hellord
                 // t1850: restore the TEST F1 badge (removed at t1175). Drawn on the 640x360 HUD canvas so it is 3x-crisp at 1920x1080.
                 // Sits under the HP / XP / blood-bone counters (counters at y=33, height 11, end y=44); badge at (4, 48) = 4 px below, left-aligned with the HP widget (x=4).
                 var oldM = GUI.matrix;
-                float z = Mathf.Min(Mathf.Floor(Screen.width / (float)HW), Mathf.Floor(Screen.height / (float)HH));
-                if (z < 1f) z = Mathf.Min(Screen.width / (float)HW, Screen.height / (float)HH);
-                GUI.matrix = Matrix4x4.TRS(new Vector3(Mathf.Round((Screen.width - HW * z) / 2f), Mathf.Round((Screen.height - HH * z) / 2f), 0f), Quaternion.identity, new Vector3(z, z, 1f));
+                GUI.matrix = HellordUiScale.Anchored(UiL, 0); // t1962: top-left with the HP / XP / counters (shared UI scale)
                 if (_tmBadge1850 == null) _tmBadge1850 = new GUIStyle(_tmTab0) { fontSize = 8, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Overflow };
                 if (GUI.Button(new Rect(4, 48, 56, 14), "TEST F1", _tmBadge1850)) { _tmOpen = true; _tmSel = 0; _tmResetArm53 = false; if (MenuMode53) _tmTab = TmPactTab53; }
                 GUI.matrix = oldM;

@@ -126,8 +126,7 @@ namespace Hellord
         void DrawAltarMenu()
         {
             var G = GUI.matrix; _mtRep = Event.current.type == EventType.Repaint;
-            float W = Screen.width, H = Screen.height, fit = Mathf.Min(W / 640f, H / 360f); int s = Mathf.Max(1, Mathf.FloorToInt(fit + 0.001f)), sr = Mathf.RoundToInt(fit);
-            if (sr > s && W / sr >= 576f && H / sr >= 324f) s = sr; if (MenuThemeScale > 0) s = MenuThemeScale;
+            float W = Screen.width, H = Screen.height; int s = HellordUiScale.MenuZoom(MenuThemeScale); // t1962: shared UI scale (t1555 menu rule, one copy)
             _mtS = s; MenuThemeScaleUsed = s; _mtOx = Mathf.Round(W / 2 - s * 320f); _mtOy = Mathf.Round(H / 2 - s * 180f);
             GUI.matrix = Matrix4x4.identity;
             try { AmBody(); }

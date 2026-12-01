@@ -409,7 +409,7 @@ namespace Hellord
             if (_sinBetter737 == null || _sinBetterT737 <= 0) return;
             if (Event.current.type == EventType.Repaint) _sinBetterT737 -= Time.unscaledDeltaTime;
             var d = _sinBetter737; var tc = HSins.TierCol[(int)d.tier]; int n = Mathf.Max(_sinBetterOld737.Count, _sinBetterNew737.Count);
-            float w = 380, h = 34 + n * 20, x = (HW - w) / 2, y = 40; float a = Mathf.Clamp01(_sinBetterT737 / 0.4f); float pa = _guiA; _guiA = a;
+            float w = 380, h = 34 + n * 20, x = (HW - w) / 2, y = 40 + HellordUiScale.CentreBounds.y; /* t1962: 40 px under the canvas top */ float a = Mathf.Clamp01(_sinBetterT737 / 0.4f); float pa = _guiA; _guiA = a;
             Rect51(x - 2, y - 2, w + 4, h + 4, new Color(tc.r, tc.g, tc.b, a)); Rect51(x, y, w, h, new Color(U_PANEL.r, U_PANEL.g, U_PANEL.b, a));
             string t = "BETTER ROLL!  " + Mathf.RoundToInt(_sinBetterQ0737 * 100) + "% -> " + (_sinBetterQ1737 >= ST737.sinPerfectAt737 ? "PERFECT" : Mathf.RoundToInt(_sinBetterQ1737 * 100) + "%");
             Text(Sanitize(t), x + (w - TextW(Sanitize(t))) / 2, y + 5, U_YEL);
@@ -473,7 +473,7 @@ namespace Hellord
         void DrawSinSwap737()
         {
             var d = _sinSwap737; if (d == null) return;
-            Rect51(0, 0, HW, 360, new Color(0, 0, 0, 0.6f));
+            { var cb = HellordUiScale.CentreBounds; Rect51(cb.x, cb.y, cb.width, cb.height, new Color(0, 0, 0, 0.6f)); } // t1962: dim the whole canvas
             float w = 420, h = 200, x = (HW - w) / 2, y = 70; var tc = HSins.TierCol[(int)d.tier];
             Rect51(x - 2, y - 2, w + 4, h + 4, tc); Rect51(x, y, w, h, U_PANEL);
             Text(Sanitize("NEW " + HSins.TierName[(int)d.tier] + " SIN - ALL SLOTS FULL"), x + 8, y + 6, U_AMB);

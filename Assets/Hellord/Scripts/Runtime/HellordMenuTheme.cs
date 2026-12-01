@@ -155,8 +155,7 @@ namespace Hellord
         {
             if (!MtReady()) return false;
             SinLoad737(); var G = GUI.matrix; _mtRep = Event.current.type == EventType.Repaint;
-            float W = Screen.width, H = Screen.height, fit = Mathf.Min(W / 640f, H / 360f); int s = Mathf.Max(1, Mathf.FloorToInt(fit + 0.001f)), sr = Mathf.RoundToInt(fit);
-            if (sr > s && W / sr >= 576f && H / sr >= 324f) s = sr; if (MenuThemeScale > 0) s = MenuThemeScale;
+            float W = Screen.width, H = Screen.height; int s = HellordUiScale.MenuZoom(MenuThemeScale); // t1962: shared UI scale (t1555 menu rule, one copy)
             _mtS = s; MenuThemeScaleUsed = s; _mtOx = Mathf.Round(W / 2 - s * 320f); _mtOy = Mathf.Round(H / 2 - s * 180f);
             GUI.matrix = Matrix4x4.identity;
             try { MtBody(); MenuThemeDrawn = true; } finally { GUI.matrix = G; }
@@ -304,7 +303,7 @@ namespace Hellord
             if (_mtAsk < 0) return; int i = _mtAsk; var ev = Event.current;
             int sc = Arr737(ST737.sinSlotSoulCost737, i, 100), gc = Arr737(ST737.sinSlotSigilCost737, i, 1);
             const int BX = 208, BY = 138, BW = 224, BH = 84;
-            MtFill(0, 0, 640, 360, new Color(0, 0, 0, 0.62f));
+            if (_mtRep) { GUI.color = new Color(0, 0, 0, 0.62f); GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture); GUI.color = Color.white; } // t1962: dim the whole window (MtFill clips to the 640x360 art)
             MtFill(BX - 2, BY - 2, BW + 4, BH + 4, MtC("DEEP")); MtFill(BX - 1, BY - 1, BW + 2, BH + 2, MtC("B2")); MtFill(BX, BY, BW, BH, MtC("DEEP")); MtFill(BX + 1, BY + 1, BW - 2, BH - 2, MtC("INK"));
             string ti = "UNLOCK SLOT " + (i + 1) + "?"; MtDisp(ti, BX + (BW - MtW(ti, true)) / 2, BY + 10, MT_TAB_N, "N");
             string co = sc + " SOULS + " + gc + " SIGIL" + (gc == 1 ? "" : "S"); MtTxC(co, BX + BW / 2, BY + 30, "AMBER"); MtTxC("THIS CANNOT BE UNDONE.", BX + BW / 2, BY + 42, "DIM");

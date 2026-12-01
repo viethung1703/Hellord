@@ -15,12 +15,12 @@ namespace Hellord
         // Everything derives from the live card count + CardW / CardGap / CardPad / CardGlyph / CardLine (no positions of its own).
         // Gaps = CardGap; side margins and the top / bottom gaps are symmetric.
         // =================================================================================================================
-        const int StartPickOneRowMax1837 = 5;
+        const int StartPickOneRowMax1837 = 6;
 
         sealed class SpGeo1837
         {
             public bool legacy;                         // fits as today: the old code path draws it
-            public int z, mw, mh, offX, offY;           // whole zoom, canvas size in game px, canvas origin on screen
+            public float z; public int mw, mh, offX, offY; // t1962: zoom (whole, or a 1/2 step when no whole zoom >= 2 fits), canvas size in game px, canvas origin on screen
             public int[] rowN; public RowD[] lay;       // cards per row, layout per row (equal heights)
             public int hCards, rowsY, titleY, subY, footY, hdrY; public bool compact, fits;
         }
@@ -31,7 +31,7 @@ namespace Hellord
             public System.Action pre; public System.Func<int, IconSrcD> icon; public System.Func<int, bool> skip; public System.Action<int> pick; public System.Func<bool> locked;
         }
         public readonly List<int[]> SpRects1837 = new List<int[]>();   // {x, y, w, h, row} of the last drawn row (game px), for the playtests
-        public int SpZ1837, SpMW1837, SpMH1837, SpOffX1837, SpOffY1837, SpRowsY1837, SpHCards1837, SpHdrY1837, SpTitleY1837, SpSubY1837, SpFootY1837; public bool SpCompact1837, SpLegacy1837 = true, SpFits1837 = true;
+        public float SpZ1837; public int SpMW1837, SpMH1837, SpOffX1837, SpOffY1837, SpRowsY1837, SpHCards1837, SpHdrY1837, SpTitleY1837, SpSubY1837, SpFootY1837; public bool SpCompact1837, SpLegacy1837 = true, SpFits1837 = true;
         public Vector2 SpLastMouse1837 = new Vector2(-1, -1); public EventType SpLastMouseType1837;
 
         static int EvenFloor1837(int v) => v & ~1;
@@ -46,7 +46,7 @@ namespace Hellord
         {
             int n = faces.Count; var g = new SpGeo1837 { rowN = SplitRows1837(n) };
             int R = g.rowN.Length;
-            float zf = Mathf.Min(Mathf.Floor(Screen.width / (float)HW), Mathf.Floor(Screen.height / (float)HH)); int z0 = Mathf.Max(1, (int)zf);
+            float zf = HellordUiScale.WholeFit(HW, HH, Screen.width, Screen.height); // t1962: shared UI scale (same whole zoom as the HUD)
             if (R == 1 && zf >= 1 && CardRowWidth(n) + 2 * CardGap <= HW && LegacyFitsH1910(faces, footLines)) { g.legacy = true; return g; } // t1910: and the taller 32 px icon row still fits 360 high
             // layout per row; with several rows every card takes the tallest row's height (the extra goes above the tags, like a shorter card in a row)
             g.lay = new RowD[R]; int at = 0, maxH = 0;
@@ -54,15 +54,16 @@ namespace Hellord
             if (R > 1) for (int i = 0; i < R; i++) { var r = g.lay[i]; int ex = maxH - r.cardH; r.tagsY += ex; r.dotsY += ex; r.cardH += ex; g.lay[i] = r; }
             g.hCards = R * maxH + (R - 1) * CardGap; g.compact = R > 1;
             int hTitle = CardGlyph * 2, hSub = CardGlyph, perRow = g.rowN[0], below = CardGap + (Mathf.Max(1, footLines) - 1) * CardLine + CardGlyph + CardGap;
-            for (int z = z0; z >= 1; z--)
-            {
-                int mw = EvenFloor1837(Screen.width / z), mh = EvenFloor1837(Screen.height / z);
-                int rowsY = (mh - g.hCards) / 2;
-                bool fitW = CardRowWidth(perRow) + 2 * CardGap <= mw;
-                bool fitH = g.compact ? rowsY >= CardGlyph + CardGap                                   // one 1x header line + air in the top gap
-                                      : rowsY >= hTitle + CardGap + hSub + CardGap + CardGap && rowsY >= below; // title, sub, footer lines + an 8 px margin
-                if ((fitW && fitH) || z == 1) { g.z = z; g.mw = mw; g.mh = mh; g.rowsY = rowsY; g.fits = fitW && fitH; break; }
-            }
+            // t1962: the block this layout needs (game px): widest row + a CardGap margin each side; cards + the header / footer
+            // bands, symmetric (compact: one 1x header line + air above and below; full: title, sub, footer + 8 px margin).
+            int band = g.compact ? CardGlyph + CardGap : Mathf.Max(hTitle + CardGap + hSub + CardGap + CardGap, below);
+            int needW = CardRowWidth(perRow) + 2 * CardGap, needH = g.hCards + 2 * band;
+            // Zoom = the shared fit rule: the largest WHOLE zoom >= 2 that fits; else the largest half step (1.5x keeps every card,
+            // gap and margin a whole number of screen px: 150 -> 225, 8 -> 12); never below 1x. (t1910's 72 px icon well + the
+            // t1868 totem copy made a 6-7 card row 270-300 px tall, so two rows no longer fit 540 at 2x and the old loop fell to 1x.)
+            float z = Mathf.Max(1f, HellordUiScale.FitZoom(needW, needH, Screen.width, Screen.height, 2));
+            int mw = EvenFloor1837(Mathf.FloorToInt(Screen.width / z + 1e-4f)), mh = EvenFloor1837(Mathf.FloorToInt(Screen.height / z + 1e-4f));
+            g.z = z; g.mw = mw; g.mh = mh; g.rowsY = (mh - g.hCards) / 2; g.fits = needW <= mw && needH <= mh;
             g.offX = Mathf.RoundToInt((Screen.width - g.mw * g.z) / 2f); g.offY = Mathf.RoundToInt((Screen.height - g.mh * g.z) / 2f);
             if (g.compact) g.hdrY = (g.rowsY - CardGlyph) / 2;
             else { g.subY = g.rowsY - CardGap - hSub; g.titleY = g.subY - CardGap - hTitle; g.footY = g.rowsY + g.hCards + CardGap; }

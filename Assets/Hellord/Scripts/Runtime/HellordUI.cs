@@ -36,7 +36,7 @@ namespace Hellord
             if ((mode == Mode.Play || mode == Mode.Transition) && Event.current.type != EventType.Repaint && _tp == null && _sinSwap737 == null) { TestMenuGui(); return; } // v0.0.38: the TEST button / menu needs mouse events
             HudBegin();
             if (mode == Mode.MainMenu || mode == Mode.Altar) { if (!_tmOpen || Event.current.type == EventType.Repaint) DrawPact51(); TestMenuGui(); return; } // pt480u: F1 PACT test tab on menu/altar, no click-through // v0.0.51
-            if (mode != Mode.StartPick) { DrawHudB(); if (floorMode) DrawFloorWorldUI(); if (mode == Mode.Play || mode == Mode.Transition || mode == Mode.Won) { if (HellordTuning.I.skillBelt720) DrawBelt716(); else DrawSkillBarB(); } }
+            if (mode != Mode.StartPick) { DrawHudB(); if (floorMode) DrawFloorWorldUI(); if (mode == Mode.Play || mode == Mode.Transition || mode == Mode.Won) { UiAnchor(HellordTuning.I.skillBelt720 || HellordTuning.I.hudCornerV45 ? UiL : UiC, 1); /* t1962: skill belt / bar bottom-left (old bar bottom-centre) */ if (HellordTuning.I.skillBelt720) DrawBelt716(); else DrawSkillBarB(); UiAnchorCentre(); } }
             if (mode == Mode.Play) DrawCursorRing1517(); // t1517 basic cooldown ring around the cursor
             if (mode == Mode.Play) DrawCtrl716(); // t716u: Controls page + slot pick
             if (mode == Mode.Play && _tp != null) DrawTargetPickB(); // v0.0.36: shop second pick
@@ -55,8 +55,7 @@ namespace Hellord
             if (floorMode) DrawFadeB();
             // v0.0.13: remember where the 640x360 HUD sits on screen so the debug overlay can avoid it
             _hudM = GUI.matrix;
-            float sc = Mathf.Min(Screen.width / VW, Screen.height / VH);
-            GUI.matrix = Matrix4x4.TRS(new Vector3((Screen.width - VW * sc) / 2, (Screen.height - VH * sc) / 2, 0), Quaternion.identity, new Vector3(sc, sc, 1));
+            GUI.matrix = HellordUiScale.DebugMatrix(VW, VH); // t1962: shared UI scale (960x540 debug canvas, fractional fit, centred)
             if (showDebug && (mode == Mode.Play || mode == Mode.Transition)) DrawHud(); // v0.0.14: hidden on card / chest / death screens (covered the left card) // F9: v0.6 debug text + skill slots
             TestMenuGui(); // v0.0.38: on top of everything
         }
@@ -94,9 +93,9 @@ namespace Hellord
             // v0.0.9: debug text moved to a left column under the HP/XP widgets (was y 100 across the goal box / minimap / toast)
             int alive = 0; for (int i = 0; i < _en.Length; i++) if (_en[i].alive) alive++;
             // v0.0.13: start below the HP/XP widgets (HUD canvas y 34) whatever the screen size / zoom (was a fixed y 50 that hit the HP bar)
-            float sc = Mathf.Min(Screen.width / VW, Screen.height / VH), oy = (Screen.height - VH * sc) / 2;
-            float HudToDbgY(float hy) => (_hudM.MultiplyPoint3x4(new Vector3(0, hy, 0)).y - oy) / sc;
-            float HudToDbgX(float hx) => (_hudM.MultiplyPoint3x4(new Vector3(hx, 0, 0)).x - (Screen.width - VW * sc) / 2) / sc;
+            float sc = HellordUiScale.DebugFit(VW, VH), oy = (Screen.height - VH * sc) / 2; var hudTL = HellordUiScale.Anchored(UiL, 0); // t1962: under the top-left HP / XP block
+            float HudToDbgY(float hy) => (hudTL.MultiplyPoint3x4(new Vector3(0, hy, 0)).y - oy) / sc;
+            float HudToDbgX(float hx) => (hudTL.MultiplyPoint3x4(new Vector3(hx, 0, 0)).x - (Screen.width - VW * sc) / 2) / sc;
             float ly = Mathf.Max(4, HudToDbgY(36)), lx = Mathf.Max(4, HudToDbgX(4));
             void L(string t) { var tc = GUI.color; GUI.color = new Color(0.07f, 0.05f, 0.1f, 0.85f); GUI.DrawTexture(new Rect(lx - 2, ly, 330, 14), _white); GUI.color = tc; GUI.Label(new Rect(lx, ly, 330, 16), t, _small); GUI.color = Color.white; ly += 14; }
             L($"FPS {_fps:0}  enemies {alive}  room {(_room != null ? _room.Name : "-")}");

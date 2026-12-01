@@ -83,7 +83,7 @@ namespace Hellord
                 tw = Mathf.Max(tw, S + P + TextW(l));
             }
             int w = P + tw + P, rowsY0 = P + TipGlyphH1910 + P, h = rowsY0 + n * S + (n - 1) * TipRowGap1910 + P;
-            int x = Mathf.RoundToInt(Mathf.Min(cell.x, HW - w - 4)), y = Mathf.RoundToInt(Cell716(0).y - h - 6);
+            int x = Mathf.RoundToInt(Mathf.Min(cell.x, UiCW - w - 4)), y /* t1962: belt space (bottom-left anchor), canvas right edge */ = Mathf.RoundToInt(Cell716(0).y - h - 6);
             Fill716(x - 1, y - 1, w + 2, h + 2, Color.black); Fill716(x, y, w, h, C716(0x181425)); Frame716(x, y, w, h, C716(0x3a4466));
             Text(head, x + P, y + P, C716(0xfeae34));
             for (int i = 0; i < n; i++)

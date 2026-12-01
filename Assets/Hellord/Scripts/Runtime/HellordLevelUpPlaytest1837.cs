@@ -67,16 +67,16 @@ namespace Hellord
             SinQ(0f); Note("Sin #25 forced on, lowest roll: +" + Mathf.RoundToInt(SV818(25, 0)) + " card(s) every " + sinEvery + " level(s)"); SinQ(1f); Note("Sin #25 highest roll: +" + Mathf.Clamp(Mathf.RoundToInt(SV818(25, 0)), 0, 2) + " card(s)");
             bool mouseReported = false;
             // ---------------- the audit of whatever row is on screen
-            var rects = new List<int[]>(); int z = 3, mw = HW, mh = HH, offX = 0, offY = 0; bool legacy = true;
+            var rects = new List<int[]>(); float z = 3; int mw = HW, mh = HH, offX = 0, offY = 0; bool legacy = true;
             List<AuditRecD> recs = null;
             System.Collections.IEnumerator Capture(int n)
             {
                 _auditD1831 = new List<AuditRecD>(); for (int i = 0; i < 4 && _auditD1831.Count == 0; i++) yield return new WaitForEndOfFrame(); recs = _auditD1831; _auditD1831 = null;
-                legacy = SpLegacy1837; z = legacy ? Mathf.Min(Screen.width / HW, Screen.height / HH) : SpZ1837;
+                legacy = SpLegacy1837; z = legacy ? HellordUiScale.Zoom : SpZ1837; // t1962
                 rects.Clear();
                 if (legacy) { for (int i = 0; i < n; i++) rects.Add(new[] { CardRowX0(n) + i * (CardW + CardGap), CardRowY(), CardW, recs != null && i < recs.Count ? recs[i].cardH : 0, 0 }); }
                 else rects.AddRange(SpRects1837);
-                mw = legacy ? HW : SpMW1837; mh = legacy ? HH : SpMH1837; offX = legacy ? (Screen.width - HW * z) / 2 : SpOffX1837; offY = legacy ? (Screen.height - HH * z) / 2 : SpOffY1837;
+                mw = legacy ? HW : SpMW1837; mh = legacy ? HH : SpMH1837; offX = legacy ? Mathf.RoundToInt((Screen.width - HW * z) / 2) : SpOffX1837; offY = legacy ? Mathf.RoundToInt((Screen.height - HH * z) / 2) : SpOffY1837;
             }
             void Audit(string tag, int n, string footText)
             {
@@ -97,7 +97,7 @@ namespace Hellord
                 }
                 int prevB = -1; foreach (var kv in rowsIdx) { int y0 = rects[kv.Value[0]][1]; if (prevB >= 0) Ok(y0 - prevB == CardGap, tag + " row gap " + (y0 - prevB)); prevB = y0 + hRef; }
                 int topGap = top, botGap = mh - bot; Note("  cards:" + rowDesc + "  top gap " + topGap + "  bottom gap " + botGap + "  gap " + CardGap);
-                if (!legacy) { Ok(topGap == botGap, tag + " top gap " + topGap + " vs bottom gap " + botGap); Ok(mw % 2 == 0 && mh % 2 == 0, tag + " odd canvas"); Ok(Screen.width == mw * z + 2 * offX && Screen.height == mh * z + 2 * offY, tag + " canvas not centred on the screen"); }
+                if (!legacy) { Ok(topGap == botGap, tag + " top gap " + topGap + " vs bottom gap " + botGap); Ok(mw % 2 == 0 && mh % 2 == 0, tag + " odd canvas"); Ok(Mathf.Abs(Screen.width - mw * z - 2 * offX) <= 1 && Mathf.Abs(Screen.height - mh * z - 2 * offY) <= 1, tag + " canvas not centred on the screen"); /* t1962: +-1 px for odd windows */ }
                 else { Ok(rects[0][1] == CardRowY(), tag + " legacy row y " + rects[0][1] + " vs " + CardRowY()); Ok(CardRowWidth(n) + 2 * CardGap <= HW, tag + " 'legacy' row does not fit 640"); }
                 Ok(offY + top * z >= 0 && offY + bot * z <= Screen.height, tag + " cards leave the screen vertically");
                 if (!legacy && !SpCompact1837)

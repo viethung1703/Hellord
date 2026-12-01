@@ -57,12 +57,12 @@ namespace Hellord
                 Ok(n == pc.want, tag + " offers " + n + " cards, expected " + pc.want);
                 Ok(mode == Mode.StartPick, tag + " not in start pick");
                 var ids = cards.ConvertAll(c => c.skill != null ? c.skill.id : SkillId.Fireball);
-                bool legacy = SpLegacy1837; int z = legacy ? Mathf.Min(Screen.width / HW, Screen.height / HH) : SpZ1837;
+                bool legacy = SpLegacy1837; float z = legacy ? HellordUiScale.Zoom : SpZ1837; // t1962: shared UI scale; float (half steps)
                 // ---------- geometry (game px) from what was actually drawn
                 var rects = new List<int[]>(); // {x,y,w,h,row}
                 if (legacy) { for (int i = 0; i < n; i++) rects.Add(new[] { CardRowX0(n) + i * (CardW + CardGap), CardRowY(), CardW, recs[i].cardH + 0, 0 }); }
                 else rects.AddRange(SpRects1837);
-                int mw = legacy ? HW : SpMW1837, mh = legacy ? HH : SpMH1837, offX = legacy ? (Screen.width - HW * z) / 2 : SpOffX1837, offY = legacy ? (Screen.height - HH * z) / 2 : SpOffY1837;
+                int mw = legacy ? HW : SpMW1837, mh = legacy ? HH : SpMH1837, offX = legacy ? Mathf.RoundToInt((Screen.width - HW * z) / 2) : SpOffX1837, offY = legacy ? Mathf.RoundToInt((Screen.height - HH * z) / 2) : SpOffY1837;
                 Note("  path " + (legacy ? "LEGACY (fits as before)" : SpCompact1837 ? "B two rows, compact header" : "A one row, whole zoom") + "  zoom " + z + "x  canvas " + mw + "x" + mh + "  origin " + offX + "," + offY + "  fitsFlag " + (legacy || SpFits1837));
                 Ok(legacy || SpFits1837, tag + " layout reports it does not fit");
                 Ok(recs != null && recs.Count == n, tag + " drew " + (recs?.Count ?? 0) + " of " + n + " cards");
@@ -82,7 +82,7 @@ namespace Hellord
                 int topGap = top, botGap = mh - bot; Note("  cards:" + rowDesc + "  top gap " + topGap + "  bottom gap " + botGap + "  gap " + CardGap);
                 if (!legacy) Ok(topGap == botGap, tag + " top gap " + topGap + " vs bottom gap " + botGap);
                 Ok(offY + top * z >= 0 && offY + bot * z <= Screen.height, tag + " cards leave the screen vertically");
-                if (!legacy) { Ok(mw % 2 == 0 && mh % 2 == 0, tag + " odd canvas"); Ok(Screen.width == mw * z + 2 * offX && Screen.height == mh * z + 2 * offY, tag + " canvas not centred on the screen"); }
+                if (!legacy) { Ok(mw % 2 == 0 && mh % 2 == 0, tag + " odd canvas"); Ok(Mathf.Abs(Screen.width - mw * z - 2 * offX) <= 1 && Mathf.Abs(Screen.height - mh * z - 2 * offY) <= 1, tag + " canvas not centred on the screen"); /* t1962: +-1 px for odd windows */ }
                 if (!legacy && !SpCompact1837) { Ok(SpTitleY1837 >= CardGap, tag + " title too high"); Ok(SpFootY1837 + CardGlyph <= mh - CardGap, tag + " footer too low"); Note("  header: title y " + SpTitleY1837 + " sub y " + SpSubY1837 + " cards y " + SpRowsY1837 + " footer y " + SpFootY1837); }
                 if (!legacy && SpCompact1837) Note("  header line y " + SpHdrY1837 + " (" + SpHdrY1837 + " above, " + (SpRowsY1837 - SpHdrY1837 - CardGlyph) + " below)");
                 geo.AppendLine(tag + " z " + z + " mw " + mw + " mh " + mh + " offX " + offX + " offY " + offY + " legacy " + legacy + " rects " + string.Join(";", rects.ConvertAll(r => r[0] + "," + r[1] + "," + r[2] + "," + r[3] + "," + r[4])));

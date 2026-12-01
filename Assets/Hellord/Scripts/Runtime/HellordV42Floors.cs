@@ -212,7 +212,7 @@ namespace Hellord
                 var t = floor[d.to].type; string s = DoorLabel42(t); var p = DoorPivotPx(d.dir);
                 // pull the label into the room so it is never under a wall / off the view edge
                 float lx = d.dir == 1 ? p.x - 40 : d.dir == 3 ? p.x + 40 : p.x, ly = d.dir == 0 ? D.wallN + 30 : d.dir == 2 ? p.y - 34 : p.y - 30;
-                var c = RoomToCanvas(lx, ly); float w = 10 + TextW(s), x = Mathf.Clamp(c.x - w / 2, 4, 636 - w), y = Mathf.Clamp(c.y, 50, 340);
+                var c = RoomToCanvas(lx, ly); float w = 10 + TextW(s), x = Mathf.Clamp(c.x - w / 2, HellordUiScale.CentreBounds.x + 4, HellordUiScale.CentreBounds.xMax - 4 - w), y = Mathf.Clamp(c.y, HellordUiScale.CentreBounds.y + 50, HellordUiScale.CentreBounds.yMax - 20); // t1962: whole canvas
                 GUI.color = r.locked ? new Color(1, 1, 1, 0.45f) : Color.white;
                 if (_tRoomIcons != null) Blit(_tRoomIcons, (int)Mathf.Min((int)t, 7) * 8, 0, 8, 8, x, y - 1);
                 GUI.color = Color.white;

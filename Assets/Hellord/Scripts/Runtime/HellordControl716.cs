@@ -180,11 +180,11 @@ namespace Hellord
         void CloseCtrl716() { _ctrlOpen716 = false; _wait716 = -1; _confA716 = -1; Time.timeScale = _ctrlPrevTs716; SaveCtrl716(); _pickCool716 = 0.25f; }
 
         // ---- HUD-space mouse (same integer zoom as HudBegin)
-        static Vector2 MouseHud716()
+        /// <summary>t1962: mouse in 640x360 design px at anchor (ax, ay) of the shared UI scale (default centre = Controls page; the belt is bottom-left).</summary>
+        static Vector2 MouseHud716(float ax = 0.5f, float ay = 0.5f)
         {
-            float z = Mathf.Min(Mathf.Floor(Screen.width / (float)HW), Mathf.Floor(Screen.height / (float)HH)); if (z < 1) z = Mathf.Min(Screen.width / (float)HW, Screen.height / (float)HH);
-            float ox = Mathf.Round((Screen.width - HW * z) / 2), oy = Mathf.Round((Screen.height - HH * z) / 2); var m = HInput.MouseScreen();
-            return new Vector2((m.x - ox) / z, (Screen.height - m.y - oy) / z);
+            var m = HInput.MouseScreen();
+            return HellordUiScale.ScreenToDesign(new Vector2(m.x, Screen.height - m.y), ax, ay);
         }
         static Rect Cell716(int i)
         {
@@ -192,7 +192,7 @@ namespace Hellord
             float y0 = HH - T.beltBottom716 - ch; // t818u: one row of up to 5 (was 2x4)
             return new Rect(Mathf.Round(T.beltX716 + i * (cw + T.beltGap716)), Mathf.Round(y0), cw, ch);
         }
-        int BeltHover716() { var m = MouseHud716(); int n = KitBar1641 ? KbN1641 : BeltN716; /* t1641 */ for (int i = 0; i < n; i++) if (Cell716(i).Contains(m)) return i; return -1; }
+        int BeltHover716() { var m = MouseHud716(UiL, 1); /* t1962: the belt is drawn bottom-left */ int n = KitBar1641 ? KbN1641 : BeltN716; /* t1641 */ for (int i = 0; i < n; i++) if (Cell716(i).Contains(m)) return i; return -1; }
         bool MouseOverBelt716() => BeltHover716() >= 0;
 
         // ---- Controls page layout (640x360)
@@ -300,7 +300,7 @@ namespace Hellord
             if (pick)
             {
                 string a = "PICK A SLOT FOR " + _slotPick716.def.name.ToUpperInvariant(), b2 = _pickConfirm716 >= 0 ? "PRESS THAT SLOT AGAIN TO REPLACE - OR PICK ANOTHER" : "PRESS A SLOT KEY OR CLICK IT - ENTER = HIGHLIGHTED EMPTY SLOT";
-                float w = Mathf.Max(TextW(a), TextW(b2)) + 16, bx = Mathf.Round((HW - w) / 2), by = 120;
+                float w = Mathf.Max(TextW(a), TextW(b2)) + 16, bx = Mathf.Round((UiCW - w) / 2), by = 120 - (UiCH - HH); // t1962: drawn in the bottom-left belt space: centre of the canvas, 120 px from its top
                 Fill716(bx - 1, by - 1, w + 2, 34, Color.black); Fill716(bx, by, w, 32, C716(0x3e2731)); Frame716(bx, by, w, 32, C716(0xa22633));
                 Text(a, bx + 8, by + 6, C716(0xfeae34)); Text(b2, bx + 8, by + 18, Color.white);
             }
@@ -317,7 +317,7 @@ namespace Hellord
             }
             if (k.sup.Count > 0 && _tSup20 != null && Sup32_1910) { DrawTip32_1910(k, cell, lines, head); return; } // t1910: 32 px icon rows, 1:1
             if (lines.Count == 0) lines.Add("NO SUPPORTS YET");
-            w = Mathf.Max(w, TextW(lines[0])) + 24; float h = 18 + lines.Count * 12, x = Mathf.Min(cell.x, HW - w - 4), y = Cell716(0).y - h - 6;
+            w = Mathf.Max(w, TextW(lines[0])) + 24; float h = 18 + lines.Count * 12, x = Mathf.Min(cell.x, UiCW - w - 4), y = Cell716(0).y - h - 6; // t1962: belt space, right edge of the canvas
             Fill716(x - 1, y - 1, w + 2, h + 2, Color.black); Fill716(x, y, w, h, C716(0x181425)); Frame716(x, y, w, h, C716(0x3a4466));
             Text(head, x + 6, y + 5, C716(0xfeae34));
             for (int i = 0; i < lines.Count; i++)
@@ -332,8 +332,9 @@ namespace Hellord
         void DrawCtrl716()
         {
             if (!_ctrlOpen716) return; HudBegin(); var g = GUI.color; var B = Binds716; Vector2 mp = Event.current.mousePosition;
-            Fill716(0, 0, HW, HH, C716(0x181425, 0.94f));
-            for (int y = 0; y < HH; y += 3) Fill716(0, y, HW, 1, C716(0x000000, 0.18f)); // faint scanlines
+            { var cb = HellordUiScale.CentreBounds; // t1962: backdrop + scanlines over the whole canvas, the page stays centred
+              Fill716(cb.x, cb.y, cb.width, cb.height, C716(0x181425, 0.94f));
+              for (float y = cb.y; y < cb.yMax; y += 3) Fill716(cb.x, y, cb.width, 1, C716(0x000000, 0.18f)); } // faint scanlines
             string ti = "CONTROLS", st = "PICK AN ACTION, THEN PRESS ITS NEW KEY";
             Text(ti, Mathf.Round((HW - TextW(ti) * 2) / 2f), 12, C716(0xfeae34), true, 2); Text(st, Mathf.Round((HW - TextW(st)) / 2f), 32, C716(0x8b9bb4));
             // left panel

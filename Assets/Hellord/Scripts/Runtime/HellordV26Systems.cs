@@ -91,7 +91,8 @@ namespace Hellord
             string t = Sanitize(toast); float w = TextW(t);
             Vector2 c = _cam != null ? WorldToHud(_heroPos + Vector2.up * 2.6f) : new Vector2(320, 120);
             float rise = Mathf.Clamp01(1 - toastT / 2.5f) * 10f; // drifts up while it fades
-            float x = Mathf.Round(Mathf.Clamp(c.x - w / 2, 6, HW - w - 6)), y = Mathf.Round(Mathf.Clamp(c.y - rise, 58, 300));
+            var cb = HellordUiScale.CentreBounds; // t1962: clamp inside the whole canvas (top 58 / bottom 60 px kept, top / bottom anchored)
+            float x = Mathf.Round(Mathf.Clamp(c.x - w / 2, cb.x + 6, cb.xMax - w - 6)), y = Mathf.Round(Mathf.Clamp(c.y - rise, cb.y + 58, cb.yMax - 60));
             float a = Mathf.Clamp01(toastT / 0.5f);
             MsgRect(new Rect(x - 3, y - 2, w + 6, 12), "toast");
             GUI.color = new Color(HInk.r, HInk.g, HInk.b, 0.7f * a); GUI.DrawTexture(new Rect(x - 3, y - 2, w + 6, 12), Texture2D.whiteTexture); GUI.color = Color.white;
@@ -176,7 +177,7 @@ namespace Hellord
             if (!HellordTuning.I.skillBarEnabled) return;
             FloorTex(); SkillBarTex(); float dt = Event.current.type == EventType.Repaint ? Time.unscaledDeltaTime : 0;
             // fade to ~35% while the hero stands behind it (small rooms put the south wall under the bar)
-            bool under = false; if (_cam != null && mode == Mode.Play) { var hp2 = WorldToHud(_heroPos + Vector2.up * 1.0f); var rr = SkillBarRect; rr.yMin -= 14; under = rr.Contains(hp2) || rr.Contains(WorldToHud(_heroPos)); }
+            bool under = false; if (_cam != null && mode == Mode.Play) { float sax = HellordTuning.I.hudCornerV45 ? UiL : UiC; var hp2 = HudToAnchor(WorldToHud(_heroPos + Vector2.up * 1.0f), sax, 1); var rr = SkillBarRect; rr.yMin -= 14; under = rr.Contains(hp2) || rr.Contains(HudToAnchor(WorldToHud(_heroPos), sax, 1)); /* t1962: bar is bottom-anchored */ }
             _sbA = Mathf.MoveTowards(_sbA, under ? 0.35f : 1f, dt * 4f);
             if (level != _sbLastLevel) { if (_sbLastLevel > 0 && HData.SlotsUnlocked(level) > HData.SlotsUnlocked(_sbLastLevel)) _sbFlash = 1.2f; _sbLastLevel = level; }
             _sbFlash = Mathf.Max(0, _sbFlash - dt);
