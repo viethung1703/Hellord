@@ -12,3 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d1e0c5a2b3f4e6a9c8b7a6f5e4d3c21, type: 3}
   m_Name: HellordTuning
   m_EditorClassIdentifier: 
+  gungeonFeel1972: 1
+  gungeonRoll1972: 1
+  rollProcCdS1980: 1.2
+  demonVariants1994: 1

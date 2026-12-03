@@ -203,7 +203,7 @@ namespace Hellord
                 else if (s.kind == 1) { if (s.fx < 0) ZSeg(s.p, s.p + s.v.normalized * 0.6f, 0.2f, E32(0xc0cbdc), 7); }
                 else if (s.fx >= 0) { QilinChariotFX.WheelMove(s.fx, s.p); if (s.fx2 >= 0) QilinChariotFX.TrailAdd(s.fx2, s.p); }
                 else { ZDisc(s.p, s.r, E32(0xa22633, 0.9f), 1f, 6); ZDisc(s.p, s.r * 0.6f, E32(0xe43b44, 0.9f), 1f, 7); }
-                if ((_heroPos + Vector2.up * 0.6f - (s.p + (s.kind == 0 ? Vector2.up * 0.6f : Vector2.zero))).magnitude < s.r + 0.35f * HeroHitK47)
+                if ((_heroPos + Vector2.up * 0.6f - (s.p + (s.kind == 0 ? Vector2.up * 0.6f : Vector2.zero))).magnitude < (s.boss ? s.r + 0.35f * HeroHitK47 : GfBulletHitR1972(s.r) + GfHeroBulletR1972)) // t1972 preset collision for minion shots (boss shots unchanged)
                 {
                     int hh = heroHits; Hit44(s.dmg, s.kind == 0 ? "frost_bolt" : s.kind == 1 ? "ice_shard" : "fire_wheel", s.boss);
                     if (s.kind == 0 && heroHits != hh) AddChill44(1);
@@ -274,7 +274,7 @@ namespace Hellord
                     if (e.v44T <= 0)
                     {
                         e.v44Fx = -1;
-                        if (e.s1967 == 1) { FcRings1967(e); e.s1967 = 0; } else if (V49) FcFan49(e, dir, o); else _shots44.Add(new Shot44 { p = e.pos, v = dir * T.frostBoltSpeed, life = T.frostBoltLifeS, r = T.frostBoltRadiusU, dmg = T.frostBoltDmg * FloorDmg44, kind = 0, fx = FX44 ? MinionFX.FrostBolt(o, dir) : -1 });
+                        if (e.s1967 == 1) { FcRings1967(e); e.s1967 = 0; } else if (V49) FcFan49(e, dir, o); else _shots44.Add(new Shot44 { p = e.pos, v = GfBulletVel1972(dir * T.frostBoltSpeed, "frost_bolt") /* t1972 preset */, life = T.frostBoltLifeS, r = T.frostBoltRadiusU, dmg = T.frostBoltDmg * FloorDmg44, kind = 0, fx = FX44 ? MinionFX.FrostBolt(o, dir) : -1 });
                         HellordAudio.Play("frost_cleave", 1.6f); e.v44St = 0; e.v44T = T.frostCasterCooldownS / Cd44_49; e.v44CastT = 0;
                     }
                 }

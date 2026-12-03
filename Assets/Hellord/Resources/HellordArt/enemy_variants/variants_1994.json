@@ -1,0 +1,135 @@
+{
+ "_meta": {
+  "generated_by": "tools/sync_enemy_attacks_1971.py (t1994)",
+  "source": "/workspace/Hellord/Art/demon_variants/v2/attacks.json",
+  "layout": "walk S 0-3, E 4-7, N 8-11, W 12-15 @12 fps, death 16-23 @12 fps (HArt v0.6); colours baked (no code recolour)"
+ },
+ "kits": [
+  {
+   "kit": "gunner",
+   "sheet": "enemy_variants/enemy_variant_gunner",
+   "cell": [
+    45,
+    39
+   ],
+   "pivot_px": [
+    22.5,
+    38
+   ],
+   "frames": 24,
+   "ghost": false
+  },
+  {
+   "kit": "snowball",
+   "sheet": "enemy_variants/enemy_variant_snowball",
+   "cell": [
+    39,
+    50
+   ],
+   "pivot_px": [
+    19.5,
+    49
+   ],
+   "frames": 24,
+   "ghost": false
+  },
+  {
+   "kit": "ember",
+   "sheet": "enemy_variants/enemy_variant_ember",
+   "cell": [
+    37,
+    41
+   ],
+   "pivot_px": [
+    18.5,
+    40
+   ],
+   "frames": 24,
+   "ghost": false
+  },
+  {
+   "kit": "flamewraith",
+   "sheet": "enemy_variants/enemy_variant_flamewraith",
+   "cell": [
+    38,
+    50
+   ],
+   "pivot_px": [
+    19.0,
+    49
+   ],
+   "frames": 24,
+   "ghost": true
+  },
+  {
+   "kit": "icesniper",
+   "sheet": "enemy_variants/enemy_variant_icesniper",
+   "cell": [
+    46,
+    45
+   ],
+   "pivot_px": [
+    23.0,
+    44
+   ],
+   "frames": 24,
+   "ghost": true
+  },
+  {
+   "kit": "frostbrute",
+   "sheet": "enemy_variants/enemy_variant_frostbrute",
+   "cell": [
+    59,
+    56
+   ],
+   "pivot_px": [
+    29.5,
+    55
+   ],
+   "frames": 24,
+   "ghost": false
+  },
+  {
+   "kit": "sack",
+   "sheet": "enemy_variants/enemy_variant_sack",
+   "cell": [
+    45,
+    43
+   ],
+   "pivot_px": [
+    22.5,
+    42
+   ],
+   "frames": 24,
+   "ghost": false
+  },
+  {
+   "kit": "frostimp",
+   "sheet": "enemy_variants/enemy_variant_frostimp",
+   "cell": [
+    41,
+    41
+   ],
+   "pivot_px": [
+    20.5,
+    40
+   ],
+   "frames": 24,
+   "ghost": false
+  },
+  {
+   "kit": "bomber",
+   "sheet": "enemy_variants/enemy_variant_bomber",
+   "cell": [
+    41,
+    44
+   ],
+   "pivot_px": [
+    20.5,
+    43
+   ],
+   "frames": 24,
+   "ghost": false
+  }
+ ]
+}

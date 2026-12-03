@@ -137,6 +137,24 @@ Bullet speeds are in u/s. HP tiers: T1 Imp, T2 Ghoul, T3 Brute, T4 Elite. Speed:
 | Rice Mimic | Mortar | ambush | T1 / M | bite | XP-bait pile, 1.5u snap |
 | Calf | Ox (herd) | hazard | T1 / F | lane | stampede only |
 
+### 5b. Art per demon (t1994, HA v2 sheets, wired 2026-12-03 UTC+7)
+Each of these now has its own body sheet (walk 4 dirs + 8-frame death) and its own attack rows; no code recolour. Gameplay numbers above are unchanged.
+
+| Enemy | Kit | Body sheet | Attack rows (strike frame) |
+|---|---|---|---|
+| Imp Gunner | k49 = 1 | enemy_variant_gunner 45×39 | F gunner_fan (f5, muzzle on the aim frame) |
+| Snowball Imp | k49 = 2 | enemy_variant_snowball 39×50 | P snowball_lob (f4) |
+| Ember Spitter | k49 = 3 | enemy_variant_ember 37×41 | K ember_gather (f8, hold f7 0.2 s) |
+| Flame Wraith | k49 = 4 | enemy_variant_flamewraith 38×50 (ghost) | L flame_hop (f4 @20 fps), M flame_ring (f5) |
+| Ice Sniper Wraith | k49 = 5 | enemy_variant_icesniper 46×45 (ghost) | H sniper_aim (f8, hold f7 0.2 s) |
+| Frost Brute | k49 = 6 | enemy_variant_frostbrute 59×56 | N frost_dash (f7), O frost_slam (f3) |
+| Sack Lobber | k49 = 7 | enemy_variant_sack 45×43 | R sack_throw (f4) |
+| Frost variant (Imp) | v37 = 1 | enemy_variant_frostimp 41×41 | Q frost_burst (f8) |
+| Bomber variant (Imp) | v37 = 2 | enemy_variant_bomber 41×44 | S bomber_fuse (once as the fuse lights; flare f4) |
+| Imp | base | enemy_imp_v2 (HA rim fix) | A shoot, B lunge (unchanged rows, rim fix) |
+
+Open: Snowball, Sack and the Ember grenade share one lob; Frost Imp and Bomber keep the base lunge on walk frames; Frost / Bomber on Ghoul, Brute and Splitter keep the recolour.
+
 ## 6. Per-enemy pattern updates (v0.1 → v0.2)
 
 Only the changes are listed. Unchanged parts are in v0.1 and the Mortar v0.1 doc.

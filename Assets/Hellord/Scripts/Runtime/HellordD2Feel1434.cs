@@ -250,6 +250,7 @@ namespace Hellord
         {
             if (e.m53 == 1) return "enemy_bloater"; if (e.m53 == 2) return "enemy_rice_ghost"; if (e.m53 == 3) return "enemy_grinder_monk";
             if (e.variant == 3) return "enemy_frost_caster"; if (e.variant == 4) return "enemy_fire_wheel";
+            { var dv94 = DvSheet1994(e); if (dv94 != null) return dv94; } // t1994 v2 body: no PixelLab hit / death strips of the old recolour (its own death row plays)
             string v = null, fb = null;
             switch (e.k49)
             {   // t1457 batch 3: the range-kit recolours / Archer have their own strips, matching the colour of the standing sprite
@@ -266,7 +267,7 @@ namespace Hellord
             else if (variant == 2) { switch (t) { case EType.Imp: return "enemy_imp_v2_var2"; case EType.Ghoul: return "enemy_shambler_v2_var2"; } }
             return null;
         }
-        static string D2SheetHA(Enemy e) => EnemyArtMap.Map[e.type].sheet; // the t1434 HA art lookups stay on the ETypes sheet
+        static string D2SheetHA(Enemy e) => DvSheet1994(e) ?? EnemyArtMap.Map[e.type].sheet; // t1994 v2 bodies: no base Imp / Wraith / Brute stagger, collapse or corpse art // the t1434 HA art lookups stay on the ETypes sheet
         /// <summary>Facing 0 S / 1 E / 2 N / 3 W for the PixelLab strips. Frost Caster and Fire Wheel keep their own facing state.</summary>
         static int D2Dir4(Enemy e)
         {
@@ -326,7 +327,7 @@ namespace Hellord
 
         void D2BloodHit1434(Enemy e, Vector3 at, Vector2 dir)
         {
-            if (D2Pl1454.IsGhost(D2Feel1434.Key(D2Sheet(e))) && D2Feel1434.HitPl(D2Sheet(e)) != null) return; var fr = D2Feel1434.BloodHit(); if (fr != null) D2Feel1434.OneShot(fr, at, dir.x < 0, YSort(e.pos.y) + 3, HellordTuning.I.d2BloodFps1434);
+            if ((D2Pl1454.IsGhost(D2Feel1434.Key(D2Sheet(e))) && D2Feel1434.HitPl(D2Sheet(e)) != null) || DvGhost1994(e)) return; // t1994 v2 Flame Wraith / Ice Sniper: ghosts do not bleed var fr = D2Feel1434.BloodHit(); if (fr != null) D2Feel1434.OneShot(fr, at, dir.x < 0, YSort(e.pos.y) + 3, HellordTuning.I.d2BloodFps1434);
         }
 
         void D2StagTick1434(Enemy e, float dt)
@@ -439,7 +440,7 @@ namespace Hellord
             Vector2 dir = D2DirOf(e); e.deathDir1434 = dir; e.fxFlip1434 = dir.x < 0; Sprite[] fr = null; bool hold = false;
             if (e.gib1434) { fr = D2Feel1434.Fx("gib_burst"); hold = true; }
             else if (e.burn1434 && T.d2Burn1434) fr = D2Feel1434.Fx("burn_death");
-            if (fr == null && !e.gib1434 && !(D2Pl1446(e) && D2Pl1454.IsGhost(D2Feel1434.Key(D2Sheet(e))))) { fr = D2Feel1434.BloodDeath(); hold = true; } // t1454: ghosts do not bleed
+            if (fr == null && !e.gib1434 && !(D2Pl1446(e) && D2Pl1454.IsGhost(D2Feel1434.Key(D2Sheet(e)))) && !DvGhost1994(e)) { fr = D2Feel1434.BloodDeath(); hold = true; } // t1454: ghosts do not bleed
             e.fxFr1434 = fr; e.fx1434 = fr != null; e.fxHold1434 = hold && fr != null;
             if (D2Feel1434.Verbose) Debug.Log($"[D2] death {e.type} gib {e.gib1434} burn {e.burn1434} over {e.over1434} fx {fr != null} pl {D2Pl1446(e)}");
             if (!D2Pl1446(e)) D2FireDeathFx1434(e); // PixelLab deaths fire it on the POP
@@ -450,7 +451,7 @@ namespace Hellord
             if (e.fxHold1434) D2Feel1434.OneShot(e.fxFr1434, chest, e.fxFlip1434, ys + (e.gib1434 ? 4 : 3), e.gib1434 ? D2Feel1434.FxFps : T.d2BloodFps1434, D2Persist1447() ? float.PositiveInfinity : e.corpseLife1434 + 0.3f, -15050 + ys);
             else D2Feel1434.OneShot(e.fxFr1434, chest, false, ys + 4, D2Feel1434.FxFps);
         }
-        int D2CorpseFrame1434(Enemy e) => e.type == EType.Splitter ? -1 : HArt.EnemyDeathN - 3; // fallback (no art): last solid frame of the old ember death
+        int D2CorpseFrame1434(Enemy e) => e.type == EType.Splitter ? -1 : DvKey1994(e) != null ? HArt.EnemyDeathN - 1 : HArt.EnemyDeathN - 3; // t1994 v2 death row: all 8 frames, the ash pile is the corpse // fallback (no art): last solid frame of the old ember death
 
         /// <summary>Replaces the normal UpdateDeath tail: with art = the 3-frame collapse (12 fps) then the lying corpse; without = the old frames trimmed to d2DeathS. Frozen kills run the statue sequence. True = handled.</summary>
         bool D2Death1434(Enemy e, float dt)
@@ -469,7 +470,7 @@ namespace Hellord
                 if (k >= fr.Length || e.deathT > 2f) { e.dying = false; e.sr.enabled = false; e.sr.gameObject.SetActive(false); D2SpawnCorpse1434(e, -1, dir); return true; }
                 e.sr.sprite = fr[k]; e.sr.flipX = false; return true;
             }
-            int ci = D2CorpseFrame1434(e); int n = ci < 0 ? HArt.EnemyDeathN : ci + 1; int k2 = (int)(e.deathT / Mathf.Max(0.05f, T.d2DeathS1434) * n);
+            int ci = D2CorpseFrame1434(e); int n = ci < 0 ? HArt.EnemyDeathN : ci + 1; float dS94 = DvKey1994(e) != null ? HArt.EnemyDeathN / HArt.EnemyDeathFps : T.d2DeathS1434; int k2 = (int)(e.deathT / Mathf.Max(0.05f, dS94) * n); // t1994 v2 death row at its own 12 fps (0.67 s, assumed for now)
             if (e.type == EType.Splitter && !e.splitDone && k2 >= HArt.SplitFrame) D2Split1434(e);
             if (k2 >= n || e.deathT > 2f) { e.dying = false; e.sr.enabled = false; e.sr.gameObject.SetActive(false); if (ci >= 0) D2SpawnCorpse1434(e, ci, dir); return true; }
             e.sr.sprite = e.frames[HArt.EnemyDeath0 + k2]; return true;

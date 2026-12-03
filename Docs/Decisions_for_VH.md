@@ -626,7 +626,7 @@ Hellord FX (HFX): Gorilla (icicle fall + shadow, icicle shatter, slam ring, boul
 The whole pass can be switched off with `HellordTuning.combatV49` (unticked = v0.0.48 behaviour). Every number is a v0.0.49 field in HellordTuning.
 **Landed**
 - Camera aims for about 512×288 (`camTargetPx49`). Rooms are 300–1100 u² and Survive goes up to 1600 u². Density is 2.6 per 100 u².
-- Dash: Space, pad B or RB. One dash with a 1.2 s cooldown that moves 3.2 u. It gives 0.25 s of i-frames, breaks a hook drag and shows a cooldown bar under the hero.
+- Dash: Space, pad B or RB. One dash with a 1.2 s cooldown that moves 3.2 u. It gives 0.25 s of i-frames, breaks a hook drag and shows a cooldown bar under the hero. **Superseded t1980 (2026-12-03 UTC+7):** the default dodge is now the Gungeon roll (`gungeonRoll1972` = true). The cooldown dash is still there if the toggle is turned off.
 - Intensity is 1.5 + 0.15 × floor.
   - Enemy side: it scales enemy cooldowns, bullet counts, damage (^0.5) and boss pattern cooldowns (^0.5).
   - Player side: it scales skill damage (×1.4×I), area (×1.2×I^0.5) and cooldown (I^0.5). Fireball and Soul Spears get +1 projectile at I≥1.5 and +2 at I≥2.
@@ -2232,3 +2232,96 @@ No new art and no new skins. Every tell is a pause, a code squash/stretch, a tin
 - Playtest (Linux player, 60 fps capture): the redo code ran without errors, but on floor 1 with the default gates it fired 0 bullets in a fight room. The only enemies there are plain Imp / Ghoul / Brute (floor-1 rooms 1-3 are melee-only, v0.0.49d), and their redo attacks needed floor 2 (`redoRangedMinFloor1967` = 1 AND `complexFloor49d`). Shooter kits spawned from the Test menu did fire on floor 1; on floor 2 every type fired.
 - Change: `redoRangedMinFloor1967` now defaults to 0 and no longer also needs `complexFloor49d`. With the redo ON, floor-1 Imps fire their single aimed shot and Ghouls spit (Ghouls no longer wait for a grab that floor 1 never does). Brute arc, Elite spiral and lunge / grab still start on floor 2. `redoVer1967` is now 2, so any saved t1967 values reset to these defaults.
 - To restore the old feel (floor 1 melee-only), set `redoRangedMinFloor1967` = 1.
+
+### t1972 / t1980: Gungeon-feel preset + Gungeon roll, now the defaults (decided VH 2026-12-03, UTC+7). Compiled clean, NOT committed, NOT play-tested by a human. Details in Docs/Gungeon_Balance.md
+
+**Preset**
+- Q: Turn on the Gungeon-feel preset (`gungeonFeel1972`)?
+- What it does:
+  - enemy bullets ×0.72 speed (snipers ×0.85; capped at 2× and floored at 0.6× hero speed)
+  - bullet collision ×0.5, hero bullet radius 0.35 → 0.2 (sprites unchanged)
+  - min tell 0.5 → 0.65 s (art rows hold the anticipation frame)
+  - fire rate ×1.2, bullet budget 45 → 32
+  - room density ×0.75, ranged-kit chance ×1.75 (max +2)
+- Options: Off (current) / On / On with a faster hero (`gfHeroSpeedMul1972`)
+- Rec: On, then play one floor. In the same scripted fight it cut bullet hits about 4× at the same or higher bullets per second. Common shots go from 1.8–2.7× hero speed to 1.3–1.9× (Gungeon ≈1.3×). (Medium confidence: bot test only, small samples.)
+- **Decided (VH, 2026-12-03 UTC+7, t1980): ON by default** (`gungeonFeel1972` = true). Off still restores the pre-t1972 numbers.
+
+**Roll**
+- Q: Gungeon roll (`gungeonRoll1972`) instead of the v0.2 cooldown dash?
+- What it does: 0.7 s, first 0.35 s invulnerable, 4 u, no cooldown, direction locked, no re-roll mid-roll.
+- Options: Keep the cooldown dash (locked v0.2 decision) / Roll
+- Rec: Compare it in play before deciding. The bot results were mixed (it lands in the vulnerable half). On-dash kit and pact hooks fire on every roll with no cooldown, which is untested for balance. (Low confidence.)
+- **Decided (VH, 2026-12-03 UTC+7, t1980): ON by default.** The Gungeon roll replaces the cooldown dash as the default dodge. This supersedes the locked v0.2 dash cooldown. Off still restores the 1.2 s cooldown dash.
+
+**On-dash procs with the no-cooldown roll (t1980)**
+- Q: Kit, pact and sin on-dash effects now fire on every roll. Do they spam?
+- Finding (scripted mash, 8 s, Linux player):
+  - **Pact Stormcaller Thunder Step** with no proc CD: 197 rolls / 197 procs in 8 s (the blink sets `_dashT49 = 0`, so you can roll again the next frame). A hard spam.
+  - **Pact Pyromancer fire trail** / **Sin 19 Fire Wheel**: one proc per roll (~1.4/s), which is about 1.7× the old dash rate.
+  - **Kit movement slots** (Zhurong Ember Effigy, Leizu Thunder Step): already gated by `ZhMoveCd`. One proc in 8 s in both passes. No spam.
+- **Assumed for now:** `rollProcCdS1980` = 1.2 s, an internal cooldown on **pact and sin on-dash procs only** (same as the old dash CD). The roll itself stays off cooldown. Kit slots are not gated here. With the CD: Thunder Step 6 procs / 17 rolls in 8 s; pyro and sin 6 procs / 11 rolls. Set the field to 0 to turn the gate off.
+- Boss check (Frozen floor 2 boss room, 20 s, avg dodging bot, defaults on): 0 would-be bullet hits, 2 contact-style hits (`leap_smash`, `boss_contact`), 7 rolls, max 8 live boss bullets. Trash enemies were still in the room at a distance. Untested: a clean boss-only fight, every boss, and a human player.
+
+**Hero speed**
+- Q: Raise hero walk speed toward Gungeon's (~4.7 body-heights/s vs our ~2.0, estimate)?
+- Options: Keep 1.0 / try 1.2–1.3 via `gfHeroSpeedMul1972` (only with the preset on)
+- Rec: Try 1.2 after the preset feels right. (Low confidence; the Gungeon body height is unsourced.)
+- Assumed for now: 1.0. Not part of the t1980 default-on decision.
+
+## t1975 — Batch 2 attack rows F-L, Ice Sniper tint, HFX tell FX v1 (2026-12-03, UTC+7). Wired and compiled, recorded in the old Linux player, NOT tested in the Unity Editor, NOT pushed, no version bump
+- **Wired.**
+  - Batch 2 F-L on Gunner, Archer, Ice Sniper, Elite (spiral cast), Flame Wraith (hops + ring), Split Child and Ember Spitter.
+  - Batch 1 A-E stay with the v2 north.
+  - HFX tell FX v1 on all of them, sized from the live tuning.
+  - Enemy bullets use the ETF bullet art.
+  - Details: `Docs/Enemy_Attack_Rows_t1971.md` (t1975 sections).
+- **Assumed for now (VH to confirm).**
+  - Flame Wraith hop: 0.4 s at 20 fps (0.2 s flash + 0.2 s air; it was 0.3 s + 0.18 s).
+  - Ice Sniper tint: ramp gain 1.0 mixed 70 % (was gain 1.82, full recolour). Tunable.
+- **Decided.**
+  - Rows hold frame strike-1 to reach the game's minimum tell. The Split Child (0.4 s wind-up) holds f3 0.1 s, so its tell stays 0.5 s. The hop is exempt.
+  - H, I and K hold f7 0.2 s, per HA's notes, so each tell is 1.0 s.
+  - The Flame ring reuses the Elite cast at 16 fps with the Fire tint, and its ring centre is the cast hands.
+  - The Gunner fan, Archer arrow, Ice shard, Elite spiral and Flame ring leave from HA's `strike_px` point, not the feet.
+  - The Brute arc bullets still leave from the feet (batch 1 unchanged). Moving them to the sack is a one-line option.
+- **Rerolls.** All 5 that VH asked for landed on Dec 3 (about 02:55 UTC+7) and are wired: Brute slam N, Ghoul spit N, Gunner S, Ice Sniper S and Split Child S.
+- **Landed later on Dec 3 (VH approved):** the two items below (see the update at the end of this entry).
+  - Brute cell 69x72, pivot y 71 (HA is re-exporting)
+  - Split Child S ALT take
+- **HFX v2 (ETG_LungeGouge / ETG_GrabGrave).** Pending VH. v1 is wired. v2 is one switch: `tellFxV2LungeGrab1975`.
+- **Gungeon preset + roll.** Both are ON by default (HM-17). With the preset on, the min tell is 0.65 s, so the art rows hold f(strike-1) longer. The clips were recorded that way.
+- **CPU vs GPU.** The FX are drawn by a C# port of HFX's shader maths, because the old player cannot load new shaders. HFX's real shaders are wired behind `tellFxGpu1975` (off) and are untested until the Editor builds.
+- **Fixed.** HM-17's t1972 hold line had commented out the line that sets the attack direction in `AtkBegin1971`. The new shared start sets it again.
+
+- **t1975 update (2026-12-03).**
+  - **Final art in and synced.** Brute cell 69x72, pivot y 71, N strike_px [29,1] (the sack held overhead); Split Child S ALT; Gunner charge points. All TEMP notes are gone.
+  - **Floor tells OFF (VH).** `enemyFloorTells1975` = false. No HFX floor tell FX for normal enemies; the attack animation is the tell. The Archer / Ice Sniper aim line and the spawn reticle stay. Code kept, and true brings it back.
+  - **Ice Sniper shot readable.** Visual size multiplier `enemyBulletVisualScale1975` = **2.5, assumed for now**. It is applied to `enemyBulletVisualSrc1975` = ice_sniper only (the bullet VH flagged), with a bright core, a 1 px dark outline and a soft glow. Hitbox untouched (the preset's 0.1 u).
+  - **Root cause.** My HFX bullet restyle had shrunk the shard to 0.69 x. Elongated art (Archer arrow too) is now drawn 1:1.
+
+## t1994 — HA v2 art for all nine demons wired (2026-12-03, UTC+7). Wired and compiled, recorded in the old Linux player, NOT tested in the Unity Editor, NOT pushed, no version bump
+- **Wired (VH approved all nine, 07:39 UTC+7).** Each demon now uses its own HA v2 body sheet (walk S/E/N/W 0-15 @12 fps, death 16-23) and its own attack rows, with HA's cells, pivots, frame counts and strike frames. Source: `Art/demon_variants/v2/`. Installed by `tools/sync_enemy_attacks_1971.py --all` (new `--variants`) into `Resources/HellordArt/enemy_variants/` (+ `variants_1994.json`) and `enemy_attacks/` (`attacks_demon_variants_v2.json`).
+  - Imp Gunner (k1) row F gunner_fan f5; Snowball Imp (k2) row P snowball_lob f4; Ember Spitter (k3) row K ember_gather f8; Flame Wraith (k4) rows L flame_hop f4 + M flame_ring f5; Ice Sniper (k5) row H sniper_aim f8; Frost Brute (k6) rows N frost_dash f7 + O frost_slam f3; Sack Lobber (k7) row R sack_throw f4; Frost Imp (v37=1) row Q frost_burst f8; Bomber (v37=2) row S bomber_fuse (flare f4).
+  - Base Imp: HA's rim fix replaces `enemy_imp_v2.png` and its 4 attack sheets (size and alpha checked identical). Originals in `/workspace/bk_t1994_demon_variants_pre/`.
+  - Recolour OFF for these kits only: `V37Recolor` / `KitTint1975` (incl. Bomber blink while its row plays, and the Ice Sniper tint). Frost / Bomber variants on Ghoul, Brute and Splitter keep the old recolour (no v2 art for them).
+  - Hit / death / corpse: D2 strips now come from the v2 sheet (the old recoloured PixelLab strips showed the old body). Flame Wraith and Ice Sniper are ghosts: no blood.
+  - Switch: `demonVariants1994` (HellordTuning, default ON). OFF = the old recoloured bodies.
+  - Gameplay unchanged: projectiles, hitboxes, damage and cooldowns come from gameplay data. Only the hooks moved onto each row's strike frame (bullet / lob / dash start / slam / burst). Gunner fan leaves HA's `strike_px` on the aim frame.
+  - t1975 settings kept: floor tells OFF, aim line + spawn marker kept, Ice Sniper bullet visual 2.5x.
+- **Assumed for now (VH to confirm).**
+  - Flame hop stays at 20 fps (t1975 hop timing), no min tell.
+  - v2 death plays all 8 frames at 12 fps (0.67 s); the last frame (ash / pile) is the corpse.
+  - Snowball / Sack lob now winds up on the row (strike f4 = 0.4 s), held to 0.65 s by the Gungeon min tell. Before, the lob had no wind-up art.
+  - The code floor decals of the v2 demons are off (hop lane, Frost Brute lane + ring, slam disc, mist disc, bomber blast ring, flame cast ring), same as floor tells OFF. `enemyFloorTells1975` ON brings them back.
+  - Bomber: the row plays once when the fuse lights; the red blink only starts after the row ends; the blast is the death row at fuse 1.0 s (HA's note). Bomber fuse and Frost Brute slam rows have no min tell (they would delay the blast / slam).
+  - Grenade landing marker (lob target disc) is kept: it is the only warning for a lob. VH: keep or drop?
+- **Fixed on the way.** `AtkBegin1971` cleared any row before its base-enemy guard, so a Bomber lunge start cancelled the fuse row. The Imp lunge also counted its strike against the fuse / burst row; now it only snaps its own lunge row.
+- **Uniqueness audit (open, VH to decide).**
+  - Snowball Imp, Sack Lobber and the Ember's 35 % grenade all use the same lob (same arc, radius, flight time); only the patch left behind differs (ice / rice / lava). The thrown object is a generic disc, not a snowball or sack sprite. The Sack does not yet aim at the next pestle target (design v0.2).
+  - Ember's grenade has no row and fires instantly (its row K is only for the pearls).
+  - Ice Sniper and Archer share the laser-then-fast-shot code (different row, bullet look and chill).
+  - Frost Imp and Bomber still use the base Imp lunge as a second attack, on walk frames (no row).
+  - Unique: Gunner fan, Flame Wraith hop + ring, Frost Brute dash + slam, Frost Imp burst, Bomber fuse.
+- **Art notes for HA.** Flame Wraith hop N = dark brown cone with no visible flame (reads grey under the CRT). Frost Brute dash f8 cuts to slam f0 (small pop). HA's own flags: Frost Imp spike tips clip the cell on 7 frames; walk pops Gunner E, Bomber E, Sack S, Flame Wraith S; Ice Sniper E/N aim subtle; flame hop modest S/E; Ember N shows the glow on its back; Sack N reads like a grey log.
+- **Previews.** `Docs/previews/t1994_room_{frozen,burning,oxpit,mortar}.mp4`, `t1994_parade.mp4`, `t1994_closeup_<demon>.mp4` + `t1994_closeups_all.mp4`, `t1994_still_burning.png` (1920x1080, 60 fps, old Linux player).

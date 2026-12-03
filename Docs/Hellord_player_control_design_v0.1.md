@@ -17,7 +17,9 @@ Status: draft from VH decisions on Nov 2â€“3, 2026 (UTC+7), updated with t714uâ€
   - Press: most skills cast once per press.
   - Hold: channelled skills keep going while the key is held.
   - Auto: orbit and summon skills (e.g. Bone Orbit, minions) run on their own and don't need a key.
-- **Dash:** Space, PoE2-style direction. In mouse mode it goes toward the cursor; in WASD mode it goes in the movement direction. The cooldown is unchanged.
+- **Dash / roll:** Space, PoE2-style direction. In mouse mode it goes toward the cursor; in WASD mode it goes in the movement direction.
+  - **t1980 (VH, 2026-12-03 UTC+7): the default dodge is the Gungeon roll** (`gungeonRoll1972` = true): 0.7 s, first 0.35 s invulnerable, 4 u, no cooldown, direction locked, no re-roll mid-roll. This supersedes the v0.2 1.2 s cooldown dash. Turn the toggle off to get the old dash back.
+  - Pact and sin on-dash procs use an internal cooldown `rollProcCdS1980` = 1.2 s (assumed for now) so a no-cooldown roll cannot spam them. Kit movement slots already have their own cooldown.
 
 ## 2. Resources
 - No mana. Skills are limited by cooldowns only.

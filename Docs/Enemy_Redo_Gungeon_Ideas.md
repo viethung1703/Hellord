@@ -496,6 +496,7 @@ All lengths in world units so the camera size never leaks into the data; all tim
 
 ### 4.4 Counterplay budget with the cooldown dash
 - Dash: 3.2 u, 0.25 s i-frames, 1.2 s cooldown. So **at most one "must dash" pattern may be in its dangerous window every 1.5 s** (a global `dashCheck` token).
+- **t1980 (2026-12-03 UTC+7):** the default dodge is now the Gungeon roll (no cooldown, 0.35 s i-frames, vulnerable for the second half). The dash-check token is still in the redo; it is less critical because you can roll more often, but landing in the vulnerable half is the new skill test. The old cooldown dash is still available if `gungeonRoll1972` is off.
 - Every pattern must be solvable by **walking** unless it is flagged `dashCheck` (walking: 4.5 u/s vs bullets of 8+ u/s means the gap must be in the pattern, not in the reaction time).
 - At most **one Snipe shot in flight or tell at a time** (`fastShotToken`).
 - Bullet budget: if more than 45 enemy bullets are alive (cap 60), shooters wait to start their next pattern. This is Hellord's version of Gungeon's "smart bullets".

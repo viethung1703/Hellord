@@ -61,8 +61,8 @@ namespace Hellord
         bool EliteRoom1967 => _tmRoom1967 == 1 || (_tmRoom1967 == 0 && (RoomT1967 == RoomType.Elite || RoomT1967 == RoomType.Curse));
         bool TurretRoom1967 => _tmRoom1967 == 2 || (_tmRoom1967 == 0 && (RoomT1967 == RoomType.Nests || RoomT1967 == RoomType.Curse));
         bool FcRingRoom1967 => EliteRoom1967 || FloorIdx >= T67.fcRingAnyRoomFloor1967;
-        float Tell1967(float s) => Mathf.Max(T67.minTellS1967, s);
-        float RateMul1967(Enemy e) => Redo1967 && (e.mod1967 & 1) != 0 ? T67.cursedRateMul1967 : 1f;
+        float Tell1967(float s) => Mathf.Max(GfMinTell1972, s); // t1972 Gungeon-feel raises the minimum tell (off = minTellS1967)
+        float RateMul1967(Enemy e) => (Redo1967 && (e.mod1967 & 1) != 0 ? T67.cursedRateMul1967 : 1f) * GfFireRate1972; // t1972 Gungeon-feel fire rate (off = 1)
         float At1967(float[] a) => a == null || a.Length == 0 ? 0f : a[Mathf.Clamp(FloorIdx, 0, a.Length - 1)];
         static Vector2 Snap1967(Vector2 d, float deg) { if (deg <= 0.01f) return d; float a = Mathf.Round(Deg49(d) / deg) * deg; return Rot49(Vector2.right, a); }
         Vector2 LeadDir1967(Vector2 from, float speed, float lead)
@@ -77,7 +77,7 @@ namespace Hellord
         bool CanStart1967(Enemy e)
         {
             if (runTime - e.born1967 < T67.noFireAfterSpawnS1967) return false;
-            if (_ebAlive49 > T67.holdFireAbove1967) { RedoHolds1967++; Once1967("budget", "shooters are holding fire: " + _ebAlive49 + " live enemy bullets > budget " + T67.holdFireAbove1967); return false; }
+            if (_ebAlive49 > HoldFireAbove1972) { RedoHolds1967++; Once1967("budget", "shooters are holding fire: " + _ebAlive49 + " live enemy bullets > budget " + HoldFireAbove1972); return false; } // t1972 preset budget
             return true;
         }
         bool SnipeFree1967()
@@ -93,7 +93,7 @@ namespace Hellord
         void Spawned1967(Enemy e)
         {
             e.s1967 = 0; e.n1967 = 0; e.gen1967 = ++_gen1967; e.mod1967 = 0; e.t1967 = 0; e.cd1967 = Random.value * 1.5f; e.cd2_1967 = 0f; e.born1967 = runTime;
-            e.tellT1967 = 0; e.relT1967 = 0; e.inflate1967 = 0; e.fx1967 = 0; e.a1967 = Vector2.zero; e.roll1967 = false; e.tell1967 = false;
+            e.tellT1967 = 0; e.relT1967 = 0; e.inflate1967 = 0; e.fx1967 = 0; e.a1967 = Vector2.zero; e.roll1967 = false; e.tell1967 = false; e.atk1971 = null; // t1971 pooled enemies never resume an old attack row
         }
 
         // ---------------- modifiers: Cursed / Final Gasp / Echo ----------------
@@ -259,14 +259,14 @@ namespace Hellord
         void Pose1967(Enemy e, float dt)
         {
             if (!Redo1967 || e.boss || e.nest || e.stag1434 > 0 || e.d2scaled1434) return; var T = T67;
-            bool tell = InTell1967(e);
+            bool tell = InTell1967(e) && Deco1971(e); // t1971: no code squash while an art attack row plays
             if (tell && !e.tell1967) e.tellT1967 = 0f; if (!tell && e.tell1967) e.relT1967 = T.stretchS1967;
             e.tell1967 = tell; float sx = 1f, sy = 1f;
             if (e.variant < 3)
             {
                 if (tell) { e.tellT1967 += dt; float p = Mathf.Clamp01(e.tellT1967 / Mathf.Max(0.05f, T.minTellS1967)); sy = 1f - T.squash1967 * p; sx = 1f + T.squash1967 * 0.5f * p; }
                 else if (e.relT1967 > 0) { e.relT1967 -= dt; float q = Mathf.Clamp01(e.relT1967 / Mathf.Max(0.02f, T.stretchS1967)); sy = 1f + T.stretch1967 * q; sx = 1f - T.stretch1967 * 0.5f * q; }
-                if (e.inflate1967 > 0) { float k = 1f + T.inflate1967 * e.inflate1967; sx *= k; sy *= k; }
+                if (e.inflate1967 > 0 && Deco1971(e)) { float k = 1f + T.inflate1967 * e.inflate1967; sx *= k; sy *= k; } // t1994: no code inflate over the Frost Imp burst row
             }
             float bs = EnemyArtMap.Map[e.type].scale; var want = new Vector3(bs * sx, bs * sy, 1f);
             if (e.tr.localScale != want) e.tr.localScale = want;
@@ -297,19 +297,22 @@ namespace Hellord
             float L = Tell1967(ghoul ? T.ghoulSpitTellS1967 : T.impShotTellS1967);
             if (e.s1967 == 0)
             {
+                if (e.atk1971 != null && (e.atk1971.attack == "shoot" || e.atk1971.attack == "spit")) { v = Vector2.zero; return true; } // t1971 recover frames: stand still until the row ends on the walk pose
                 if (e.s49 != 0 || e.cd1967 > 0) return false;
                 if (ghoul && e.cd49 <= 0 && Complex49) return false; // the grab is ready: grab first (t1969: floor 1 has no grab, so spit on the spit cooldown alone)
                 float lo = ghoul ? T.ghoulSpitMinU1967 : T.impShotMinU1967, hi = ghoul ? T.ghoulSpitMaxU1967 : T.impShotMaxU1967;
                 if (dist < lo || dist > hi || !CanStart1967(e)) return false;
-                e.s1967 = 1; e.t1967 = L; D2Atk1447(e);
+                e.s1967 = 1; e.t1967 = L = AtkBegin1971(e, ghoul ? "spit" : "shoot", dir, L); D2Atk1447(e); // t1971 tell = the art wind-up frames
             }
+            if (e.atk1971 != null) L = e.atk1971.StrikeS + e.atkHold1971;
             v = Vector2.zero; e.t1967 -= dt; float p = 1f - Mathf.Clamp01(e.t1967 / L);
             float r = ghoul ? T.ghoulSpitR1967 : T.impShotR1967; int col = ghoul ? 0x63c74d : 0xf77622;
-            tint = Color.Lerp(Color.white, ghoul ? new Color(0.7f, 1f, 0.6f) : new Color(1f, 0.7f, 0.45f), p);
-            ZDisc(e.pos + dir * 0.5f, r * p, E32(col, 0.5f + 0.5f * p), 1f, 6); // the glint grows to the real bullet size
+            if (Deco1971(e)) { tint = Color.Lerp(Color.white, ghoul ? new Color(0.7f, 1f, 0.6f) : new Color(1f, 0.7f, 0.45f), p); ZDisc(e.pos + dir * 0.5f, r * p, E32(col, 0.5f + 0.5f * p), 1f, 6); } // the glint grows to the real bullet size (t1971: art row = no code glint / tint)
+            EtfCharge1975(e, ghoul ? EtfSlot1975.SpitCharge : EtfSlot1975.ImpCharge, L - e.t1967, L, dir, ghoul ? new Vector2(3f, 14f) : new Vector2(5f, 12f)); // t1975 HFX charge at the hand / mouth
             if (e.t1967 > 0) return true;
             float spd = ghoul ? T.ghoulSpitSpeed1967 : T.impShotSpeed1967;
-            Fire49(e.pos, LeadDir1967(e.pos, spd, ghoul ? 0f : T.impShotLead1967) * spd, r, (ghoul ? T.ghoulSpitDmg1967 : T.impShotDmg1967) * EDmg49, E32(col), ghoul ? "ghoul_bile" : "imp_shot");
+            AtkStrike1971(e); Vector2 mz = AtkMuzzle1971(e); // t1971 the bullet leaves the hand / mouth on the strike frame
+            Fire49(mz, LeadDir1967(mz, spd, ghoul ? 0f : T.impShotLead1967) * spd, r, (ghoul ? T.ghoulSpitDmg1967 : T.impShotDmg1967) * EDmg49, E32(col), ghoul ? "ghoul_bile" : "imp_shot");
             HellordAudio.Play(ghoul ? "bone_orbit_hit" : "fireball_cast", ghoul ? 0.6f : 1.8f);
             e.s1967 = 0; e.cd1967 = ghoul ? T.ghoulSpitCdS1967 : T.impShotCdS1967; return true;
         }
@@ -322,12 +325,13 @@ namespace Hellord
             {
                 e.inflate1967 = 0; e.cd2_1967 -= dt * RateMul1967(e);
                 if (e.cd2_1967 > 0 || e.s49 != 0 || !CanStart1967(e)) return false;
-                e.s1967 = 1; e.t1967 = Tell1967(T.mistTellS1967); D2Atk1447(e);
+                e.s1967 = 1; e.t1967 = AtkBeginDv1994(e, "frost_burst", _heroPos - e.pos, Tell1967(T.mistTellS1967), Tell1967(T.mistTellS1967)); D2Atk1447(e); // t1994 row Q: inflate f0-f7, burst on the strike frame f8
             }
-            float L = Tell1967(T.mistTellS1967); e.t1967 -= dt; float p = 1f - Mathf.Clamp01(e.t1967 / L);
-            v *= 0.3f; e.inflate1967 = p; tint = Color.Lerp(Color.white, new Color(0.65f, 0.95f, 1f), p);
-            ZDisc(e.pos, T.mistDiscU1967 * p, E32(0xc0cbdc, 0.18f), 0.7f, 0); ZRing(e.pos, T.mistDiscU1967, E32(0x2ce8f5, 0.5f), 0.7f, 1);
+            float L = AtkL1975(e, Tell1967(T.mistTellS1967)); e.t1967 -= dt; float p = 1f - Mathf.Clamp01(e.t1967 / L);
+            v *= 0.3f; e.inflate1967 = p; if (Deco1971(e)) tint = Color.Lerp(Color.white, new Color(0.65f, 0.95f, 1f), p); // t1994: the row draws the inflate (no code tint / scale)
+            if (DvFloor1994(e)) { ZDisc(e.pos, T.mistDiscU1967 * p, E32(0xc0cbdc, 0.18f), 0.7f, 0); ZRing(e.pos, T.mistDiscU1967, E32(0x2ce8f5, 0.5f), 0.7f, 1); }
             if (e.t1967 > 0) return true;
+            AtkStrike1971(e);
             for (int i = 0; i < T.mistN1967; i++)
             {
                 Vector2 o = e.pos + Random.insideUnitCircle * T.mistDiscU1967, d = o - e.pos; d = d.sqrMagnitude > 1e-4f ? d.normalized : Rot49(Vector2.right, Random.value * 360f);
@@ -343,7 +347,7 @@ namespace Hellord
             if (OrbitCount1967(e) == 0)
             {
                 e.cd2_1967 -= dt;
-                if (e.cd2_1967 <= 0 && _ebAlive49 <= T.holdFireAbove1967)
+                if (e.cd2_1967 <= 0 && _ebAlive49 <= HoldFireAbove1972)
                 {
                     float a0 = Random.value * 360f; int n = Mathf.Max(1, T.hookOrbitN1967);
                     for (int i = 0; i < n; i++) Orbit1967(e, a0 + 360f * i / n, T.hookOrbitR1967, T.hookOrbitDegS1967 * e.strafe, T.hookOrbitBulletR1967, T.hookOrbitDmg1967 * EDmg49, E32(0xb55088), "hook_orbit");
@@ -377,12 +381,12 @@ namespace Hellord
             var T = T67; v = Vector2.zero; int arms = Mathf.Max(1, T.eliteSpiralArms1967);
             if (e.s49 == 5)
             {
-                float L = Tell1967(T.eliteSpiralTellS1967); e.t49 -= dt; float p = 1f - Mathf.Clamp01(e.t49 / L);
-                tint = Color.Lerp(Color.white, new Color(0.85f, 0.55f, 1f), p);
+                float L = AtkL1975(e, Tell1967(T.eliteSpiralTellS1967)); e.t49 -= dt; float p = 1f - Mathf.Clamp01(e.t49 / L); // t1975 L = cast row I wind-up + hold
+                if (Deco1971(e)) tint = Color.Lerp(Color.white, new Color(0.85f, 0.55f, 1f), p);
                 float len = T.eliteSpiralSpeed1967 * 0.5f * p; // half a second of bullet travel along each starting arm
-                for (int i = 0; i < arms; i++) { Vector2 d = Rot49(Vector2.right, e.n49 + 360f * i / arms); ZSeg(e.pos, e.pos + d * len, T.eliteSpiralR1967 * 2f, E32(0xb55088, 0.25f + 0.5f * p), 2); }
-                ZRing(e.pos, T.eliteSpiralR1967 * 2f + len * 0.25f, E32(0xb55088, 0.8f), 0.7f, 2);
-                if (e.t49 <= 0) { e.s49 = 6; e.t49 = T.eliteSpiralS1967; e.t1967 = 0; HellordAudio.Play("curse_rune_arm", 0.7f); }
+                if (!Etf1975) { for (int i = 0; i < arms; i++) { Vector2 d = Rot49(Vector2.right, e.n49 + 360f * i / arms); ZSeg(e.pos, e.pos + d * len, T.eliteSpiralR1967 * 2f, E32(0xb55088, 0.25f + 0.5f * p), 2); }
+                ZRing(e.pos, T.eliteSpiralR1967 * 2f + len * 0.25f, E32(0xb55088, 0.8f), 0.7f, 2); } else EtfSpiral1975(e, L - e.t49, L); // t1975 HFX sigil + arms
+                if (e.t49 <= 0) { AtkStrike1971(e); StoreMuzzle1975(e); /* t1975 the spiral leaves the cast hands */ e.s49 = 6; e.t49 = T.eliteSpiralS1967; e.t1967 = 0; HellordAudio.Play("curse_rune_arm", 0.7f); }
                 return;
             }
             e.t49 -= dt; e.t1967 -= dt; float el = T.eliteSpiralS1967 - e.t49;
@@ -390,7 +394,7 @@ namespace Hellord
             if (e.t1967 <= 0)
             {
                 e.t1967 += Mathf.Max(0.03f, T.eliteSpiralGapS1967); float a = e.n49 + T.eliteSpiralTurn1967 * el * (e.strafe >= 0 ? 1f : -1f);
-                for (int i = 0; i < arms; i++) Fire49(e.pos, Rot49(Vector2.right, a + 360f * i / arms) * T.eliteSpiralSpeed1967, T.eliteSpiralR1967, e.dmg * T.eliteSpiralDmgMul1967 * EDmgI49, E32(0xb55088), "wraith_spiral");
+                for (int i = 0; i < arms; i++) Fire49(Muzzle1975(e), Rot49(Vector2.right, a + 360f * i / arms) * T.eliteSpiralSpeed1967, T.eliteSpiralR1967, e.dmg * T.eliteSpiralDmgMul1967 * EDmgI49, E32(0xb55088), "wraith_spiral");
             }
             if (e.t49 <= 0) { e.s49 = 0; e.cd49 = T49.eliteCdS49; }
         }
@@ -402,13 +406,15 @@ namespace Hellord
             var T = T67;
             if (k == 1)
             {
-                float L = Tell1967(T.gunFanTellS1967), p = 1f - Mathf.Clamp01(e.t49 / L); bool wide = e.n1967 == 1;
+                float L = AtkL1975(e, Tell1967(T.gunFanTellS1967)), p = 1f - Mathf.Clamp01(e.t49 / L); bool wide = e.n1967 == 1; // t1975 L = row F wind-up
                 int n = Mathf.Max(1, Complex49 ? T.gunFanN1967 : T.gunFanF0N1967); float step = wide ? T.gunWideDeg1967 : T.gunFanDeg1967;
-                ZWedge(e.pos, Deg49(dir), Mathf.Max(2f, step * (n - 1) * 0.5f), T.gunFanConeU1967, E32(0xfee761, 0.08f + 0.22f * p), 0);
-                tint = Color.Lerp(Color.white, new Color(1f, 0.7f, 0.4f), p);
+                if (!Etf1975) ZWedge(e.pos, Deg49(dir), Mathf.Max(2f, step * (n - 1) * 0.5f), T.gunFanConeU1967, E32(0xfee761, 0.08f + 0.22f * p), 0); // t1975 the HFX cone replaces it
+                EtfGunner1975(e, L - e.t49, L, dir, n, step);
+                if (Deco1971(e)) tint = Color.Lerp(Color.white, new Color(1f, 0.7f, 0.4f), p);
                 if (e.t49 > 0) return true;
-                Vector2 aim = LeadDir1967(e.pos, T.gunFanSpeed1967, T.gunFanLead1967); float dmg = T.gunFanDmg1967 * EDmg49;
-                Fan1967(e.pos, aim, n, step, T.gunFanSpeed1967, T.gunFanR1967, dmg, E32(0xf77622), "imp_gunner"); HellordAudio.Play("fireball_cast", 1.6f);
+                AtkStrike1971(e); Vector2 gmz = e.atk1971 != null ? AtkMuzzle1971(e) : e.pos; // t1975 the fan leaves the gun on the strike frame (strike_px)
+                Vector2 aim = LeadDir1967(gmz, T.gunFanSpeed1967, T.gunFanLead1967); float dmg = T.gunFanDmg1967 * EDmg49;
+                Fan1967(gmz, aim, n, step, T.gunFanSpeed1967, T.gunFanR1967, dmg, E32(0xf77622), "imp_gunner"); HellordAudio.Play("fireball_cast", 1.6f);
                 if (wide && T.gunWideN2_1967 > 0) _delay1967.Add(new Delay1967 { kind = 3, t = 0, tell = T.gunWideGapS1967, own = e, gen = e.gen1967, room = curRoom, dir = Rot49(aim, step * 0.5f), n = T.gunWideN2_1967, step = step, speed = T.gunFanSpeed1967, r = T.gunFanR1967, dmg = dmg });
                 e.s49 = 0; e.cd49 = T.gunFanCdS1967; e.n1967 = 0; return true;
             }
@@ -417,8 +423,9 @@ namespace Hellord
                 if (OrbitCount1967(e) == 0) { e.s49 = 0; e.cd49 = T.emPearlCdS1967; e.n1967 = 0; return true; } // every pearl was erased
                 if (e.s49 == 1)
                 {
-                    float L = Tell1967(T.emPearlTellS1967), p = 1f - Mathf.Clamp01(e.t49 / L); tint = Color.Lerp(Color.white, new Color(1f, 0.6f, 0.3f), p);
-                    if (e.t49 <= 0) { e.s49 = 2; e.t49 = 0; }
+                    float L = AtkL1975(e, Tell1967(T.emPearlTellS1967)), p = 1f - Mathf.Clamp01(e.t49 / L); if (Deco1971(e)) tint = Color.Lerp(Color.white, new Color(1f, 0.6f, 0.3f), p); // t1975 L = row K wind-up + hold
+                    EtfEmber1975(e, L - e.t49, L, dir);
+                    if (e.t49 <= 0) { AtkStrike1971(e); e.s49 = 2; e.t49 = 0; } // t1975 launch phase starts on the strike frame
                     return true;
                 }
                 if (e.t49 > 0) return true;
@@ -437,17 +444,17 @@ namespace Hellord
             {
                 if (e.s49 == 10)
                 {
-                    e.t1967 -= dt; float p = 1f - Mathf.Clamp01(e.t1967 / Mathf.Max(0.05f, T.fwrHopFlashS1967)); tint = Color.Lerp(Color.white, new Color(1f, 0.85f, 0.55f), p);
+                    e.t1967 -= dt; float p = 1f - Mathf.Clamp01(e.t1967 / Mathf.Max(0.05f, AtkL1975(e, T.fwrHopFlashS1967))); if (Deco1971(e)) tint = Color.Lerp(Color.white, new Color(1f, 0.85f, 0.55f), p); // t1975 row L flash
                     Vector2 hd = e.a1967; float hl = Mathf.Max(0.5f, Mathf.Min(T.fwrHopU1967, RayToBox44(e.pos, hd) - 0.5f));
-                    ZSeg(e.pos, e.pos + hd * hl, e.radius, E32(0xf77622, 0.1f + 0.25f * p), 1);
-                    if (e.t1967 <= 0) { e.s49 = 11; e.t1967 = T.fwrHopS1967; e.cd2_1967 = hl / Mathf.Max(0.05f, T.fwrHopS1967); TellFX.DustPuff(e.pos, 4, 8); }
+                    if (DvFloor1994(e)) ZSeg(e.pos, e.pos + hd * hl, e.radius, E32(0xf77622, 0.1f + 0.25f * p), 1); // t1994 v2 body: no hop lane (floor tells off)
+                    if (e.t1967 <= 0) { var hr = e.atk1971; float hs = hr != null && hr.attack == "flame_hop" ? Mathf.Max(0.05f, (hr.frames - hr.strike) / (float)Mathf.Max(1, hr.fps)) : T.fwrHopS1967; AtkStrike1971(e); /* t1975 lift-off on the strike frame; travel = the row's air frames (0.2 s, assumed for now) */ e.s49 = 11; e.t1967 = hs; e.cd2_1967 = hl / hs; TellFX.DustPuff(e.pos, 4, 8); }
                     return true;
                 }
                 v = e.a1967 * e.cd2_1967; e.t1967 -= dt;
                 if (e.t1967 <= 0)
                 {
-                    v = Vector2.zero; if (--e.n1967 > 0) { e.s49 = 10; e.t1967 = T.fwrHopFlashS1967; e.a1967 = HopDir1967(dir); }
-                    else { e.s49 = 1; e.t49 = Tell1967(T49.fwrTellS49); HellordAudio.Play("fireball_cast", 0.6f); }
+                    v = Vector2.zero; if (--e.n1967 > 0) { e.s49 = 10; e.a1967 = HopDir1967(dir); e.t1967 = AtkBeginKey1975(e, DvK1994(e, "wraith"), "flame_hop", e.a1967, T.fwrHopFlashS1967); }
+                    else { e.s49 = 1; e.t49 = AtkBeginKey1975(e, DvK1994(e, "wraith"), "flame_ring", dir, Tell1967(T49.fwrTellS49)); HellordAudio.Play("fireball_cast", 0.6f); } // t1975 ring = cast I* at 16 fps, fire tint
                 }
                 return true;
             }
@@ -458,11 +465,11 @@ namespace Hellord
         bool RangeStart1967(Enemy e, int k, Vector2 dir)
         {
             var T = T67;
-            if (k == 1) { e.s49 = 1; e.t49 = Tell1967(T.gunFanTellS1967); e.n1967 = FloorIdx >= T.gunWideMinFloor1967 && Random.value < T.gunWideChance1967 ? 1 : 0; return true; }
-            if (k == 4) { e.s49 = 10; e.n1967 = Mathf.Max(1, T.fwrHops1967); e.t1967 = T.fwrHopFlashS1967; e.a1967 = HopDir1967(dir); return true; }
+            if (k == 1) { e.s49 = 1; e.t49 = AtkBeginKey1975(e, DvK1994(e, "imp"), "gunner_fan", dir, Tell1967(T.gunFanTellS1967)); /* t1975 row F */ e.n1967 = FloorIdx >= T.gunWideMinFloor1967 && Random.value < T.gunWideChance1967 ? 1 : 0; return true; }
+            if (k == 4) { e.s49 = 10; e.n1967 = Mathf.Max(1, T.fwrHops1967); e.a1967 = HopDir1967(dir); e.t1967 = AtkBeginKey1975(e, DvK1994(e, "wraith"), "flame_hop", e.a1967, T.fwrHopFlashS1967); return true; } // t1975 row L: flash = wind-up (0.2 s at 20 fps, assumed for now)
             if (k == 3 && Random.value >= T.emGrenadeChance1967)
             {
-                e.s49 = 1; e.t49 = Tell1967(T.emPearlTellS1967); e.n1967 = 2; float a0 = Random.value * 360f; int n = Mathf.Max(1, T.emPearlN1967);
+                e.s49 = 1; e.t49 = AtkBeginKey1975(e, DvK1994(e, "imp"), "ember_gather", dir, Tell1967(T.emPearlTellS1967)); e.n1967 = 2; /* t1975 row K: f0-7 + hold f7 = 1.0 s */ float a0 = Random.value * 360f; int n = Mathf.Max(1, T.emPearlN1967);
                 for (int i = 0; i < n; i++) Orbit1967(e, a0 + 360f * i / n, T.emPearlOrbitU1967, T.emPearlSpinDegS1967, T.emPearlR1967, T.emPearlDmg1967 * EDmg49, E32(0xfeae34), "ember_pearl");
                 HellordAudio.Play("fireball_cast", 0.9f); return true;
             }

@@ -135,3 +135,88 @@
 42. PASS / FAIL: Play floors 2-4 normally with the redo ON. Note anything that feels unfair (an attack with no visible warning, bullets you could not see, a spawn on top of you), anything stuck (an enemy frozen in a pose, a wheel spinning forever), and any Console errors.
 43. PASS / FAIL: Performance holds up in a busy Curse room (no big FPS drops when the counter shows 40+ bullets).
 44. Fun check (not PASS/FAIL): which enemy felt the best and which the worst, in one line each.
+
+## H. Gungeon-feel preset + Gungeon roll (t1980 defaults, ON)
+
+These are now the default (`gungeonFeel1972` and `gungeonRoll1972` are on). To compare the old feel, turn them off in the Inspector (or the F1 test menu if a toggle is shown). Details: Docs/Gungeon_Balance.md.
+
+45. PASS / FAIL: A new run starts with the Gungeon roll, not the 1.2 s cooldown dash.
+    - Space / pad B starts a 0.7 s roll. You cannot steer or roll again until it ends.
+    - You are invulnerable for about the first half, and can be hit in the second half.
+    - There is no cooldown bar under the hero, and you can roll again as soon as you land.
+46. PASS / FAIL: Enemy shots look slower and a bit easier to slip between than the pre-t1972 numbers (common shots are about 1.3–1.9× walk speed instead of 1.8–2.7×). Tells last at least about 0.65 s. Art rows hold the pose before the strike, then strike on the same frame as before.
+47. PASS / FAIL: A busy room still fires, but shooters hold fire once about 32 enemy bullets are live (was 45). Rooms feel a little less packed, with more of the demons shooting.
+48. PASS / FAIL: Rolling with a kit movement slot (Zhurong Ember Effigy, Leizu Thunder Step, etc.) procs the kit once, then the kit's own cooldown, not on every roll.
+49. PASS / FAIL: Rolling with Pact Stormcaller Thunder Step or Pyromancer fire trails, or with Sin 19 Fire Wheel, does **not** proc on every roll. About one proc per 1.2 s (`rollProcCdS1980`). Thunder Step must not let you blink every frame.
+50. PASS / FAIL: A boss fight is still readable with the roll. You can roll through bullet patterns; you can still be hit by contact or a slam if you land in the vulnerable half.
+51. Optional compare: turn both toggles off, play the same room, then turn them back on. The old dash cooldown and the old (faster, fatter) bullets should return, then leave again.
+
+## H. t1975 batch 2 attack rows + tell FX (2026-12-03, UTC+7)
+Spawn each enemy from ENEMIES with the redo ON, on floor 2 or deeper. Watch one attack from each side (enemy north, south, east and west of you).
+45. Imp Gunner (row F)
+    - PASS / FAIL: It raises the gun with a charge glow, and a dark cone with spokes shows the real fan.
+    - PASS / FAIL: The fan leaves the gun tip on the strike frame. No old yellow wedge.
+46. Archer (row G)
+    - PASS / FAIL: It draws the bow for 0.8 s, with a dark band under the red laser and a glint at the bow.
+    - PASS / FAIL: The arrow leaves the bow (not the feet) as the string releases.
+47. Ice Sniper Wraith (row H)
+    - PASS / FAIL: It is pale blue but keeps its dark outline and robe shading (no near-white blob).
+    - PASS / FAIL: The aim pose holds about 1 s, with a cyan laser and a backing band. The shard leaves its hand.
+48. Elite Wraith in an Elite or Curse room (row I)
+    - PASS / FAIL: Before the spiral it casts for about 1 s, with a sigil above its head and faint arms on the floor.
+    - PASS / FAIL: The spiral starts from its hands.
+    - PASS / FAIL: The blink shows a disc where it will land. The X-slash shows two dark lanes.
+49. Flame Wraith (rows L + I*)
+    - PASS / FAIL: Each hop is quick (a short squash, then about 0.2 s in the air).
+    - PASS / FAIL: After 3 hops it casts quickly (0.5 s) and the fire ring leaves its hands. A second ring follows from the same point.
+50. Split Child (row J)
+    - PASS / FAIL: It winds up for about 0.5 s with a lane on the floor, then lunges along that lane.
+    - Note: the south view will change to HA's ALT take (approved, coming).
+51. Ember Spitter (row K)
+    - PASS / FAIL: It gathers for about 1 s (glow at the hands, ring at the pearl orbit), then the pearls launch one by one.
+52. Imp / Ghoul / Brute (batch 1 rows with the FX)
+    - PASS / FAIL: Imp shot and Ghoul spit charge at the hand / mouth.
+    - PASS / FAIL: The lunge shows a lane and the grab a disc of the real reach.
+    - PASS / FAIL: The Brute shows its step lane, then the cleave + arc notches + slam cracks at the sack.
+53. Toggles
+    - PASS / FAIL: `tellFxV2LungeGrab1975` ON shows HFX's textured lunge gouge / grab grave (mockup), and OFF shows the v1 lane and disc.
+    - PASS / FAIL: `tellFx1975` OFF brings back the old code decals.
+    - PASS / FAIL: `tellFxBullets1975` OFF brings back the plain bullet discs.
+    - PASS / FAIL: `iceSniperTint1975` OFF brings back the old near-white Ice Sniper.
+54. PASS / FAIL: `tellFxGpu1975` ON (Editor or new build only): the FX look the same as with it OFF, and there are no pink (missing shader) quads.
+55. PASS / FAIL: No Console errors, and no frame drop in a busy room with 6+ shooters winding up together.
+
+56. t1975 update (floor tells off, readable Ice Sniper shot)
+    - PASS / FAIL: With the default (`enemyFloorTells1975` OFF) no enemy draws a lane, disc, cone, ring or crack on the floor. The Archer and Ice Sniper still show their aim line, and the spawn reticle still shows.
+    - PASS / FAIL: `enemyFloorTells1975` ON brings the floor FX back.
+    - PASS / FAIL: The Ice Sniper shot reads instantly on Frozen, Mortar and Burning floors: a bright core, a dark outline and a soft glow, clearly bigger than before and still crisp. Its hit still feels as small as before (a near miss does not hurt).
+    - PASS / FAIL: `enemyBulletVisualScale1975` = 1 gives the old size. `enemyBulletVisualSrc1975` = all gives every enemy bullet the same readable look.
+    - PASS / FAIL: Brute slam N: the sack is held overhead, and the hit and arc land in front (up-screen) on the strike frame.
+
+## I. t1994 HA v2 art for the nine demons (2026-12-03, UTC+7)
+Spawn each from ENEMIES (redo ON) on its home floor. Watch it walk in all 4 directions, attack from each side of you (north, south, east, west), and die. Default `demonVariants1994` ON.
+57. Imp Gunner (Ox Pit, Burning)
+    - PASS / FAIL: Own red gunner body with the blunderbuss, no orange tint. The fan leaves the gun tip on the aim frame.
+58. Snowball Imp (Frozen)
+    - PASS / FAIL: White body, no blue tint. It winds up (about 0.65 s) and the snowball leaves its hands on the throw frame. Ice patch where it lands.
+59. Ember Spitter (Burning)
+    - PASS / FAIL: Gathers about 1 s with its own glow, then the pearls launch. Note: its grenade (35 %) still fires with no wind-up.
+60. Flame Wraith (Burning)
+    - PASS / FAIL: Own flame-robed body. Hops are quick; the ring leaves its hands on the cast frame. No blood on hit or death.
+61. Ice Sniper Wraith (Frozen)
+    - PASS / FAIL: Own pale body with dark outline, no extra tint. Aim pose about 1 s with the aim line; the big readable shard leaves its hand. No blood.
+62. Frost Brute (Frozen)
+    - PASS / FAIL: Own ice brute body. Dash tell, then the dash (loops f7-f8), then the slam lands on its impact frame. Ice patches along the dash. No floor lane or ring.
+63. Sack Lobber (Ox Pit, Mortar)
+    - PASS / FAIL: Own body with the sack. Winds up, and the sack leaves its hands on the throw frame.
+64. Frost Imp (Frozen)
+    - PASS / FAIL: Spiky ice imp body, no blue recolour. It inflates and the burst happens on the burst frame. No floor disc.
+65. Bomber (Burning)
+    - PASS / FAIL: Bomb-carrying imp body, no red tint while the fuse row plays. The row plays once as the fuse lights, then it walks slowly, blinks, and blows up about 1 s after lighting.
+66. Base Imp
+    - PASS / FAIL: The rim fix shows: no stray light rim around the body in walk and attacks.
+67. All
+    - PASS / FAIL: Death plays the demon's own 8-frame death and leaves its own corpse (no old body flashing at death).
+    - PASS / FAIL: `demonVariants1994` OFF brings back the old recoloured bodies.
+    - PASS / FAIL: Frost / Bomber Ghoul, Brute or Splitter still look like before (recoloured, no v2 art).
+    - PASS / FAIL: No Console errors, and no missing (pink / empty) sprites in the Editor.

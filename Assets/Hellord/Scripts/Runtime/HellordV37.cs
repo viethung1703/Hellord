@@ -113,9 +113,9 @@ namespace Hellord
             s = Sprite.Create(t, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 64f, 0, SpriteMeshType.FullRect); return _z37Wedge[key] = s;
         }
         void Z37Begin() { Z37Init(); _z37n = 0; }
-        void Z37End() { Tells46End(Time.deltaTime); Z37Hide(); }
+        void Z37End() { Tells46End(Time.deltaTime); Z37Hide(); Etf1975End(Time.deltaTime); /* t1975 tell FX + bullet styles */ }
         void Z37Hide() { for (int i = _z37n; i < _z37.Count; i++) if (_z37[i].enabled) _z37[i].enabled = false; }
-        void Z37Clear() { _z37n = 0; Tells46Clear(); Z37Hide(); }
+        void Z37Clear() { _z37n = 0; Tells46Clear(); Z37Hide(); Etf1975Clear(); /* t1975 */ }
         SpriteRenderer Z37SR(Sprite s, Vector2 pos, Vector2 scale, float deg, Color c, int sub)
         {
             Z37Init(); if (_z37n >= _z37.Count) { var g = new GameObject("z"); g.transform.SetParent(_z37Root, false); var n = g.AddComponent<SpriteRenderer>(); _z37.Add(n); }
@@ -321,6 +321,7 @@ namespace Hellord
         // ---------- demon variants (1 = frost, 2 = exploding) ----------
         Sprite[] VariantFrames37(EType t, int variant)
         {
+            var dv94 = DvVarFrames1994(t, variant); if (dv94 != null) return dv94; // t1994 Frost Imp / Bomber: own baked-colour body (no Frost / Fire recolour)
             int key = (int)t * 4 + variant; if (_variantF.TryGetValue(key, out var f) && f != null && f.Length > 0 && f[0]) return f;
             f = V37Recolor.Sprites(_eSprites[t], variant == 1 ? V37Recolor.Frost : V37Recolor.Fire, T37.spriteRecolorGain, true); _variantF[key] = f; return f;
         }
@@ -341,10 +342,10 @@ namespace Hellord
         bool BomberThink37(Enemy e, ref Vector2 v, float dist, float dt, out Color tint)
         {
             var T = T37; tint = Color.white;
-            if (e.fuseT < 0) { if (dist < T.bomberTriggerU) { e.fuseT = 0; D2Atk1447(e); HellordAudio.Play("curse_rune_arm"); } return false; }
+            if (e.fuseT < 0) { if (dist < T.bomberTriggerU) { e.fuseT = 0; D2Atk1447(e); HellordAudio.Play("curse_rune_arm"); AtkBeginDv1994(e, "bomber_fuse", _heroPos - e.pos, 0f); /* t1994 row S once as the fuse lights (flare f4), then the walk at bomberFuseMoveMul */ } return false; }
             if (e.freezeT <= 0) e.fuseT += dt; v *= T.bomberFuseMoveMul; float p = Mathf.Clamp01(e.fuseT / Mathf.Max(0.1f, T.bomberFuseS));
-            bool on = Mathf.Sin(e.fuseT * (12f + 24f * p)) > 0; tint = on ? new Color(1f, 0.4f, 0.3f) : Color.white;
-            ZDisc(e.pos, T.bomberRadiusU * p, E32(0xe43b44, 0.28f), 1f, 0); ZRing(e.pos, T.bomberRadiusU, on ? E32(0xfee761, 0.9f) : E32(0xf77622, 0.8f), 1f, 1);
+            bool on = Mathf.Sin(e.fuseT * (12f + 24f * p)) > 0; tint = on && Deco1971(e) ? new Color(1f, 0.4f, 0.3f) : Color.white; // t1994: no blink tint while the fuse row plays
+            if (DvFloor1994(e)) { ZDisc(e.pos, T.bomberRadiusU * p, E32(0xe43b44, 0.28f), 1f, 0); ZRing(e.pos, T.bomberRadiusU, on ? E32(0xfee761, 0.9f) : E32(0xf77622, 0.8f), 1f, 1); } // t1994 v2 body: no floor blast disc (floor tells off)
             if (e.fuseT < T.bomberFuseS) return false;
             var c = e.pos; float R = T.bomberRadiusU;
             HordeFX.CheapBurst(c + Vector2.up * 0.5f, E32(0xf77622), 22); HordeFX.CheapBurst(c + Vector2.up * 0.5f, E32(0xfee761), 10); ScreenShake.Add(2f, 0.2f); HellordAudio.Play("fireball_impact");
