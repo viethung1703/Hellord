@@ -19,6 +19,7 @@ Shader "Hellord/Roll/Ghost"
         _TexSize ("Sheet w, h in texels", Vector) = (576, 36, 0, 0)
         _Frame ("Cell of the frame the hero showed when the echo was left: x, y (from the sheet top-left), w, h texels", Vector) = (0, 0, 36, 36)
         _Pivot ("Pivot texel in the cell (x, y from the cell top-left): the hero feet", Vector) = (18, 36, 0, 0)
+        _FlipX ("0 = as drawn, 1 = mirror the echo horizontally about the pivot (west-facing rolls)", Float) = 0
         _Rot ("Quarter turns of the cell (stand-in tumble only; 0 with Hellord Art roll frames)", Float) = 0
         _RotC ("Turn centre texel in the cell (hero body centre; only used when _Rot != 0)", Vector) = (20.5, 23.5, 0, 0)
         _Steps ("Stepped fade: the echo thins in this many even steps over its life after _HoldS (_TellLen)", Float) = 3
@@ -59,6 +60,7 @@ Shader "Hellord/Roll/Ghost"
                 float4 _TexSize;
                 float4 _Frame;
                 float4 _Pivot;
+                float _FlipX;
                 float _Rot;
                 float4 _RotC;
                 float _Steps;
@@ -105,6 +107,7 @@ Shader "Hellord/Roll/Ghost"
                 float4 _TexSize;
                 float4 _Frame;
                 float4 _Pivot;
+                float _FlipX;
                 float _Rot;
                 float4 _RotC;
                 float _Steps;

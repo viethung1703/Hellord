@@ -37,7 +37,7 @@ namespace Hellord
         // ---- material constants (HFX roll_materials.json "base" + "floors"); theme 0 Ox Pit, 1 Frozen, 2 Burning, 3 Mortar ----
         public static readonly float[] FloorK = { 1.1f, 1.3f, 1.15f, 1.0f };
         static readonly string[][] DustRamp = {   // t2010 v2: from the real floors (HFX v2 ramps.py: quantiles p8 / p35 / p62 / p82 of the floor around the take-off x gains 0.85 / 1.15 / 1.4 / 1.7)
-            new[] { "241b22", "4c3e48", "5c4c58", "937783" },   // Ox Pit grey stone (start room)
+            new[] { "25130e", "533d39", "624b48", "947a76" },   // t2013 v3: Ox Pit, one ramp for grey stone + brown dirt (v2: 241b22 4c3e48 5c4c58 937783)
             new[] { "19344c", "2a4c73", "315f89", "498abb" },   // Frozen
             new[] { "260a0b", "641f1c", "812922", "a53329" },   // Burning (+ embers)
             new[] { "654726", "966a39", "b68146", "dd9c55" } }; // Mortar
@@ -45,7 +45,7 @@ namespace Hellord
         static readonly float[] DustEmber = { 0f, 0f, 0.35f, 0f };
         // ground body Dark / Lift / GlowHit per floor: kick, streak, touch (base where HFX left it)
         static readonly Vector3[] KickF = { new Vector3(0.55f, 0.55f, 0f), new Vector3(0.35f, 0.80f, 0f), new Vector3(0.60f, 0.60f, 0f), new Vector3(0.55f, 0.55f, 0f) }; // t2010 v2 back-fan scuff
-        static readonly Vector3[] StreakF = { new Vector3(0.85f, 0.60f, 0f), new Vector3(0.75f, 1.00f, 0f), new Vector3(0.90f, 0.70f, 0f), new Vector3(0.80f, 0.50f, 0f) }; // t2010 v2 soft smudge
+        static readonly Vector3[] StreakF = { new Vector3(0.85f, 0.60f, 0f), new Vector3(0.75f, 1.00f, 0f), new Vector3(0.72f, 0.70f, 0f), new Vector3(0.80f, 0.50f, 0f) }; // t2013 v3: Burning Dark 0.90 -> 0.72
         static readonly Vector3[] TouchF = { new Vector3(1.0f, 0.6f, 0.9f), new Vector3(0.85f, 0.55f, 0.8f), new Vector3(1.25f, 0.6f, 0.6f), new Vector3(0.8f, 0.55f, 0.9f) };
         public static Color Lc(string hex) => Fx2002.LinC(EnemyTellFX1975.Hex(hex));
 
@@ -357,7 +357,7 @@ namespace Hellord
                 : p.k == RfK2009.Dust ? FxGpu2012.Pair("roll:dust", "RollFX_Dust", "Hellord/Roll/Dust", FxGpu2012.Blend2012.Alpha)
                 : FxGpu2012.Pair("roll:ghost", "RollFX_Ghost", "Hellord/Roll/Ghost", FxGpu2012.Blend2012.Alpha);
             if (pair == null) return false;
-            if (p.k == RfK2009.Echo && p.flip) return false; // the ghost shader has no mirror: a left-facing echo stays on the CPU port (exact)
+            // t2013: west echoes use RollFX_Ghost _FlipX on the normal sheet (no CPU fallback)
             int ox = Mathf.FloorToInt(p.o.x * HArt.PPU + 0.5f), oy = Mathf.FloorToInt(p.o.y * HArt.PPU + 0.5f), x0, y0, x1, y1;
             if (ground && p.g.Shape > 0.5f)
             {
@@ -379,7 +379,7 @@ namespace Hellord
                 FxGpuRoll2012.Ground(mp, p.g); var tx = RfTex2012(p.k); if (tx != null) mp.SetTexture("_MatTex", tx);
             }
             else if (p.k == RfK2009.Dust) { FxGpuRoll2012.Dust(mp, p.d); var tx = RfTex2012(RfK2009.Dust); if (tx != null) mp.SetTexture("_PuffTex", tx); }
-            else { FxGpuRoll2012.Ghost(mp, p.h); if (p.sheetTex != null) mp.SetTexture("_MainTex", p.sheetTex); }
+            else { FxGpuRoll2012.Ghost(mp, p.h); if (p.sheetTex != null) mp.SetTexture("_MainTex", p.sheetTex); mp.SetFloat("_FlipX", p.flip ? 1f : 0f); } // t2013: bind the normal sheet, _FlipX mirrors west echoes
             bool glow = ground || (p.k == RfK2009.Dust && p.d.Ember > 0f);
             FxGpu2012.Place(S.G.a, ox, oy, x0, y0, x1, y1, p.order); S.G.a.sharedMaterial = pair[0]; S.G.a.SetPropertyBlock(mp);
             FxGpu2012.Place(S.G.b, ox, oy, x0, y0, x1, y1, p.order + 1); S.G.b.sharedMaterial = pair[1]; S.G.b.SetPropertyBlock(mp); S.G.b.enabled = glow;

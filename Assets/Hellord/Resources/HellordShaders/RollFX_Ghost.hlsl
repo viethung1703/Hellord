@@ -9,7 +9,11 @@
 float4 rlh_tex(float2 q)
 {
     // q = game px from the feet (y up) -> cell texel (x right, y down), rotated _Rot quarter turns about _RotC (stand-in tumble)
-    float2 tx = float2(q.x + _Pivot.x, _Pivot.y - q.y);
+    // v3 _FlipX (0 = unchanged, 1 = mirror for west-facing rolls): mirrors the OUTPUT pixel q about the pivot line, like the CPU port's
+    // RasterGhostFast (qx = -kx - 1). Done before _Rot (0 with HA roll frames). Branch-free lerp on the material float.
+    // _FlipX 0 -> bit-identical to the v2 shader (checked by regression, checks/flipx_regression.txt).
+    float qx = lerp(q.x, -q.x - 1.0, _FlipX);
+    float2 tx = float2(qx + _Pivot.x, _Pivot.y - q.y);
     float2 cc = _RotC.xy;
     float an = _Rot * 1.5707963;
     float cr = floor(cos(an) + 0.5), sr = floor(sin(an) + 0.5);
