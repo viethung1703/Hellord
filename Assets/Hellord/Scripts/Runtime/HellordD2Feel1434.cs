@@ -335,7 +335,7 @@ namespace Hellord
             if (e.stag1434 > 0) { e.stag1434 -= dt; if (e.stag1434 <= 0) D2EndStag1434(e); }
             e.stagCd1434 -= dt;
         }
-        void D2EndStag1434(Enemy e) { e.stag1434 = 0; if (e.d2scaled1434) { e.tr.localScale = Vector3.one * EnemyArtMap.Map[e.type].scale; e.d2scaled1434 = false; } }
+        void D2EndStag1434(Enemy e) { e.stag1434 = 0; if (e.d2scaled1434) { e.tr.localScale = Vector3.one * BodyScale2003(e); e.d2scaled1434 = false; } }
 
         void D2Knock1434(Enemy e, float dt)
         {
@@ -351,7 +351,7 @@ namespace Hellord
             if (hpl != null) { var ha = hpl[D2Dir4(e)]; e.sr.flipX = false; e.sr.sprite = ha[Mathf.Min(ha.Length - 1, (int)((e.stagDur1434 - e.stag1434) * T.d2HitFps1446))]; return; } // t1446 PixelLab get-hit, 15 fps
             var st = T.d2Hooks1434 ? D2Feel1434.Stagger(D2SheetHA(e)) : null; var arr = st != null ? st[D2Dir4(e)] : null;
             if (arr != null && arr.Length > 0) { e.sr.sprite = arr[Mathf.Min(arr.Length - 1, (int)(prog * arr.Length))]; return; }
-            float k = (1f - prog); k *= k; float a = T.d2StaggerRecoil1434.y * k; e.tr.localScale = Vector3.one * EnemyArtMap.Map[e.type].scale * 1f; e.tr.localScale = new Vector3(EnemyArtMap.Map[e.type].scale * (1f + a), EnemyArtMap.Map[e.type].scale * (1f - a), 1f); e.d2scaled1434 = true;
+            float k = (1f - prog); k *= k; float a = T.d2StaggerRecoil1434.y * k; e.tr.localScale = Vector3.one * BodyScale2003(e) * 1f; e.tr.localScale = new Vector3(BodyScale2003(e) * (1f + a), BodyScale2003(e) * (1f - a), 1f); e.d2scaled1434 = true;
         }
         Vector3 D2StagOff1434(Enemy e)
         {

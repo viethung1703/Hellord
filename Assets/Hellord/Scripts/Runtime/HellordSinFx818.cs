@@ -142,7 +142,7 @@ namespace Hellord
             for (int i = _sinPatch818.Count - 1; i >= 0; i--)
             {
                 var q = _sinPatch818[i]; q.t -= dt; if (q.t <= 0) { _sinPatch818.RemoveAt(i); continue; }
-                ZDisc(q.at, T.sin19R818, new Color(1f, 0.4f, 0.08f, 0.22f + 0.08f * Mathf.Sin(runTime * 10 + i)), 0.6f, 1);
+                if (!(T02.sin19Fx2002 && Fx02Sin19(q, q.at, T.sin19R818))) ZDisc(q.at, T.sin19R818, new Color(1f, 0.4f, 0.08f, 0.22f + 0.08f * Mathf.Sin(runTime * 10 + i)), 0.6f, 1); // t2002 ETG_Sin19Burn
                 if ((q.tick -= dt) <= 0) { q.tick = Mathf.Max(0.05f, T.sin19Tick818); Query(q.at, T.sin19R818, _sinQ818); foreach (int k in _sinQ818) Hit(_en[k], q.dmg * q.tick, q.s, Vector2.zero, true); }
             }
         }

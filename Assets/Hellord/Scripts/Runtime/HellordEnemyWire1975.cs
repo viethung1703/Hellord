@@ -21,11 +21,11 @@ namespace Hellord
     [Serializable] public class EtfF1975 { public string k; public float[] v; }
     [Serializable] public class EtfC1975 { public string k; public string v; }
     [Serializable] public class EtfMatJ1975 { public string name, kind, tex, art, mattex; public EtfF1975[] f; public EtfC1975[] c; }
-    [Serializable] public class EtfFile1975 { public EtfMatJ1975[] mats; public EtfC1975[] slots; public EtfF1975[] floorK; public EtfC1975[] bullets; }
+    [Serializable] public class EtfFile1975 { public EtfMatJ1975[] mats; public EtfC1975[] slots; public EtfF1975[] floorK; public EtfC1975[] bullets; public EtfFloorMat2002[] floorMat; /* t2002 per-floor patch floats */ }
 
     public class EtfMat1975
     {
-        public string name, tex, art, mattex; public bool ground; public Color32[] mat; public int mw, mh; public Texture2D matTex;
+        public string name, tex, art, mattex; public bool ground, patch; /* t2002 patch = Hellord/Thrown/Patch */ public Color32[] mat; public int mw, mh; public Texture2D matTex;
         public readonly Dictionary<string, Vector4> f = new Dictionary<string, Vector4>(); public readonly Dictionary<string, Color> c = new Dictionary<string, Color>();
         public float F(string k, float d = 0f) => f.TryGetValue(k, out var v) ? v.x : d;
         public Vector4 V(string k) => f.TryGetValue(k, out var v) ? v : Vector4.zero;
@@ -41,6 +41,8 @@ namespace Hellord
             CommitS, SnapS, OutS, Wash, WashArmed, EdgeK, OutLine, K, RimPre, RimC, Front, FillC, GlowGain, GlowCap, Fade, Seed; public Color Shade, Rim;
         // HFX v2 material texture (ETG_LungeGouge / ETG_GrabGrave); MatRim 1 + no texture = v1 look
         public float MatDark, MatLift, MatGlowPre, MatGlowC, MatRim; public Vector4 MatSize, MatPulse; public Color MatGlow; public Color32[] Mat; public int MW, MH; public Color FloorLift;
+        // t2002 HFX ground audit v3 shader params (all default 0 = the v2 maths): _MatAuth (authored radius-or-length, half width), _MatBreath (period, depth), _MatClock (free clock s), _MatSteady
+        public Vector4 MatAuth, MatBreath; public float MatClock, MatSteady;
         public void From(EtfMat1975 m)
         {
             Shape = m.F("_Shape"); Radius = m.F("_Radius", 40); HalfAng = m.F("_HalfAng", 30); Length = m.F("_Length", 48); HalfW = m.F("_HalfW", 6); RingHalf = m.F("_RingHalf", 3);
@@ -51,6 +53,7 @@ namespace Hellord
             Fade = m.F("_Fade"); Seed = m.F("_Seed"); Shade = m.C("_Shade"); Rim = m.C("_Rim");
             MatDark = m.F("_MatDark"); MatLift = m.F("_MatLift"); MatGlowPre = m.F("_MatGlowPre"); MatGlowC = m.F("_MatGlowC"); MatRim = m.F("_MatRim", 1f); MatSize = m.V("_MatSize"); MatPulse = m.V("_MatPulse");
             MatGlow = m.c.ContainsKey("_MatGlow") ? m.C("_MatGlow") : Color.black; Mat = m.mat; MW = m.mw; MH = m.mh;
+            MatAuth = m.V("_MatAuth"); MatBreath = m.V("_MatBreath"); MatClock = 0f; MatSteady = m.F("_MatSteady"); // t2002
         }
     }
 
@@ -66,12 +69,18 @@ namespace Hellord
         static readonly Dictionary<string, string> _bulletMat = new Dictionary<string, string>();
         public static bool LegacyShrink; // test hook only (before / after stills): reproduces the first t1975 build that scaled the arrow / shard to 0.69
         public static readonly List<string> Log = new List<string>();
+        public static readonly List<EtfFloorMat2002> FloorMats2002 = new List<EtfFloorMat2002>(); // t2002 per-floor patch overrides (etf_materials_1975.json floorMat)
         public static void Reset() { _m = null; Log.Clear(); _bake.Clear(); }
         // default slot -> material (HFX v1); etf_materials_1975.json "slots" overrides (HFX v2 lunge lane / grab circle)
         static readonly string[] SlotDefault = { "ETF_ImpCharge", "ETG_LungeLane", "ETG_GrabReach", "ETF_SpitCharge", "ETG_BruteLane", "ETG_BruteCleave", "ETG_BruteArc", "ETF_BruteSlam",
             "ETF_GunnerCharge", "ETG_GunnerCone", "ETF_EmberCharge", "ETG_EmberRing", "ETG_LaserBack", "ETF_ArcherGlint", "ETF_WraithSigil", "ETG_WraithArms", "ETG_WraithDisc", "ETG_WraithSlash" };
         public static int Count { get { if (_m == null) Load(); return _m.Count; } }
-        public static EtfMat1975 Get(string name) { if (_m == null) Load(); return name != null && _m.TryGetValue(name, out var m) ? m : null; }
+        public static EtfMat1975 Get(string name)
+        {
+            if (_m == null) Load(); if (name == null) return null;
+            if (HellordTuning.I != null && !HellordTuning.I.tellMatV3_2002 && _m.TryGetValue(name + "@1975", out var v1)) return v1; // t2002 switch off: the t1975 v1 values of the materials the ground audit changed
+            return _m.TryGetValue(name, out var m) ? m : null;
+        }
         public static EtfMat1975 Slot(EtfSlot1975 s)
         {
             if (_m == null) Load();
@@ -84,8 +93,8 @@ namespace Hellord
         }
         public static string SlotName(EtfSlot1975 s) { if (_m == null) Load(); return _slot[(int)s]; }
         public static float FloorK(int theme) => _floorK[Mathf.Clamp(theme, 0, 3)];
-        public static string BulletMat(string src) { if (_m == null) Load(); return src != null && _bulletMat.TryGetValue(src, out var n) ? n : null; }
-        static Color Hex(string h) { if (string.IsNullOrEmpty(h)) return Color.white; h = h.TrimStart('#'); int v = Convert.ToInt32(h, 16); return new Color(((v >> 16) & 255) / 255f, ((v >> 8) & 255) / 255f, (v & 255) / 255f, 1f); }
+        public static string BulletMat(string src) { if (_m == null) Load(); if (src == null) return null; if (HellordTuning.I != null && HellordTuning.I.thrownBulletArt2002 && _bulletMat.TryGetValue("t2002/" + src, out var n2) && _m.ContainsKey(n2)) return n2; /* t2002 HFX thrown bullet art */ if (_bulletMat.TryGetValue(src, out var n)) return n; var a = HellordGame.BulletAlias1998(src); return a != null && _bulletMat.TryGetValue(a, out n) ? n : null; } // t1998 aliases for the new bullets
+        internal static Color Hex(string h) { if (string.IsNullOrEmpty(h)) return Color.white; h = h.TrimStart('#'); int v = Convert.ToInt32(h, 16); return new Color(((v >> 16) & 255) / 255f, ((v >> 8) & 255) / 255f, (v & 255) / 255f, 1f); }
         static void Load()
         {
             _m = new Dictionary<string, EtfMat1975>(); for (int i = 0; i < _slot.Length; i++) _slot[i] = SlotDefault[i]; _bulletMat.Clear();
@@ -95,10 +104,10 @@ namespace Hellord
             if (d?.mats == null) { Flush(); return; }
             foreach (var j in d.mats)
             {
-                var m = new EtfMat1975 { name = j.name, tex = j.tex, art = j.art, mattex = j.mattex, ground = j.kind == "ground" };
+                var m = new EtfMat1975 { name = j.name, tex = j.tex, art = j.art, mattex = j.mattex, ground = j.kind == "ground", patch = j.kind == "patch" };
                 if (j.f != null) foreach (var x in j.f) if (x.v != null && x.v.Length > 0) m.f[x.k] = new Vector4(x.v[0], x.v.Length > 1 ? x.v[1] : 0, x.v.Length > 2 ? x.v[2] : 0, x.v.Length > 3 ? x.v[3] : 0);
                 if (j.c != null) foreach (var x in j.c) m.c[x.k] = Hex(x.v);
-                if (!m.ground)
+                if (!m.ground && !m.patch)
                 {
                     m.ramp = new Color[8]; for (int i = 0; i < 8; i++) m.ramp[i] = m.C("_C" + i);
                     Texture2D t = null; try { t = LoadTex(m.tex); } catch (Exception) { }
@@ -116,6 +125,13 @@ namespace Hellord
             if (d.slots != null) foreach (var s in d.slots) { if (Enum.TryParse<EtfSlot1975>(s.k, out var e) && e != EtfSlot1975.N) _slot[(int)e] = s.v; }
             if (d.floorK != null) foreach (var x in d.floorK) { int i = x.k == "oxpit" ? 0 : x.k == "frozen" ? 1 : x.k == "burning" ? 2 : x.k == "mortar" ? 3 : -1; if (i >= 0 && x.v != null && x.v.Length > 0) _floorK[i] = x.v[0]; }
             if (d.bullets != null) foreach (var b in d.bullets) _bulletMat[b.k] = b.v;
+            FloorMats2002.Clear(); // t2002 per-floor patch floats (rice on Frozen / Burning)
+            if (d.floorMat != null) foreach (var fm in d.floorMat)
+            {
+                if (fm == null || string.IsNullOrEmpty(fm.mat)) continue; var o = new EtfFloorMat2002 { mat = fm.mat, floor = fm.floor, mattex = fm.mattex, f = fm.f, c = fm.c };
+                if (!string.IsNullOrEmpty(fm.mattex)) { Texture2D t = null; try { t = LoadTex(fm.mattex); } catch (Exception) { } if (t == null) Log.Add(fm.mat + " @" + fm.floor + ": texture '" + fm.mattex + "' missing"); else { o.texPx = V37Recolor.Pixels(t, out o.tw, out o.th); o.tex = t; } }
+                FloorMats2002.Add(o);
+            }
             for (int i = 0; i < _slot.Length; i++) if (!_m.ContainsKey(_slot[i])) Log.Add("slot " + (EtfSlot1975)i + " -> '" + _slot[i] + "' has no material (that tell FX is skipped)");
             Log.Add(_m.Count + " tell FX materials, slots Lunge=" + _slot[(int)EtfSlot1975.Lunge] + " Grab=" + _slot[(int)EtfSlot1975.Grab] + ", " + _bulletMat.Count + " bullet styles");
             Flush();
@@ -123,11 +139,11 @@ namespace Hellord
         static void Flush() { foreach (var s in Log) Debug.Log("[t1975] " + s); }
 
         // ---------------- CPU port of EnemyTellFX_Ground.hlsl / EnemyTellFX_Sprite.hlsl ----------------
-        static float Mod(float a, float b) => a - b * Mathf.Floor(a / b);
-        static float Sat(float x) => x < 0f ? 0f : x > 1f ? 1f : x;
-        static float Step(float e, float x) => x >= e ? 1f : 0f;
-        static float Eq(float a, float b) => Mathf.Abs(a - b) < 0.5f ? 1f : 0f;
-        static float Hash(float x, float y) { float s = Mathf.Sin(x * 12.9898f + y * 78.233f) * 43758.5453f; return s - Mathf.Floor(s); }
+        internal static float Mod(float a, float b) => a - b * Mathf.Floor(a / b);
+        internal static float Sat(float x) => x < 0f ? 0f : x > 1f ? 1f : x;
+        internal static float Step(float e, float x) => x >= e ? 1f : 0f;
+        internal static float Eq(float a, float b) => Mathf.Abs(a - b) < 0.5f ? 1f : 0f;
+        internal static float Hash(float x, float y) { float s = Mathf.Sin(x * 12.9898f + y * 78.233f) * 43758.5453f; return s - Mathf.Floor(s); }
 
         /// <summary>Pixel bounds (relative to the origin pixel, x right / y up) the ground area can touch.</summary>
         public static void GroundBounds(EtfGP1975 P, float ang, out int x0, out int y0, out int x1, out int y1)
@@ -159,6 +175,7 @@ namespace Hellord
             float lvl = Mathf.Lerp(Mathf.Lerp(ps, 1f, inC), pf, post);
             float stp = P.SpokeStep * Mathf.Deg2Rad, ns = Mathf.Max(P.Spokes, 1f);
             float dashT = Mathf.Floor(t * 8f); bool full = P.HalfAng >= 179f;
+            float brK = Mathf.Lerp(1f - P.MatBreath.y * (0.5f + 0.5f * Mathf.Cos(6.2831853f * Mathf.Floor((t + P.MatClock) * 8f) * 0.125f / Mathf.Max(P.MatBreath.x, 0.1f))), 1f, Mathf.Max(inC, post)); // t2002 v3 breath (y 0 = 1)
             float rimSnap = 0.5f * snap; Color rc = new Color(Mathf.Lerp(P.Rim.r, 1f, rimSnap), Mathf.Lerp(P.Rim.g, 1f, rimSnap), Mathf.Lerp(P.Rim.b, 1f, rimSnap));
             byte sr = (byte)(P.Shade.r * 255f + 0.5f), sg = (byte)(P.Shade.g * 255f + 0.5f), sb = (byte)(P.Shade.b * 255f + 0.5f);
             for (int iy = 0, ky = y0; ky < y1; iy++, ky++)
@@ -191,15 +208,17 @@ namespace Hellord
                     float wOut = (1f - ins) * P.OutLine * (Step(sd, 1f) + 0.35f * Step(1f, sd) * Step(sd, 3f));
                     float wsh = Sat((wIn + wOut) * lvl * P.K * cut * vis);
                     // v2 material: reveal by A vs the tell progress at 10 fps, darken toward _Shade (R), lift in the floor's hue (G), glow mask (B)
-                    float mDark = 0f, mLift = 0f, mB = 0f;
+                    float mDark = 0f, mLift = 0f, mB = 0f, mBraw = 0f;
                     if (P.Mat != null && ins > 0f)
                     {
-                        int mtx = (int)Mathf.Floor(P.MatSize.z + lx0), mty = (int)Mathf.Floor(P.MatSize.w - ly0);
+                        // t2002 v3 _MatAuth: re-sample the texture to the LIVE size in whole texels (scale = authored / live; 0 = 1:1)
+                        float liveL = e1 * P.Length + (1f - e1) * P.Radius, scX = P.MatAuth.x >= 0.5f ? P.MatAuth.x / Mathf.Max(liveL, 1f) : 1f, scY = (P.MatAuth.y >= 0.5f && e1 > 0.5f) ? P.MatAuth.y / Mathf.Max(P.HalfW, 1f) : scX;
+                        int mtx = (int)Mathf.Floor(P.MatSize.z + lx0 * scX), mty = (int)Mathf.Floor(P.MatSize.w - ly0 * scY);
                         if (mtx >= 0 && mtx < P.MW && mtx < P.MatSize.x && mty >= 0 && mty < P.MH && mty < P.MatSize.y)
                         {
                             var mc = P.Mat[(P.MH - 1 - mty) * P.MW + mtx]; float ma = mc.a / 255f, prq = Mathf.Floor(pr * 10f + 0.0001f) * 0.1f + post;
                             float mLvl = Step(0.002f, ma) * Step(ma, prq + 0.05f) * cut * vis * Mathf.Lerp(1f, pf, post);
-                            mDark = Sat(mc.r / 255f * P.MatDark * P.K * mLvl); mLift = mc.g / 255f * P.MatLift * mLvl; mB = mc.b / 255f * mLvl;
+                            mDark = Sat(mc.r / 255f * P.MatDark * P.K * mLvl); mLift = mc.g / 255f * P.MatLift * mLvl * brK; mB = mc.b / 255f * mLvl; mBraw = mc.b / 255f;
                         }
                     }
                     // wash: the shader multiplies the floor by lerp(1, _Shade, wsh) then by lerp(.., _Shade, mDark); alpha toward _Shade gives the same darkening (_Shade ~ black)
@@ -211,8 +230,9 @@ namespace Hellord
                     float front = Step(fd, 0.75f) * ins * (1f - inC) * (1f - post) * P.Front;
                     float rimPre = P.RimPre * ps * Mathf.Lerp(dash, 1f, e2 * armed);
                     float rimI = rl * Mathf.Lerp(Mathf.Lerp(rimPre, P.RimC, inC), P.RimC * pf, post) + front + P.FillC * band * Mathf.Max(inC, post * pf) + P.SpokeGlow * spoke * ins * lvl;
-                    float pulse = Step(Mod(u * P.MatPulse.x - t * P.MatPulse.y, 1f), P.MatPulse.z);
-                    float mG = mB * Mathf.Lerp(Mathf.Lerp(P.MatGlowPre * ps * pulse, P.MatGlowC, inC), P.MatGlowC, post);
+                    float pulse = Step(Mod(u * P.MatPulse.x - (t + P.MatClock) * P.MatPulse.y, 1f), P.MatPulse.z); // t2002 _MatClock
+                    float pulseB = Mathf.Lerp(pulse, 1f, P.MatSteady * Step(0.95f, mBraw)); // t2002 v3e _MatSteady
+                    float mG = mB * Mathf.Lerp(Mathf.Lerp(P.MatGlowPre * ps * pulseB * brK, P.MatGlowC, inC), P.MatGlowC, post);
                     float gm = P.GlowGain * P.K * cut * vis;
                     // lift (floor x (1 + G x lift)) has no exact alpha / additive form: added as floor colour x lift on the additive layer (CPU approximation)
                     float gr = Mathf.Min((rc.r * rimI + P.MatGlow.r * mG) * gm, P.GlowCap) + P.FloorLift.r * mLift, gg = Mathf.Min((rc.g * rimI + P.MatGlow.g * mG) * gm, P.GlowCap) + P.FloorLift.g * mLift, gb = Mathf.Min((rc.b * rimI + P.MatGlow.b * mG) * gm, P.GlowCap) + P.FloorLift.b * mLift;
@@ -243,6 +263,7 @@ namespace Hellord
             float hp = Mathf.Lerp(Mathf.Floor(pg * m.F("_HeatSteps", 4)) / Mathf.Max(m.F("_HeatSteps", 4), 1f), 1f, Mathf.Max(inC, pastL));
             float heat = m.F("_Heat"), heatC = m.F("_HeatC"), flick = m.F("_Flick"), flickF = Mathf.Floor(t * m.F("_FlickFps", 12)) * 17f, spawn = m.F("_Spawn"), fade = m.F("_Fade");
             float gk = Mathf.Lerp(m.F("_GlowPre", 0.45f), 1f, Mathf.Max(inC, pastL)) * m.F("_GlowGain", 0.7f), cap = m.F("_GlowCap", 0.38f);
+            bool lin = m.name != null && m.name.StartsWith("TF_"); // t2002 HFX thrown sprites: glow twin in linear light like the shader (ramp colour linearised, capped, stored sRGB)
             int px0 = (int)Pv.x, py0 = (int)Pv.y;
             for (int ty = 0; ty < ch; ty++)
                 for (int tx = 0; tx < cw; tx++)
@@ -259,7 +280,7 @@ namespace Hellord
                     float fl = (flick > 0f && sgc >= 0.01f && Hash(wx + flickF, wy + 3f) <= flick) ? 1f : 0f;
                     int ii = (int)Mathf.Clamp(idx - fl, 0f, 7f); var c = m.ramp[ii];
                     baseOut[o] = new Color32((byte)(c.r * 255f + 0.5f), (byte)(c.g * 255f + 0.5f), (byte)(c.b * 255f + 0.5f), 255);
-                    if (sgc >= 0.01f) { float k = gk * sgc; glowOut[o] = new Color32((byte)(Mathf.Min(c.r * k, cap) * 255f + 0.5f), (byte)(Mathf.Min(c.g * k, cap) * 255f + 0.5f), (byte)(Mathf.Min(c.b * k, cap) * 255f + 0.5f), 255); }
+                    if (sgc >= 0.01f) { float k = gk * sgc; if (lin) glowOut[o] = new Color32(Fx2002.Enc(Mathf.Min(Fx2002.Lin(c.r) * k, cap)), Fx2002.Enc(Mathf.Min(Fx2002.Lin(c.g) * k, cap)), Fx2002.Enc(Mathf.Min(Fx2002.Lin(c.b) * k, cap)), 255); else glowOut[o] = new Color32((byte)(Mathf.Min(c.r * k, cap) * 255f + 0.5f), (byte)(Mathf.Min(c.g * k, cap) * 255f + 0.5f), (byte)(Mathf.Min(c.b * k, cap) * 255f + 0.5f), 255); }
                 }
         }
 
@@ -440,14 +461,14 @@ namespace Hellord
         {
             Vector2 basePos = e.tr != null ? (Vector2)e.tr.position : e.pos; var r = e.atk1971;
             if (r == null) return basePos + new Vector2(fallbackPx.x * (e.sr != null && e.sr.flipX ? -1f : 1f), fallbackPx.y) / HArt.PPU;
-            float s = EnemyArtMap.Map[e.type].scale; return basePos + r.StrikeOffsetAt(e.atkDir1971, AtkFrame1975(e)) * s;
+            float s = BodyScale2003(e); return basePos + r.StrikeOffsetAt(e.atkDir1971, AtkFrame1975(e)) * s;
         }
         /// <summary>Strike-frame point (sack / hand) as a floor position, for floor FX.</summary>
         Vector2 AtkStrikePt1975(Enemy e, Vector2 fallbackPx)
         {
             Vector2 basePos = e.tr != null ? (Vector2)e.tr.position : e.pos; var r = e.atk1971;
             if (r == null) return basePos + fallbackPx / HArt.PPU;
-            return basePos + r.StrikeOffset(e.atkDir1971) * EnemyArtMap.Map[e.type].scale;
+            return basePos + r.StrikeOffset(e.atkDir1971) * BodyScale2003(e);
         }
         // spiral / ring centres fixed at the strike frame (the row ends long before a 3 s spiral)
         readonly Dictionary<Enemy, Vector2> _mz1975 = new Dictionary<Enemy, Vector2>();
@@ -568,7 +589,7 @@ namespace Hellord
             if (I.m.gpuA == null)
             {
                 I.m.gpuA = new Material(sh) { name = I.m.name }; I.m.gpuB = new Material(sh) { name = I.m.name + "_glow" };
-                foreach (var kv in I.m.f) { var v = kv.Value; if (I.m.gpuA.HasProperty(kv.Key)) { if (kv.Key == "_Atlas" || kv.Key == "_Pivot" || kv.Key.StartsWith("_Seq") || kv.Key == "_MatSize" || kv.Key == "_MatPulse") { I.m.gpuA.SetVector(kv.Key, v); I.m.gpuB.SetVector(kv.Key, v); } else { I.m.gpuA.SetFloat(kv.Key, v.x); I.m.gpuB.SetFloat(kv.Key, v.x); } } }
+                foreach (var kv in I.m.f) { var v = kv.Value; if (I.m.gpuA.HasProperty(kv.Key)) { if (kv.Key == "_Atlas" || kv.Key == "_Pivot" || kv.Key.StartsWith("_Seq") || kv.Key == "_MatSize" || kv.Key == "_MatPulse" || kv.Key == "_MatAuth" || kv.Key == "_MatBreath" /* t2002 v3 */) { I.m.gpuA.SetVector(kv.Key, v); I.m.gpuB.SetVector(kv.Key, v); } else { I.m.gpuA.SetFloat(kv.Key, v.x); I.m.gpuB.SetFloat(kv.Key, v.x); } } }
                 foreach (var kv in I.m.c) { if (I.m.gpuA.HasProperty(kv.Key)) { I.m.gpuA.SetColor(kv.Key, kv.Value); I.m.gpuB.SetColor(kv.Key, kv.Value); } }
                 if (I.m.atlasTex != null) { I.m.gpuA.SetTexture("_MainTex", I.m.atlasTex); I.m.gpuB.SetTexture("_MainTex", I.m.atlasTex); }
                 if (I.m.matTex != null && I.m.gpuA.HasProperty("_MatTex")) { I.m.gpuA.SetTexture("_MatTex", I.m.matTex); I.m.gpuB.SetTexture("_MatTex", I.m.matTex); }
@@ -608,6 +629,7 @@ namespace Hellord
             {
                 if (b.sr == null) continue;
                 if (!b.alive) { _etfBorn1975.Remove(b); continue; }
+                if (b.own1998) continue; // t1998 code-drawn snowball / sack keep their own sprite
                 var mat = on && !b.vis ? EnemyTellFX1975.BulletMat(b.src) : null; var bk = mat != null ? EnemyTellFX1975.Bullet(mat) : null;
                 int sc = 1; if (bk != null && T75.enemyBulletVisualScale1975 > 1.01f && BulletReadable1975(b.src)) // t1975 readable look: size = the old on-screen size (2.6 x r x 16 px) x the multiplier, in whole-pixel steps of the art
                 { sc = Mathf.Clamp(Mathf.FloorToInt(b.r * 2.6f * HArt.PPU * T75.enemyBulletVisualScale1975 / Mathf.Max(4f, bk.design) + 0.5f), 2, 6); bk = EnemyTellFX1975.Bullet(mat, sc); }
@@ -617,7 +639,7 @@ namespace Hellord
                 if (bk.dirs > 1 && v.sqrMagnitude > 1e-6f) { float a = Mathf.Atan2(v.y, v.x); d = Mathf.RoundToInt(Mod1975(a / (6.2831853f / bk.dirs), bk.dirs)) % bk.dirs; }
                 int f = Mathf.FloorToInt(age * bk.fps) % bk.frames; float spawn = EnemyTellFX1975.Get(mat).F("_Spawn");
                 b.sr.sprite = age <= spawn ? bk.spawnS[d] : bk.baseS[d * bk.frames + f]; b.sr.color = Color.white;
-                float k = sc > 1 || bk.rDesign <= 0f ? 1f : b.r / bk.rDesign; if (Mathf.Abs(k - 1f) < 0.15f) k = 1f; b.sr.transform.localScale = new Vector3(k, k, 1f);
+                float k = sc > 1 || bk.rDesign <= 0f ? 1f : b.r / bk.rDesign; if (Mathf.Abs(k - 1f) < 0.15f) k = 1f; if (b.vis2003 != 1f) k = b.vis2003; /* t2003 burst bullets: one shared size value */ b.sr.transform.localScale = new Vector3(k, k, 1f);
                 var g = bk.glowS[d * bk.frames + f];
                 if (g != null && _etfAdd1975 != null) { if (!_etfCoreMat1975.ContainsKey(b.core)) _etfCoreMat1975[b.core] = b.core.sharedMaterial; b.core.sharedMaterial = _etfAdd1975; b.core.sprite = g; b.core.color = Color.white; b.core.enabled = true; b.core.transform.localScale = Vector3.one; }
                 else b.core.enabled = false;
@@ -668,7 +690,7 @@ namespace Hellord
         {
             Vector2 basePos = e.tr != null ? (Vector2)e.tr.position : e.pos; var r = e.atk1971;
             if (r == null) return basePos + e.a49 * (18f / HArt.PPU);
-            Vector2 o = r.StrikeOffset(e.atkDir1971) * EnemyArtMap.Map[e.type].scale;
+            Vector2 o = r.StrikeOffset(e.atkDir1971) * BodyScale2003(e);
             if (o.y > 1f) o = new Vector2(o.x, 0f) + Vector2.up * (T49.bruteCleaveU49 * EArea49 * 0.5f);
             return basePos + o;
         }

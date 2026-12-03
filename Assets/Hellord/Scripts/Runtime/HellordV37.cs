@@ -113,9 +113,9 @@ namespace Hellord
             s = Sprite.Create(t, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 64f, 0, SpriteMeshType.FullRect); return _z37Wedge[key] = s;
         }
         void Z37Begin() { Z37Init(); _z37n = 0; }
-        void Z37End() { Tells46End(Time.deltaTime); Z37Hide(); Etf1975End(Time.deltaTime); /* t1975 tell FX + bullet styles */ }
+        void Z37End() { Tells46End(Time.deltaTime); Z37Hide(); Etf1975End(Time.deltaTime); /* t1975 tell FX + bullet styles */ Fx2002End(Time.deltaTime); /* t2002 HFX thrown + ground FX */ }
         void Z37Hide() { for (int i = _z37n; i < _z37.Count; i++) if (_z37[i].enabled) _z37[i].enabled = false; }
-        void Z37Clear() { _z37n = 0; Tells46Clear(); Z37Hide(); Etf1975Clear(); /* t1975 */ }
+        void Z37Clear() { _z37n = 0; Tells46Clear(); Z37Hide(); Etf1975Clear(); /* t1975 */ Fx2002Clear(); /* t2002 */ }
         SpriteRenderer Z37SR(Sprite s, Vector2 pos, Vector2 scale, float deg, Color c, int sub)
         {
             Z37Init(); if (_z37n >= _z37.Count) { var g = new GameObject("z"); g.transform.SetParent(_z37Root, false); var n = g.AddComponent<SpriteRenderer>(); _z37.Add(n); }
@@ -281,6 +281,7 @@ namespace Hellord
             foreach (var o in _ice)
             {
                 if (o.fx >= 0 || o.sr) continue;
+                if (T02.thrownPatchFx2002 && ZoneIce2002(o.c, o.r)) continue; // t2002: a thrown ice patch (AddZone49 kind 0) is drawn as TP_Ice, not this code disc
                 ZDisc(o.c, o.r, E32(0xc0cbdc, 0.42f), 0.7f, 0); ZDisc(o.c, o.r * 0.72f, E32(0x0099db, 0.18f), 0.7f, 1); ZRing(o.c, o.r, E32(0xffffff, 0.55f), 0.7f, 2);
                 ZSeg(o.c + new Vector2(-o.r * 0.3f, o.r * 0.1f), o.c + new Vector2(-o.r * 0.05f, o.r * 0.22f), 0.09f, E32(0xffffff, 0.8f), 3);
                 ZSeg(o.c + new Vector2(o.r * 0.2f, -o.r * 0.18f), o.c + new Vector2(o.r * 0.45f, -o.r * 0.05f), 0.09f, E32(0xffffff, 0.8f), 3);
@@ -332,6 +333,7 @@ namespace Hellord
             if (!basic) return;
             if (ApplyMortar53(e)) return; // v0.0.53 torture gaps: Mortar floor demons
             if (ApplyVariant44(e)) return;
+            if (NoRecolour1998(e.type)) return; // t1998 4: Ghoul / Brute / Splitter stay plain (no frost / fire recolour copy)
             if (fl == 1 && Random.value < T.frostChance) { e.variant = 1; e.maxHp *= T.frostHpMul; e.hp = e.maxHp; e.speed *= T.frostSpeedMul; }
             else if (fl == 2 && (e.type == EType.Imp || e.type == EType.Ghoul) && Random.value < T.bomberChance) { e.variant = 2; e.maxHp *= T.bomberHpMul; e.hp = e.maxHp; e.speed *= T.bomberSpeedMul; e.fuseT = -1; }
             else return;
@@ -343,10 +345,10 @@ namespace Hellord
         {
             var T = T37; tint = Color.white;
             if (e.fuseT < 0) { if (dist < T.bomberTriggerU) { e.fuseT = 0; D2Atk1447(e); HellordAudio.Play("curse_rune_arm"); AtkBeginDv1994(e, "bomber_fuse", _heroPos - e.pos, 0f); /* t1994 row S once as the fuse lights (flare f4), then the walk at bomberFuseMoveMul */ } return false; }
-            if (e.freezeT <= 0) e.fuseT += dt; v *= T.bomberFuseMoveMul; float p = Mathf.Clamp01(e.fuseT / Mathf.Max(0.1f, T.bomberFuseS));
+            if (e.freezeT <= 0) e.fuseT += dt; v *= T.bomberFuseMoveMul; float fz98 = BomberFuse1998; /* t1998 lit time >= bomberMinLitS1998 */ float p = Mathf.Clamp01(e.fuseT / Mathf.Max(0.1f, fz98));
             bool on = Mathf.Sin(e.fuseT * (12f + 24f * p)) > 0; tint = on && Deco1971(e) ? new Color(1f, 0.4f, 0.3f) : Color.white; // t1994: no blink tint while the fuse row plays
             if (DvFloor1994(e)) { ZDisc(e.pos, T.bomberRadiusU * p, E32(0xe43b44, 0.28f), 1f, 0); ZRing(e.pos, T.bomberRadiusU, on ? E32(0xfee761, 0.9f) : E32(0xf77622, 0.8f), 1f, 1); } // t1994 v2 body: no floor blast disc (floor tells off)
-            if (e.fuseT < T.bomberFuseS) return false;
+            if (e.fuseT < fz98) return false;
             var c = e.pos; float R = T.bomberRadiusU;
             HordeFX.CheapBurst(c + Vector2.up * 0.5f, E32(0xf77622), 22); HordeFX.CheapBurst(c + Vector2.up * 0.5f, E32(0xfee761), 10); ScreenShake.Add(2f, 0.2f); HellordAudio.Play("fireball_impact");
             if ((_heroPos - c).magnitude < R + 0.3f * HeroHitK47) HurtHero(T.bomberHeroDmg * (1 + (T.soften679 ? T.enemyDmgGrowth679 : T.floorEnemyDmgGrowth) * FloorIdx), "bomber");

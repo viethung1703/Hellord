@@ -16,3 +16,36 @@ MonoBehaviour:
   gungeonRoll1972: 1
   rollProcCdS1980: 1.2
   demonVariants1994: 1
+  uniqueLob1998: 1
+  emberNoGrenade1998: 1
+  iceSniperFlak1998: 1
+  noBorrowedLunge1998: 1
+  noRecolourBasics1998: 1
+  thrownLandFx2002: 1
+  thrownPatchFx2002: 1
+  thrownBurstFx2002: 1
+  thrownBulletArt2002: 1
+  bomberBlastFx2002: 1
+  spawnMarkFx2002: 1
+  tellMatV3_2002: 1
+  heroRingsFx2002: 1
+  levelUpRingFx2002: 1
+  infernoAuraFx2002: 1
+  pactMeteorFx2002: 1
+  fireTrailFx2002: 1
+  anchorPoolFx2002: 1
+  sin19Fx2002: 1
+  armyLaneFx2002: 1
+  stormFieldFx2002: 1
+  strengthFx2003: 1
+  iceSniperScale2003: 0.9
+  burstFanFx2003: 1
+  snowShardFanDeg2003: 60
+  isFlakFanDeg2003: 90
+  sackRiceFanDeg2003: 60
+  flakRicochet2003: 1
+  burstScale2003: 1.75
+  burstHitScale2003: 1
+  snowShardScale2003: 1.25
+  snowShardSpeed2003: 7
+  snowShardDrag2003: 1.4

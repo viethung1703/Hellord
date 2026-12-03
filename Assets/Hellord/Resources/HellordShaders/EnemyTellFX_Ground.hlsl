@@ -62,13 +62,19 @@ float4 ETG_Frag(float2 p, float2 w)
     // v2 material (hand-keyed texture, 1 texel = 1 game px, in the area's own frame: lane x along the aim, disc centred). It digs /
     // grows in by its A channel against the tell progress stepped at 10 fps (the attack anims' rate), darkens toward _Shade and lifts
     // in the floor's own hue (multiply blend), only inside the live area and past the _Inner cut. All step/lerp, no material branches.
-    float2 mt = float2(floor(_MatSize.z + l0.x), floor(_MatSize.w - l0.y));
+    // v3 (ground audit, 3 Dec): re-sample the hand-keyed texture to the LIVE size in whole texels (nearest): scale = authored / live.
+    float liveL = e1 * _Length + (1.0 - e1) * _Radius;
+    float scX = lerp(1.0, _MatAuth.x / max(liveL, 1.0), step(0.5, _MatAuth.x));
+    float scY = lerp(scX, _MatAuth.y / max(_HalfW, 1.0), step(0.5, _MatAuth.y) * e1);
+    float2 mt = float2(floor(_MatSize.z + l0.x * scX), floor(_MatSize.w - l0.y * scY));
     float mIn = step(0.0, mt.x) * step(mt.x, _MatSize.x - 1.0) * step(0.0, mt.y) * step(mt.y, _MatSize.y - 1.0) * ins;
     float4 mtx = ZTEX(_MatTex, float2((mt.x + 0.5) / max(_MatSize.x, 1.0), 1.0 - (mt.y + 0.5) / max(_MatSize.y, 1.0))) * mIn;
     float prq = floor(pr * 10.0 + 0.0001) * 0.1 + post;
     float mLvl = step(0.002, mtx.a) * step(mtx.a, prq + 0.05) * cut * vis * lerp(1.0, pf, post);
     float mDark = etf_sat(mtx.r * _MatDark * _K * mLvl);
-    float mLift = mtx.g * _MatLift * mLvl;
+    // v3 breath (default off: y = 0 -> brK = 1 exactly): slow cosine, stepped at 8 fps, before commit only
+    float brK = lerp(1.0 - _MatBreath.y * (0.5 + 0.5 * cos(6.2831853 * floor((t + _MatClock) * 8.0) * 0.125 / max(_MatBreath.x, 0.1))), 1.0, max(inC, post));
+    float mLift = mtx.g * _MatLift * mLvl * brK;
     back = lerp(back, 0.5 * _Shade.rgb, mDark) * (1.0 + mLift);
     // layer 1: rim (1 px inside the edge) dashed then solid, front line, commit pop, white snap
     float rl = ins * (1.0 - step(1.0, e));
@@ -79,8 +85,11 @@ float4 ETG_Frag(float2 p, float2 w)
     float rimI = rl * lerp(lerp(rimPre, _RimC, inC), _RimC * pf, post) + front + _FillC * band * max(inC, post * pf) + _SpokeGlow * spoke * ins * lvl;
     float3 rc = lerp(_Rim.rgb, float3(1.0, 1.0, 1.0), 0.5 * snap);
     // v2 material glow on the B mask: a faint pulse marching along the area before commit, bright only in commit (then 2 steps out)
-    float pulse = step(etf_mod(u * _MatPulse.x - t * _MatPulse.y, 1.0), _MatPulse.z);
-    float mG = mtx.b * mLvl * lerp(lerp(_MatGlowPre * ps * pulse, _MatGlowC, inC), _MatGlowC, post);
+    float pulse = step(etf_mod(u * _MatPulse.x - (t + _MatClock) * _MatPulse.y, 1.0), _MatPulse.z);   // _MatClock: free clock for held (steady) FX, 0 = v3b
+    // v3e: texels with B >= 0.95 can glow steadily (not gated by the marching / crawling pulse) when _MatSteady = 1: a lit rim that is always on, with the
+    // B < 0.95 texels (glints) still crawling with the pulse. _MatSteady 0 (default) = identical to v3c.
+    float pulseB = lerp(pulse, 1.0, _MatSteady * step(0.95, mtx.b));
+    float mG = mtx.b * mLvl * lerp(lerp(_MatGlowPre * ps * pulseB * brK, _MatGlowC, inC), _MatGlowC, post);
     float3 g = min((rc * rimI + _MatGlow.rgb * mG) * _GlowGain * _K, float3(_GlowCap, _GlowCap, _GlowCap)) * cut * vis;
     g = g * step(_Fade, etf_hash(w * 0.37 + float2(3.1, 1.7)));
     float isG = step(0.5, _Layer);

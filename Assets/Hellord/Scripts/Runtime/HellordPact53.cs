@@ -215,7 +215,7 @@ namespace Hellord
             q.life = Mathf.Max(q.life, 0.5f); // persists while owned; refreshed every cast
             q.at = Vector2.MoveTowards(q.at, _heroPos, baseSpeed * speedMul * PT.anchorSpeed53 * dt);
             bool inside = (_heroPos - q.at).magnitude <= q.r;
-            ZDisc(q.at, q.r, new Color(0.45f, 0.2f, 0.6f, inside ? 0.3f : 0.12f), 0.75f); ZRing(q.at, q.r, new Color(0.7f, 0.4f, 0.9f, 0.6f), 0.75f);
+            if (!(T02.anchorPoolFx2002 && Fx02Anchor(q, q.at, q.r, inside))) { ZDisc(q.at, q.r, new Color(0.45f, 0.2f, 0.6f, inside ? 0.3f : 0.12f), 0.75f); ZRing(q.at, q.r, new Color(0.7f, 0.4f, 0.9f, 0.6f), 0.75f); } // t2002 ETG_AnchorPool
             return inside;
         }
 
@@ -450,7 +450,7 @@ namespace Hellord
             for (int i = 0; i < nn && i < _nova53.Count; i++)
             {
                 var v = _nova53[i]; v.t -= dt;
-                if (v.t > 0) { _nova53[i] = v; ZRing(v.c, v.r, new Color(1f, 0.4f, 0.1f, 0.8f), 0.75f); ZDisc(v.c, v.r * (1f - v.t / PT.meteorDelay53), new Color(1f, 0.3f, 0.1f, 0.25f), 0.75f); continue; }
+                if (v.t > 0) { _nova53[i] = v; if (!(T02.pactMeteorFx2002 && Fx02Meteor(v.c, v.r, PT.meteorDelay53 - v.t, PT.meteorDelay53))) { ZRing(v.c, v.r, new Color(1f, 0.4f, 0.1f, 0.8f), 0.75f); ZDisc(v.c, v.r * (1f - v.t / PT.meteorDelay53), new Color(1f, 0.3f, 0.1f, 0.25f), 0.75f); } continue; } // t2002 ETG_PactMeteor
                 _nova53.RemoveAt(i); i--; nn--;
                 if (v.kind == 4)
                 {   // Cinder Split / crest spread: jump burn to nearest enemies
@@ -483,7 +483,7 @@ namespace Hellord
         {
             if (!Path53(PactPath.Pyromancer)) { KdEnd1635(0); return; }
             _heat53 = Mathf.Max(0, _heat53 - PT.heatDecay53 * dt);
-            for (int i = _trail53.Count - 1; i >= 0; i--) { var g = _trail53[i]; g.t -= dt; if (g.t <= 0) { _trail53.RemoveAt(i); continue; } _trail53[i] = g; ZSeg(g.a, g.b, PT.trailWidth53 * 2f, new Color(1f, 0.45f, 0.1f, 0.35f * Mathf.Min(1, g.t)), 0); }
+            for (int i = _trail53.Count - 1; i >= 0; i--) { var g = _trail53[i]; g.t -= dt; if (g.t <= 0) { _trail53.RemoveAt(i); continue; } _trail53[i] = g; if (!(T02.fireTrailFx2002 && Fx02Trail(g.a, g.b, PT.trailLife53 - g.t, PT.trailLife53, PT.trailWidth53))) ZSeg(g.a, g.b, PT.trailWidth53 * 2f, new Color(1f, 0.45f, 0.1f, 0.35f * Mathf.Min(1, g.t)), 0); } // t2002 ETG_FireTrail
             if (_trail53.Count > 0 && (_trailBurnT53 -= dt) <= 0)
             {
                 _trailBurnT53 = 0.5f; var fb = Own53(SkillId.Fireball); float bd = fb != null ? SkillDamage(fb) : 6f * Inc53;
@@ -506,7 +506,7 @@ namespace Hellord
             if (Has51(PactPath.Pyromancer, 9))
             {
                 if (hp > 1) hp = Mathf.Max(1, hp - maxHp * PT.infernoSelfBurn53 * dt);
-                ZRing(_heroPos, PT.infernoAuraR53, new Color(1f, 0.35f, 0.05f, 0.45f), 0.75f);
+                if (!(T02.infernoAuraFx2002 && Fx02Inferno(PT.infernoAuraR53))) ZRing(_heroPos, PT.infernoAuraR53, new Color(1f, 0.35f, 0.05f, 0.45f), 0.75f); // t2002 ETG_InfernoAura
                 if ((_infAuraT53 -= dt) <= 0)
                 {
                     _infAuraT53 = 0.5f; float d = PT.infernoAuraDmg53 * Inc53;

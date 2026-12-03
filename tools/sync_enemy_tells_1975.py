@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""t1975 - sync Hellord FX enemy tell FX (Art/fx_enemy_tells) into the Unity project folders.
+"""t1975 / t2002 - sync Hellord FX enemy tell FX (t2002: + ground audit kit + thrown FX) (Art/fx_enemy_tells) into the Unity project folders.
 
 Writes, in every project folder (default Hellord, HellordProject, HellordRepo):
   Assets/Hellord/Resources/HellordArt/fx_enemy_tells/etf_materials_1975.json  (JsonUtility-friendly copy of Materials/etf_materials.json
@@ -12,7 +12,10 @@ and re-run. No code change. HFX v2 materials ship in the json either way; only t
 usage: sync_enemy_tells_1975.py [--slot SLOT=MATERIAL ...] [--check-only] [proj ...]
 """
 import json, os, shutil, uuid, argparse, re
-SRC = '/workspace/Hellord/Art/fx_enemy_tells'
+SRC = '/workspace/Hellord/Art/fx_ground_audit/kit'   # t2002 (VH Dec 3 18:28 wire all): HFX ground audit kit = fx_enemy_tells + v3 shader + redone materials
+OLD = '/workspace/Hellord/Art/fx_enemy_tells'           # t2002: materials the kit changed are also written as NAME@1975 (tellMatV3_2002 off = the v1 values)
+THROWN = '/workspace/Hellord/Art/fx_thrown_t1998'        # t2002: HFX thrown FX: TF_* sprite flipbooks (kind sprite), TP_* patches (kind patch) + per-floor patch floats
+BULLETS_2002 = {'snow_shard': 'TF_ChillShard', 'ice_flak': 'TF_ChillFlake', 'rice_grain': 'TF_RiceGrain'}   # written as bullets 't2002/<src>' (thrownBulletArt2002)
 ROOT = '/workspace'; PROJS = ['Hellord', 'HellordProject', 'HellordRepo']
 REL = 'Assets/Hellord/Resources/HellordArt/fx_enemy_tells'; SH = 'Assets/Hellord/Resources/HellordShaders'
 # VH approved HFX tell FX v1 (Dec 2). v2 ETG_LungeGouge / ETG_GrabGrave are MOCKUP (not approved): swap with --slot when VH approves.
@@ -24,7 +27,7 @@ BULLETS = {'imp_shot': 'ETF_Bullet_Imp', 'imp_gunner': 'ETF_Bullet_Gunner', 'bru
            'frost_ring': 'ETF_Bullet_FrostRing', 'frost_mist': 'ETF_Bullet_Mist', 'wraith_spiral': 'ETF_Bullet_Wraith', 'wraith_ring': 'ETF_Bullet_Wraith',
            'wraith_reflection': 'ETF_Bullet_Wraith', 'hook_orbit': 'ETF_Bullet_HookOrbit', 'gossip_glyph': 'ETF_Bullet_Glyph', 'ghoul_bile': 'ETF_Bullet_Bile',
            'archer': 'ETF_Bullet_Arrow', 'ice_sniper': 'ETF_Bullet_IceShard', 'hook_hurl': 'ETF_Bullet_HookHurl'}
-COLOR = re.compile(r'^_(C\d|Shade|Rim|MatGlow)$')
+COLOR = re.compile(r'^_(C\d|Shade|Rim|MatGlow|MatGlowHi)$')
 def guid(n): return uuid.uuid5(uuid.NAMESPACE_URL, 'hellord/t1975/' + n).hex
 TEX_META = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sync_enemy_attacks_1971.py')).read()
 TEX_META = TEX_META[TEX_META.index('TEX_META = """') + 14: TEX_META.index('"""', TEX_META.index('TEX_META = """') + 14)]
@@ -59,24 +62,41 @@ def main():
     o = ap.parse_args(); slots = dict(SLOTS)
     for s in o.slot or []: k, _, v = s.partition('='); slots[k] = v
     src = json.load(open(os.path.join(SRC, 'Materials/etf_materials.json')))
-    mats, texs = [], set()
+    old = json.load(open(os.path.join(OLD, 'Materials/etf_materials.json')))
+    mats, texs = [], {}
+    def entry(name, kind, d, base):
+        e = {'name': name, 'kind': kind, 'tex': '', 'art': d.get('_art', ''), 'mattex': '', 'f': [], 'c': []}
+        for k, v in d.items():
+            if k == '_MainTex': e['tex'] = stem(v); texs[stem(v)] = os.path.join(base, 'Textures', os.path.basename(v))
+            elif k == '_MatTex': e['mattex'] = stem(v); texs[stem(v)] = os.path.join(base, 'Textures', os.path.basename(v))
+            elif k == '_art': pass
+            elif isinstance(v, str) and COLOR.match(k): e['c'].append({'k': k, 'v': v})
+            elif isinstance(v, (int, float)): e['f'].append({'k': k, 'v': [float(v)]})
+            elif isinstance(v, list): e['f'].append({'k': k, 'v': [float(x) for x in v]})
+        return e
     for kind in ('sprite', 'ground'):
         for name, d in src[kind].items():
-            e = {'name': name, 'kind': kind, 'tex': '', 'art': d.get('_art', ''), 'mattex': '', 'f': [], 'c': []}
-            for k, v in d.items():
-                if k == '_MainTex': e['tex'] = stem(v); texs.add(v)
-                elif k == '_MatTex': e['mattex'] = stem(v); texs.add(v)
-                elif k == '_art': pass
-                elif isinstance(v, str) and COLOR.match(k): e['c'].append({'k': k, 'v': v})
-                elif isinstance(v, (int, float)): e['f'].append({'k': k, 'v': [float(v)]})
-                elif isinstance(v, list): e['f'].append({'k': k, 'v': [float(x) for x in v]})
-            mats.append(e)
+            mats.append(entry(name, kind, d, SRC))
+            ov = old.get(kind, {}).get(name)
+            if ov is not None and ov != d: mats.append(entry(name + '@1975', kind, ov, OLD))   # t2002 switch-off copy
+    tsp = json.load(open(os.path.join(THROWN, 'Materials/sprite_materials.json')))
+    for name, d in tsp.items(): mats.append(entry(name, 'sprite', d, THROWN))
+    tpa = json.load(open(os.path.join(THROWN, 'Materials/patch_materials.json')))
+    floor_mat = []
+    for name, d in tpa.items():
+        if name == '_FLOOR_MAT':
+            for mat, floors in d.items():
+                for fl, fd in floors.items():
+                    fe = entry(mat, 'patch', fd, THROWN); floor_mat.append({'mat': mat, 'floor': fl, 'mattex': fe['mattex'], 'f': fe['f'], 'c': fe['c']})
+            continue
+        mats.append(entry(name, 'patch', d, THROWN))
     names = {m['name'] for m in mats}
     for k, v in slots.items(): print(('SLOT ' if v in names else 'SLOT MISSING ') + k + ' -> ' + v)
     for k, v in BULLETS.items():
         if v not in names: print('BULLET MISSING', k, v)
     out = {'_meta': 'generated by tools/sync_enemy_tells_1975.py from ' + SRC + '/Materials/etf_materials.json', 'mats': mats,
-           'slots': [{'k': k, 'v': v} for k, v in slots.items()], 'bullets': [{'k': k, 'v': v} for k, v in BULLETS.items()],
+           'slots': [{'k': k, 'v': v} for k, v in slots.items()], 'bullets': [{'k': k, 'v': v} for k, v in BULLETS.items()] + [{'k': 't2002/' + k, 'v': v} for k, v in BULLETS_2002.items()],
+           'floorMat': floor_mat,
            'floorK': [{'k': k, 'v': [float(v)]} for k, v in src.get('floor_K', {}).items()]}
     print(len(mats), 'materials,', len(texs), 'textures')
     if o.check_only: return
@@ -86,13 +106,12 @@ def main():
         if not os.path.exists(fm): open(fm, 'w').write(FOLDER_META.format(g=guid('folder/fx_enemy_tells')))
         json.dump(out, open(os.path.join(d, 'etf_materials_1975.json'), 'w'), indent=1)
         open(os.path.join(d, 'etf_materials_1975.json.meta'), 'w').write(TXT_META.format(g=guid('etf_materials_1975')))
-        for t in sorted(texs):
-            p = t if os.path.isabs(t) else os.path.join(SRC, t)
-            if not os.path.exists(p): p = os.path.join(SRC, 'Textures', os.path.basename(t))
+        for t, p in sorted(texs.items()):
             n = os.path.basename(p); shutil.copyfile(p, os.path.join(d, n)); open(os.path.join(d, n + '.meta'), 'w').write(tex_meta(n))
         sd = os.path.join(ROOT, pj, SH)
-        for f in sorted(os.listdir(os.path.join(SRC, 'Shaders'))):
-            shutil.copyfile(os.path.join(SRC, 'Shaders', f), os.path.join(sd, f))
-            open(os.path.join(sd, f + '.meta'), 'w').write((SHADER_META if f.endswith('.shader') else INC_META).format(g=guid('shader/' + f)))
+        for base in (SRC, THROWN):   # t2002: kit EnemyTellFX_* (v3e Ground) + Hellord/Thrown/Patch (shared EnemyTellFX_Common/Pipeline/Pass are identical)
+            for f in sorted(os.listdir(os.path.join(base, 'Shaders'))):
+                shutil.copyfile(os.path.join(base, 'Shaders', f), os.path.join(sd, f))
+                open(os.path.join(sd, f + '.meta'), 'w').write((SHADER_META if f.endswith('.shader') else INC_META).format(g=guid('shader/' + f)))
         print('synced', pj)
 if __name__ == '__main__': main()

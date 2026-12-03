@@ -95,7 +95,7 @@ namespace Hellord
             if (_dashT49 > 0)
             {
                 float step = Mathf.Min(dt, _dashT49); _dashT49 -= dt;
-                ZDisc(_heroPos, 0.45f, E32(0xc0cbdc, 0.35f), 0.6f, 3);
+                if (!(T02.heroRingsFx2002 && Fx02HeroDash())) ZDisc(_heroPos, 0.45f, E32(0xc0cbdc, 0.35f), 0.6f, 3); // t2002 HFX ETG_HeroDash
                 _heroPos += _dashDir49 * (DashDist1972 * XtDashDistMul1838() /* t1838 Earthshaker Leap */ / Mathf.Max(0.02f, DashTime1972)) * step; // t1972 roll distance / time when gungeonRoll1972
                 XtDashTick1838(); if (_dashT49 <= 0) XtDashEnd1838(); // t1838 Shield Stampede strip / landing, spin, guard
             }
@@ -112,7 +112,7 @@ namespace Hellord
         }
 
         // ---------------- enemy bullets ----------------
-        class EB49 { public Enemy by1838; /* t1838 who fired (Armour Broken weakness) */ public Enemy own1967; public int gen1967, k1967, tag1967; public float ang1967, rad1967, spin1967, t1967; /* t1967: k 0 plain, 1 orbit (attached to own1967), 2 wall-stick */ public bool alive, vis, st53; public Vector2 p, v; public float r, dmg, life; public int chill; public string src; public SpriteRenderer sr, core; }
+        class EB49 { public Enemy by1838; /* t1838 who fired (Armour Broken weakness) */ public Enemy own1967; public int gen1967, k1967, tag1967; public float ang1967, rad1967, spin1967, t1967; /* t1967: k 0 plain, 1 orbit (attached to own1967), 2 wall-stick */ public bool alive, vis, st53; public Vector2 p, v; public float r, dmg, life; public int chill; public string src; public SpriteRenderer sr, core; public float drag1998; public int burst1998; public bool own1998; /* t1998 slide drag, flak burst count, own sprite (not restyled) */ public float vis2003 = 1f; /* t2003 burst bullet art scale (burstScale2003) */ }
         readonly List<EB49> _eb49 = new List<EB49>(64); Sprite _disc49; int _ebAlive49;
         Sprite Disc49()
         {
@@ -130,7 +130,7 @@ namespace Hellord
                 b = new EB49(); var go = new GameObject("eb49"); b.sr = go.AddComponent<SpriteRenderer>(); b.sr.sprite = Disc49();
                 var g2 = new GameObject("core"); g2.transform.SetParent(go.transform, false); b.core = g2.AddComponent<SpriteRenderer>(); b.core.sprite = Disc49(); _eb49.Add(b);
             }
-            b.alive = true; b.st53 = false; b.vis = vis; b.sr.gameObject.SetActive(true); b.sr.sortingOrder = T49.bulletSort49; b.core.sortingOrder = T49.bulletSort49 + 1; if (!vis) _ebAlive49++;
+            b.alive = true; b.st53 = false; b.own1998 = false; b.vis = vis; b.sr.gameObject.SetActive(true); b.sr.sortingOrder = T49.bulletSort49; b.core.sortingOrder = T49.bulletSort49 + 1; if (!vis) _ebAlive49++;
             return b;
         }
         EB49 Fire49(Vector2 p, Vector2 v, float r, float dmg, Color col, string src, int chill = 0)
@@ -139,7 +139,7 @@ namespace Hellord
             Color core = new Color(1f, 1f, 1f, 0.95f); FireMods1967(ref p, ref v, ref r, ref dmg, ref col, ref core, src, chill); // t1967 Cursed bullets / Echo copy
             v = GfBulletVel1972(v, src); // t1972 Gungeon-feel bullet speed (off = unchanged)
             b.p = p; b.v = v; b.r = r; b.dmg = dmg; b.life = T49.bulletLifeS49; b.chill = chill; b.src = src; b.by1838 = XtShooter1838(p);
-            b.k1967 = 0; b.tag1967 = 0; b.own1967 = null; b.t1967 = 0;
+            b.k1967 = 0; b.tag1967 = 0; b.own1967 = null; b.t1967 = 0; b.drag1998 = 0f; b.burst1998 = 0; b.vis2003 = 1f; // t1998 / t2003
             b.sr.color = col; b.core.color = core; b.sr.transform.localScale = Vector3.one * r * 2.6f; b.core.transform.localScale = Vector3.one * 0.5f;
             PlaceBullet49(b);
             return b;
@@ -154,25 +154,26 @@ namespace Hellord
         void UpdateBullets49(float dt)
         {
             bool ring = _aura != null && _auraR > 0;
+            Update1998(dt); // t1998 queued flak bursts + sitting sacks (outside the bullet loop)
             foreach (var b in _eb49)
             {
                 if (!b.alive || b.vis) continue;
-                b.life -= dt; if (b.k1967 != 0) { if (!Move1967(b, dt)) continue; } else b.p += b.v * dt; if (b.life <= 0) { KillBullet49(b, false); continue; } // t1967 orbit / wall-stick bullets
-                if (b.k1967 == 0) { Vector2 q = b.p; ClampToRoom(ref q, 0); if ((q - b.p).sqrMagnitude > 0.01f) { KillBullet49(b, true); continue; } }
-                if (GgBulletBlock1682(b.p) || NkBulletBlock1713(b.p)) { KillBullet49(b, true); continue; } // t1682 Floodgate / t1713 Bone Wall
+                b.life -= dt; if (b.k1967 != 0) { if (!Move1967(b, dt)) continue; } else { if (b.drag1998 > 0f) b.v *= Mathf.Exp(-b.drag1998 * dt); b.p += b.v * dt; } if (b.life <= 0) { BulletEnd1998(b, b.p, false); KillBullet49(b, false); continue; } // t1967 orbit / wall-stick bullets; t1998 sliding shards + flak at max range
+                if (b.k1967 == 0) { Vector2 q = b.p; ClampToRoom(ref q, 0); if ((q - b.p).sqrMagnitude > 0.01f) { BulletEnd1998(b, q, false); KillBullet49(b, true); continue; } } // t1998 flak on the wall
+                if (GgBulletBlock1682(b.p) || NkBulletBlock1713(b.p)) { BulletEnd1998(b, b.p, false); KillBullet49(b, true); continue; } // t1682 Floodgate / t1713 Bone Wall
                 float dh = (_heroPos - b.p).magnitude;
                 if (ring && Mathf.Abs(dh - _auraR) < T49.stormEraseBandU49) { KillBullet49(b, true); continue; }
                 if (mode == Mode.Play && XtGuardCatch1838(b, b.r + T49.bulletHeroR49 * HeroHitK47)) { KillBullet49(b, true); continue; } // t1838 Gan Shield Guard
                 if (mode == Mode.Play && dh < GfBulletHitR1972(b.r) + GfHeroBulletR1972) // t1972 Gungeon-feel collision (off = b.r + bulletHeroR49 x hit scale)
                 {
-                    int h0 = heroHits; _xtBulletBy1838 = b.by1838; HurtHero(b.dmg, b.src); _xtBulletBy1838 = null; if (heroHits > h0) { if (b.chill > 0) AddChill44(b.chill); KillBullet49(b, true); continue; }
+                    int h0 = heroHits; _xtBulletBy1838 = b.by1838; HurtHero(b.dmg, b.src); _xtBulletBy1838 = null; if (heroHits > h0) { if (b.chill > 0) AddChill44(b.chill); BulletEnd1998(b, b.p, true); KillBullet49(b, true); continue; }
                 }
                 PlaceBullet49(b);
             }
         }
 
         // ---------------- grenades + ground patches ----------------
-        class Gren49 { public Vector2 a, b; public float t, T, r, dmg, delay; public int kind; public EB49 vis; }
+        class Gren49 { public Vector2 a, b; public float t, T, r, dmg, delay; public int kind; public EB49 vis; public bool u1998; /* t1998 unique lob */ }
         struct Zone49 { public Vector2 c; public float r, t; public int kind; }
         readonly List<Gren49> _gr49 = new List<Gren49>(); readonly List<Zone49> _zones49 = new List<Zone49>();
         static readonly int[] GrenCol49 = { 0xc0cbdc, 0xf77622, 0xead4aa };
@@ -188,13 +189,15 @@ namespace Hellord
             {
                 var g = _gr49[i]; g.t += dt; if (g.t < 0) continue;
                 float p = Mathf.Clamp01(g.t / Mathf.Max(0.05f, g.T)); Color c = E32(GrenCol49[g.kind]);
-                ZDisc(g.b, g.r, new Color(c.r, c.g, c.b, 0.12f + 0.2f * p), 0.7f, 0); ZDisc(g.b, g.r * p, E32(0xe43b44, 0.18f), 0.7f, 1); ZRing(g.b, g.r, new Color(c.r, c.g, c.b, 0.85f), 0.7f, 2);
-                if (g.vis == null) { g.vis = NewBullet49(true); if (g.vis != null) { g.vis.sr.color = c; g.vis.core.color = Color.white; g.vis.sr.transform.localScale = Vector3.one * 0.7f; g.vis.core.transform.localScale = Vector3.one * 0.45f; } }
+                Vector2 pos0 = Vector2.Lerp(g.a, g.b, p); // t2002: landing tell (TP_Land*, live g.r) + travelling shadow instead of the ZDisc / ZRing stand-ins
+                if (!(T02.thrownLandFx2002 && Fx02Gren(g, pos0))) { ZDisc(g.b, g.r, new Color(c.r, c.g, c.b, 0.12f + 0.2f * p), 0.7f, 0); ZDisc(g.b, g.r * p, E32(0xe43b44, 0.18f), 0.7f, 1); ZRing(g.b, g.r, new Color(c.r, c.g, c.b, 0.85f), 0.7f, 2); }
+                if (g.vis == null) { g.vis = NewBullet49(true); if (g.vis != null) { g.vis.sr.color = c; g.vis.core.color = Color.white; g.vis.sr.transform.localScale = Vector3.one * 0.7f; g.vis.core.transform.localScale = Vector3.one * 0.45f; GrenVis1998(g); /* t1998 snowball / sack sprite */ } }
                 Vector2 pos = Vector2.Lerp(g.a, g.b, p); float h = 4f * p * (1f - p) * 3f;
-                if (g.vis != null) g.vis.sr.transform.position = new Vector3(pos.x, pos.y + 0.6f + h, 0);
+                if (g.vis != null) { g.vis.sr.transform.position = new Vector3(pos.x, pos.y + 0.6f + h, 0); Fx02GrenVis(g); /* t2002 TF_Snowball / TF_SackFly */ }
                 if (p < 1f) continue;
                 if (g.vis != null) KillBullet49(g.vis, false);
                 _gr49.RemoveAt(i);
+                if (GrenLand1998(g)) continue; // t1998 Snowball shatter / Sack sit
                 HordeFX.CheapBurst(g.b + Vector2.up * 0.3f, c, 8); HellordAudio.Play("fireball_impact", 0.8f);
                 if (mode == Mode.Play && (_heroPos - g.b).magnitude < g.r + 0.2f * HeroHitK47) { int h0 = heroHits; HurtHero(g.dmg, g.kind == 0 ? "snowball" : g.kind == 1 ? "ember" : "rice_sack"); if (heroHits > h0 && g.kind == 0) AddChill44(1); }
                 AddZone49(g.b, g.r * 0.8f, g.kind);
@@ -204,7 +207,7 @@ namespace Hellord
                 var z = _zones49[i]; z.t -= dt;
                 if (z.t <= 0) { RemoveIce49(z); _zones49.RemoveAt(i); continue; }
                 _zones49[i] = z; float a = Mathf.Clamp01(z.t / 0.5f);
-                if (z.kind != 1) ZDisc(z.c, z.r, E32(z.kind == 0 ? 0xc0cbdc : 0xead4aa, 0.3f * a), 0.7f, 0);
+                if (!(T02.thrownPatchFx2002 && Fx02Zone(z))) { if (z.kind != 1) ZDisc(z.c, z.r, E32(z.kind == 0 ? 0xc0cbdc : 0xead4aa, 0.3f * a), 0.7f, 0); } // t2002 TP_Ice / TP_Lava / TP_Rice
             }
         }
         void AddZone49(Vector2 c, float r, int kind)
@@ -224,7 +227,7 @@ namespace Hellord
             PArea49 = PCd49 = PSpeed49 = PRange49 = 1f; PCount49 = 0; // v0.0.49g: no stale statics at run start
             foreach (var b in _eb49) KillBullet49(b, false); _ebAlive49 = 0;
             foreach (var z in _zones49) RemoveIce49(z);
-            _gr49.Clear(); _zones49.Clear(); _dmgLog49.Clear(); _holdT49 = _mercyT49 = _dashT49 = _dashCd49 = 0;
+            _gr49.Clear(); _zones49.Clear(); Clear1998(); _dmgLog49.Clear(); _holdT49 = _mercyT49 = _dashT49 = _dashCd49 = 0;
             Clear1967(); // t1967
         }
 
@@ -232,7 +235,7 @@ namespace Hellord
         void Update49(float dt)
         {
             Tick49Statics(); if (!V49) return;
-            if (_mercyT49 > 0) _mercyT49 -= dt; if (_holdT49 > 0) { _holdT49 -= dt; ZRing(_heroPos, 0.6f, E32(0xa22633, 0.8f), 0.6f, 3); }
+            if (_mercyT49 > 0) _mercyT49 -= dt; if (_holdT49 > 0) { _holdT49 -= dt; if (!(T02.heroRingsFx2002 && Fx02HeroHold())) ZRing(_heroPos, 0.6f, E32(0xa22633, 0.8f), 0.6f, 3); /* t2002 ETG_HeroHold */ }
             UpdateBullets49(dt); UpdateGrenades49(dt); Update1967(dt); // t1967
         }
 
@@ -267,7 +270,7 @@ namespace Hellord
             if (!Complex49) return; // v0.0.49d floor 1: plain chase melee
             switch (e.type)
             {
-                case EType.Imp: case EType.SplitChild: ThinkLunge49(e, ref v, dir, dist, dt, ref tint); break;
+                case EType.Imp: case EType.SplitChild: if (!NoLunge1998(e)) ThinkLunge49(e, ref v, dir, dist, dt, ref tint); break; // t1998 3A: Frost Imp / Bomber keep only their burst / fuse
                 case EType.Ghoul: ThinkGrab49(e, ref v, dist, dt, ref tint); break;
                 case EType.Brute: ThinkBrute49(e, ref v, dir, dist, dt, ref tint); break;
                 case EType.Elite: ThinkElite49(e, ref v, dir, dist, dt, ref tint); break;
@@ -436,7 +439,7 @@ namespace Hellord
                         if ((k == 2 || k == 7) && DvKey1994(e) != null && EnemyAttacks1971.GetKey(DvKey1994(e), k == 2 ? "snowball_lob" : "sack_throw") != null) { e.s49 = 20; e.t49 = AtkBeginKey1975(e, DvKey1994(e), k == 2 ? "snowball_lob" : "sack_throw", dir, 0f); break; } // t1994 rows P / R: wind-up, the throw leaves the hand on the strike frame f4
                         float dmg = T.gnDmg49 * EDmg49;
                         if (k == 3) { Lob49(e.pos, _heroPos, (T.emberRadiusU49 * EArea49), dmg, 1); Lob49(e.pos, _heroPos + _heroVel37 * (T.gnFlightS49 + 0.35f) * T.leadAim49, (T.emberRadiusU49 * EArea49), dmg, 1, 0.35f); }
-                        else Lob49(e.pos, _heroPos + _heroVel37 * T.gnFlightS49 * T.leadAim49, (T.gnRadiusU49 * EArea49), dmg, k == 2 ? 0 : 2);
+                        else LobKit1998(e, k, e.pos, dmg); // t1998 (off = the shared t1994 lob)
                         HellordAudio.Play("bone_orbit_hit", 0.7f); e.cd49 = T.gnCdS49;
                         break;
                     }
@@ -471,7 +474,7 @@ namespace Hellord
                     if (e.t49 <= 0)
                     {
                         AtkStrike1971(e); // t1975 the arrow / shard leaves on the strike frame f8
-                        Fire49(o, e.a49 * spd, 0.2f, (ice ? T.isDmg49 : T.arDmg49) * EDmg49, E32(col), ice ? "ice_sniper" : "archer", ice ? T.isChill49 : 0);
+                        var sb98 = Fire49(o, e.a49 * spd, 0.2f, (ice ? T.isDmg49 : T.arDmg49) * EDmg49, E32(col), ice ? "ice_sniper" : "archer", ice ? T.isChill49 : 0); if (ice && sb98 != null && T98.iceSniperFlak1998) sb98.burst1998 = Mathf.Max(1, T98.isFlakN1998); // t1998 2A flak shard (Archer unchanged)
                         HellordAudio.Play(ice ? "frost_cleave" : "fireball_cast", 2f); e.s49 = 0; e.cd49 = ice ? T.isCdS49 : T.arCdS49; ReleaseSnipe1967(e); // t1967 sniper token
                     }
                     break;
@@ -521,7 +524,7 @@ namespace Hellord
         void SetKind49(Enemy e, int k)
         {
             e.k49 = (byte)k; e.variant = 0; e.s49 = 0; e.frames = Frames49(k); e.sr.sprite = e.frames[0]; e.cd49 = 1.2f + Random.value * 1.2f;
-            if (k == 4 || k == 5) { e.radius = 0.6f; e.hitY = 1.3f; }
+            if (k == 4 || k == 5) { e.radius = 0.6f; e.hitY = 1.3f; } if (k == 5) e.tr.localScale = Vector3.one * BodyScale2003(e); // t2003 Ice Sniper body scale
             if (k != 6) e.speed *= 0.9f;
         }
         /// <summary>After ApplyVariant37 on a floor spawn: Frost Brute roll.</summary>

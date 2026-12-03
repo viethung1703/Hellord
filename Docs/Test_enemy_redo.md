@@ -220,3 +220,78 @@ Spawn each from ENEMIES (redo ON) on its home floor. Watch it walk in all 4 dire
     - PASS / FAIL: `demonVariants1994` OFF brings back the old recoloured bodies.
     - PASS / FAIL: Frost / Bomber Ghoul, Brute or Splitter still look like before (recoloured, no v2 art).
     - PASS / FAIL: No Console errors, and no missing (pink / empty) sprites in the Editor.
+
+## J. t1998 unique attacks + no recolours (2026-12-03, UTC+7)
+Spawn each from ENEMIES (redo ON) on its home floor. Defaults ON (`uniqueLob1998`, `emberNoGrenade1998`, `iceSniperFlak1998`, `noBorrowedLunge1998`, `noRecolourBasics1998`).
+68. Snowball Imp (Frozen)
+    - PASS / FAIL: A white snowball flies (not a disc). On landing: hit + ice patch, then 3 small shards slide out and slow down. A shard hit chills.
+69. Sack Lobber (Ox Pit, Mortar)
+    - PASS / FAIL: A sack flies, lands, wobbles about 0.65 s, then 5 rice grains fan at you and rice stays on the floor. You can step away while it sits.
+    - PASS / FAIL (only with decor ON): near a Mortar pit the sack lands on the pit rim.
+70. Ember Spitter (Burning)
+    - PASS / FAIL: Only pearls, never a lobbed grenade.
+71. Ice Sniper Wraith (Frozen)
+    - PASS / FAIL: When the shard hits a wall or runs out, 6 slow blue flakes spread out; they chill. When the shard hits you: no flakes.
+72. Archer
+    - PASS / FAIL: Plain arrow, no burst at the end.
+73. Frost Imp (Frozen)
+    - PASS / FAIL: Never lunges at you. Only the inflate + burst.
+74. Bomber (Burning)
+    - PASS / FAIL: Never lunges. The fuse is lit for about 1 s (at least 0.65 s) before it blows.
+75. Ghoul, Brute, Splitter (Frozen and Burning floors)
+    - PASS / FAIL: No blue / red tint, no frost mist, no exploding Brute. They look the same on every floor.
+    - PASS / FAIL: Splitter children still lunge.
+76. All
+    - PASS / FAIL: Each switch OFF brings back the t1994 behaviour.
+    - PASS / FAIL: In a busy room the extra shards / rice / flakes don't flood the screen (32-bullet cap).
+    - PASS / FAIL: No Console errors.
+
+## K. t2002 HFX throw + ground FX (2026-12-03, UTC+7)
+Defaults ON (16 switches, header "t2002 HFX thrown + ground FX"). Check on Ox Pit, Burning and Frozen. No flat white / orange code discs, rings or lines anywhere below.
+77. Snowball Imp (Frozen)
+    - PASS / FAIL: Snowball art flies with a soft shadow; a frosty landing mark the size of the hit grows under it. Landing: snow impact puff, then the ice patch (TP_Ice) the size of the slow zone. No white disc / ring.
+78. Sack Lobber (Ox Pit, Burning, Frozen)
+    - PASS / FAIL: Sack art flies, lands, sits (sack art, not a code sprite), thumps, rice grains are grain art, rice patch fits the zone. Burning rice looks scorched, Frozen rice darker.
+79. Ice Sniper Wraith (Frozen)
+    - PASS / FAIL: Flak pop at the burst point; shards / flakes use the new chill art.
+80. Bomber (Burning)
+    - PASS / FAIL: Scorched blast mark with embers the size of the blast radius; no flat ring.
+81. Spawn
+    - PASS / FAIL: A soot ring with ember ticks the size of the enemy's body circle while it spawns.
+82. Storm Ring
+    - PASS / FAIL: The persistent field is a teal broken ring at the aura radius; the old aura sprite is hidden while ON and comes back when the skill ends. The strikes look as before.
+83. Pyromancer pact / Zhong Kui
+    - PASS / FAIL: Fire trail behind the dash fits its width; meteor warning circle the size of the blast; inferno ring at the aura radius; anchor pool and Sin #19 patch fit their radius.
+    - PASS / FAIL: Zhong Kui army lane follows the lane length / width (NOTE: nothing in game starts the army today; check when it is hooked up).
+84. Hero + LevelUp
+    - PASS / FAIL: Hold and dash rings are subtle but visible; the LevelUp ground ring is dusty gold, not an opaque ring.
+85. All
+    - PASS / FAIL: Each t2002 switch OFF brings back the t1998 draw for that effect.
+    - PASS / FAIL: Effects read but blend with each floor; sizes match the hitboxes.
+    - PASS / FAIL: No Console errors, no pink / missing materials in the Editor (never tested in the Editor yet).
+
+## L. t2003 review fixes (2026-12-03, UTC+7)
+Defaults ON (9 switches, header "t2003 HFX review fixes"). Check on Frozen, Ox Pit, Burning, Mortar. Clips: `Docs/previews/t2003_*.mp4`.
+86. Frozen ice patch + landing mark (Snowball Imp, Sack Lobber)
+    - PASS / FAIL: The ice patch is clearly visible at 1x on Frozen (not faint). The landing mark is fully visible within the first fifth of the throw and darker than before; it still has soft edges.
+    - PASS / FAIL: No hard black core in the landing mark (t2003b: `TP_Land` v2). Soft darker-in-the-middle pool. On Ox Pit the mark should still read at 1x (MatDark 1.9).
+87. Meteor warning (Pyromancer pact, Ox Pit and Burning)
+    - PASS / FAIL: The warning circle reads clearly on the Ox Pit and Burning floors during the wind-up; Mortar and Frozen look as before.
+88. Hero dash / hold rings
+    - PASS / FAIL: Both rings are visible around / under the hero (they are the hitbox size, so partly under the sprite). Say if they should be drawn bigger than the hitbox.
+89. Ice Sniper size
+    - PASS / FAIL: The Ice Sniper (Frozen) is no bigger than the other demons, in the room and in the lineup (`t2003_sizecmp_frozen.mp4`). Its hitbox is unchanged.
+90. Burst bullets follow the throw
+    - PASS / FAIL: Snowball chill shards (3) fly on in the throw's direction, fanned, not in a ring.
+    - PASS / FAIL: Sack rice grains (5) fan in the direction thrower -> landing point, not toward the hero.
+    - PASS / FAIL: Ice Sniper flakes (6) fan along the shard's direction; at a wall they come back into the room (ricochet).
+    - PASS / FAIL: Flakes and rice grains are clearly bigger (1.75x) and the art is the same. Snowball chill shards are only about 1.25x (t2003b; 1.75 was too big).
+91. Hitbox (balance)
+    - PASS / FAIL: Flakes / rice hit at 0.34 u (was 0.28, +21 %). Shards hit at 0.3125 u (was 0.29, +8 %). Confirm that is OK, or switch `burstHitScale2003` OFF.
+92. Spread values (assumed)
+    - PASS / FAIL: 60 deg (shards, rice) and 90 deg (flakes) feel right; tune `snowShardFanDeg2003`, `sackRiceFanDeg2003`, `isFlakFanDeg2003`.
+93. Snowball shard travel (t2003b, assumed)
+    - PASS / FAIL: The 3 shards slide about twice as far as before (~3 u, was ~1.5 u). Tune `snowShardSpeed2003` (7) and `snowShardDrag2003` (1.4). Life is still 1.4 s.
+94. All
+    - PASS / FAIL: `strengthFx2003`, `burstFanFx2003`, `iceSniperScale2003` = 1, `burstScale2003` = 1, `snowShardScale2003` = 1, `snowShardSpeed2003` / `snowShardDrag2003` = 5 / 2.2, `flakRicochet2003` OFF each bring back the t2002 behaviour.
+    - PASS / FAIL: No Console errors, no pink / missing materials in the Editor (never tested in the Editor yet).

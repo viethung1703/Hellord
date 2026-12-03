@@ -155,6 +155,29 @@ Each of these now has its own body sheet (walk 4 dirs + 8-frame death) and its o
 
 Open: Snowball, Sack and the Ember grenade share one lob; Frost Imp and Bomber keep the base lunge on walk frames; Frost / Bomber on Ghoul, Brute and Splitter keep the recolour.
 
+### 5c. Unique attacks (t1998, wired 2026-12-03 UTC+7, switches default ON; values assumed for now)
+That "Open" line is now closed:
+- **Snowball Imp:** lob a real snowball (row P). On landing: hit + chill + ice patch, then 3 sliding chill shards (slow down, ~1.5 u).
+- **Sack Lobber:** lob a sack (row R). It lands, sits ≥ 0.65 s (wobble tell), then a 5-grain rice fan (60°) at the hero + rice patch. Favours a Mortar pit rim within 4 u (only when decor/pits are on).
+- **Ember Spitter:** pearls only (no 35 % grenade).
+- **Ice Sniper Wraith:** the shard bursts into 6 slow chill flakes where it ends (not on a hero hit). **Archer:** clean arrow, no burst.
+- **Frost Imp / Bomber:** no borrowed Imp lunge; only their own row (burst / fuse). Bomber lit ≥ 0.65 s. Split children keep the lunge.
+- **Ghoul, Brute, Splitter:** no frost / fire recolour variants; plain on every floor.
+- Extra bullets respect the 32-bullet budget.
+
+### 5d. HFX throw + ground FX (t2002, wired 2026-12-03 UTC+7, 16 switches default ON, header "t2002 HFX thrown + ground FX")
+The code-drawn discs / rings / segments of the throws and ground effects are replaced by the HFX art (`fx_thrown_t1998`, `fx_ground_audit`), drawn through the exact CPU port of the HFX shaders (linear light, `Hellord/LightOverlay` 2× multiply body + additive glow twin). Every size comes from the live gameplay radius / range (×16 px/u).
+- **Throws:** Snowball (`TF_Snowball`), Sack (`TF_SackFly` → `TF_SackSit` → `TF_SackThump`), landing mark `TP_LandSnow` / `TP_LandSack` at the lob radius, shadow `TP_Shadow`, patches `TP_Ice` / `TP_Lava` / `TP_Rice` (per-floor overrides: Frozen dark 0.45 / glow 0.22, Burning mask `TP_Rice_Burning`), bursts `TF_SnowImpact` / `TF_SackThump` / `TF_FlakPop`, bullets `TF_ChillShard` / `TF_ChillFlake` / `TF_RiceGrain`.
+- **Ground:** Bomber blast, Spawn mark, BruteArc / CasterAim / GrabGrave / WraithArms / HookOrbit trims (v3 params `_MatAuth` / `_MatBreath` / `_MatClock` / `_MatSteady`), hero hold + dash rings, LevelUp ground ring, Inferno aura, Pact meteor warning, Fire trail, Sin #19 patch, Anchor pool, Zhong Kui army lane, Storm Ring persistent field (the v4 strikes unchanged).
+- **Not changed:** Storm Ring / Curse ember ticks, boss 984 warnings, Stomp windup, Burning wave rim, boss warn, kit skill ground materials (Xingtian, Leizu, Gonggong), WraithDisc / CasterRing / GossipGlyph (R3–R5).
+- Switch OFF = the t1998 draw for that effect. CPU path only (no GPU path for t2002).
+
+### 5e. t2003 / t2003b review fixes (2026-12-03 UTC+7, header "t2003 HFX review fixes")
+- **Stronger faint FX:** per-floor float table `Fx2003.Table` (after the synced materials and floor K, switch `strengthFx2003`): Frozen ice patch, Snowball / Sack landing mark (shows within the first 20 % of the flight, darker body), meteor warning on Ox Pit / Burning, hero dash and hold rings. Values and measurements: `Art/fx_ground_audit/WIRE_NOTES_t2003.md`.
+- **t2003b landing mark:** `TP_Land.png` is HFX v2 (max R 0.34) so the t2003 MatDark values no longer clamp the core to black. `TP_Shadow.png` is the old texture, so the travelling shadow is unchanged. Final MatDark: Frozen 1.3, Ox 1.9, Burning 1.8, Mortar 1.2 (ceilings 1.7 / 2.0 / 1.9 / 2.2).
+- **Ice Sniper:** draw scale 0.9 (`iceSniperScale2003`); the v2 sheet cell is the widest of the minion sheets (PPU 16, scale 1.0, pivot as authored). Hitbox unchanged.
+- **Burst bullets:** shards (3), rice (5) and flakes (6) fan around the throw direction (thrower -> landing; flakes: the shard's travel vector, with a wall ricochet) at 60 / 60 / 90 deg. Flakes and rice stay 1.75x (hit distance +21 %). Snowball shards are 1.25x (`snowShardScale2003`; hit distance +8 %) and travel about twice as far (`snowShardSpeed2003` 7, `snowShardDrag2003` 1.4, assumed; ~3.1 u over 1.4 s).
+
 ## 6. Per-enemy pattern updates (v0.1 → v0.2)
 
 Only the changes are listed. Unchanged parts are in v0.1 and the Mortar v0.1 doc.

@@ -419,7 +419,7 @@ namespace Hellord
             if (_nkArmyT1713 > 0f)
             {
                 _nkArmyT1713 -= dt; float fade = Mathf.Clamp01(_nkArmyT1713 / 0.4f);
-                ZSegO1618(_nkArmyA1713, _nkArmyB1713, TZ.nkArmyW1713, new Color(NS.r, NS.g, NS.b, 0.5f * fade), FbGround + YSort(_nkArmyA1713.y) + 18);
+                if (!(T02.armyLaneFx2002 && Fx02Army(_nkArmyA1713, _nkArmyB1713, _nkArmyT1713, TZ.nkArmyDur1713, TZ.nkArmyW1713, FbGround + YSort(_nkArmyA1713.y) + 18))) ZSegO1618(_nkArmyA1713, _nkArmyB1713, TZ.nkArmyW1713, new Color(NS.r, NS.g, NS.b, 0.5f * fade), FbGround + YSort(_nkArmyA1713.y) + 18); // t2002 ETG_ArmyLane
             }
             if (_nkGateT1713 > 0f)
             {

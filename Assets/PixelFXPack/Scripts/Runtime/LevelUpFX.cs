@@ -25,6 +25,9 @@ namespace PixelFXPack
         public static int SortingOrder = 70; public static string SortingLayer = "Default";
         public static int GroundSortingOrder = -20000; public static string GroundSortingLayer = "Default";
         public static Material MaterialOverride; public static int MaxItems = 16;
+        /* t2002 (HFX ground audit v3b, WIRE_NOTES §9): when RingBlend2002 is on and AddMaterial2002 (an additive sprite material) is set, the ground rings
+           draw a dusty Ko backing at alpha 0.28 (3x3, 1 cell in 6 dropped) + 2x2 additive capped sparks instead of opaque dots with a 5 px black outline. Off = the old rings. */
+        public static bool RingBlend2002; public static Material AddMaterial2002;
         /// <summary>Hero sprite height in px above the feet (Hellord hero 17); the plates float 4 px above it.</summary>
         public static float HeroHeadPx = 18f;
         /// <summary>Unscaled seconds the frozen world stays undimmed with the hero beat playing before the dim starts. 0 = no hero beat (dim starts at once).</summary>
@@ -94,7 +97,7 @@ namespace PixelFXPack
                 mesh.vertices = vtx; mesh.colors32 = col; mesh.RecalculateBounds(); last = n; n = 0; mr.enabled = last > 0;
             }
         }
-        Layer _top, _gnd; bool _g;
+        Layer _top, _gnd, _add2002; bool _g;
         const int TopQ = 1536, GndQ = 2048;
         static readonly Color32 Ko = new Color32(0x18, 0x14, 0x25, 255), Pl = new Color32(0x26, 0x2b, 0x44, 255), Wh = new Color32(255, 255, 255, 255),
             Y = new Color32(0xfe, 0xe7, 0x61, 255), Cy = new Color32(0x2c, 0xe8, 0xf5, 255), Lt = new Color32(0x8b, 0x9b, 0xb4, 255);
@@ -128,6 +131,7 @@ namespace PixelFXPack
             if (_top == null) return;
             _top.mr.sortingLayerName = LevelUpFX.SortingLayer; _top.mr.sortingOrder = LevelUpFX.SortingOrder;
             _gnd.mr.sortingLayerName = LevelUpFX.GroundSortingLayer; _gnd.mr.sortingOrder = LevelUpFX.GroundSortingOrder;
+            if (_add2002 != null) { _add2002.mr.sortingLayerName = LevelUpFX.GroundSortingLayer; _add2002.mr.sortingOrder = LevelUpFX.GroundSortingOrder + 1; }
         }
         public void SetHero(Vector2 p) { _hero = p; _heroSet = true; }
         int Hd(int i) => i | (_it[i].gen << 16);
@@ -141,7 +145,7 @@ namespace PixelFXPack
             return Hd(i);
         }
         public void Kill(int h) { if (!Get(h, out int i)) return; _it[i].used = false; _free[_freeN++] = i; }
-        public void ClearAll() { if (_it == null) return; for (int i = 0; i < _it.Length; i++) if (_it[i].used) { _it[i].used = false; _free[_freeN++] = i; } _top.n = 0; _gnd.n = 0; }
+        public void ClearAll() { if (_it == null) return; for (int i = 0; i < _it.Length; i++) if (_it[i].used) { _it[i].used = false; _free[_freeN++] = i; } _top.n = 0; _gnd.n = 0; if (_add2002 != null) _add2002.n = 0; }
 
         public int OpenScreen(Vector2 p, int level)
         {
@@ -189,9 +193,29 @@ namespace PixelFXPack
         static float H(int a, int b) { unchecked { uint x = (uint)(a * 73856093) ^ (uint)(b * 19349663); x ^= x >> 13; x *= 1274126177u; x ^= x >> 16; return (x & 0xFFFFu) / 65536f; } }
         static Color32 Fa(Color32 c, float a) { c.a = (byte)(Mathf.Clamp01(a) * 255); return c; }
         /* ring: OPAQUE 3 px dots on an ellipse with an opaque dark 1 px outline (5 px backing), step ~2 px along the arc. It fades by dissolving whole 32nds of the arc (keep 1 -> 0, each piece leaves once), never by alpha, so the colour stays pure gold/white/cyan/steel over any floor. */
+        static Color32 Lin2002(Color32 c, float k, float cap)
+        { byte L(byte v) { float f = v / 255f; f = f <= 0.04045f ? f / 12.92f : Mathf.Pow((f + 0.055f) / 1.055f, 2.4f); return (byte)(Mathf.Min(f * k, cap) * 255f + 0.5f); } return new Color32(L(c.r), L(c.g), L(c.b), 255); }
+        static readonly Color32 KoDust2002 = new Color32(2, 2, 5, 71); // Ko (#181425) in linear light, alpha 0.28
+        /* t2002 v3b ring (HFX _gen/levelup.py ring2): same radii, steps, hash dissolve and colours as Ring; only the pixel writes change */
+        void Ring2002(Vector2 c, float rx, float ys, Color32 col, float keep, int seed, int every)
+        {
+            int n = Mathf.Clamp(Mathf.CeilToInt(Mathf.PI * rx * (0.5f + 0.5f * ys) * 2f / 2f), 8, 220); Color32 g = Lin2002(col, 0.7f, 0.38f);
+            for (int pass = 0; pass < 2; pass++)
+                for (int j = 0; j < n; j++)
+                {
+                    if (H(j * 32 / n + seed * 37, 5) >= keep) continue; float a = 2 * Mathf.PI * j / n; float px = c.x + Mathf.Cos(a) * rx, py = c.y + Mathf.Sin(a) * rx * ys;
+                    if (pass == 0) { int ix = Mathf.RoundToInt(px), iy = Mathf.RoundToInt(py); for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) { if (H(j * 3 + dx + 7, dy + 3 + seed) < 1f / 6f) continue; A(ix + dx, iy + dy, 1, 1, KoDust2002); } }
+                    else if (j % every == 0 && _add2002.n < _add2002.q.Length) _add2002.q[_add2002.n++] = new Q { x = Mathf.Round(px) - 1, y = Mathf.Round(py) - 1, w = 2, h = 2, c = g };
+                }
+        }
         void Ring(Vector2 c, float rx, float ys, int s, Color32 col, float keep, int seed)
         {
-            if (rx < 1 || keep <= 0f) return; int n = Mathf.Clamp(Mathf.CeilToInt(Mathf.PI * rx * (0.5f + 0.5f * ys) * 2f / 2f), 8, 220);
+            if (rx < 1 || keep <= 0f) return;
+            if (LevelUpFX.RingBlend2002 && LevelUpFX.AddMaterial2002 != null)
+            {
+                if (_add2002 == null) { var ga = new GameObject("LevelUpFX Ground Add t2002"); ga.transform.SetParent(transform, false); _add2002 = new Layer(GndQ, ga, "LevelUpFX Ground Add", LevelUpFX.AddMaterial2002, LevelUpFX.GroundSortingOrder + 1, LevelUpFX.GroundSortingLayer); }
+                Ring2002(c, rx, ys, col, keep, seed, seed == 2 ? 3 : 2); return;
+            } int n = Mathf.Clamp(Mathf.CeilToInt(Mathf.PI * rx * (0.5f + 0.5f * ys) * 2f / 2f), 8, 220);
             for (int pass = 0; pass < 2; pass++)
                 for (int j = 0; j < n; j++)
                 {
@@ -258,7 +282,7 @@ namespace PixelFXPack
                     DrawPick(ref it);
                 }
             }
-            _top.Upload(u); _gnd.Upload(u);
+            _top.Upload(u); _gnd.Upload(u); if (_add2002 != null) _add2002.Upload(u);
         }
 
         /* beat (a) + (b): everything is a one-shot. Ground parts (rings) sort under characters; the plate + sparkles are above but beside / over the hero's head only. */

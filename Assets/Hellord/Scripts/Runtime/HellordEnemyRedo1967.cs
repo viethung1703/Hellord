@@ -123,6 +123,7 @@ namespace Hellord
         }
         void Reticle1967(Vector2 c, float p)
         {
+            if (T02.spawnMarkFx2002 && Fx02Spawn(c, p)) return; // t2002 ETG_SpawnMark (live reticle radius)
             float R = T67.reticleR1967 * (1.5f - 0.5f * p); Color col = E32(0xe43b44, 0.35f + 0.5f * p);
             ZRing(c, R, col, 0.7f, 2);
             for (int i = 0; i < 4; i++) { Vector2 d = Rot49(Vector2.right, 90f * i + 45f * (1f - p)); ZSeg(c + d * R * 0.6f, c + d * R * 1.15f, 0.08f, col, 3); }
@@ -213,7 +214,7 @@ namespace Hellord
                 if (d.room != curRoom || (gated && (d.own == null || !d.own.alive || d.own.gen1967 != d.gen))) { _delay1967.RemoveAt(i); continue; } // nothing fired yet: not a bullet cancel
                 float p = Mathf.Clamp01(d.t / Mathf.Max(0.05f, d.tell));
                 if (d.kind == 0) { ZDisc(d.c, d.rad * p, E32(0x68386c, 0.35f), 0.7f, 0); ZRing(d.c, d.rad, E32(0xb55088, 0.6f + 0.3f * p), 0.7f, 1); }
-                else if (d.kind == 1) { ZDisc(d.c, d.rad * p, E32(0xe43b44, 0.25f), 0.7f, 0); ZRing(d.c, d.rad, Mathf.Sin(d.t * (10f + 30f * p)) > 0 ? E32(0xfee761, 0.9f) : E32(0xf77622, 0.8f), 0.7f, 1); }
+                else if (d.kind == 1) { if (!(T02.bomberBlastFx2002 && Fx02Bomber(d.c, d.rad, d.t, d.tell))) { ZDisc(d.c, d.rad * p, E32(0xe43b44, 0.25f), 0.7f, 0); ZRing(d.c, d.rad, Mathf.Sin(d.t * (10f + 30f * p)) > 0 ? E32(0xfee761, 0.9f) : E32(0xf77622, 0.8f), 0.7f, 1); } } // t2002 ETG_BomberBlast
                 if (d.t < d.tell) continue;
                 _delay1967.RemoveAt(i); _cur1967 = gated ? d.own : null;
                 switch (d.kind)
@@ -268,7 +269,7 @@ namespace Hellord
                 else if (e.relT1967 > 0) { e.relT1967 -= dt; float q = Mathf.Clamp01(e.relT1967 / Mathf.Max(0.02f, T.stretchS1967)); sy = 1f + T.stretch1967 * q; sx = 1f - T.stretch1967 * 0.5f * q; }
                 if (e.inflate1967 > 0 && Deco1971(e)) { float k = 1f + T.inflate1967 * e.inflate1967; sx *= k; sy *= k; } // t1994: no code inflate over the Frost Imp burst row
             }
-            float bs = EnemyArtMap.Map[e.type].scale; var want = new Vector3(bs * sx, bs * sy, 1f);
+            float bs = BodyScale2003(e); var want = new Vector3(bs * sx, bs * sy, 1f);
             if (e.tr.localScale != want) e.tr.localScale = want;
         }
 
@@ -467,7 +468,7 @@ namespace Hellord
             var T = T67;
             if (k == 1) { e.s49 = 1; e.t49 = AtkBeginKey1975(e, DvK1994(e, "imp"), "gunner_fan", dir, Tell1967(T.gunFanTellS1967)); /* t1975 row F */ e.n1967 = FloorIdx >= T.gunWideMinFloor1967 && Random.value < T.gunWideChance1967 ? 1 : 0; return true; }
             if (k == 4) { e.s49 = 10; e.n1967 = Mathf.Max(1, T.fwrHops1967); e.a1967 = HopDir1967(dir); e.t1967 = AtkBeginKey1975(e, DvK1994(e, "wraith"), "flame_hop", e.a1967, T.fwrHopFlashS1967); return true; } // t1975 row L: flash = wind-up (0.2 s at 20 fps, assumed for now)
-            if (k == 3 && Random.value >= T.emGrenadeChance1967)
+            if (k == 3 && (T98.emberNoGrenade1998 || Random.value >= T.emGrenadeChance1967)) // t1998: no 35% grenade
             {
                 e.s49 = 1; e.t49 = AtkBeginKey1975(e, DvK1994(e, "imp"), "ember_gather", dir, Tell1967(T.emPearlTellS1967)); e.n1967 = 2; /* t1975 row K: f0-7 + hold f7 = 1.0 s */ float a0 = Random.value * 360f; int n = Mathf.Max(1, T.emPearlN1967);
                 for (int i = 0; i < n; i++) Orbit1967(e, a0 + 360f * i / n, T.emPearlOrbitU1967, T.emPearlSpinDegS1967, T.emPearlR1967, T.emPearlDmg1967 * EDmg49, E32(0xfeae34), "ember_pearl");

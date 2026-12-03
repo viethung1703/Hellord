@@ -54,6 +54,10 @@ Shader "Hellord/EnemyTell/Ground"
         _MatGlowPre ("v2 material: B glow before commit (subtle, animated by _MatPulse)", Float) = 0
         _MatGlowC ("v2 material: B glow in commit (bright right before impact; capped by _GlowCap)", Float) = 0
         _MatPulse ("v2 material: pre-commit pulse along the area: bands per length, bands per s, lit share, 0", Vector) = (2, 3, 0.35, 0)
+        _MatBreath ("v3 material breath before commit: x = period s (house 2.4), y = depth 0..1 (0 = off, identical to v2); stepped at 8 fps; scales the B glow and G lift", Vector) = (0, 0, 0, 0)
+        _MatClock ("v3c free-running clock s, added to the tell time for the material breath + B pulse only (hook: Time.time while a steady FX is held at _TellT 0.7); 0 = identical to v3b", Float) = 0
+        _MatSteady ("v3e: 1 = texels with B >= 0.95 glow steadily (always-on lit rim) while B < 0.95 glints still follow the _MatPulse pulse; 0 = identical to v3c", Float) = 0
+        _MatAuth ("v3 material: authored radius-or-length (x) and half width (y) of the texture in px; the shader re-samples the texture to the LIVE _Radius / _Length / _HalfW in whole texels. 0 = 1:1 (v2 behaviour)", Vector) = (0, 0, 0, 0)
         _MatRim ("v2 material: share of the flat v1 wash / edge bands kept (0 = material only, 1 = v1 look)", Float) = 1
         _SrcBlend ("Blend src (wash 2 DstColor, rim 1 One)", Float) = 2
         _DstBlend ("Blend dst (wash 3 SrcColor, rim 1 One)", Float) = 3
@@ -120,6 +124,10 @@ Shader "Hellord/EnemyTell/Ground"
                 float _MatGlowPre;
                 float _MatGlowC;
                 float4 _MatPulse;
+                float4 _MatBreath;
+                float _MatClock;
+                float _MatSteady;
+                float4 _MatAuth;
                 float _MatRim;
                 float _SrcBlend;
                 float _DstBlend;
@@ -192,6 +200,10 @@ Shader "Hellord/EnemyTell/Ground"
                 float _MatGlowPre;
                 float _MatGlowC;
                 float4 _MatPulse;
+                float4 _MatBreath;
+                float _MatClock;
+                float _MatSteady;
+                float4 _MatAuth;
                 float _MatRim;
                 float _SrcBlend;
                 float _DstBlend;

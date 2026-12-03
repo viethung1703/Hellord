@@ -140,7 +140,7 @@ namespace Hellord
         Vector2 AtkMuzzle1971(Enemy e)
         {
             var r = e.atk1971; if (r == null || !HellordTuning.I.attackRowHandSpawn1971) return e.pos;
-            float s = EnemyArtMap.Map[e.type].scale; Vector2 o = r.StrikeOffset(e.atkDir1971) * s; // official attacks.json strike_px of this direction
+            float s = BodyScale2003(e); Vector2 o = r.StrikeOffset(e.atkDir1971) * s; // official attacks.json strike_px of this direction
             return e.pos + new Vector2(o.x, o.y - 0.6f);
         }
         /// <summary>Cancel (death, stun interrupt of a non-committed tell, state reset).</summary>

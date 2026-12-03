@@ -97,7 +97,7 @@ namespace Hellord
         void DvThrow1994(Enemy e, int k)
         {
             var T = T49; AtkStrike1971(e); Vector2 from = e.atk1971 != null ? AtkMuzzle1971(e) : e.pos; float dmg = T.gnDmg49 * EDmg49;
-            Lob49(from, _heroPos + _heroVel37 * T.gnFlightS49 * T.leadAim49, (T.gnRadiusU49 * EArea49), dmg, k == 2 ? 0 : 2);
+            LobKit1998(e, k, from, dmg); // t1998 1A (off = the shared t1994 lob)
             HellordAudio.Play("bone_orbit_hit", 0.7f); e.s49 = 0; e.cd49 = T.gnCdS49;
         }
     }

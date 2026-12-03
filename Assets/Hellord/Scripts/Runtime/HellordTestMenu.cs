@@ -516,7 +516,8 @@ namespace Hellord
                 {
                     var p = _heroPos + UnityEngine.Random.insideUnitCircle.normalized * (T.testSpawnDistU + UnityEngine.Random.value * 1.5f); ClampToRoom(ref p, 10);
                     e = SpawnEnemyAt(t, p);
-                    if (e != null && variant == 1) { e.variant = 1; e.maxHp *= T37.frostHpMul; e.hp = e.maxHp; e.speed *= T37.frostSpeedMul; e.frames = VariantFrames37(e.type, 1); e.sr.sprite = e.frames[0]; }
+                    if (e != null && variant != 0 && NoRecolour1998(e.type)) { /* t1998 4: no recolour copies of Ghoul / Brute / Splitter: spawn the plain basic */ }
+                    else if (e != null && variant == 1) { e.variant = 1; e.maxHp *= T37.frostHpMul; e.hp = e.maxHp; e.speed *= T37.frostSpeedMul; e.frames = VariantFrames37(e.type, 1); e.sr.sprite = e.frames[0]; }
                     else if (e != null && variant == 2) { e.variant = 2; e.maxHp *= T37.bomberHpMul; e.hp = e.maxHp; e.speed *= T37.bomberSpeedMul; e.fuseT = -1; e.frames = VariantFrames37(e.type, 2); e.sr.sprite = e.frames[0]; }
                     else if (e != null && variant >= 3) MakeVariant44(e, variant);
                 }
