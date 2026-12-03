@@ -153,8 +153,8 @@ namespace Hellord
             if (sh == 1 && P.Fold <= 1.5f)
             {
                 float ca = Mathf.Cos(ang), sa = Mathf.Sin(ang); float mnx = 1e9f, mny = 1e9f, mxx = -1e9f, mxy = -1e9f;
-                float[] xs = { -4f, P.Length + 4f }, ys = { -P.HalfW - 4f, P.HalfW + 4f };
-                foreach (var lx in xs) foreach (var ly in ys) { float wx = lx * ca - ly * sa, wy = (lx * sa + ly * ca) * sq; mnx = Mathf.Min(mnx, wx); mxx = Mathf.Max(mxx, wx); mny = Mathf.Min(mny, wy); mxy = Mathf.Max(mxy, wy); }
+                for (int c = 0; c < 4; c++) // t2011: was two float[] per call (GC every frame per tell); same 4 corners in the same order
+                { float lx = (c & 2) == 0 ? -4f : P.Length + 4f, ly = (c & 1) == 0 ? -P.HalfW - 4f : P.HalfW + 4f; float wx = lx * ca - ly * sa, wy = (lx * sa + ly * ca) * sq; mnx = Mathf.Min(mnx, wx); mxx = Mathf.Max(mxx, wx); mny = Mathf.Min(mny, wy); mxy = Mathf.Max(mxy, wy); }
                 x0 = Mathf.FloorToInt(mnx) - 1; x1 = Mathf.CeilToInt(mxx) + 1; y0 = Mathf.FloorToInt(mny) - 1; y1 = Mathf.CeilToInt(mxy) + 1; return;
             }
             ext = sh == 0 ? P.Radius + 4f : sh == 1 ? P.Length + P.HalfW + 4f : sh == 2 ? P.PtStep * P.PtN + P.PtR + 4f : P.Radius + P.RingHalf + 4f;
@@ -162,12 +162,28 @@ namespace Hellord
             x0 = -Mathf.CeilToInt(ext) - 1; x1 = Mathf.CeilToInt(ext) + 1; y0 = -Mathf.CeilToInt(ext * sq) - 1; y1 = Mathf.CeilToInt(ext * sq) + 1;
         }
 
+        /// <summary>t2011: conservative column range [lo, hi) of row qy where a Fold-1 line pixel can pass the per-pixel early-out (sdL0 &lt;= 3.55 + 1e-4 r): lx0 in [-M, Len + M],
+        /// |ly0| &lt;= HalfW + M with M = 3.55 + 1e-4 rMax + 0.1, padded by 2 px. Pixels outside are skipped by that test anyway, so the output is unchanged.</summary>
+        internal static void LineSpan2011(float qy, float ca, float sa, float len, float halfW, float rMax, int x0, int x1, out int lo, out int hi)
+        {
+            float M = 3.55f + 1e-4f * rMax + 0.1f, a = -1e9f, b = 1e9f;
+            void Lim(float k, float c, float mn, float mx, ref float A, ref float B)
+            {   // k * qx + c in [mn, mx]
+                if (Mathf.Abs(k) < 1e-6f) { if (c < mn || c > mx) { A = 1e9f; B = -1e9f; } return; }
+                float u = (mn - c) / k, v = (mx - c) / k; if (u > v) { float w = u; u = v; v = w; } A = Mathf.Max(A, u); B = Mathf.Min(B, v);
+            }
+            Lim(ca, qy * sa, -M, len + M, ref a, ref b); Lim(-sa, qy * ca, -halfW - M, halfW + M, ref a, ref b);
+            if (a > b) { lo = hi = 0; return; }
+            int k0 = Mathf.FloorToInt(a - 0.5f) - 2, k1 = Mathf.CeilToInt(b - 0.5f) + 3; // qx = kx + 0.5
+            lo = Mathf.Clamp(k0 - x0, 0, x1 - x0); hi = Mathf.Clamp(k1 - x0, 0, x1 - x0);
+        }
         /// <summary>ETG_Frag for every pixel of [x0,x1) x [y0,y1) around origin pixel (ox, oy). wash = layer 0 (alpha = wash amount, colour _Shade), rim = layer 1 (additive colour, a 255 where covered).</summary>
         public static void RasterGround(EtfGP1975 P, float t, float Lraw, float ang, int ox, int oy, int x0, int y0, int x1, int y1, Color32[] wash, Color32[] rim)
         {
             int W = x1 - x0; float L = Mathf.Max(Lraw, 0.001f); float sqy = Mathf.Max(P.SqY, 0.1f);
             float ca = Mathf.Cos(ang), sa = Mathf.Sin(ang), F = Mathf.Max(1f, P.Fold), sec = 6.2831853f / F, h = P.HalfAng * Mathf.Deg2Rad;
             float e0 = Eq(P.Shape, 0), e1 = Eq(P.Shape, 1), e2 = Eq(P.Shape, 2), e3 = Eq(P.Shape, 3);
+            bool cE0 = e0 == 1f && e1 == 0f && e2 == 0f && e3 == 0f, cE3 = e3 == 1f && e0 == 0f && e1 == 0f && e2 == 0f, cE1 = e1 == 1f && e0 == 0f && e2 == 0f && e3 == 0f && F <= 1f; // t2011 early-out cases (see the loop)
             float pr = Sat(t / L), ps = Mathf.Min(1f, Mathf.Floor(pr * 4f) / 4f + 0.25f);
             float inC = Step(L - P.CommitS, t) * Step(t, L), snap = Step(L - P.SnapS, t) * Step(t, L), post = Step(L, t);
             float pf = 1f - Mathf.Floor(Sat((t - L) / Mathf.Max(P.OutS, 0.001f)) * 2f) * 0.5f;
@@ -178,15 +194,24 @@ namespace Hellord
             float brK = Mathf.Lerp(1f - P.MatBreath.y * (0.5f + 0.5f * Mathf.Cos(6.2831853f * Mathf.Floor((t + P.MatClock) * 8f) * 0.125f / Mathf.Max(P.MatBreath.x, 0.1f))), 1f, Mathf.Max(inC, post)); // t2002 v3 breath (y 0 = 1)
             float rimSnap = 0.5f * snap; Color rc = new Color(Mathf.Lerp(P.Rim.r, 1f, rimSnap), Mathf.Lerp(P.Rim.g, 1f, rimSnap), Mathf.Lerp(P.Rim.b, 1f, rimSnap));
             byte sr = (byte)(P.Shade.r * 255f + 0.5f), sg = (byte)(P.Shade.g * 255f + 0.5f), sb = (byte)(P.Shade.b * 255f + 0.5f);
+            float rMax2011 = Mathf.Sqrt(Mathf.Max(x0 * x0, x1 * x1) + Mathf.Max(y0 * y0, y1 * y1) / (sqy * sqy)) + 2f;
             for (int iy = 0, ky = y0; ky < y1; iy++, ky++)
+            {
+                int sLo = 0, sHi = W; if (cE1) LineSpan2011((ky + 0.5f) / sqy, ca, sa, P.Length, P.HalfW, rMax2011, x0, x1, out sLo, out sHi); // t2011 row span (lines)
                 for (int ix = 0, kx = x0; kx < x1; ix++, kx++)
                 {
                     int o = iy * W + ix; wash[o] = default; rim[o] = default;
-                    if (vis <= 0f) continue;
+                    if (vis <= 0f || ix < sLo || ix >= sHi) continue;
                     float px = kx + 0.5f, py = ky + 0.5f, wx = ox + kx + 0.5f, wy = oy + ky + 0.5f;
                     float qx = px, qy = py / sqy;
                     float lx0 = qx * ca + qy * sa, ly0 = -qx * sa + qy * ca;
-                    float ang0 = Mathf.Atan2(ly0, lx0), a2 = Mod(ang0 + sec * 0.5f, sec) - sec * 0.5f, r = Mathf.Sqrt(lx0 * lx0 + ly0 * ly0);
+                    float r = Mathf.Sqrt(lx0 * lx0 + ly0 * ly0);
+                    // t2011: exact early-outs for pixels the test below (sd > 3.5) would skip anyway, before the Atan2 / Cos / Sin. Circle / ring: sd >= r - Radius / = |r - Radius| - RingHalf
+                    // with the same r. Line (Fold 1): lx, ly = r cos / sin of the unfolded angle = lx0, ly0 up to float rounding, so only skip with a margin (0.05 px + 1e-4 r).
+                    if (cE0 && r - P.Radius > 3.5f) continue;
+                    if (cE3 && Mathf.Abs(r - P.Radius) - P.RingHalf > 3.5f) continue;
+                    if (cE1 && Mathf.Max(Mathf.Max(-lx0, lx0 - P.Length), Mathf.Abs(ly0) - P.HalfW) > 3.55f + 1e-4f * r) continue;
+                    float ang0 = Mathf.Atan2(ly0, lx0), a2 = Mod(ang0 + sec * 0.5f, sec) - sec * 0.5f;
                     float lx = r * Mathf.Cos(a2), ly = r * Mathf.Sin(a2), aa = Mathf.Abs(a2);
                     float sdW = Mathf.Max(r - P.Radius, full ? -10000f : r * Mathf.Sin(Mathf.Clamp(aa - h, -1.5708f, 1.5708f)));
                     float sdL = Mathf.Max(Mathf.Max(-lx, lx - P.Length), Mathf.Abs(ly) - P.HalfW);
@@ -240,6 +265,7 @@ namespace Hellord
                     if (P.Fade > 0f && Hash(wx * 0.37f + 3.1f, wy * 0.37f + 1.7f) < P.Fade) continue;
                     if (gr + gg + gb > 0.0005f) rim[o] = new Color32((byte)(Mathf.Min(gr, 1f) * 255f + 0.5f), (byte)(Mathf.Min(gg, 1f) * 255f + 0.5f), (byte)(Mathf.Min(gb, 1f) * 255f + 0.5f), 255);
                 }
+            }
         }
 
         /// <summary>ETF_Frag over one atlas cell (cw x ch, rows top-first like the atlas). baseOut = layer 0 (alpha clip 0.5), glowOut = layer 1 (additive).</summary>
@@ -480,7 +506,7 @@ namespace Hellord
         {
             public Enemy own; public EtfSlot1975 slot; public EtfMat1975 m; public readonly EtfGP1975 gp = new EtfGP1975();
             public Vector2 origin; public float t, L, ang, endT; public int order; public bool touched, releasing, live;
-            public SpriteRenderer a, b; public Texture2D ta, tb; public Color32[] pa, pb; public int tw, th;
+            public SpriteRenderer a, b; public Texture2D ta, tb; public Color32[] pa, pb; public int tw, th, uw, uh; // t2011: tw x th = grow-only canvas, uw x uh = the part drawn last frame
             public MeshRenderer ga, gb; public MaterialPropertyBlock mpb;
         }
         readonly Dictionary<Enemy, EtfInst1975[]> _etf1975 = new Dictionary<Enemy, EtfInst1975[]>();
@@ -553,6 +579,14 @@ namespace Hellord
         {
             var g = new GameObject(n); g.transform.SetParent(_etfRoot1975, false); var s = g.AddComponent<SpriteRenderer>(); if (mat != null) s.sharedMaterial = mat; return s;
         }
+        Color32[] _etfScrA1975 = new Color32[0], _etfScrB1975 = new Color32[0];
+        static void EtfKill1975(Sprite s) { if (s != null) Destroy(s); }
+        /// <summary>t2011: copy a w x h raster (stride w) into a canvas (stride cw) and clear the rest of last frame's uw x uh (canvas outside both stays clear).</summary>
+        internal static void EtfBlit1975(Color32[] pa, Color32[] pb, int cw, int w, int h, int uw, int uh, Color32[] sa, Color32[] sb)
+        {
+            for (int y = 0; y < h; y++) { Array.Copy(sa, y * w, pa, y * cw, w); Array.Copy(sb, y * w, pb, y * cw, w); if (uw > w && y < uh) { Array.Clear(pa, y * cw + w, uw - w); Array.Clear(pb, y * cw + w, uw - w); } }
+            for (int y = h; y < uh; y++) { Array.Clear(pa, y * cw, uw); Array.Clear(pb, y * cw, uw); }
+        }
         void EtfDraw1975(EtfInst1975 I)
         {
             EtfInitRoot1975();
@@ -562,18 +596,24 @@ namespace Hellord
             if (I.m.ground) { EnemyTellFX1975.GroundBounds(I.gp, I.ang, out x0, out y0, out x1, out y1); w = x1 - x0; h = y1 - y0; }
             else { var A = I.m.V("_Atlas"); var Pv = I.m.V("_Pivot"); w = (int)A.z; h = (int)A.w; x0 = -(int)Pv.x; y0 = (int)Pv.y - h; x1 = x0 + w; y1 = y0 + h; }
             if (w <= 0 || h <= 0 || w > 1024 || h > 1024) return;
-            if (I.ta == null || I.tw != w || I.th != h)
-            {
+            if (I.ta == null || I.tw < w || I.th < h)
+            {   // t2011: grow-only canvas (16 px steps) instead of a new exact-size texture + sprite whenever the tell's size changed (aim lines / growing
+                // ground tells did that every frame and never destroyed the old sprites: ~50 leaked sprites a second with a few snipers on screen)
+                int cw = Mathf.Max(I.tw, (w + 15) & ~15), ch = Mathf.Max(I.th, (h + 15) & ~15);
+                if (I.a != null) { EtfKill1975(I.a.sprite); EtfKill1975(I.b.sprite); I.a.sprite = null; I.b.sprite = null; }
                 if (I.ta) { Destroy(I.ta); Destroy(I.tb); }
-                I.ta = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "etf_a" };
-                I.tb = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "etf_b" };
-                I.pa = new Color32[w * h]; I.pb = new Color32[w * h]; I.tw = w; I.th = h;
+                I.ta = new Texture2D(cw, ch, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "etf_a" };
+                I.tb = new Texture2D(cw, ch, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "etf_b" };
+                I.pa = new Color32[cw * ch]; I.pb = new Color32[cw * ch]; I.tw = cw; I.th = ch; I.uw = I.uh = 0;
                 if (I.a == null) { I.a = EtfSR1975("etf_a", _etfAlpha1975); I.b = EtfSR1975("etf_b", _etfAdd1975 != null ? _etfAdd1975 : _etfAlpha1975); }
-                I.a.sprite = Sprite.Create(I.ta, new Rect(0, 0, w, h), Vector2.zero, HArt.PPU, 0, SpriteMeshType.FullRect);
-                I.b.sprite = Sprite.Create(I.tb, new Rect(0, 0, w, h), Vector2.zero, HArt.PPU, 0, SpriteMeshType.FullRect);
+                I.a.sprite = Sprite.Create(I.ta, new Rect(0, 0, cw, ch), Vector2.zero, HArt.PPU, 0, SpriteMeshType.FullRect);
+                I.b.sprite = Sprite.Create(I.tb, new Rect(0, 0, cw, ch), Vector2.zero, HArt.PPU, 0, SpriteMeshType.FullRect);
             }
-            if (I.m.ground) EnemyTellFX1975.RasterGround(I.gp, I.t, I.L, I.ang, ox, oy, x0, y0, x1, y1, I.pa, I.pb);
-            else EnemyTellFX1975.RasterSprite(I.m, I.t, I.L, I.ang, ox, oy, I.pa, I.pb, out _, out _);
+            // raster w x h into the shared scratch (same functions, same stride as before), then copy the rows into the canvas and clear what was drawn last frame outside
+            int n = w * h; if (_etfScrA1975.Length < n) { _etfScrA1975 = new Color32[n]; _etfScrB1975 = new Color32[n]; }
+            if (I.m.ground) EnemyTellFX1975.RasterGround(I.gp, I.t, I.L, I.ang, ox, oy, x0, y0, x1, y1, _etfScrA1975, _etfScrB1975);
+            else EnemyTellFX1975.RasterSprite(I.m, I.t, I.L, I.ang, ox, oy, _etfScrA1975, _etfScrB1975, out _, out _);
+            EtfBlit1975(I.pa, I.pb, I.tw, w, h, I.uw, I.uh, _etfScrA1975, _etfScrB1975); I.uw = w; I.uh = h;
             I.ta.SetPixels32(I.pa); I.ta.Apply(false, false); I.tb.SetPixels32(I.pb); I.tb.Apply(false, false);
             var p = new Vector3((ox + x0) / (float)HArt.PPU, (oy + y0) / (float)HArt.PPU, 0f);
             I.a.transform.position = p; I.b.transform.position = p; I.a.sortingOrder = I.order; I.b.sortingOrder = I.order + 1; I.a.enabled = true; I.b.enabled = true;

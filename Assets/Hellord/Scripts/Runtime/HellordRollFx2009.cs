@@ -173,6 +173,7 @@ namespace Hellord
         static HellordTuning T09 => HellordTuning.I;
         // ---- test counters ----
         public readonly int[] RollFx2009Spawned = new int[5]; public int RollFx2009Drawn, RollFx2009DrawnMax, RollFx2009BlinkRings; public double RollFx2009MsMax, RollFx2009MsSum; public int RollFx2009MsN; static readonly System.Diagnostics.Stopwatch _rfSw2009 = new System.Diagnostics.Stopwatch(); public readonly List<string> RollFx2009Log = new List<string>();
+        bool RfLogOn2009 => RollFx2009Log.Count < 400; // t2011: the test log strings are only built while the log has room (they were formatted at every event, forever)
         void RfLog2009(string s) { if (RollFx2009Log.Count < 400) RollFx2009Log.Add(s); }
 
         /// <summary>True while a t2007 roll is in flight and the t2009 roll FX draw for it (master on, hooks on, masks found).</summary>
@@ -204,7 +205,7 @@ namespace Hellord
             var p = RfAdd2009(RfK2009.Dust, rollId, o, ang, L); var d = RollFx2009Art.Dust(Fx02Theme);
             d.Spread = spreadDeg * Mathf.Deg2Rad; d.N = n; d.M = m; d.Speed = speed; d.FlightS = flight; d.Lift = lift; d.PuffSpread = puffSpreadDeg * Mathf.Deg2Rad; d.PuffDist = puffDist; d.PuffRise = puffRise; d.PuffLife = puffLife; d.Seed = seed;
             p.d = d; p.order = YSort(o.y);
-            RfLog2009($"dust:{tag} roll={rollId} at={o.x:0.00},{o.y:0.00} ang={ang * Mathf.Rad2Deg:0} N={n} M={m} speed={speed:0.0}px/s flight={flight:0.000} lift={lift:0.0} puffDist={puffDist:0.0} life={L:0.000}");
+            if (RfLogOn2009) RfLog2009($"dust:{tag} roll={rollId} at={o.x:0.00},{o.y:0.00} ang={ang * Mathf.Rad2Deg:0} N={n} M={m} speed={speed:0.0}px/s flight={flight:0.000} lift={lift:0.0} puffDist={puffDist:0.0} life={L:0.000}");
         }
         void RfTouch2009(Vector2 o, Vector2 dir, int rollId, string tag)
         {
@@ -214,7 +215,7 @@ namespace Hellord
                 var p = RfAdd2009(RfK2009.Touch, rollId, o, 0f, (v.T - v.I) + 0.35f * v.T); var g = RollFx2009Art.Ground(1, Fx02Theme);
                 g.Radius = 1.6f * v.F; g.InS = Mathf.Max(0.25f * (v.mt - v.I), 1f / 60f); g.OutS = 0.35f * v.T; g.GlowHitS = Mathf.Min(0.13f, Mathf.Max(0.35f * (v.T - v.I), 2f / 60f));
                 p.g = g; p.order = Fx02Ground0;
-                RfLog2009($"touch:{tag} roll={rollId} at={o.x:0.00},{o.y:0.00} radius={g.Radius:0.0}px inS={g.InS:0.000} outS={g.OutS:0.000} glowHitS={g.GlowHitS:0.000} life={p.L:0.000}");
+                if (RfLogOn2009) RfLog2009($"touch:{tag} roll={rollId} at={o.x:0.00},{o.y:0.00} radius={g.Radius:0.0}px inS={g.InS:0.000} outS={g.OutS:0.000} glowHitS={g.GlowHitS:0.000} life={p.L:0.000}");
             }
             if (T.rollFxTouchDust2009) RfDust2009(o, A2009(dir), 220f, 5, 2, 0.35f * v.vavg, 0.35f * v.T, Mathf.Min(7f, 0.05f * v.D * HArt.PPU), 180f, 0.14f * v.D * HArt.PPU, 2f, 0.55f * v.T, 0.53f, Mathf.Min(0.6f * v.T, 0.48f), rollId, "touch" + tag);
         }
@@ -251,14 +252,14 @@ namespace Hellord
                     {
                         var p = RfAdd2009(RfK2009.Kick, i.rollId, i.pos, a, 0.6f * v.T); var g = RollFx2009Art.Ground(0, th);
                         g.Radius = 2f * v.F; g.InS = 0.2f * v.T; g.OutS = 0.3f * v.T; p.g = g; p.order = Fx02Ground0;
-                        RfLog2009($"kick roll={i.rollId} at={i.pos.x:0.00},{i.pos.y:0.00} ang={a * Mathf.Rad2Deg:0} radius={g.Radius:0.0}px life={p.L:0.000} T={v.T:0.000} I={v.I:0.0000} mt={v.mt:0.000} D={v.D:0.00} ex={v.ex:0.00} peak={v.peak:0.0}u/s vavg={v.vavg:0.0}px/s floor={th}");
+                        if (RfLogOn2009) RfLog2009($"kick roll={i.rollId} at={i.pos.x:0.00},{i.pos.y:0.00} ang={a * Mathf.Rad2Deg:0} radius={g.Radius:0.0}px life={p.L:0.000} T={v.T:0.000} I={v.I:0.0000} mt={v.mt:0.000} D={v.D:0.00} ex={v.ex:0.00} peak={v.peak:0.0}u/s vavg={v.vavg:0.0}px/s floor={th}");
                     }
                     if (T.rollFxKickDust2009) RfDust2009(i.pos, a + Mathf.PI, 100f, 6, 3, 0.8f * v.vavg, 0.4f * v.T, Mathf.Min(7f, 0.07f * v.D * HArt.PPU), 90f, 0.3f * v.D * HArt.PPU, 3f, 0.5f * v.T, 0.11f, Mathf.Min(0.6f * v.T, 0.48f), i.rollId, "kick");
                     if (T.rollFxStreak2009)
                     {
                         var p = RfAdd2009(RfK2009.Streak, i.rollId, i.pos, a, v.T); var g = RollFx2009Art.Ground(2, th);
                         g.HalfW = 1.4f * v.F; g.LenExp = v.lenExp; g.InS = 0.001f; g.OutS = 0.4f * v.T; g.Length = 0f; p.g = g; p.order = Fx02Ground0; _rfStreak2009 = p;
-                        RfLog2009($"streak roll={i.rollId} halfW={g.HalfW:0.0}px lenExp={g.LenExp:0.000} outS={g.OutS:0.000} life={p.L:0.000}");
+                        if (RfLogOn2009) RfLog2009($"streak roll={i.rollId} halfW={g.HalfW:0.0}px lenExp={g.LenExp:0.000} outS={g.OutS:0.000} life={p.L:0.000}");
                     }
                     break;
                 }
@@ -273,7 +274,7 @@ namespace Hellord
                         h.Sheet = px; h.SW = tex.width; h.SH = tex.height; h.Frame = new Vector4(r.x, tex.height - r.y - r.height, r.width, r.height); h.Pivot = new Vector2(spr.pivot.x, r.height - spr.pivot.y);
                         h.Cover = i.speed >= 0.6f * v.peak ? 3f : 4f; h.HoldS = i.iFrameLeft; h.Seed = 0.37f * j;
                         var p = RfAdd2009(RfK2009.Echo, i.rollId, i.pos, 0f, h.HoldS + Mathf.Max(0.6f * (v.T - v.I), 4f / 60f)); p.h = h; p.flip = flip; p.order = YSort(i.pos.y);
-                        RfLog2009($"echo{j} roll={i.rollId} t={i.t:0.000} at={i.pos.x:0.00},{i.pos.y:0.00} spr={spr.name} flip={flip} cover={h.Cover} speed={i.speed:0.0} hold={h.HoldS:0.000} life={p.L:0.000}");
+                        if (RfLogOn2009) RfLog2009($"echo{j} roll={i.rollId} t={i.t:0.000} at={i.pos.x:0.00},{i.pos.y:0.00} spr={spr.name} flip={flip} cover={h.Cover} speed={i.speed:0.0} hold={h.HoldS:0.000} life={p.L:0.000}");
                     }
                     break;
                 }
@@ -286,7 +287,7 @@ namespace Hellord
                     {   // blink / mode change cut the roll: no stop puff (the blink has its own FX); the streak dissolves early; the echoes keep their hold
                         var s = _rfStreak2009; if (s != null && s.rollId == i.rollId) { s.L = Mathf.Min(s.L, s.t + 0.3f * v.T); s.g.OutS = Mathf.Min(s.g.OutS, Mathf.Max(0.001f, s.L - s.t)); }
                         if (_rfIfEndId2009 != i.rollId && T.rollFxBlinkRing2009 && T.rollFxTouch2009) { _rfBlinkId2009 = i.rollId; _rfBlinkAge2009 = 0f; } // WIRE_NOTES option: ring when the i-frames run out
-                        RfLog2009($"landing-interrupted roll={i.rollId} t={i.t:0.000} streakLife={(s != null ? s.L : -1f):0.000} blinkRingArmed={_rfBlinkId2009 == i.rollId}");
+                        if (RfLogOn2009) RfLog2009($"landing-interrupted roll={i.rollId} t={i.t:0.000} streakLife={(s != null ? s.L : -1f):0.000} blinkRingArmed={_rfBlinkId2009 == i.rollId}");
                     }
                     break;
                 case RollFxEv2007.Recovered:
@@ -360,6 +361,7 @@ namespace Hellord
             if (S.ta == null || S.cw < w || S.ch < hh)
             {
                 int cw = Mathf.Max(8, (w + 7) & ~7, S.cw), ch = Mathf.Max(8, (hh + 7) & ~7, S.ch);
+                if (S.a != null) { if (S.a.sprite) Destroy(S.a.sprite); if (S.b.sprite) Destroy(S.b.sprite); S.a.sprite = null; S.b.sprite = null; } // t2011: the old sprites went with their textures (leak)
                 if (S.ta) { Destroy(S.ta); Destroy(S.tb); }
                 S.ta = new Texture2D(cw, ch, TextureFormat.RGBA32, false, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "fx2009_a" };
                 S.tb = new Texture2D(cw, ch, TextureFormat.RGBA32, false, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "fx2009_b" };

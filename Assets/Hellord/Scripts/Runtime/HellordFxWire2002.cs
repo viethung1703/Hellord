@@ -130,6 +130,7 @@ namespace Hellord
             float L = Mathf.Max(Lraw, 0.001f); float sqy = Mathf.Max(P.SqY, 0.1f);
             float ca = Mathf.Cos(ang), sa = Mathf.Sin(ang), F = Mathf.Max(1f, P.Fold), sec = 6.2831853f / F, h = P.HalfAng * Mathf.Deg2Rad;
             float e0 = EnemyTellFX1975.Eq(P.Shape, 0), e1 = EnemyTellFX1975.Eq(P.Shape, 1), e2 = EnemyTellFX1975.Eq(P.Shape, 2), e3 = EnemyTellFX1975.Eq(P.Shape, 3);
+            bool cE0 = e0 == 1f && e1 == 0f && e2 == 0f && e3 == 0f, cE3 = e3 == 1f && e0 == 0f && e1 == 0f && e2 == 0f, cE1 = e1 == 1f && e0 == 0f && e2 == 0f && e3 == 0f && F <= 1f; // t2011 early-out cases (see the loop)
             float pr = Sat(t / L), ps = Mathf.Min(1f, Mathf.Floor(pr * 4f) / 4f + 0.25f);
             float inC = Step(L - P.CommitS, t) * Step(t, L), snap = Step(L - P.SnapS, t) * Step(t, L), post = Step(L, t);
             float pf = 1f - Mathf.Floor(Sat((t - L) / Mathf.Max(P.OutS, 0.001f)) * 2f) * 0.5f;
@@ -141,15 +142,24 @@ namespace Hellord
             Color sh = LinC(P.Shade), rim = LinC(P.Rim), mg = LinC(P.MatGlow); float rimSnap = 0.5f * snap;
             float rcr = Mathf.Lerp(rim.r, 1f, rimSnap), rcg = Mathf.Lerp(rim.g, 1f, rimSnap), rcb = Mathf.Lerp(rim.b, 1f, rimSnap);
             float liveL = e1 * P.Length + (1f - e1) * P.Radius, scX = P.MatAuth.x >= 0.5f ? P.MatAuth.x / Mathf.Max(liveL, 1f) : 1f, scY = (P.MatAuth.y >= 0.5f && e1 > 0.5f) ? P.MatAuth.y / Mathf.Max(P.HalfW, 1f) : scX;
+            float rMax2011 = Mathf.Sqrt(Mathf.Max(x0 * x0, x1 * x1) + Mathf.Max(y0 * y0, y1 * y1) / (sqy * sqy)) + 2f;
             for (int iy = 0, ky = y0; ky < y1; iy++, ky++)
+            {
+                int sLo = 0, sHi = x1 - x0; if (cE1) EnemyTellFX1975.LineSpan2011((ky + 0.5f) / sqy, ca, sa, P.Length, P.HalfW, rMax2011, x0, x1, out sLo, out sHi); // t2011 row span (lines)
                 for (int ix = 0, kx = x0; kx < x1; ix++, kx++)
                 {
                     int o = iy * stride + ix; mul[o] = Neutral; add[o] = default;
-                    if (vis <= 0f) continue;
+                    if (vis <= 0f || ix < sLo || ix >= sHi) continue;
                     float px = kx + 0.5f, py = ky + 0.5f, wx = ox + kx + 0.5f, wy = oy + ky + 0.5f;
                     float qx = px, qy = py / sqy;
                     float lx0 = qx * ca + qy * sa, ly0 = -qx * sa + qy * ca;
-                    float ang0 = Mathf.Atan2(ly0, lx0), a2 = EnemyTellFX1975.Mod(ang0 + sec * 0.5f, sec) - sec * 0.5f, r = Mathf.Sqrt(lx0 * lx0 + ly0 * ly0);
+                    float r = Mathf.Sqrt(lx0 * lx0 + ly0 * ly0);
+                    // t2011: exact early-outs for pixels the test below (sd > 3.5) would skip anyway, before the Atan2 / Cos / Sin. Circle / ring: sd >= r - Radius / = |r - Radius| - RingHalf
+                    // with the same r. Line (Fold 1): lx, ly = r cos / sin of the unfolded angle = lx0, ly0 up to float rounding, so only skip with a margin (0.05 px + 1e-4 r).
+                    if (cE0 && r - P.Radius > 3.5f) continue;
+                    if (cE3 && Mathf.Abs(r - P.Radius) - P.RingHalf > 3.5f) continue;
+                    if (cE1 && Mathf.Max(Mathf.Max(-lx0, lx0 - P.Length), Mathf.Abs(ly0) - P.HalfW) > 3.55f + 1e-4f * r) continue;
+                    float ang0 = Mathf.Atan2(ly0, lx0), a2 = EnemyTellFX1975.Mod(ang0 + sec * 0.5f, sec) - sec * 0.5f;
                     float lx = r * Mathf.Cos(a2), ly = r * Mathf.Sin(a2), aa = Mathf.Abs(a2);
                     float sdW = Mathf.Max(r - P.Radius, full ? -10000f : r * Mathf.Sin(Mathf.Clamp(aa - h, -1.5708f, 1.5708f)));
                     float sdL = Mathf.Max(Mathf.Max(-lx, lx - P.Length), Mathf.Abs(ly) - P.HalfW);
@@ -203,6 +213,7 @@ namespace Hellord
                     if (EnemyTellFX1975.Hash(wx * 0.37f + 3.1f, wy * 0.37f + 1.7f) < P.Fade) continue;
                     add[o] = new Color32(Enc(gr), Enc(gg), Enc(gb), 255);
                 }
+            }
         }
 
         public static void PatchBounds(PatchP2002 P, out int x0, out int y0, out int x1, out int y1)
@@ -260,8 +271,8 @@ namespace Hellord
         enum Fx02K : byte { Ground, Patch, Sprite }
         class Fx02Req { public Fx02K k; public EtfMat1975 m; public readonly EtfGP1975 gp = new EtfGP1975(); public readonly PatchP2002 pp = new PatchP2002(); public Vector2 o; public float t, L, ang; public int order; }
         readonly List<Fx02Req> _fx02Req = new List<Fx02Req>(); int _fx02N;
-        class Fx02Slot { public SpriteRenderer a, b; public Texture2D ta, tb; public Color32[] pa, pb; public int cw, ch; public Fx02K k; }
-        readonly List<Fx02Slot> _fx02Slots = new List<Fx02Slot>();
+        class Fx02Slot { public SpriteRenderer a, b; public Texture2D ta, tb; public Color32[] pa, pb; public int cw, ch, uw, uh; public Fx02K k; } // t2011: uw x uh = the part drawn last frame
+        readonly List<Fx02Slot> _fx02Slots = new List<Fx02Slot>(), _fx02SlotsS = new List<Fx02Slot>(); // t2011: ground / patch slots and sprite slots in two pools, so a slot never flips kind (that re-created its textures + sprites every frame)
         struct Fx02Shot { public string mat; public Vector2 p; public float t, L, end, ang; public int order; }
         readonly List<Fx02Shot> _fx02Shots = new List<Fx02Shot>();
         readonly Dictionary<object, Vector2> _fx02Held = new Dictionary<object, Vector2>(); readonly List<object> _fx02Stale = new List<object>();
@@ -451,8 +462,14 @@ namespace Hellord
                 Fx02Sprite(s.mat, s.p, s.t, s.L, s.ang, s.order); s.t += dt; _fx02Shots[i] = s;
             }
             if (_fx02N > 0) Fx02InitMats();
-            for (int i = 0; i < _fx02N; i++) { if (i >= _fx02Slots.Count) _fx02Slots.Add(new Fx02Slot()); Fx02Draw(_fx02Slots[i], _fx02Req[i]); Fx02Seen.Add(_fx02Req[i].m.name); }
-            for (int i = _fx02N; i < _fx02Slots.Count; i++) { var S = _fx02Slots[i]; if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; }
+            int nM = 0, nS = 0;
+            for (int i = 0; i < _fx02N; i++)
+            {
+                var r = _fx02Req[i]; var pool = r.k == Fx02K.Sprite ? _fx02SlotsS : _fx02Slots; int j = r.k == Fx02K.Sprite ? nS++ : nM++;
+                if (j >= pool.Count) pool.Add(new Fx02Slot()); Fx02Draw(pool[j], r); Fx02Seen.Add(r.m.name);
+            }
+            for (int i = nM; i < _fx02Slots.Count; i++) { var S = _fx02Slots[i]; if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; }
+            for (int i = nS; i < _fx02SlotsS.Count; i++) { var S = _fx02SlotsS[i]; if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; }
             Fx02Drawn = _fx02N; if (_fx02N > 0) Fx02Frames++; _fx02N = 0;
             if ((Time.frameCount & 127) == 0 && _fx02Held.Count > 0) { int f = Time.frameCount; _fx02Stale.Clear(); foreach (var kv in _fx02Held) if (f - (int)kv.Value.y > 2) _fx02Stale.Add(kv.Key); foreach (var k in _fx02Stale) _fx02Held.Remove(k); }
         }
@@ -460,6 +477,7 @@ namespace Hellord
         {
             _fx02Shots.Clear(); _fx02Held.Clear(); _fx02N = 0; RollFx2009Clear(); // t2009
             foreach (var S in _fx02Slots) { if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; }
+            foreach (var S in _fx02SlotsS) { if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; }
         }
         SpriteRenderer Fx02SR(string n)
         {
@@ -474,19 +492,27 @@ namespace Hellord
             int w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0 || w > 1024 || h > 1024) { if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; return; }
             bool mulK = r.k != Fx02K.Sprite;
             if (S.ta == null || S.cw < w || S.ch < h || (S.k == Fx02K.Sprite) != !mulK)
-            {
-                int cw = Mathf.Max(8, (w + 7) & ~7), ch = Mathf.Max(8, (h + 7) & ~7);
-                if (S.ta != null && (S.k == Fx02K.Sprite) == !mulK) { cw = Mathf.Max(cw, S.cw); ch = Mathf.Max(ch, S.ch); }
+            {   // t2011: grow-only as before for the same kind; the pools keep the kind fixed; the old sprites are destroyed with their textures (they leaked before)
+                bool same = S.ta != null && (S.k == Fx02K.Sprite) == !mulK;
+                int cw = Mathf.Max(8, (w + 7) & ~7), ch = Mathf.Max(8, (h + 7) & ~7); // same rounding as before
+                if (same) { cw = Mathf.Max(cw, S.cw); ch = Mathf.Max(ch, S.ch); }
+                if (S.a != null) { if (S.a.sprite) Destroy(S.a.sprite); if (S.b.sprite) Destroy(S.b.sprite); S.a.sprite = null; S.b.sprite = null; }
                 if (S.ta) { Destroy(S.ta); Destroy(S.tb); }
                 S.ta = new Texture2D(cw, ch, TextureFormat.RGBA32, false, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "fx2002_a" };
                 S.tb = new Texture2D(cw, ch, TextureFormat.RGBA32, false, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, name = "fx2002_b" };
                 S.pa = new Color32[cw * ch]; S.pb = new Color32[cw * ch]; S.cw = cw; S.ch = ch;
+                if (mulK) for (int i = 0; i < S.pa.Length; i++) S.pa[i] = Fx2002.Neutral;
+                S.uw = S.uh = 0;
                 if (S.a == null) { S.a = Fx02SR("fx2002_a"); S.b = Fx02SR("fx2002_b"); }
                 S.a.sprite = Sprite.Create(S.ta, new Rect(0, 0, cw, ch), Vector2.zero, HArt.PPU, 0, SpriteMeshType.FullRect);
                 S.b.sprite = Sprite.Create(S.tb, new Rect(0, 0, cw, ch), Vector2.zero, HArt.PPU, 0, SpriteMeshType.FullRect);
             }
             S.k = r.k;
-            for (int i = 0; i < S.pa.Length; i++) { S.pa[i] = mulK ? Fx2002.Neutral : default; S.pb[i] = default; }
+            {   // t2011: clear only last frame's + this frame's part (the rest of the canvas is already clear) instead of the whole canvas
+                int ux = Mathf.Max(S.uw, w), uy = Mathf.Max(S.uh, h); var fill = mulK ? Fx2002.Neutral : default;
+                for (int y = 0; y < uy; y++) { int o = y * S.cw; for (int x = 0; x < ux; x++) { S.pa[o + x] = fill; S.pb[o + x] = default; } }
+                S.uw = w; S.uh = h;
+            }
             if (r.k == Fx02K.Ground) Fx2002.RasterGround(r.gp, r.t, r.L, r.ang, ox, oy, x0, y0, x1, y1, S.pa, S.pb, S.cw);
             else if (r.k == Fx02K.Patch) Fx2002.RasterPatch(r.pp, r.t, r.L, r.ang, ox, oy, x0, y0, x1, y1, S.pa, S.pb, S.cw);
             else

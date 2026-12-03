@@ -113,7 +113,15 @@ namespace Hellord
             s = Sprite.Create(t, new Rect(0, 0, 128, 128), new Vector2(0.5f, 0.5f), 64f, 0, SpriteMeshType.FullRect); return _z37Wedge[key] = s;
         }
         void Z37Begin() { Z37Init(); _z37n = 0; }
-        void Z37End() { Tells46End(Time.deltaTime); Z37Hide(); Etf1975End(Time.deltaTime); /* t1975 tell FX + bullet styles */ Fx2002End(Time.deltaTime); /* t2002 HFX thrown + ground FX */ }
+        void Z37End()
+        {   // t2011: cumulative CPU ms of the tells / t1975 tell FX / t2002 + t2009 FX (test counters, read by the perf harness; cost: 4 timestamps a frame)
+            long c0 = System.Diagnostics.Stopwatch.GetTimestamp(); Tells46End(Time.deltaTime); Z37Hide();
+            long c1 = System.Diagnostics.Stopwatch.GetTimestamp(); Etf1975End(Time.deltaTime); /* t1975 tell FX + bullet styles */
+            long c2 = System.Diagnostics.Stopwatch.GetTimestamp(); Fx2002End(Time.deltaTime); /* t2002 HFX thrown + ground FX (+ t2009 roll FX) */
+            long c3 = System.Diagnostics.Stopwatch.GetTimestamp(); double k = 1000.0 / System.Diagnostics.Stopwatch.Frequency;
+            Z37Ms2011[0] += (c1 - c0) * k; Z37Ms2011[1] += (c2 - c1) * k; Z37Ms2011[2] += (c3 - c2) * k; Z37MsN2011++;
+        }
+        public readonly double[] Z37Ms2011 = new double[3]; public int Z37MsN2011;
         void Z37Hide() { for (int i = _z37n; i < _z37.Count; i++) if (_z37[i].enabled) _z37[i].enabled = false; }
         void Z37Clear() { _z37n = 0; Tells46Clear(); Z37Hide(); Etf1975Clear(); /* t1975 */ Fx2002Clear(); /* t2002 */ }
         SpriteRenderer Z37SR(Sprite s, Vector2 pos, Vector2 scale, float deg, Color c, int sub)
