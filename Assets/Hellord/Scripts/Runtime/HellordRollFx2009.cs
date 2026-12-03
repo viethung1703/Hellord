@@ -164,8 +164,8 @@ namespace Hellord
     public partial class HellordGame
     {
         enum RfK2009 : byte { Kick, Streak, Touch, Dust, Echo }
-        class RfPiece2009 { public Color[] grid; public int gx0, gy0, gw; public RfSlot2009 S; public long key = long.MinValue; public RfK2009 k; public int rollId; public Vector2 o; public float t, L, ang; public bool flip; public int order; public RollGroundP g; public RollGhostP h; public RollDustP d; }
-        class RfSlot2009 { public SpriteRenderer a, b; public Texture2D ta, tb; public Color32[] pa, pb; public int cw, ch; }
+        class RfPiece2009 { public Color[] grid; public int gx0, gy0, gw; public RfSlot2009 S; public long key = long.MinValue; public RfK2009 k; public int rollId; public Vector2 o; public float t, L, ang; public bool flip; public Texture2D sheetTex; public int order; public RollGroundP g; public RollGhostP h; public RollDustP d; }
+        class RfSlot2009 { public FxGpuPiece2012 G; public SpriteRenderer a, b; public Texture2D ta, tb; public Color32[] pa, pb; public int cw, ch; }
         readonly List<RfPiece2009> _rf2009 = new List<RfPiece2009>(); readonly List<RfSlot2009> _rfSlots2009 = new List<RfSlot2009>(); readonly Stack<RfSlot2009> _rfFree2009 = new Stack<RfSlot2009>();
         readonly Dictionary<Texture, Color32[]> _rfSheetPx2009 = new Dictionary<Texture, Color32[]>();
         RfPiece2009 _rfStreak2009; int _rfEchoN2009, _rfIfEndId2009 = -1, _rfBlinkId2009 = -1; float _rfBlinkAge2009; Transform _rfRoot2009; Vector2 _rollAhead2007;
@@ -273,7 +273,7 @@ namespace Hellord
                         var h = RollFx2009Art.Ghost(th); var r = spr.rect;
                         h.Sheet = px; h.SW = tex.width; h.SH = tex.height; h.Frame = new Vector4(r.x, tex.height - r.y - r.height, r.width, r.height); h.Pivot = new Vector2(spr.pivot.x, r.height - spr.pivot.y);
                         h.Cover = i.speed >= 0.6f * v.peak ? 3f : 4f; h.HoldS = i.iFrameLeft; h.Seed = 0.37f * j;
-                        var p = RfAdd2009(RfK2009.Echo, i.rollId, i.pos, 0f, h.HoldS + Mathf.Max(0.6f * (v.T - v.I), 4f / 60f)); p.h = h; p.flip = flip; p.order = YSort(i.pos.y);
+                        var p = RfAdd2009(RfK2009.Echo, i.rollId, i.pos, 0f, h.HoldS + Mathf.Max(0.6f * (v.T - v.I), 4f / 60f)); p.h = h; p.flip = flip; p.sheetTex = tex as Texture2D; p.order = YSort(i.pos.y);
                         if (RfLogOn2009) RfLog2009($"echo{j} roll={i.rollId} t={i.t:0.000} at={i.pos.x:0.00},{i.pos.y:0.00} spr={spr.name} flip={flip} cover={h.Cover} speed={i.speed:0.0} hold={h.HoldS:0.000} life={p.L:0.000}");
                     }
                     break;
@@ -319,12 +319,12 @@ namespace Hellord
         void RollFx2009Clear()
         {
             foreach (var p in _rf2009) RfFree2009(p); _rf2009.Clear(); _rfStreak2009 = null; _rfBlinkId2009 = -1;
-            foreach (var S in _rfSlots2009) { if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; }
+            foreach (var S in _rfSlots2009) { if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; if (S.G != null) S.G.Hide(); }
         }
 
         void RfFree2009(RfPiece2009 p)
         {
-            var S = p.S; if (S == null) return; p.S = null; if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; _rfFree2009.Push(S);
+            var S = p.S; if (S == null) return; p.S = null; if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; if (S.G != null) S.G.Hide(); _rfFree2009.Push(S);
         }
         /// <summary>Everything the piece's image depends on this frame (the shaders' time terms are stepped), so an unchanged key = the same pixels as last frame. Dust always redraws.</summary>
         static long RfKey2009(RfPiece2009 p)
@@ -342,8 +342,53 @@ namespace Hellord
             long glowOn = t <= g.GlowHitS ? 1 : 0, len = (long)Mathf.Round(g.Length * 64f);
             return vis | glowOn << 1 | grow << 2 | left << 8 | len << 16;
         }
+        // t2012 GPU path: HFX RollFX_Ground / RollFX_Dust / RollFX_Ghost on a quad with the live values in a MaterialPropertyBlock. false = CPU port.
+        static Texture2D RfMaskTex2012(string n) { try { return RollFx2009Art.LoadTex(n); } catch (Exception) { return null; } }
+        static Texture2D _rfKickT2012, _rfSkidT2012, _rfTouchT2012, _rfPuffT2012; static bool _rfTexTried2012;
+        static Texture2D RfTex2012(RfK2009 k)
+        {
+            if (!_rfTexTried2012) { _rfTexTried2012 = true; _rfKickT2012 = RfMaskTex2012("RG_Kick"); _rfSkidT2012 = RfMaskTex2012("RG_Skid"); _rfTouchT2012 = RfMaskTex2012("RG_Touch"); _rfPuffT2012 = RfMaskTex2012("RD_Puff"); }
+            return k == RfK2009.Kick ? _rfKickT2012 : k == RfK2009.Touch ? _rfTouchT2012 : k == RfK2009.Streak ? _rfSkidT2012 : _rfPuffT2012;
+        }
+        bool RfGpuDraw2012(RfSlot2009 S, RfPiece2009 p)
+        {
+            bool ground = p.k == RfK2009.Kick || p.k == RfK2009.Streak || p.k == RfK2009.Touch;
+            Material[] pair = ground ? FxGpu2012.Pair("roll:ground", "RollFX_Ground", "Hellord/Roll/Ground", FxGpu2012.Blend2012.Mul)
+                : p.k == RfK2009.Dust ? FxGpu2012.Pair("roll:dust", "RollFX_Dust", "Hellord/Roll/Dust", FxGpu2012.Blend2012.Alpha)
+                : FxGpu2012.Pair("roll:ghost", "RollFX_Ghost", "Hellord/Roll/Ghost", FxGpu2012.Blend2012.Alpha);
+            if (pair == null) return false;
+            if (p.k == RfK2009.Echo && p.flip) return false; // the ghost shader has no mirror: a left-facing echo stays on the CPU port (exact)
+            int ox = Mathf.FloorToInt(p.o.x * HArt.PPU + 0.5f), oy = Mathf.FloorToInt(p.o.y * HArt.PPU + 0.5f), x0, y0, x1, y1;
+            if (ground && p.g.Shape > 0.5f)
+            {
+                float ca = Mathf.Cos(p.ang), sa = Mathf.Sin(p.ang), Lx = p.g.Length + 2f, hw = p.g.HalfW + 2f, mnx = 1e9f, mny = 1e9f, mxx = -1e9f, mxy = -1e9f;
+                for (int c = 0; c < 4; c++) { float lx = (c & 1) == 0 ? -2f : Lx, ly = (c & 2) == 0 ? -hw : hw, wx = lx * ca - ly * sa, wy = lx * sa + ly * ca; mnx = Mathf.Min(mnx, wx); mxx = Mathf.Max(mxx, wx); mny = Mathf.Min(mny, wy); mxy = Mathf.Max(mxy, wy); }
+                x0 = Mathf.FloorToInt(mnx) - 1; x1 = Mathf.CeilToInt(mxx) + 1; y0 = Mathf.FloorToInt(mny) - 1; y1 = Mathf.CeilToInt(mxy) + 1;
+                if (p.g.Length < 0.5f) { if (S.G != null) S.G.Hide(); return true; }
+            }
+            else if (ground) { int e = Mathf.CeilToInt(p.g.Radius) + 2; x0 = -e; x1 = e; y0 = -e; y1 = e; }
+            else if (p.k == RfK2009.Echo) { var h = p.h; int xr = Mathf.CeilToInt(Mathf.Max(h.Pivot.x, h.Frame.z - h.Pivot.x)) + 2; x0 = -xr; x1 = xr; y0 = Mathf.FloorToInt(h.Pivot.y - h.Frame.w) - 2; y1 = Mathf.CeilToInt(h.Pivot.y) + 2; }
+            else { var d = p.d; float R = Mathf.Max(0.5f * d.Speed * d.FlightS, d.PuffDist) + 6f; x0 = -Mathf.CeilToInt(R); x1 = -x0; y0 = -Mathf.CeilToInt(R * d.SqY) - 3; y1 = Mathf.CeilToInt(R * d.SqY + d.Lift + d.PuffRise) + 6; }
+            int w = x1 - x0, hh = y1 - y0; if (w <= 0 || hh <= 0 || w > 512 || hh > 512) { if (S.G != null) S.G.Hide(); return true; }
+            if (S.G == null) S.G = new FxGpuPiece2012();
+            if (S.G.a == null) { if (_rfRoot2009 == null) _rfRoot2009 = new GameObject("FX2009_Roll").transform; FxGpu2012.Ensure(S.G, _rfRoot2009); }
+            var mp = S.G.mpb; mp.Clear();
+            mp.SetVector("_Origin", new Vector4(p.o.x, p.o.y, 0, 0)); mp.SetFloat("_TellT", p.t); mp.SetFloat("_TellLen", p.L); mp.SetFloat("_Angle", p.ang);
+            if (ground)
+            {
+                FxGpuRoll2012.Ground(mp, p.g); var tx = RfTex2012(p.k); if (tx != null) mp.SetTexture("_MatTex", tx);
+            }
+            else if (p.k == RfK2009.Dust) { FxGpuRoll2012.Dust(mp, p.d); var tx = RfTex2012(RfK2009.Dust); if (tx != null) mp.SetTexture("_PuffTex", tx); }
+            else { FxGpuRoll2012.Ghost(mp, p.h); if (p.sheetTex != null) mp.SetTexture("_MainTex", p.sheetTex); }
+            bool glow = ground || (p.k == RfK2009.Dust && p.d.Ember > 0f);
+            FxGpu2012.Place(S.G.a, ox, oy, x0, y0, x1, y1, p.order); S.G.a.sharedMaterial = pair[0]; S.G.a.SetPropertyBlock(mp);
+            FxGpu2012.Place(S.G.b, ox, oy, x0, y0, x1, y1, p.order + 1); S.G.b.sharedMaterial = pair[1]; S.G.b.SetPropertyBlock(mp); S.G.b.enabled = glow;
+            return true;
+        }
         void RfDraw2009(RfSlot2009 S, RfPiece2009 p)
         {
+            if (FxGpu2012.On && RfGpuDraw2012(S, p)) { p.key = long.MinValue; if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; return; } // t2012
+            if (S.G != null) S.G.Hide();
             long key = RfKey2009(p); if (key == p.key && S.a != null) return; p.key = key; // same image as last frame: the slot keeps it
             int ox = Mathf.FloorToInt(p.o.x * HArt.PPU + 0.5f), oy = Mathf.FloorToInt(p.o.y * HArt.PPU + 0.5f), x0, y0, x1, y1;
             bool ground = p.k == RfK2009.Kick || p.k == RfK2009.Streak || p.k == RfK2009.Touch, glow = ground || (p.k == RfK2009.Dust && p.d.Ember > 0f);

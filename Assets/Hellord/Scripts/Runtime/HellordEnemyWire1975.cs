@@ -590,7 +590,8 @@ namespace Hellord
         void EtfDraw1975(EtfInst1975 I)
         {
             EtfInitRoot1975();
-            if (T75.tellFxGpu1975 && EtfGpu1975(I)) return;
+            if ((T75.tellFxGpu1975 || FxGpu2012.On) && EtfGpu1975(I)) return; // t2012: GPU by default (fxGpu2012), CPU port = fallback
+            if (I.ga) { I.ga.enabled = false; I.gb.enabled = false; } // t2012: switched back to the CPU port
             int ox = Mathf.FloorToInt(I.origin.x * HArt.PPU + 0.5f), oy = Mathf.FloorToInt(I.origin.y * HArt.PPU + 0.5f);
             int x0, y0, x1, y1, w, h;
             if (I.m.ground) { EnemyTellFX1975.GroundBounds(I.gp, I.ang, out x0, out y0, out x1, out y1); w = x1 - x0; h = y1 - y0; }
@@ -624,7 +625,7 @@ namespace Hellord
         Shader _etfShG1975, _etfShS1975; bool _etfShTried1975;
         bool EtfGpu1975(EtfInst1975 I)
         {
-            if (!_etfShTried1975) { _etfShTried1975 = true; _etfShG1975 = EnemyTellFX1975.LoadShader("EnemyTellFX_Ground"); _etfShS1975 = EnemyTellFX1975.LoadShader("EnemyTellFX_Sprite"); if (_etfShG1975 == null || _etfShS1975 == null) Debug.LogWarning("[t1975] tellFxGpu1975 on but the EnemyTell shaders are not in this build: CPU tell FX"); }
+            if (!_etfShTried1975) { _etfShTried1975 = true; _etfShG1975 = EnemyTellFX1975.LoadShader("EnemyTellFX_Ground"); _etfShS1975 = EnemyTellFX1975.LoadShader("EnemyTellFX_Sprite"); if (T75.tellFxGpu1975 && (_etfShG1975 == null || _etfShS1975 == null)) Debug.LogWarning("[t1975] tellFxGpu1975 on but the EnemyTell shaders are not in this build: CPU tell FX"); }
             var sh = I.m.ground ? _etfShG1975 : _etfShS1975; if (sh == null || !sh.isSupported) return false;
             if (I.m.gpuA == null)
             {
@@ -644,11 +645,7 @@ namespace Hellord
             int ox = Mathf.FloorToInt(I.origin.x * HArt.PPU + 0.5f), oy = Mathf.FloorToInt(I.origin.y * HArt.PPU + 0.5f);
             var mp = I.mpb; mp.Clear();
             mp.SetVector("_Origin", new Vector4(I.origin.x, I.origin.y, 0, 0)); mp.SetFloat("_TellT", I.t); mp.SetFloat("_TellLen", I.L); mp.SetFloat("_Angle", I.ang);
-            if (I.m.ground)
-            {
-                var P = I.gp; mp.SetFloat("_Radius", P.Radius); mp.SetFloat("_HalfAng", P.HalfAng); mp.SetFloat("_Length", P.Length); mp.SetFloat("_HalfW", P.HalfW); mp.SetFloat("_RingHalf", P.RingHalf);
-                mp.SetFloat("_PtStep", P.PtStep); mp.SetFloat("_PtN", P.PtN); mp.SetFloat("_Fold", P.Fold); mp.SetFloat("_Spokes", P.Spokes); mp.SetFloat("_SpokeStep", P.SpokeStep); mp.SetFloat("_K", P.K); mp.SetFloat("_Inner", P.Inner);
-            }
+            if (I.m.ground) FxGpuVals2012.Ground(mp, I.gp); // t2012: every live ground uniform (was a subset: live K / sizes / MatClock were missing)
             foreach (var r in new[] { I.ga, I.gb })
             {
                 r.sharedMaterial = r == I.ga ? I.m.gpuA : I.m.gpuB; r.SetPropertyBlock(mp); r.sortingOrder = I.order + (r == I.ga ? 0 : 1); r.enabled = true;

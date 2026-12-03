@@ -271,7 +271,7 @@ namespace Hellord
         enum Fx02K : byte { Ground, Patch, Sprite }
         class Fx02Req { public Fx02K k; public EtfMat1975 m; public readonly EtfGP1975 gp = new EtfGP1975(); public readonly PatchP2002 pp = new PatchP2002(); public Vector2 o; public float t, L, ang; public int order; }
         readonly List<Fx02Req> _fx02Req = new List<Fx02Req>(); int _fx02N;
-        class Fx02Slot { public SpriteRenderer a, b; public Texture2D ta, tb; public Color32[] pa, pb; public int cw, ch, uw, uh; public Fx02K k; } // t2011: uw x uh = the part drawn last frame
+        class Fx02Slot { public FxGpuPiece2012 G; public SpriteRenderer a, b; public Texture2D ta, tb; public Color32[] pa, pb; public int cw, ch, uw, uh; public Fx02K k; } // t2011: uw x uh = the part drawn last frame
         readonly List<Fx02Slot> _fx02Slots = new List<Fx02Slot>(), _fx02SlotsS = new List<Fx02Slot>(); // t2011: ground / patch slots and sprite slots in two pools, so a slot never flips kind (that re-created its textures + sprites every frame)
         struct Fx02Shot { public string mat; public Vector2 p; public float t, L, end, ang; public int order; }
         readonly List<Fx02Shot> _fx02Shots = new List<Fx02Shot>();
@@ -466,9 +466,13 @@ namespace Hellord
             for (int i = 0; i < _fx02N; i++)
             {
                 var r = _fx02Req[i]; var pool = r.k == Fx02K.Sprite ? _fx02SlotsS : _fx02Slots; int j = r.k == Fx02K.Sprite ? nS++ : nM++;
-                if (j >= pool.Count) pool.Add(new Fx02Slot()); Fx02Draw(pool[j], r); Fx02Seen.Add(r.m.name);
+                if (j >= pool.Count) pool.Add(new Fx02Slot()); var S02 = pool[j];
+                if (FxGpu2012.On && Fx02GpuDraw2012(S02, r)) { if (S02.a) S02.a.enabled = false; if (S02.b) S02.b.enabled = false; } // t2012: HFX shader on a quad
+                else { if (S02.G != null) S02.G.Hide(); Fx02Draw(S02, r); }
+                Fx02Seen.Add(r.m.name);
             }
             for (int i = nM; i < _fx02Slots.Count; i++) { var S = _fx02Slots[i]; if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; }
+            Fx02GpuHide2012(_fx02Slots, nM); Fx02GpuHide2012(_fx02SlotsS, nS);
             for (int i = nS; i < _fx02SlotsS.Count; i++) { var S = _fx02SlotsS[i]; if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; }
             Fx02Drawn = _fx02N; if (_fx02N > 0) Fx02Frames++; _fx02N = 0;
             if ((Time.frameCount & 127) == 0 && _fx02Held.Count > 0) { int f = Time.frameCount; _fx02Stale.Clear(); foreach (var kv in _fx02Held) if (f - (int)kv.Value.y > 2) _fx02Stale.Add(kv.Key); foreach (var k in _fx02Stale) _fx02Held.Remove(k); }
@@ -478,6 +482,33 @@ namespace Hellord
             _fx02Shots.Clear(); _fx02Held.Clear(); _fx02N = 0; RollFx2009Clear(); // t2009
             foreach (var S in _fx02Slots) { if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; }
             foreach (var S in _fx02SlotsS) { if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; }
+            Fx02GpuHide2012(_fx02Slots, 0); Fx02GpuHide2012(_fx02SlotsS, 0);
+        }
+        static void Fx02GpuHide2012(List<Fx02Slot> pool, int from) { for (int i = from; i < pool.Count; i++) if (pool[i].G != null) pool[i].G.Hide(); }
+
+        // t2012 GPU path: HFX's EnemyTellFX_Ground / ThrownFX_Patch / EnemyTellFX_Sprite on a quad, the live values in a MaterialPropertyBlock. false = use the CPU port.
+        bool Fx02GpuDraw2012(Fx02Slot S, Fx02Req r)
+        {
+            Material[] pair;
+            if (r.k == Fx02K.Patch) pair = FxGpu2012.Pair("patch:" + r.m.name, "ThrownFX_Patch", "Hellord/Thrown/Patch", FxGpu2012.Blend2012.Mul);
+            else if (r.k == Fx02K.Ground) pair = FxGpu2012.Pair("ground:" + r.m.name, "EnemyTellFX_Ground", "Hellord/EnemyTell/Ground", FxGpu2012.Blend2012.Mul);
+            else pair = FxGpu2012.Pair("sprite:" + r.m.name, "EnemyTellFX_Sprite", "Hellord/EnemyTell/Sprite", FxGpu2012.Blend2012.Alpha);
+            if (pair == null) return false;
+            int ox = Mathf.FloorToInt(r.o.x * HArt.PPU + 0.5f), oy = Mathf.FloorToInt(r.o.y * HArt.PPU + 0.5f), x0, y0, x1, y1;
+            if (r.k == Fx02K.Ground) EnemyTellFX1975.GroundBounds(r.gp, r.ang, out x0, out y0, out x1, out y1);
+            else if (r.k == Fx02K.Patch) Fx2002.PatchBounds(r.pp, out x0, out y0, out x1, out y1);
+            else { var A = r.m.V("_Atlas"); var Pv = r.m.V("_Pivot"); int sw = (int)A.z, shh = (int)A.w; x0 = -(int)Pv.x - 1; y0 = (int)Pv.y - shh - 1; x1 = x0 + sw + 2; y1 = y0 + shh + 2; }
+            int w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0 || w > 1024 || h > 1024) { if (S.G != null) S.G.Hide(); return true; }
+            if (S.G == null) S.G = new FxGpuPiece2012();
+            if (S.G.a == null) { Fx02InitMats(); if (_fx02Root == null) _fx02Root = new GameObject("FX2002_Thrown_Ground").transform; FxGpu2012.Ensure(S.G, _fx02Root); }
+            if (r.m.gpuA == null) { r.m.gpuA = pair[0]; r.m.gpuB = pair[1]; FxGpu2012.SetMat(pair, r.m); } // material constants once per material (same as the t1975 GPU path)
+            var mp = S.G.mpb; mp.Clear();
+            mp.SetVector("_Origin", new Vector4(r.o.x, r.o.y, 0, 0)); mp.SetFloat("_TellT", r.t); mp.SetFloat("_TellLen", r.L); mp.SetFloat("_Angle", r.ang);
+            if (r.k == Fx02K.Ground) FxGpuVals2012.Ground(mp, r.gp);
+            else if (r.k == Fx02K.Patch) FxGpuVals2012.Patch(mp, r.pp);
+            FxGpu2012.Place(S.G.a, ox, oy, x0, y0, x1, y1, r.order); S.G.a.sharedMaterial = pair[0]; S.G.a.SetPropertyBlock(mp);
+            FxGpu2012.Place(S.G.b, ox, oy, x0, y0, x1, y1, r.order + 1); S.G.b.sharedMaterial = pair[1]; S.G.b.SetPropertyBlock(mp);
+            return true;
         }
         SpriteRenderer Fx02SR(string n)
         {
