@@ -47,14 +47,26 @@ namespace Hellord
             b.SetFloat("_SrcBlend", 1f); b.SetFloat("_DstBlend", 1f);
             p = new[] { a, b }; _mat[key] = p; return p;
         }
+        /// <summary>t2014: set a JSON value with the shader's own property type (Vector/Color vs Float/Range/Int), so a key such as _Tint or _Origin never hits Unity's "already exists with a different type" error.</summary>
+        public static void SetAny2014(Material mt, string k, Vector4 v)
+        {
+            var sh = mt.shader; int i = sh != null ? sh.FindPropertyIndex(k) : -1;
+            if (i >= 0)
+            {
+                var t = sh.GetPropertyType(i);
+                if (t == UnityEngine.Rendering.ShaderPropertyType.Color) { mt.SetColor(k, new Color(v.x, v.y, v.z, v.w)); return; }
+                if (t == UnityEngine.Rendering.ShaderPropertyType.Vector) { mt.SetVector(k, v); return; }
+                if (t == UnityEngine.Rendering.ShaderPropertyType.Texture) return;
+            }
+            mt.SetFloat(k, v.x);
+        }
         /// <summary>Set every material float / vector (the CPU port reads the same dictionaries, so the live overrides land the same way).</summary>
         public static void SetMat(Material[] p, EtfMat1975 m)
         {
             foreach (var kv in m.f)
             {
                 string k = kv.Key; if (!p[0].HasProperty(k)) continue; var v = kv.Value;
-                bool vec = k == "_Atlas" || k == "_Pivot" || k.StartsWith("_Seq") || k == "_MatSize" || k == "_MatPulse" || k == "_MatAuth" || k == "_MatBreath" || k == "_Breath";
-                if (vec) { p[0].SetVector(k, v); p[1].SetVector(k, v); } else { p[0].SetFloat(k, v.x); p[1].SetFloat(k, v.x); }
+                SetAny2014(p[0], k, v); SetAny2014(p[1], k, v);
             }
             foreach (var kv in m.c) { if (p[0].HasProperty(kv.Key)) { p[0].SetColor(kv.Key, kv.Value); p[1].SetColor(kv.Key, kv.Value); } }
             if (m.atlasTex != null && p[0].HasProperty("_MainTex")) { p[0].SetTexture("_MainTex", m.atlasTex); p[1].SetTexture("_MainTex", m.atlasTex); }

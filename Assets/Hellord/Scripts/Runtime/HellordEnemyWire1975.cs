@@ -630,7 +630,7 @@ namespace Hellord
             if (I.m.gpuA == null)
             {
                 I.m.gpuA = new Material(sh) { name = I.m.name }; I.m.gpuB = new Material(sh) { name = I.m.name + "_glow" };
-                foreach (var kv in I.m.f) { var v = kv.Value; if (I.m.gpuA.HasProperty(kv.Key)) { if (kv.Key == "_Atlas" || kv.Key == "_Pivot" || kv.Key.StartsWith("_Seq") || kv.Key == "_MatSize" || kv.Key == "_MatPulse" || kv.Key == "_MatAuth" || kv.Key == "_MatBreath" /* t2002 v3 */) { I.m.gpuA.SetVector(kv.Key, v); I.m.gpuB.SetVector(kv.Key, v); } else { I.m.gpuA.SetFloat(kv.Key, v.x); I.m.gpuB.SetFloat(kv.Key, v.x); } } }
+                foreach (var kv in I.m.f) { var v = kv.Value; if (I.m.gpuA.HasProperty(kv.Key)) { FxGpu2012.SetAny2014(I.m.gpuA, kv.Key, v); FxGpu2012.SetAny2014(I.m.gpuB, kv.Key, v); /* t2014 */ } }
                 foreach (var kv in I.m.c) { if (I.m.gpuA.HasProperty(kv.Key)) { I.m.gpuA.SetColor(kv.Key, kv.Value); I.m.gpuB.SetColor(kv.Key, kv.Value); } }
                 if (I.m.atlasTex != null) { I.m.gpuA.SetTexture("_MainTex", I.m.atlasTex); I.m.gpuB.SetTexture("_MainTex", I.m.atlasTex); }
                 if (I.m.matTex != null && I.m.gpuA.HasProperty("_MatTex")) { I.m.gpuA.SetTexture("_MatTex", I.m.matTex); I.m.gpuB.SetTexture("_MatTex", I.m.matTex); }
