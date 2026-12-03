@@ -44,9 +44,10 @@ namespace Hellord
         public int Rolls1972; // test counter
         /// <summary>Walking is off while rolling (direction locked at the roll start).</summary>
         float RollWalkMul1972 => Roll1972 && V49 && _dashT49 > 0f ? 0f : 1f;
-        float DashTime1972 => Roll1972 ? Mathf.Max(0.05f, TG72.rollTimeS1972) : T49.dashTimeS49;
-        float DashDist1972 => Roll1972 ? TG72.rollDistU1972 : T49.dashDistU49;
-        float DashIFrame1972 => Roll1972 ? Mathf.Clamp(TG72.rollIFrameS1972, 0f, DashTime1972) : T49.dashIFrameS49;
+        // t2007: rollFeel2007 (default on) swaps the three roll numbers for the snappier rollXxx2007 set (HellordRollFeel2007.cs); off = the t1972 numbers
+        float DashTime1972 => Roll1972 ? Mathf.Max(0.05f, RollFeel2007 ? TG72.rollTimeS2007 : TG72.rollTimeS1972) : T49.dashTimeS49;
+        float DashDist1972 => Roll1972 ? (RollFeel2007 ? TG72.rollDistU2007 : TG72.rollDistU1972) : T49.dashDistU49;
+        float DashIFrame1972 => Roll1972 ? Mathf.Clamp(RollFeel2007 ? TG72.rollIFrameS2007 : TG72.rollIFrameS1972, 0f, DashTime1972) : T49.dashIFrameS49;
         float DashCd1972 => Roll1972 ? Mathf.Max(0f, TG72.rollRecoverS1972) : T49.dashCooldownS49;
         // t1980: pact / sin on-dash proc gate (the roll itself has no cooldown)
         public int RollProcCalls1980, RollProcSkips1980;

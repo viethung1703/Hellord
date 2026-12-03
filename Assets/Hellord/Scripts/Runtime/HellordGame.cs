@@ -428,9 +428,12 @@ namespace Hellord
             int lf1517 = pose1517 && !(_walkF1528 >= 0 && PWalk1567 != null) ? 0 : f; /* t1528 v2: walking casts keep the walk frame for overlays */ bool hide1517 = HellordTuning.I.heroPoseHideOverlays1517; // t1517: overlays hold frame 0 (or hide) while attacking
             if (pose1517) { _heroOutline.enabled = po1517 != null; if (po1517 != null) { _heroOutline.sprite = po1517; _heroOutline.flipX = flip; _heroOutline.sortingOrder = ord - 2; } } else // t1528: the cast strip's own outline
             { _heroOutline.enabled = ol != null; if (ol != null) { _heroOutline.sprite = ol[f]; _heroOutline.flipX = flip; _heroOutline.sortingOrder = ord - 2; } }
+            bool roll2007 = HeroRollAnim2007(ref flip, out var rollSpr2007, out var rollOl2007); // t2007 hook: HA's roll sheet (null-safe, no sheet = false)
+            if (roll2007) { _heroBase.sprite = rollSpr2007; _heroBase.flipX = flip; _heroOutline.enabled = rollOl2007 != null; if (rollOl2007 != null) { _heroOutline.sprite = rollOl2007; _heroOutline.flipX = flip; _heroOutline.sortingOrder = ord - 2; } }
             UpdateCastFx1528(flip, ord); // t1528 aura + spark
             AxeOverlay1567(f, flip, ord, pose1517); // t1567 HA held-axe overlay (Xingtian axe basics)
-            foreach (var l in _heroLayers) { l.sr.sprite = l.f[lf1517]; if (hide1517) l.sr.enabled = !pose1517; l.sr.flipX = flip; l.sr.sortingOrder = ord + LayerSort47(l.sr.name); }
+            foreach (var l in _heroLayers) { l.sr.sprite = l.f[lf1517]; if (hide1517) l.sr.enabled = !pose1517; if (roll2007 && HellordTuning.I.rollHideOverlays2007) l.sr.enabled = false; else if (_rollOvHid2007 && !hide1517) l.sr.enabled = true; l.sr.flipX = flip; l.sr.sortingOrder = ord + LayerSort47(l.sr.name); }
+            _rollOvHid2007 = roll2007 && HellordTuning.I.rollHideOverlays2007; // t2007: overlays hidden during the roll sheet, re-enabled after
             if (_room != null) { _room.SortAgainstHero(_heroPos, HeroSort, HellordTuning.I.heroBehindProps); UpdateRoomGrade(); }
             _iframe -= dt; _hurtT -= dt;
             _heroBase.color = _hurtT > 0 && !HellordTuning.I.fxHeroHurt ? new Color(1, 0.4f, 0.4f) : _heroSlowT > 0 ? new Color(0.62f, 0.85f, 1f) : Color.white; // v0.0.26: HurtFX replaces the whole-sprite red tint

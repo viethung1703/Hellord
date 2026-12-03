@@ -129,7 +129,7 @@ namespace Hellord
         public static Sprite[] HeroOutline(string layer, int W = 32, int H = 32, float pivX = 16, float pivY = 30, int frames = 16) // t1517: frames (pose strips have 7)
         {
             string key = layer + "__outline"; if (_cache.TryGetValue(key, out var c)) return c;
-            var src = Resources.Load<Texture2D>("HellordArt/" + layer); Sprite[] res = null;
+            var src = Tex(layer); Sprite[] res = null;
             if (src != null && src.isReadable && src.width >= W * frames && src.height >= H)
             {
                 int N = frames; var px = src.GetPixels32(); int tw = src.width, oy = src.height - H;
@@ -159,11 +159,19 @@ namespace Hellord
         static readonly Dictionary<string, Sprite[]> _cache = new Dictionary<string, Sprite[]>();
         /// <summary>t1434: cell size + pivot (px from top-left) of a known enemy sheet, so optional stagger strips can be cut with the same grid.</summary>
         public static bool CellInfo(string sheet, out int w, out int h, out Vector2 pivotPx) { if (Sheets.TryGetValue(sheet, out var d)) { w = d.w; h = d.h; pivotPx = d.pivotPx; return true; } w = h = 0; pivotPx = Vector2.zero; return false; }
-        public static bool Missing(string name) => Resources.Load<Texture2D>("HellordArt/" + name) == null;
+        /// <summary>Optional late-art / autotest hook: return a Texture2D for a HellordArt/ path (no prefix), or null to fall through to Resources.Load. Production leaves this null.</summary>
+        public static System.Func<string, Texture2D> LoadTex;
+        static Texture2D Tex(string name)
+        {
+            var t = Resources.Load<Texture2D>("HellordArt/" + name);
+            if (t == null && LoadTex != null) t = LoadTex(name);
+            return t;
+        }
+        public static bool Missing(string name) => Tex(name) == null;
         public static Sprite[] Strip(string name, int frames, int w, int h, Vector2 pivotPxFromTop)
         {
             if (_cache.TryGetValue(name, out var s)) return s;
-            var tex = Resources.Load<Texture2D>("HellordArt/" + name);
+            var tex = Tex(name);
             // v0.0.9: a sheet is either one horizontal strip or a row-major grid (top row first) <= 2048 px wide (WebGL texture limit;
             // tools/grid_boss_sheets.py re-packs the 5760 px boss strips into 28x3).
             int cols = tex != null ? tex.width / w : 0, rows = tex != null ? tex.height / h : 0;

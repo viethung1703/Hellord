@@ -80,6 +80,7 @@ namespace Hellord
         void Dash49(Vector2 mv, float dt)
         {
             _dashCd49 -= dt; TickRollProc1980(dt); // t1980 pact/sin on-dash proc cooldown (roll itself stays off cooldown)
+            RollWatch2007(); // t2007: a roll whose _dashT49 was zeroed from outside ends here
             if (!V49 || mode != Mode.Play) { _dashT49 = 0; return; }
             if (_dashT49 <= 0 && ZhAnchorSnap1618()) { } // t1618 Ember Anchor: dash again inside the window = free snap back
             else if (_dashT49 <= 0 && _dashCd49 <= 0 && DashPressed716())
@@ -87,17 +88,20 @@ namespace Hellord
                 ZhDashStart1618(_heroPos); // t1618 movement slot (own cooldown) + Vermilion Bird near-miss count
                 _dashDir49 = DashDir716(mv); _dashT49 = DashTime1972; _dashCd49 = Roll1972 ? DashCd1972 : T49.dashCooldownS49 * PactDashCdMul53() * _sinDashMul737; // t1972 roll: no cooldown (cannot re-roll while _dashT49 > 0)
                 _iframe = Mathf.Max(_iframe, DashIFrame1972); _heroVel37 = Vector2.zero; _holdT49 = 0; if (Roll1972) Rolls1972++;
+                RollBegin2007(); // t2007 roll feel: curve state + takeoff FX event
                 if (T49.dashBreaksHook49 && _dragBy != null) { if (_dragBy.hookH >= 0) HookChainFX.Release(_dragBy.hookH); _dragBy = null; }
-                HordeFX.CheapBurst(_heroPos + Vector2.up * 0.4f, E32(0xc0cbdc), 6); HellordAudio.Play("oxhead_lunge_dash", 2f);
+                if (!RollFx2009HideBurst) HordeFX.CheapBurst(_heroPos + Vector2.up * 0.4f, E32(0xc0cbdc), 6); /* t2009: the roll FX kick replaces it (rollFxHideOldBurst2009) */ HellordAudio.Play("oxhead_lunge_dash", 2f);
                 if (RollProcReady1980()) { PactDash53(); SinDash818(); ArmRollProc1980(); } // t1980: pact/sin gated; kit after-hooks keep their own ZhMoveCd
                 LzDashAfter1666(); /* t1666 Thunder Step blink */ GgDashAfter1682(); /* t1682 */ NkDashAfter1713(); /* t1713 */ XtDashAfter1838(); /* t1838 */ // t818u #19 // v0.0.53 pact dash hooks
             }
+            RollWatch2007(); // t2007: a blink in the start hooks above zeroes _dashT49
             if (_dashT49 > 0)
             {
                 float step = Mathf.Min(dt, _dashT49); _dashT49 -= dt;
-                if (!(T02.heroRingsFx2002 && Fx02HeroDash())) ZDisc(_heroPos, 0.45f, E32(0xc0cbdc, 0.35f), 0.6f, 3); // t2002 HFX ETG_HeroDash
-                _heroPos += _dashDir49 * (DashDist1972 * XtDashDistMul1838() /* t1838 Earthshaker Leap */ / Mathf.Max(0.02f, DashTime1972)) * step; // t1972 roll distance / time when gungeonRoll1972
-                XtDashTick1838(); if (_dashT49 <= 0) XtDashEnd1838(); // t1838 Shield Stampede strip / landing, spin, guard
+                if (!RollFx2009HideDisc && !(T02.heroRingsFx2002 && Fx02HeroDash())) ZDisc(_heroPos, 0.45f, E32(0xc0cbdc, 0.35f), 0.6f, 3); // t2002 HFX ETG_HeroDash; t2009: hidden during a roll that draws the roll FX (rollFxHideOldDisc2009)
+                if (RollCurveActive2007) _heroPos += RollStep2007(step, dt); // t2007 roll feel: fast burst + ease-out, then the vulnerable end-lag (no movement)
+                else _heroPos += _dashDir49 * ((RollFeel2007 ? TG72.rollDistU1972 : DashDist1972) * XtDashDistMul1838() /* t1838 Earthshaker Leap */ / Mathf.Max(0.02f, RollFeel2007 ? TG72.rollTimeS1972 : DashTime1972)) * step; // t2007: a Gonggong ride keeps the t1972 linear speed (4 u / 0.7 s) // t1972 roll distance / time when gungeonRoll1972
+                XtDashTick1838(); if (_dashT49 <= 0) { XtDashEnd1838(); RollEnd2007(false); } // t1838 Shield Stampede strip / landing, spin, guard
             }
             if (_dashCd49 > 0 && !Roll1972) { float p = 1f - Mathf.Clamp01(_dashCd49 / Mathf.Max(0.05f, T49.dashCooldownS49)); Vector2 a = _heroPos + new Vector2(-0.5f, -0.3f); ZSeg(a, a + Vector2.right, 0.1f, E32(0x181425, 0.6f), 4); ZSeg(a, a + Vector2.right * p, 0.1f, E32(0x2ce8f5, 0.9f), 5); }
         }

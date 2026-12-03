@@ -141,7 +141,7 @@
 These are now the default (`gungeonFeel1972` and `gungeonRoll1972` are on). To compare the old feel, turn them off in the Inspector (or the F1 test menu if a toggle is shown). Details: Docs/Gungeon_Balance.md.
 
 45. PASS / FAIL: A new run starts with the Gungeon roll, not the 1.2 s cooldown dash.
-    - Space / pad B starts a 0.7 s roll. You cannot steer or roll again until it ends.
+    - Space / pad B starts a roll (0.7 s at t1980; t2007 makes it 0.5 s, see section M). You cannot steer or roll again until it ends.
     - You are invulnerable for about the first half, and can be hit in the second half.
     - There is no cooldown bar under the hero, and you can roll again as soon as you land.
 46. PASS / FAIL: Enemy shots look slower and a bit easier to slip between than the pre-t1972 numbers (common shots are about 1.3–1.9× walk speed instead of 1.8–2.7×). Tells last at least about 0.65 s. Art rows hold the pose before the strike, then strike on the same frame as before.
@@ -295,3 +295,32 @@ Defaults ON (9 switches, header "t2003 HFX review fixes"). Check on Frozen, Ox P
 94. All
     - PASS / FAIL: `strengthFx2003`, `burstFanFx2003`, `iceSniperScale2003` = 1, `burstScale2003` = 1, `snowShardScale2003` = 1, `snowShardSpeed2003` / `snowShardDrag2003` = 5 / 2.2, `flakRicochet2003` OFF each bring back the t2002 behaviour.
     - PASS / FAIL: No Console errors, no pink / missing materials in the Editor (never tested in the Editor yet).
+
+## M. t2007 roll feel (2026-12-03, UTC+7). Default ON (`rollFeel2007`). All values assumed, VH decides after playing
+Compare with `rollFeel2007` OFF in the Inspector (OFF = the t1980 roll). Details: Docs/Gungeon_Balance.md section 7.
+95. Roll length and speed
+    - PASS / FAIL: Space / pad B gives a short, fast roll: it starts with a burst and slows to a stop, about 0.5 s in total, about 4.5 u (about one second of walking). It is clearly noticeable, not a slow slide.
+    - PASS / FAIL: Compared with `rollFeel2007` OFF, the new roll is faster at the start and shorter overall (0.5 s vs 0.7 s).
+96. I-frames and the vulnerable end
+    - PASS / FAIL: You pass through bullets for about the first 0.3125 s (about 62.5 % of the roll, most of the distance) and can be hit in the last 0.19 s.
+    - PASS / FAIL: The hero stops for a very short moment at the end (0.08 s), can't walk or roll in it, and you can roll again right after.
+    - Is the landing too safe? About 91 % of the distance is covered with i-frames (t2008). Tune `rollCurveExp2007` (1.8), `rollEndLagS2007` (0.08), `rollIFrameS2007` (0.3125), `rollTimeS2007` (0.5), `rollDistU2007` (4.5).
+97. Pact / sin procs and the dash ring
+    - PASS / FAIL: Pact Pyromancer fire trail and Sin 19 still proc about once per 1.2 s while rolling, Thunder Step still blinks (and ends the roll at once), a kit movement slot procs once. (t2009: the old HFX dash ring and the white take-off burst are now hidden during a roll; `rollFxHideOldDisc2009` / `rollFxHideOldBurst2009` OFF bring them back.)
+98. Hero roll art (t2008: HA's 8x5 sheet is in; Linux-player smoke passed, still needs a human / Editor look)
+    - PASS / FAIL: With `Hero36/hero_36_roll.png` (8 cols x 5 rows, plus `hero_36_roll_outline.png`) the hero plays the roll rows by progress (side / up / down / up-diag / down-diag), faces the roll direction (west is the mirrored east; up and down keep the last facing), the frames end when the roll ends, the outline draws, and the trait overlays are hidden while rolling and come back after.
+    - PASS / FAIL: The pivot does not jump against idle and walk (grounded frames sit 1 art-px below the pivot, same as the 36 px base sheet).
+    - PASS / FAIL: With no roll sheet nothing changes (hero slides as before).
+99. Roll FX (t2009: HFX's roll FX are wired. Smoke passed in the Linux player; needs a human look in the game. All toggles are in HellordTuning, header "t2009 roll FX")
+    - PASS / FAIL: Take-off: a dark scuff kicks up under the feet and a few small dust bits fly backwards. No white burst and no pale dash disc any more.
+    - PASS / FAIL: While invulnerable: a ground streak grows behind the hero and stops growing when the i-frames end. Two pale steel copies of the roll pose (echoes) stay where they dropped and do not blink. They are the "can't be hit" read. They fade together when the i-frames end.
+    - PASS / FAIL: I-frames end (about 0.31 s): a small ring opens under the feet with one short light pop, and dust kicks out sideways. This is the "can be hit again" read. It should match the moment bullets start hitting.
+    - PASS / FAIL: The slide ends (about 0.43 s): a small puff where the hero stops. Everything is gone by about 0.75 s.
+    - PASS / FAIL: All four floors (Ox Pit, Frozen, Burning with a few orange embers, Mortar): the ground marks look pressed into the floor, not pasted on. The echoes and dust are readable but quieter than enemy bullets and tells.
+    - PASS / FAIL: Rolling west mirrors the echoes; diagonal, up and down rolls look right (the streak follows the direction, the echoes sit behind the hero).
+    - PASS / FAIL: Thunder Step blink mid-roll: no stop puff, the streak fades early. The ring + dust appear where you land once the i-frames run out (`rollFxBlinkRing2009`, assumed).
+    - PASS / FAIL: Each toggle removes only its own piece. `rollFx2009` OFF = no roll FX and the old disc + burst back. `rollFxHooks2007` OFF = no roll FX either.
+    - PASS / FAIL: No frame hitch when rolling a lot (CPU-drawn FX; the Linux player showed about 1.4 ms per frame on average, with spikes up to about 9 ms). No Console errors.
+100. Off switch
+    - PASS / FAIL: `rollFeel2007` OFF gives exactly the t1980 roll (0.7 s, 4 u, linear). `gungeonRoll1972` OFF gives the old 1.2 s cooldown dash. No Console errors (never tested in the Editor yet).
+

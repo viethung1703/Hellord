@@ -442,6 +442,7 @@ namespace Hellord
         /// <summary>End of the play frame (Z37End): storm field, one-shots, then draw every queued t2002 FX and hide the unused slots.</summary>
         public void Fx2002End(float dt)
         {
+            RollFx2009End(dt); // t2009 HFX roll FX
             Fx02Storm();
             LevelUpFX.RingBlend2002 = T02.levelUpRingFx2002; if (LevelUpFX.RingBlend2002 && LevelUpFX.AddMaterial2002 == null) LevelUpFX.AddMaterial2002 = Fx02LevelUpAdd();
             for (int i = _fx02Shots.Count - 1; i >= 0; i--)
@@ -457,7 +458,7 @@ namespace Hellord
         }
         public void Fx2002Clear()
         {
-            _fx02Shots.Clear(); _fx02Held.Clear(); _fx02N = 0;
+            _fx02Shots.Clear(); _fx02Held.Clear(); _fx02N = 0; RollFx2009Clear(); // t2009
             foreach (var S in _fx02Slots) { if (S.a) S.a.enabled = false; if (S.b) S.b.enabled = false; }
         }
         SpriteRenderer Fx02SR(string n)
