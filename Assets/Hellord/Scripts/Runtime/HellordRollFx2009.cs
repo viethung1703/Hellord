@@ -36,15 +36,16 @@ namespace Hellord
 
         // ---- material constants (HFX roll_materials.json "base" + "floors"); theme 0 Ox Pit, 1 Frozen, 2 Burning, 3 Mortar ----
         public static readonly float[] FloorK = { 1.1f, 1.3f, 1.15f, 1.0f };
-        static readonly string[][] DustRamp = {
-            new[] { "3e2731", "733e39", "b86f50", "e4a672" },   // Ox Pit
-            new[] { "262b44", "3a4466", "8b9bb4", "c0cbdc" },   // Frozen
-            new[] { "181425", "5a6988", "8b9bb4", "c0cbdc" },   // Burning (+ embers)
-            new[] { "3e2731", "b86f50", "e4a672", "ead4aa" } }; // Mortar
+        static readonly string[][] DustRamp = {   // t2010 v2: from the real floors (HFX v2 ramps.py: quantiles p8 / p35 / p62 / p82 of the floor around the take-off x gains 0.85 / 1.15 / 1.4 / 1.7)
+            new[] { "241b22", "4c3e48", "5c4c58", "937783" },   // Ox Pit grey stone (start room)
+            new[] { "19344c", "2a4c73", "315f89", "498abb" },   // Frozen
+            new[] { "260a0b", "641f1c", "812922", "a53329" },   // Burning (+ embers)
+            new[] { "654726", "966a39", "b68146", "dd9c55" } }; // Mortar
+        static readonly string[] GroundShade = { "24151f", "0a2036", "2a0a10", "1a100e" }; // t2010 v2: floor-tinted Shade of the kick + streak: Ox, Frozen, Burning, Mortar
         static readonly float[] DustEmber = { 0f, 0f, 0.35f, 0f };
         // ground body Dark / Lift / GlowHit per floor: kick, streak, touch (base where HFX left it)
-        static readonly Vector3[] KickF = { new Vector3(0.9f, 0.5f, 0f), new Vector3(0.9f, 0.5f, 0f), new Vector3(0.9f, 0.5f, 0f), new Vector3(0.75f, 0.5f, 0f) };
-        static readonly Vector3[] StreakF = { new Vector3(1.0f, 0.5f, 0f), new Vector3(0.8f, 0.45f, 0f), new Vector3(1.25f, 0.6f, 0f), new Vector3(0.8f, 0.45f, 0f) };
+        static readonly Vector3[] KickF = { new Vector3(0.55f, 0.55f, 0f), new Vector3(0.35f, 0.80f, 0f), new Vector3(0.60f, 0.60f, 0f), new Vector3(0.55f, 0.55f, 0f) }; // t2010 v2 back-fan scuff
+        static readonly Vector3[] StreakF = { new Vector3(0.85f, 0.60f, 0f), new Vector3(0.75f, 1.00f, 0f), new Vector3(0.90f, 0.70f, 0f), new Vector3(0.80f, 0.50f, 0f) }; // t2010 v2 soft smudge
         static readonly Vector3[] TouchF = { new Vector3(1.0f, 0.6f, 0.9f), new Vector3(0.85f, 0.55f, 0.8f), new Vector3(1.25f, 0.6f, 0.6f), new Vector3(0.8f, 0.55f, 0.9f) };
         public static Color Lc(string hex) => Fx2002.LinC(EnemyTellFX1975.Hex(hex));
 
@@ -57,7 +58,8 @@ namespace Hellord
             Vector3 f;
             if (kind == 0) { P.Shape = 0; P.Radius = P.MatR = 14; P.MatSize = new Vector4(32, 24, 18, 12); P.Mat = Kick; P.MW = KW; P.MH = KH; f = KickF[th]; }
             else if (kind == 1) { P.Shape = 0; P.Radius = P.MatR = 11; P.MatSize = new Vector4(28, 20, 14, 10); P.Mat = Touch; P.MW = TW; P.MH = TH; P.GlowGain = 0.9f; P.GlowCap = 0.5f; f = TouchF[th]; }
-            else { P.Shape = 1; P.Radius = P.MatR = 6; P.MatSize = new Vector4(16, 10, 0, 5); P.Mat = Skid; P.MW = SW; P.MH = SH; f = StreakF[th]; }
+            else { P.Shape = 1; P.Radius = P.MatR = 6; P.MatSize = new Vector4(32, 20, 0, 10); P.Mat = Skid; P.MW = SW; P.MH = SH; f = StreakF[th]; P.CapPx = 10; P.EndK = 0.35f; P.OutSteps = 4; } // t2010 v2: stipple smudge
+            if (kind != 1) P.Shade = Lc(GroundShade[th]); // t2010 v2: floor-tinted shade for the kick + streak (the touch ring keeps 0e0a12)
             P.MatDark = f.x; P.MatLift = f.y; P.GlowHit = f.z; P.K = FloorK[th];
             return P;
         }
@@ -156,7 +158,7 @@ namespace Hellord
                     dst[o] = lum >= P.Lum.y ? e3 : lum >= P.Lum.x ? e2 : e1;
                 }
         }
-        public static RollGhostP Ghost() => new RollGhostP { Steps = 3, Lum = new Vector2(0.03f, 0.16f), Rot = 0f, C0 = Lc("181425"), C1 = Lc("3a4466"), C2 = Lc("5a6988"), C3 = Lc("8b9bb4") };
+        public static RollGhostP Ghost(int theme) => new RollGhostP { Steps = 3, Lum = new Vector2(0.03f, 0.16f), Rot = 0f, C0 = Lc("181425"), C1 = Lc(theme == 1 ? "5a6988" : "3a4466"), C2 = Lc(theme == 1 ? "8b9bb4" : "5a6988"), C3 = Lc(theme == 1 ? "c0cbdc" : "8b9bb4") }; // t2010 v2: lighter on Frozen only
     }
 
     public partial class HellordGame
@@ -214,7 +216,7 @@ namespace Hellord
                 p.g = g; p.order = Fx02Ground0;
                 RfLog2009($"touch:{tag} roll={rollId} at={o.x:0.00},{o.y:0.00} radius={g.Radius:0.0}px inS={g.InS:0.000} outS={g.OutS:0.000} glowHitS={g.GlowHitS:0.000} life={p.L:0.000}");
             }
-            if (T.rollFxTouchDust2009) RfDust2009(o, A2009(dir), 220f, 5, 2, 0.25f * v.vavg, 0.35f * v.T, Mathf.Min(7f, 0.05f * v.D * HArt.PPU), 180f, 0.08f * v.D * HArt.PPU, 2f, 0.45f * v.T, 0.53f, Mathf.Min(0.6f * v.T, 0.48f), rollId, "touch" + tag);
+            if (T.rollFxTouchDust2009) RfDust2009(o, A2009(dir), 220f, 5, 2, 0.35f * v.vavg, 0.35f * v.T, Mathf.Min(7f, 0.05f * v.D * HArt.PPU), 180f, 0.14f * v.D * HArt.PPU, 2f, 0.55f * v.T, 0.53f, Mathf.Min(0.6f * v.T, 0.48f), rollId, "touch" + tag);
         }
         /// <summary>The roll frame the hero shows now (same maths as HeroRollAnim2007), else the hero's current sprite. flip = the hero's facing for this roll.</summary>
         Sprite RfEchoSprite2009(out bool flip)
@@ -247,15 +249,15 @@ namespace Hellord
                     _rfEchoN2009 = 0; _rfBlinkId2009 = -1; _rfStreak2009 = null;
                     if (T.rollFxKick2009)
                     {
-                        var p = RfAdd2009(RfK2009.Kick, i.rollId, i.pos, a, 0.9f * v.T); var g = RollFx2009Art.Ground(0, th);
-                        g.Radius = 2f * v.F; g.InS = 0.06f * v.T; g.OutS = 0.35f * v.T; p.g = g; p.order = Fx02Ground0;
+                        var p = RfAdd2009(RfK2009.Kick, i.rollId, i.pos, a, 0.6f * v.T); var g = RollFx2009Art.Ground(0, th);
+                        g.Radius = 2f * v.F; g.InS = 0.2f * v.T; g.OutS = 0.3f * v.T; p.g = g; p.order = Fx02Ground0;
                         RfLog2009($"kick roll={i.rollId} at={i.pos.x:0.00},{i.pos.y:0.00} ang={a * Mathf.Rad2Deg:0} radius={g.Radius:0.0}px life={p.L:0.000} T={v.T:0.000} I={v.I:0.0000} mt={v.mt:0.000} D={v.D:0.00} ex={v.ex:0.00} peak={v.peak:0.0}u/s vavg={v.vavg:0.0}px/s floor={th}");
                     }
-                    if (T.rollFxKickDust2009) RfDust2009(i.pos, a + Mathf.PI, 80f, 6, 3, 0.35f * v.vavg, 0.4f * v.T, Mathf.Min(7f, 0.07f * v.D * HArt.PPU), 70f, 0.1f * v.D * HArt.PPU, 3f, 0.5f * v.T, 0.11f, Mathf.Min(0.6f * v.T, 0.48f), i.rollId, "kick");
+                    if (T.rollFxKickDust2009) RfDust2009(i.pos, a + Mathf.PI, 100f, 6, 3, 0.8f * v.vavg, 0.4f * v.T, Mathf.Min(7f, 0.07f * v.D * HArt.PPU), 90f, 0.3f * v.D * HArt.PPU, 3f, 0.5f * v.T, 0.11f, Mathf.Min(0.6f * v.T, 0.48f), i.rollId, "kick");
                     if (T.rollFxStreak2009)
                     {
-                        var p = RfAdd2009(RfK2009.Streak, i.rollId, i.pos, a, 1.5f * v.T); var g = RollFx2009Art.Ground(2, th);
-                        g.HalfW = 0.8f * v.F; g.LenExp = v.lenExp; g.InS = 0.001f; g.OutS = 0.4f * v.T; g.Length = 0f; p.g = g; p.order = Fx02Ground0; _rfStreak2009 = p;
+                        var p = RfAdd2009(RfK2009.Streak, i.rollId, i.pos, a, v.T); var g = RollFx2009Art.Ground(2, th);
+                        g.HalfW = 1.4f * v.F; g.LenExp = v.lenExp; g.InS = 0.001f; g.OutS = 0.4f * v.T; g.Length = 0f; p.g = g; p.order = Fx02Ground0; _rfStreak2009 = p;
                         RfLog2009($"streak roll={i.rollId} halfW={g.HalfW:0.0}px lenExp={g.LenExp:0.000} outS={g.OutS:0.000} life={p.L:0.000}");
                     }
                     break;
@@ -267,7 +269,7 @@ namespace Hellord
                     {
                         int j = _rfEchoN2009++; var spr = RfEchoSprite2009(out bool flip); if (spr == null || spr.texture == null) break;
                         var tex = spr.texture; if (!_rfSheetPx2009.TryGetValue(tex, out var px)) { px = V37Recolor.Pixels(tex, out _, out _); _rfSheetPx2009[tex] = px; }
-                        var h = RollFx2009Art.Ghost(); var r = spr.rect;
+                        var h = RollFx2009Art.Ghost(th); var r = spr.rect;
                         h.Sheet = px; h.SW = tex.width; h.SH = tex.height; h.Frame = new Vector4(r.x, tex.height - r.y - r.height, r.width, r.height); h.Pivot = new Vector2(spr.pivot.x, r.height - spr.pivot.y);
                         h.Cover = i.speed >= 0.6f * v.peak ? 3f : 4f; h.HoldS = i.iFrameLeft; h.Seed = 0.37f * j;
                         var p = RfAdd2009(RfK2009.Echo, i.rollId, i.pos, 0f, h.HoldS + Mathf.Max(0.6f * (v.T - v.I), 4f / 60f)); p.h = h; p.flip = flip; p.order = YSort(i.pos.y);
@@ -279,10 +281,10 @@ namespace Hellord
                     _rfIfEndId2009 = i.rollId; RfTouch2009(i.pos, i.dir, i.rollId, "");
                     break;
                 case RollFxEv2007.Landing:
-                    if (!i.interrupted) { if (T.rollFxStopDust2009) RfDust2009(i.pos, a, 100f, 4, 2, 0.18f * v.vavg, 0.35f * v.T, Mathf.Min(7f, 0.04f * v.D * HArt.PPU), 80f, 0.07f * v.D * HArt.PPU, 2f, 0.45f * v.T, 0.79f, Mathf.Min(0.6f * v.T, 0.48f), i.rollId, "stop"); }
+                    if (!i.interrupted) { if (T.rollFxStopDust2009) RfDust2009(i.pos, a, 100f, 4, 2, 0.25f * v.vavg, 0.35f * v.T, Mathf.Min(7f, 0.04f * v.D * HArt.PPU), 80f, 0.10f * v.D * HArt.PPU, 2f, 0.50f * v.T, 0.79f, Mathf.Min(0.6f * v.T, 0.48f), i.rollId, "stop"); }
                     else
                     {   // blink / mode change cut the roll: no stop puff (the blink has its own FX); the streak dissolves early; the echoes keep their hold
-                        var s = _rfStreak2009; if (s != null && s.rollId == i.rollId) { s.L = Mathf.Min(s.L, s.t + 0.5f * v.T); s.g.OutS = Mathf.Min(s.g.OutS, Mathf.Max(0.001f, s.L - s.t)); }
+                        var s = _rfStreak2009; if (s != null && s.rollId == i.rollId) { s.L = Mathf.Min(s.L, s.t + 0.3f * v.T); s.g.OutS = Mathf.Min(s.g.OutS, Mathf.Max(0.001f, s.L - s.t)); }
                         if (_rfIfEndId2009 != i.rollId && T.rollFxBlinkRing2009 && T.rollFxTouch2009) { _rfBlinkId2009 = i.rollId; _rfBlinkAge2009 = 0f; } // WIRE_NOTES option: ring when the i-frames run out
                         RfLog2009($"landing-interrupted roll={i.rollId} t={i.t:0.000} streakLife={(s != null ? s.L : -1f):0.000} blinkRingArmed={_rfBlinkId2009 == i.rollId}");
                     }

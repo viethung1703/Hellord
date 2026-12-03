@@ -41,7 +41,7 @@ namespace HellordRollFxPort
         public static float Sat(float x) => x < 0f ? 0f : x > 1f ? 1f : x;
         public static float Mod(float a, float b) => a - b * Mathf.Floor(a / b);
         public static float Eq(float a, float b) => 1f - Step(0.5f, Mathf.Abs(a - b));
-        public static float Hash(float x, float y) { float s = Mathf.Sin(x * 12.9898f + y * 78.233f) * 43758.5453f; return s - Mathf.Floor(s); }
+        public static float Hash(float x, float y) { float s = Mathf.Sin(x * 12.9898f + y * 78.233f) * 43758.5453f; float h = s - Mathf.Floor(s); return h < 0f ? 0f : h; } // t2010: clamp at 0 (a fused product can give -0.002..0 on the CPU; the GPU frac() is never < 0, and Step(Fade 0, h) would drop a pixel the GPU keeps)
         static float Lerp(float a, float b, float k) => a + (b - a) * k;   // unclamped, like HLSL lerp
         public static float Lin(float c) => c <= 0.04045f ? c / 12.92f : Mathf.Pow((c + 0.055f) / 1.055f, 2.4f);
         // point / clamp fetch of texel (x, y-from-top) from a Unity-order buffer

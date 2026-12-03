@@ -143,7 +143,7 @@ namespace Hellord
         internal static float Sat(float x) => x < 0f ? 0f : x > 1f ? 1f : x;
         internal static float Step(float e, float x) => x >= e ? 1f : 0f;
         internal static float Eq(float a, float b) => Mathf.Abs(a - b) < 0.5f ? 1f : 0f;
-        internal static float Hash(float x, float y) { float s = Mathf.Sin(x * 12.9898f + y * 78.233f) * 43758.5453f; return s - Mathf.Floor(s); }
+        internal static float Hash(float x, float y) { float s = Mathf.Sin(x * 12.9898f + y * 78.233f) * 43758.5453f; float h = s - Mathf.Floor(s); return h < 0f ? 0f : h; } // t2010: clamp at 0 (see HellordRollFxPort2009.Hash; also used by the t2002 ground / patch ports)
 
         /// <summary>Pixel bounds (relative to the origin pixel, x right / y up) the ground area can touch.</summary>
         public static void GroundBounds(EtfGP1975 P, float ang, out int x0, out int y0, out int x1, out int y1)
