@@ -673,7 +673,7 @@ namespace Hellord
         [Tooltip("t637u TEST: SAFE (true) / UNSAFE (false) label for each camZoomSteps636 entry, same order. The CAM readout shows this flag as-is (not recomputed from the window)")] public bool[] camZoomSafe636 = { true, true, true, false, false, true, false, true, false, true, false, true }; // v0.0.63 t637u
         [Tooltip("Camera: the integer zoom is the smallest that keeps the view within this many art px (512x288 at 1920x1080 = zoom 4 = 480x270 view). Old value 768x432")] public Vector2 camTargetPx49 = new Vector2(640f, 360f); // v0.0.49 512x288 -> t642u 640x360 (1080p zoom 3, 720p zoom 2)
         [Tooltip("Combat room walk area limits, world units^2: room art outside is re-rolled (old 500..3400)")] public float roomWalkMinU2_49 = 300f, roomWalkMaxU2_49 = 1100f; // v0.0.49
-        [Tooltip("Survive rooms may be larger, up to this walk area (world units^2)")] public float roomSurviveMaxU2_49 = 1500f; // t571u 1600 -> 1500 (biggest survive art = 896x512, 1484 u2) // v0.0.49
+        [Tooltip("Survive rooms may be larger, up to this walk area (world units^2)")] public float roomSurviveMaxU2_49 = 1100f; // t2028 (VH Dec 5) 1500 -> 1100: biggest room anywhere = 768x432 (1035 u2); t571u 1600 -> 1500 // v0.0.49
         [Tooltip("Demons alive per 100 u^2 of walk area at room start (old densityPer100Units 1.7)")] public float density49 = 2.6f; // v0.0.49
         [Header("v0.0.49 Dash (Space / pad East or RB)")]
         [Tooltip("Dash cooldown, seconds (one dash, no charges)")] public float dashCooldownS49 = 1.2f; // v0.0.49
@@ -800,7 +800,7 @@ namespace Hellord
     [Tooltip("Floor 1 walk area max (u2); Survive uses this x1.3.")] public float floor0RoomMaxU2_49d = 650f; // v0.0.49d
     [Tooltip("Floor 1 density per 100 u2.")] public float floor0Density49d = 2.0f; // v0.0.49d
     [Tooltip("Floor 2+ walk area min (u2).")] public float floorNRoomMinU2_49d = 400f; // v0.0.49d
-    [Tooltip("Floor 2+ walk area max grows by this per floor after floor 2 (u2).")] public float roomMaxPerFloor49d = 60f; // t571u 150 -> 60 (deep floors no longer grow into 1024x576/1152x656 rooms) // v0.0.49d
+    [Tooltip("Floor 2+ walk area max grows by this per floor after floor 2 (u2).")] public float roomMaxPerFloor49d = 0f; // t2028 (VH Dec 5) 60 -> 0: rooms no longer grow on deeper floors; t571u 150 -> 60 (deep floors no longer grow into 1024x576/1152x656 rooms) // v0.0.49d
     [Tooltip("Floor 2+ density per 100 u2 added per floor after floor 1.")] public float densityPerFloor49d = 0.3f; // v0.0.49d
     [Tooltip("Floor 2+ ranged-kit chance added per floor after floor 1 (more types in one room).")] public float rangeKitPerFloor49d = 0.05f; // v0.0.49d
     [Tooltip("First FloorIdx where complex patterns run (Imp lunge, Ghoul grab, Brute charge, Elite blink/rings, multi-kits). 1 = floor 2.")] public int complexFloor49d = 1; // v0.0.49d
