@@ -146,7 +146,7 @@ namespace Hellord
             { SkillId.LzConductivity, new[] { "S:COOLDOWN {T.cdCd1666*cdm|s}S", "S:CURSE {T.cdDur1666*dm|s}S", "F:CURSE AN AREA", "F:SHOCKED TAKE +{T.cdAmp1666|p}%", "F:SHOCK LASTS X{T.cdShockDur1666|x}", "F:SHOCK SPREADS" } },
             { SkillId.LzThunderDrum, new[] { "S:COOLDOWN {T.tdCd1666*cdm|s}S", "S:LASTS {T.tdLife1666*dm|s}S", "F:PLACE A DRUM", "F:LIGHTNING ON IT", "F:BOOMS A SHOCKWAVE", "F:BREAKS AFTER {T.tdBooms1666|i}" } },
             { SkillId.LzStaticField, new[] { "S:COOLDOWN {T.sfCd1666*cdm|s}S", "S:CURRENT HP -{T.sfNormal1666|p}%", "S:ELITES -{T.sfBig1666|p}%", "F:PULSE AROUND YOU", "F:NEVER BELOW {T.sfFloor1666|p}%", "F:NEVER KILLS", "F:SHOCKS" } },
-            { SkillId.LzDecree, new[] { "S:COOLDOWN {T.dcCd1666*cdm|s}S", "S:BOLTS {T.dcBolts1666|i}", "F:COMBO: BASIC HIT,", "F:MOVE AND SPECIAL", "F:{T.dcNeed1666|i} COMBOS ARM IT", "F:BOLTS SPLIT TARGETS" } },
+            { SkillId.LzDecree, new[] { "S:COOLDOWN {T.dcCd1666*cdm|s}S", "S:BOLTS {T.dcBolts1666|i}", "F:KILL {T.dcNeed1666|i} DEMONS", "F:TO CHARGE IT", "F:BOLTS SPLIT TARGETS" } },
             { SkillId.LzHeavenArc, new[] { "S:COOLDOWN {T.haCd1666*cdm|s}S", "S:CHAINS {T.haChains1666|i}", "F:SHOCKED FOES DROP", "F:INFUSIONS", "F:COLLECT {T.haNeed1666|i} TO ARM", "F:A HUGE ARC CHAINS" } },
             { SkillId.LzTribunal, new[] { "S:COOLDOWN {T.trCd1666*cdm|s}S", "S:LASTS {T.trDur1666*dm|s}S", "F:SHOCKING CHARGES IT", "F:BOLTS HIT THE", "F:STRONGEST SHOCKED" } },
             { SkillId.LzJudgementWarp, new[] { "S:COOLDOWN {T.jwCd1666*cdm|s}S", "F:ELITE UNDER {T.jwCull1666|p}% HP", "F:TELEPORT INTO IT", "F:IT EXPLODES" } },

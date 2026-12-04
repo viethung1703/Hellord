@@ -31,7 +31,7 @@ namespace Hellord
         public static readonly string[] LzUltNames1666 = { "NONE", "DECREE OF THE 24 THUNDER LORDS", "HEAVEN-SPLITTING ARC", "TRIBUNAL OF THE NINE HEAVENS", "JUDGEMENT WARP" };
         static readonly string[] LzMoveDesc1666 = { "", "Dash becomes an instant teleport. Aim near your Ball Lightning to jump into it.", "After a dash the next 2 hits on you are absorbed; attackers are shocked.", "After a dash: faster movement and faster basic attacks.", "Dash start flashes: nearby demons are dazzled and stop attacking." };
         static readonly string[] LzSpecDesc1666 = { "", "Mark the demon near the cursor. Lightning hits charge it, then a bolt strikes and arcs.", "Curse an area: shock is stronger, lasts longer and spreads.", "Place a drum. Your lightning hitting it booms a shockwave.", "Pulse around you: takes a share of current HP and shocks. Never kills." };
-        static readonly string[] LzUltDesc1666 = { "", "Chain basic hit, movement and special twice: 24 bolts on different demons.", "Collect 3 lightning drops from shocked demons: a huge arc chains 12 times.", "Shock demons to charge: bolts strike the strongest shocked demon.", "A weakened elite: teleport into it and it explodes." };
+        static readonly string[] LzUltDesc1666 = { "", "Kill 25 demons to charge: 24 bolts on different demons.", "Collect 3 lightning drops from shocked demons: a huge arc chains 12 times.", "Shock demons to charge: bolts strike the strongest shocked demon.", "A weakened elite: teleport into it and it explodes." };
         public static readonly SkillId[] LzIds1666 = { SkillId.LzThunderStep, SkillId.LzGroundingWard, SkillId.LzStormStride, SkillId.LzMirrorFlash, SkillId.LzMarkOfJudgement, SkillId.LzConductivity, SkillId.LzThunderDrum, SkillId.LzStaticField, SkillId.LzDecree, SkillId.LzHeavenArc, SkillId.LzTribunal, SkillId.LzJudgementWarp };
         public const int LzK0 = 12; // kit index of Thunder Step (after Zhurong's 12)
         public static bool IsLzBasic1666(SkillId id) => id >= SkillId.ThunderDrumStrikes && id <= SkillId.ThunderHound;
@@ -527,6 +527,7 @@ namespace Hellord
         void LzOnKill1666(Enemy e)
         {
             if (!LzOn1666) return;
+            if (LzUlt1666 == 1 && TZ.dcByKills2030 && LzCombos1666 < Mathf.Max(1, TZ.dcNeed1666)) { LzCombos1666++; if (LzCombos1666 >= Mathf.Max(1, TZ.dcNeed1666)) { LzFxO1666(0, _heroPos, 1.4f, 0.35f); HellordAudio.Play("pact_unlock", 1.6f); } } // t2030: every kill charges Decree
             if (LzUlt1666 == 2 && e.shockT > 0f && LzInfusions1666 + _lzInf1666.Count < TZ.haNeed1666 && Random.value < (e.elite || e.boss ? TZ.haEliteDrop1666 : TZ.haNormalDrop1666)) { _lzInf1666.Add(new LzInf { p = e.pos }); LzInfDropped1666++; }
         }
 
@@ -557,14 +558,14 @@ namespace Hellord
         // ---- Decree: combo = a basic hit + the movement layer + a special inside dcWindow1666
         void LzComboMark1666(int part)
         {
-            if (!LzOn1666 || LzUlt1666 != 1 || part < 0 || part > 2) return; var T = TZ; if (LzCombos1666 >= Mathf.Max(1, T.dcNeed1666)) return;
+            if (!LzOn1666 || LzUlt1666 != 1 || part < 0 || part > 2 || TZ.dcByKills2030) return; /* t2030: kills charge Decree instead */ var T = TZ; if (LzCombos1666 >= Mathf.Max(1, T.dcNeed1666)) return;
             _lzComboT1666[part] = runTime; _lzComboLast1666 = runTime;
             float lo = Mathf.Min(_lzComboT1666[0], Mathf.Min(_lzComboT1666[1], _lzComboT1666[2]));
             if (runTime - lo <= T.dcWindow1666) { LzCombos1666++; for (int i = 0; i < 3; i++) _lzComboT1666[i] = -99f; LzFxO1666(0, _heroPos, 1.4f, 0.35f); HellordAudio.Play("pact_unlock", 1.4f + 0.2f * LzCombos1666); }
         }
         void TickLzCombo1666()
         {   // unarmed combos decay after dcDecay1666 s without progress; armed ones stay
-            var T = TZ; if (LzUlt1666 != 1 || LzCombos1666 <= 0 || LzCombos1666 >= Mathf.Max(1, T.dcNeed1666)) return;
+            var T = TZ; if (T.dcByKills2030 || LzUlt1666 != 1 || LzCombos1666 <= 0 || LzCombos1666 >= Mathf.Max(1, T.dcNeed1666)) return;
             if (runTime - _lzComboLast1666 > T.dcDecay1666) LzCombos1666 = 0;
         }
         void TickLzDecree1666(float dt)

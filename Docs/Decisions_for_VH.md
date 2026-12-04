@@ -2459,3 +2459,8 @@ No new art and no new skins. Every tell is a pause, a code squash/stretch, a tin
 - **C. v3 leftovers, both paths.** New `RG_Skid.png` (core A raised; R/G/B unchanged). Ox Pit dust ramp `25130e 533d39 624b48 947a76` (one ramp for grey stone and dirt, was `241b22 4c3e48 5c4c58 937783`). Burning streak Dark 0.72 (was 0.90). The tables feed `RollGroundP` / `RollDustP`, which both the CPU raster and the GPU property block use.
 - **Not tested:** the Unity Editor on Windows, a real GPU, the look of the masks after the sRGB change, `_FlipX` actually drawing, the new skid mask in the Nov 25 player (that player's packed textures were not rebuilt).
 - **Backups:** `/workspace/bk_t2013_pre/`. Mirrored to `/workspace/Hellord`, `/workspace/HellordProject`, `/workspace/HellordRepo`.
+
+## Dec 5, 2026 design changes (VH)
+- **Area extends Tidal's travel (t2017).** Area supports make Tidal both wider and travel further (`dist = s.R(tsDist1682)`).
+- **Smaller rooms (t2028).** Every fight room on every floor is 640x368 or 768x432 (`roomSurviveMaxU2_49` 1100, `roomMaxPerFloor49d` 0). The boss arena is unchanged. Room size readout under the minimap (t2029, `hudRoomSize2029`).
+- **Decree of the 24 Thunder Lords charges with kills (t2030).** The old charge (basic hit + movement + special within 6 s, twice) was too hard to understand. Now each kill adds 1 and 25 kills arm it (`dcNeed1666` 25, `dcByKills2030` true; off = old combos). Bolts, cooldown and damage are unchanged.
