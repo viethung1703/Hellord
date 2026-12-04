@@ -74,7 +74,7 @@ namespace Hellord
             ClearGg1682(); // t1682 Gonggong kit
             ClearNk1713(); // t1713 Zhong Kui kit
             ClearXt1838(); // t1838 Xingtian kit
-            ZhMoveCd = ZhSpecCd = 0f; /* t1648: ZhUltCd, ZhSunMeter1618, ZhNearMiss1618 carry over between rooms; reset per run in ResetV44 */ ZhEffT1618 = ZhAncT1618 = ZhBdT1618 = 0f; ZhMark1618 = null; ZhMarkT1618 = ZhMarkGauge1618 = ZhPyreBuffT1618 = 0f;
+            /* t2031 (VH Dec 5): movement + special cooldowns carry over between rooms too (was ZhMoveCd = ZhSpecCd = 0f here); t1648: ZhUltCd, ZhSunMeter1618, ZhNearMiss1618 carry over between rooms; reset per run in ResetV44 */ ZhEffT1618 = ZhAncT1618 = ZhBdT1618 = 0f; ZhMark1618 = null; ZhMarkT1618 = ZhMarkGauge1618 = ZhPyreBuffT1618 = 0f;
             _zFlam1618.Clear(); _zCursed1618.Clear(); ZhCryCharges1625 = 0; ZhCryT1625 = ZhCryUseT1625 = -9f; _zRings1618.Clear(); ZhHearthT1618 = 0f;
             ZhBurning1618 = 0; ZhHeartT1618 = 0f; _zSuns1618.Clear(); _zBirds1618.Clear(); _zFx1618.Clear(); _zHy1625.Clear(); _zBolt1625.Clear();
         }
