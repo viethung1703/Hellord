@@ -535,14 +535,14 @@ namespace Hellord
         void ApplyVariant49(Enemy e)
         {
             if (e == null || !V49 || !floorMode) return;
-            if (e.type == EType.Brute && e.variant <= 1 && Complex49 && Theme == 1 && Random.value < T49.frostBruteChance49) SetKind49(e, 6);
+            if (e.type == EType.Brute && e.variant <= 1 && Complex49 && Theme == 1 && Random.value < T49.frostBruteChance49 && AllowVariant2036("frostbrute")) SetKind49(e, 6); // t2036 gate
         }
         int RangeKitAlive49() { int n = 0; for (int i = 0; i < maxEnemies; i++) { var e = _en[i]; if (e.alive && e.k49 >= 1 && e.k49 != 6) n++; } return n; }
         bool TryRangeKit49()
         {
             if (!V49 || !floorMode) return false;
             bool f0 = FloorIdx == 0;
-            if (f0 && Floor0MeleeOnly49) return false;
+            if (f0 && Floor0MeleeOnly49 && !Intro2036) return false; // t2036 part 1 replaces the floor-1 melee-only rooms
             float ch = f0 ? T49.floor0RangeChance49d + T49.floor0RangeRamp49d * (FightsCleared49() - T49.floor0MeleeOnlyRooms49d) : T49.rangeKitChance49 + T49.rangeKitPerFloor49d * (FloorIdx - 1);
             ch *= GfRangeChanceMul1972; // t1972 Gungeon-feel shooter mix
             if (Random.value >= ch) return false;
@@ -555,6 +555,7 @@ namespace Hellord
             else if (th == 1) k = r < 0.55f ? 2 : 5;
             else if (th == 2) k = r < 0.35f ? 3 : r < 0.65f ? 4 : 1;
             else k = r < 0.6f ? 7 : 8;
+            k = GateKit2036(k); if (k <= 0) return false; // t2036: unmet kit -> a learned one (or none)
             EType bt = k == 4 || k == 5 ? EType.Ghoul : EType.Imp;
             float ang = runTime - _lastRangedT49 < 8f ? _lastRangedAng49 + 180f + Random.Range(-T49.crossJitterDeg49, T49.crossJitterDeg49) : Random.value * 360f;
             _lastRangedAng49 = ang; _lastRangedT49 = runTime;

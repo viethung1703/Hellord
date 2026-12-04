@@ -637,7 +637,8 @@ namespace Hellord
         }
         Enemy SpawnByName1967(string w, Vector2 p)
         {
-            Enemy e; int k = 0, v44 = 0, v37 = 0; EType t;
+            Enemy e; int k = 0, v44 = 0, v37 = 0, m36 = -1; EType t;
+            if (w.Length > 0 && w[0] == '!') w = w.Substring(1); else w = WaveSub2036(w); // t2036: '!' = the forced newcomer; other unmet names become known demons
             switch (w)
             {
                 case "elite": t = EType.Elite; break; case "imp": t = EType.Imp; break; case "ghoul": t = EType.Ghoul; break; case "brute": t = EType.Brute; break;
@@ -647,10 +648,12 @@ namespace Hellord
                 case "sack": t = EType.Imp; k = 7; break; case "archer": t = EType.Imp; k = 8; break;
                 case "caster": t = EType.Imp; v44 = 3; break; case "wheel": t = EType.Brute; v44 = 4; break;
                 case "frostimp": t = EType.Imp; v37 = 1; break; case "bomber": t = EType.Imp; v37 = 2; break;
+                case "riceghost": t = EType.Imp; m36 = 1; break; case "bloater": t = EType.Ghoul; m36 = 0; break; case "grindermonk": t = EType.Brute; m36 = 2; break; // t2036 Mortar demons by name
                 default: Debug.LogWarning("[t1967] unknown wave demon '" + w + "'"); return null;
             }
             e = SpawnEnemyAt(t, p); if (e == null) return null;
-            if (k > 0) SetKind49(e, k);
+            if (m36 >= 0) ApplyMortarKind2036(e, m36);
+            else if (k > 0) SetKind49(e, k);
             else if (v44 > 0) MakeVariant44(e, v44);
             else if (v37 == 1) { e.variant = 1; e.maxHp *= T37.frostHpMul; e.hp = e.maxHp; e.speed *= T37.frostSpeedMul; e.frames = VariantFrames37(e.type, 1); e.sr.sprite = e.frames[0]; }
             else if (v37 == 2) { e.variant = 2; e.maxHp *= T37.bomberHpMul; e.hp = e.maxHp; e.speed *= T37.bomberSpeedMul; e.fuseT = -1; e.frames = VariantFrames37(e.type, 2); e.sr.sprite = e.frames[0]; }

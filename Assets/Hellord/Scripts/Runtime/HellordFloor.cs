@@ -227,6 +227,7 @@ namespace Hellord
         {
             var T = HellordTuning.I;
             r.active = true; r.locked = true; r.goalHave = 0; r.goalMet = false; r.goalMetT = 0;
+            RoomStart2036(r); // t2036: maybe the intro room of the next new demon type
             foreach (var d in _doors) d.lockT = 0;
             FX26Lock(); // v0.0.26 DoorFX
             var D0 = _room.D; float wkW = D0.w - 2 * D0.wallSide, wkH = D0.h - D0.wallN - D0.wallS;
@@ -247,7 +248,7 @@ namespace Hellord
                     float dy = Mathf.Min(120f, wkH * 0.2f), rx = Mathf.Min(70f, wkW * 0.14f), ry = Mathf.Min(50f, wkH * 0.17f); int guards = EliteGuardCount();
                     if (StartEliteWaves1967(r, HellordRoom.Px(c.x, c.y - dy))) break; // t1967 authored waves (elite + guards now, shooter waves after reticles)
                     var el = SpawnEnemyAt(EType.Elite, HellordRoom.Px(c.x, c.y - dy));
-                    for (int i = 0; i < guards; i++) { float a = i / (float)guards * Mathf.PI * 2; SpawnEnemyAt(i % 2 == 0 ? EType.Brute : EType.Ghoul, HellordRoom.Px(c.x + Mathf.Cos(a) * rx, c.y - dy + Mathf.Sin(a) * ry)); }
+                    for (int i = 0; i < guards; i++) { float a = i / (float)guards * Mathf.PI * 2; SpawnEnemyAt(GateType2036(i % 2 == 0 ? EType.Brute : EType.Ghoul, false), HellordRoom.Px(c.x + Mathf.Cos(a) * rx, c.y - dy + Mathf.Sin(a) * ry)); }
                     r.goalN = guards + 1; break;
                 }
                 case RoomType.Boss: SpawnBoss(); break;
@@ -443,6 +444,7 @@ namespace Hellord
         void UpdateGoal(FloorRoom r, float dt)
         {
             var T = HellordTuning.I; float m = _roomT / 60f + 0.4f * _fightsCleared;
+            Update2036(); // t2036 first sight -> name plate
             if (r.goalMet) { CheckClear(r, dt); return; } // v0.0.26: goal reached -> spawning stopped, clear the rest
             switch (r.type)
             {
@@ -482,12 +484,13 @@ namespace Hellord
         public float FloorTargetAlive(float m, float mul)
         {
             var T = HellordTuning.I;
-            float d = (T.combatV49 ? Density49 : T.densityPer100Units) * RoomArea() / 100f * (1 + T.densityRampPerProgress * m) * (1 + T.floorDensityGrowth * FloorIdx) * mul;
-            return Mathf.Min(Mathf.Clamp(d, T.densityMin, T.densityMax), AliveCap49i); // v0.0.49i hard cap
+            float im = IntroRoomMul2036; // t2036 part 4: thinner room while a new type is introduced (1 = normal)
+            float d = (T.combatV49 ? Density49 : T.densityPer100Units) * RoomArea() / 100f * (1 + T.densityRampPerProgress * m) * (1 + T.floorDensityGrowth * FloorIdx) * mul * im;
+            return Mathf.Min(Mathf.Clamp(d, T.densityMin * im, T.densityMax), im < 1f ? Mathf.Max(1, Mathf.RoundToInt(AliveCap49i * im)) : AliveCap49i); // v0.0.49i hard cap
         }
         void FloorSpawn(float dt, float m, float mul)
         {
-            var T = HellordTuning.I; float target = FloorTargetAlive(m, mul); float deficit = target - AliveCount();
+            var T = HellordTuning.I; if (SpawnPaused2036) return; /* t2036: a new type just appeared */ float target = FloorTargetAlive(m, mul); float deficit = target - AliveCount();
             if (deficit < 1f) { _floorSpawnAcc = Mathf.Min(_floorSpawnAcc, 0.99f); return; }
             _floorSpawnAcc += Mathf.Clamp(deficit / Mathf.Max(0.5f, T.spawnRefillSeconds), T.spawnRateMin, T.spawnRateMax) * dt;
             int guard = 0;
@@ -495,9 +498,11 @@ namespace Hellord
             {
                 _floorSpawnAcc -= 1; if (AliveCount() >= T.densityMax + 40) continue; _aliveCache++;
                 float rc = Mathf.Min(T.rangedMaxChance, T.rangedBaseChance + T.rangedRampPerProgress * m + T.rangedPerFloor * FloorIdx); // v0.0.26: ranged demons ramp with progress
-                if (Random.value < rc && !Floor0NoOthers49) { bool hookFirst = Random.value < T.hookShare; if (hookFirst ? (TryFloorHookThrower(1f) || TryFloorGossipImp(1f)) : (TryFloorGossipImp(1f) || TryFloorHookThrower(1f))) continue; }
+                bool i36 = Intro2036; if (i36 && IntroForce2036()) continue; // t2036: this slot is the newcomer (spawn mark first)
+                if (Random.value < rc && (i36 || !Floor0NoOthers49)) { bool hk = !i36 || Allow2036("hook"), gs = !i36 || Allow2036("gossip"); bool hookFirst = Random.value < T.hookShare; if (hookFirst ? ((hk && TryFloorHookThrower(1f)) || (gs && TryFloorGossipImp(1f))) : ((gs && TryFloorGossipImp(1f)) || (hk && TryFloorHookThrower(1f)))) continue; } // t2036: Hook / Gossip only once met
                 float rr = Random.value; EType t = rr < 0.55f - m * 0.05f ? EType.Imp : rr < 0.85f ? EType.Ghoul : rr < 0.94f || m < 0.5f ? EType.Brute : EType.Splitter;
-                if (t == EType.Splitter && Floor0NoOthers49) t = EType.Imp; // v0.0.49d
+                if (i36) t = GateType2036(t, true); // t2036: unmet / still-ramping types become known ones
+                else if (t == EType.Splitter && Floor0NoOthers49) t = EType.Imp; // v0.0.49d
                 if (TryRangeKit49()) continue;
                 var e49 = SpawnEnemyAt(t, null); ApplyVariant37(e49); ApplyVariant49(e49); // v0.0.37: frost / exploding variants
             }
@@ -507,7 +512,7 @@ namespace Hellord
         {
             if (r.cleared) return;
             var T = HellordTuning.I;
-            r.active = false; r.locked = false; r.cleared = true; r.goalMet = true; if (r.type != RoomType.Boss) _fightsCleared++;
+            r.active = false; r.locked = false; r.cleared = true; r.goalMet = true; if (r.type != RoomType.Boss) _fightsCleared++; RoomCleared2036(r); // t2036 run fight count
             FX26Unlock(); // v0.0.26 DoorFX
             if (r.type != RoomType.Boss) { HellordAudio.Play("room_cleared_sting"); HellordAudio.PlayDelayed("door_unlock", 0.2f); } // v0.0.34
             foreach (var e in _en) { if (e.boss) continue; if (e.alive) { KillEnemy(e); e.splitDone = true; } else if (e.dying) e.splitDone = true; } // v0.0.9: no splitter children after the room is clear
@@ -533,7 +538,7 @@ namespace Hellord
         {
             e.hitT -= dt; e.sr.sprite = _nestF[e.hitT > 0 ? 1 : 0]; e.sr.sortingOrder = YSort(e.pos.y); e.tr.position = e.pos;
             e.animT -= dt;
-            if (e.animT <= 0) { e.animT = V49 ? T49.nestSpawnEvery49i : 2.5f; int nn = V49 ? T49.nestSpawnN49i : 2, cap = V49 ? Mathf.RoundToInt(AliveCap49i * T49.nestAliveCapMul49i) : 200; if (AliveCount() < cap) for (int i = 0; i < nn; i++, _aliveCache++) SpawnEnemyAt(Random.value < 0.6f ? EType.Imp : EType.Ghoul, e.pos + Random.insideUnitCircle.normalized * 1.3f); }
+            if (e.animT <= 0) { e.animT = V49 ? T49.nestSpawnEvery49i : 2.5f; int nn = V49 ? T49.nestSpawnN49i : 2, cap = V49 ? Mathf.RoundToInt(AliveCap49i * T49.nestAliveCapMul49i) : 200; if (AliveCount() < cap) for (int i = 0; i < nn; i++, _aliveCache++) SpawnEnemyAt(GateType2036(Random.value < 0.6f ? EType.Imp : EType.Ghoul, false), e.pos + Random.insideUnitCircle.normalized * 1.3f); }
         }
         void OnNestKilled(Enemy e)
         {

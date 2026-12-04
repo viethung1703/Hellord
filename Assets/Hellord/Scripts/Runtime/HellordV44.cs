@@ -241,8 +241,8 @@ namespace Hellord
         bool ApplyVariant44(Enemy e)
         {
             int th = Theme; var T = T44;
-            if (th == 1 && (e.type == EType.Imp || e.type == EType.Ghoul) && Random.value < T.frostCasterChance) { MakeVariant44(e, 3); return true; }
-            if (th == 2 && (e.type == EType.Brute || e.type == EType.Ghoul) && Random.value < T.fireWheelChance) { MakeVariant44(e, 4); return true; }
+            if (th == 1 && (e.type == EType.Imp || e.type == EType.Ghoul) && Random.value < T.frostCasterChance && AllowVariant2036("caster")) { MakeVariant44(e, 3); return true; } // t2036 gate
+            if (th == 2 && (e.type == EType.Brute || e.type == EType.Ghoul) && Random.value < T.fireWheelChance && AllowVariant2036("wheel")) { MakeVariant44(e, 4); return true; } // t2036 gate
             return false;
         }
         /// <summary>Movement / attacks of the v0.0.44 demons. Called from UpdateEnemies after the base velocity is set.</summary>

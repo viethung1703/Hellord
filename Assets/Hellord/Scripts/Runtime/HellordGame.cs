@@ -192,7 +192,7 @@ namespace Hellord
             FX26Reset();
             foreach (var e in _en) { DetachFx(e); StopStatuses(e); e.alive = false; e.dying = false; e.sr.gameObject.SetActive(false); }
             foreach (var p in _pr) KillProj(p);
-            ResetV36(); ResetV37(); ResetV44();
+            ResetV36(); ResetV37(); ResetV44(); Reset2036(); // t2036 new-demon introductions
             foreach (var p in _pk) { var j = p.job; p.job = null; p.magnet = false; if (j != null) HellFXRunner.I.Kill(j); p.alive = false; p.sr.gameObject.SetActive(false); }
             foreach (var o in _orbs) Destroy(o.gameObject); _orbs.Clear(); KillOrbit();
             if (_aura != null) { _aura.life = -1; _aura = null; }

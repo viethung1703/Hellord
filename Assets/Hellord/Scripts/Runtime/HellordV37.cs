@@ -336,14 +336,14 @@ namespace Hellord
         }
         void ApplyVariant37(Enemy e)
         {
-            if (e == null || !floorMode) return; if (V49 && FloorIdx == 0 && FightsCleared49() < T49.floor0VariantRooms49f) return; var T = T37; int fl = Theme; // v0.0.42: variant = theme
+            if (e == null || !floorMode) return; if (V49 && FloorIdx == 0 && FightsCleared49() < T49.floor0VariantRooms49f && !Intro2036) return; /* t2036 part 1 replaces this */ var T = T37; int fl = Theme; // v0.0.42: variant = theme
             bool basic = e.type == EType.Imp || e.type == EType.Ghoul || e.type == EType.Brute || e.type == EType.Splitter;
             if (!basic) return;
             if (ApplyMortar53(e)) return; // v0.0.53 torture gaps: Mortar floor demons
             if (ApplyVariant44(e)) return;
             if (NoRecolour1998(e.type)) return; // t1998 4: Ghoul / Brute / Splitter stay plain (no frost / fire recolour copy)
-            if (fl == 1 && Random.value < T.frostChance) { e.variant = 1; e.maxHp *= T.frostHpMul; e.hp = e.maxHp; e.speed *= T.frostSpeedMul; }
-            else if (fl == 2 && (e.type == EType.Imp || e.type == EType.Ghoul) && Random.value < T.bomberChance) { e.variant = 2; e.maxHp *= T.bomberHpMul; e.hp = e.maxHp; e.speed *= T.bomberSpeedMul; e.fuseT = -1; }
+            if (fl == 1 && Random.value < T.frostChance && (e.type != EType.Imp || AllowVariant2036("frostimp"))) { /* t2036 gate on the Frost Imp (Ghoul / Brute / Splitter normally stay plain, t1998) */ e.variant = 1; e.maxHp *= T.frostHpMul; e.hp = e.maxHp; e.speed *= T.frostSpeedMul; }
+            else if (fl == 2 && (e.type == EType.Imp || e.type == EType.Ghoul) && Random.value < T.bomberChance && AllowVariant2036("bomber")) { /* t2036 gate */ e.variant = 2; e.maxHp *= T.bomberHpMul; e.hp = e.maxHp; e.speed *= T.bomberSpeedMul; e.fuseT = -1; }
             else return;
             e.frames = VariantFrames37(e.type, e.variant); e.sr.sprite = e.frames[0];
         }

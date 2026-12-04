@@ -150,6 +150,7 @@ namespace Hellord
             var T = HellordTuning.I; if (!T.mortarEnemies53 || !Mortar52 /* t495u: Mortar theme only */ || Random.value >= T.mortarEnemyChance53) return false;
             int k = e.type == EType.Imp ? 1 : e.type == EType.Ghoul ? 0 : e.type == EType.Brute ? 2 : -1; if (k < 0) return false;
             if (MortarArt49e.Frames((MortarKind49e)k) == null) return false;
+            if (!AllowVariant2036(k == 1 ? "riceghost" : k == 0 ? "bloater" : "grindermonk")) return false; // t2036: one at a time + part 2 thinner swap
             e.m53 = (byte)(k + 1);
             if (k == 1) { e.speed *= T.riceGhostSpeed53; e.maxHp *= T.riceGhostHp53; }
             else if (k == 0) { e.variant = 2; e.fuseT = -1; e.maxHp *= T.bloaterHp53; e.speed *= T.bloaterSpeed53; }

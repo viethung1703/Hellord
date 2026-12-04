@@ -2081,6 +2081,28 @@ namespace Hellord
         [Tooltip("t2009 (assumed): a blink (Thunder Step etc.) that cuts the roll before the i-frames end never fires the i-frames-end event; ON = the touch-down ring + dust still play where the hero is when the i-frames run out (HFX WIRE_NOTES option). Off = no ring for such rolls")] public bool rollFxBlinkRing2009 = true;
         [Tooltip("t2009: the i-frame travel / i-frames end / landing events fire before that tick's move is applied (one tick behind, up to ~0.3 u at peak). ON = their position includes this tick's step (exact)")] public bool rollFxPosFix2009 = true;
         [Tooltip("t2009 (assumed, VH asked for a clear roll): hide the old dash disc (ETG_HeroDash ring / ZDisc) / the old take-off white burst during a roll that draws the new roll FX. Off = keep the old one too (doubles the take-off)")] public bool rollFxHideOldDisc2009 = true, rollFxHideOldBurst2009 = true;
+        // ---- t2036 how new demons arrive (VH Dec 5 2026, picked all four options of the t2035 research). Each switch off = the old behaviour ----
+        [Header("t2036 new demon introductions")]
+        [Tooltip("t2036 part 1 (ON): one not-yet-met demon type at a time. Its first room (the intro room) has only introMin..introMax of it, appearing behind the spawn mark, plus known basic demons; after that its share ramps up over introRampRooms2036 fight rooms, and the next new type waits introGapRooms2036 fight rooms. Works on every floor and replaces the floor-1 bulk unlocks (floor0MeleeOnlyRooms49d / floor0OtherTypesRooms49d / floor0VariantRooms49f). Authored Elite / Curse waves swap unmet names for known demons. Off = old unlocks")] public bool introOneAtATime2036 = true;
+        [Tooltip("t2036 kinds known from the first room (comma list of wave names). Default imp: room 1 is Imps only")] public string introStarter2036 = "imp";
+        [Tooltip("t2036 introduced first, in this order, on any floor (wave names)")] public string introCore2036 = "ghoul,brute";
+        [Tooltip("t2036 general types introduced after the core and the current hell's own types, in this order")] public string introLater2036 = "archer,splitter,gunner,hook,gossip";
+        [Tooltip("t2036 each hell's own types, introduced one at a time when on that hell (Ox Pit / Frozen / Burning / Mortar). Wave names; riceghost bloater grindermonk = the Mortar demons")] public string[] themeIntro2036 = { "sack", "frostimp,caster,snowball,icesniper,frostbrute", "bomber,wheel,ember,flamewraith", "riceghost,bloater,grindermonk" };
+        [Tooltip("t2036 fight rooms of the run cleared before the first introduction (1 = the second fight room introduces the Ghoul)")] public int introFirstRoom2036 = 1;
+        [Tooltip("t2036 fight rooms a new type has (its intro room included) before the next new type may unlock")] public int introGapRooms2036 = 2;
+        [Tooltip("t2036 fight rooms after the intro room until a new type reaches its full normal share (1/3, 2/3, full with 3)")] public int introRampRooms2036 = 3;
+        [Tooltip("t2036 how many of the new type appear in its intro room (random between min and max)")] public int introMin2036 = 1, introMax2036 = 2;
+        [Tooltip("t2036 intro room: seconds into the room before the first newcomer's spawn mark / seconds between the first and the second")] public float introFirstS2036 = 0.5f, introSecondS2036 = 4f;
+        [Tooltip("t2036 intro room: the other demons are known basic demons only (Imp / Ghoul / Brute), no shooters or variants")] public bool introBasicsOnly2036 = true;
+        [Tooltip("t2036 part 2 (ON): a new hell ADDS to the learned demons instead of replacing them: at most themeNewPerFloor2036 of its own types per floor (through part 1), and the Mortar demon swap is cut by mortarShare2036. Off = no per-floor limit, full Mortar swap")] public bool themeAdds2036 = true;
+        [Tooltip("t2036 most of a hell's own types introduced on one floor")] public int themeNewPerFloor2036 = 2;
+        [Tooltip("t2036 Mortar demon swap multiplier: chance = mortarEnemyChance53 (0.7) x this, so 0.4 -> 28 % of Imps / Ghouls / Brutes become Mortar demons (learned demons stay the majority)")] public float mortarShare2036 = 0.4f;
+        [Tooltip("t2036 part 3 (ON): the first time a demon type appears in a run, a small NEW DEMON plate with its name shows top-centre under the goal box")] public bool nameBanner2036 = true;
+        [Tooltip("t2036 name plate time on screen, s (fade included)")] public float nameBannerS2036 = 2f;
+        [Tooltip("t2036 other floor spawns pause this many s when a new type is first seen (needs part 1). 0 = no pause")] public float introSpawnPauseS2036 = 1f;
+        [Tooltip("t2036 display names: kind=NAME (names already used in the code / tooltips)")] public string[] demonNames2036 = { "imp=IMP", "ghoul=GHOUL", "brute=BRUTE", "splitter=SPLITTER", "hook=HOOK THROWER", "gossip=GOSSIP IMP", "elite=ELITE", "gunner=IMP GUNNER", "snowball=SNOWBALL", "ember=EMBER SPITTER", "flamewraith=FLAME WRAITH", "icesniper=ICE SNIPER", "frostbrute=FROST BRUTE", "sack=SACK LOBBER", "archer=ARCHER", "caster=FROST CASTER", "wheel=FIRE WHEEL", "frostimp=FROST IMP", "bomber=BOMBER", "riceghost=RICE GHOST", "bloater=BLOATER", "grindermonk=GRINDER MONK" };
+        [Tooltip("t2036 part 4 (ON): the intro room uses introDensityMul2036 x the normal density and alive cap (needs part 1)")] public bool introThinRoom2036 = true;
+        [Tooltip("t2036 intro room density / alive cap multiplier")] public float introDensityMul2036 = 0.6f;
 }
 
 
