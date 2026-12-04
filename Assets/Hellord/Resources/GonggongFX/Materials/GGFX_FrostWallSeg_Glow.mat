@@ -1,0 +1,79 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: GGFX_FrostWallSeg_Glow
+  m_Shader: {fileID: 4800000, guid: 1b06cf2f150a472b8a8ec8fdb0e8198b, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _WallTex:
+        m_Texture: {fileID: 2800000, guid: 8971bc609df7432b87f8645c2536d565, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EdgeTex:
+        m_Texture: {fileID: 2800000, guid: 841d222b48404d0a8dc95cc1fa07dc58, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RampTex:
+        m_Texture: {fileID: 2800000, guid: f28384babfbb7dc9d20756fbf2be1ff9, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _CrestTex:
+        m_Texture: {fileID: 2800000, guid: a9ef591a257c4ab297d38140a0f31aea, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _PPU: 16
+    - _FxTime: 0
+    - _StepFps: 15
+    - _Seed: 0
+    - _Layer: 1
+    - _GlowGain: 0.7
+    - _GlowCap: 0.38
+    - _Vertness: 0
+    - _ChordS: 7.2
+    - _HfPx: 22
+    - _DfPx: 5
+    - _DbPx: 9
+    - _JoinPx: 3
+    - _ShadowK: 0.5
+    - _Link: 3
+    - _Seg: 0
+    - _SegN: 7
+    - _AliveMask: 127
+    - _ArcPx: 7.2
+    - _TotalPx: 133
+    - _CrRPx: 7.2
+    - _SOff: 0
+    - _Form: 1
+    - _Crumble: 0
+    - _Debris: -1
+    - _SrcBlend: 1
+    - _DstBlend: 1
+    m_Colors:
+    - _Origin: {r: 0, g: 0, b: 0, a: 0}
+    - _Prev2Px: {r: 0, g: -38, b: 0, a: 0}
+    - _Next2Px: {r: 0, g: 38, b: 0, a: 0}
+    - _ChordDir: {r: 0, g: 1, b: 0, a: 0}
+    - _PrevPx: {r: 0, g: -19, b: 0, a: 0}
+    - _NextPx: {r: 0, g: 19, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

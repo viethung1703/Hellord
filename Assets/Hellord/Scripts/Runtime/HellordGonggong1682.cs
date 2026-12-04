@@ -77,7 +77,7 @@ namespace Hellord
         class GgPillar { public Vector2 p, dir; public float t, delay, r; public bool fell; public int k; }
         readonly List<GgPillar> _ggPillar1682 = new List<GgPillar>();
         class GgCrystal { public Vector2 p; public bool alive = true; }
-        class GgFrostWall { public readonly List<GgCrystal> c = new List<GgCrystal>(); public float t, life, r; public Vector2 mid, dir; }
+        class GgFrostWall { public readonly List<GgCrystal> c = new List<GgCrystal>(); public float t, life, r, seed; public Vector2 mid, dir; }
         GgFrostWall _ggFw1682;
         // ultimates (meters carry over rooms; GgRunReset1682 per run)
         [System.NonSerialized] public float GgWrath1682, GgTide1682, GgWinterT1682, GgAoT1682; [System.NonSerialized] public int GgFrozenKills1682; float _ggLastHurt1682 = -99f; [System.NonSerialized] public bool GgAoArmedLatch1682;
@@ -174,7 +174,7 @@ namespace Hellord
         /// <summary>every GGFX effect the kit calls (name, what drives it): the spec / preload list (Art/fx_gonggong_t1682/spec.md).</summary>
         public static readonly string[] GgFxDefs1682 = { "GGFX_TidalSurge", "GGFX_TidalSurge_Crash", "GGFX_Whirlpool", "GGFX_Whirlpool_Collapse", "GGFX_BreathOfTheDeep", "GGFX_BuzhouRift_Burst", "GGFX_BuzhouRift_Spike", "GGFX_EyeBlackWaters", "GGFX_EyeShard",
             "GGFX_RideTheFlood", "GGFX_RimeCoat", "GGFX_Floodgate", "GGFX_FrozenRiver", "GGFX_DrowningMark", "GGFX_Hypothermia", "GGFX_Hypothermia_Cursed", "GGFX_Shatter_Burst", "GGFX_ToppledPillar", "GGFX_ToppledPillar_Crush",
-            "GGFX_FrostWall", "GGFX_FrostWall_Pop", "GGFX_Ram_Charge", "GGFX_Ram_Shard", "GGFX_GreatFlood", "GGFX_TideGauge", "GGFX_EternalWinter", "GGFX_EternalWinter_Shatter", "GGFX_PillarsOfAo", "GGFX_Icicle",
+            "GGFX_FrostWall", "GGFX_FrostWallSeg", "GGFX_FrostBase", "GGFX_FrostWall_Pop" /* t2016 v2 */, "GGFX_Ram_Charge", "GGFX_Ram_Shard", "GGFX_GreatFlood", "GGFX_TideGauge", "GGFX_EternalWinter", "GGFX_EternalWinter_Shatter", "GGFX_PillarsOfAo", "GGFX_Icicle",
             /* t1682 FX pass extras */ "GGFX_TidalSurge_Crest", "GGFX_BreathOfTheDeep_Ground", "GGFX_BuzhouRift_Consume", "GGFX_EyeShard_Hit", "GGFX_Ram_Head", "GGFX_EternalWinter_Pulse", "GGFX_Icicle_Hit",
             /* t1688 HFX v2 */ "GGFX_EternalWinter_Frost", "GGFX_RideTheFlood_Spray", "GGFX_GreatFlood_Crest" };
         /// <summary>one-shot effect: kind 0 expanding ring, 1 flash disc, 2 shatter star, 3 shrinking ring, 4 line flash p -> q; mat = its shader (rect px l,b,w,h).</summary>
@@ -207,6 +207,59 @@ namespace Hellord
         }
         static float GgDeg1682(Vector2 d) => Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
         int GgGround1682(Vector2 p) => FbGround + YSort(p.y) + 40; // HFX "ground" tier: under every actor
+
+        // t2016 Frost Wall v2 (HFX): one GGFX_FrostWallSeg quad per crystal + GGFX_FrostBase ground frost. Old GGFX_FrostWall is the fallback.
+        static Vector2 GgFwSnapPx2016(Vector2 p) => new Vector2(Mathf.Floor(p.x * 16f + 0.5f), Mathf.Floor(p.y * 16f + 0.5f));
+        int GgFwMask1682(GgFrostWall w) { int m = 0; for (int i = 0; i < w.c.Count; i++) if (w.c[i].alive) m |= 1 << i; return m; }
+        Vector2[] GgFwNodes1682(GgFrostWall w, float crPx)
+        {
+            int n = w.c.Count; var P = new Vector2[n + 2];
+            for (int i = 0; i < n; i++) P[i + 1] = w.c[i].p * 16f;
+            Vector2 t0 = (P[1] - P[2]).normalized, t1 = (P[n] - P[n - 1]).normalized;
+            P[0] = P[1] + t0 * crPx; P[n + 1] = P[n] + t1 * crPx; return P;
+        }
+        void GgFwArcs1682(GgFrostWall w, float crPx, out float[] arcs, out float total)
+        {
+            var P = GgFwNodes1682(w, crPx); arcs = new float[w.c.Count]; float cum = 0f;
+            for (int k = 0; k + 1 < P.Length; k++) { float l = (P[k + 1] - P[k]).magnitude; if (k >= 1 && k <= w.c.Count) arcs[k - 1] = cum; cum += l; }
+            total = cum;
+        }
+        ZP[] GgFwSegPs2016(GgFrostWall w, int ci, int mask, float[] arcs, float total, float crPx, float form)
+        {
+            int n = w.c.Count; var P = GgFwNodes1682(w, crPx); Vector2 me = GgFwSnapPx2016(w.c[ci].p);
+            Vector2 prev = ci > 0 ? P[ci] - me : Vector2.zero, next = ci < n - 1 ? P[ci + 2] - me : Vector2.zero;
+            Vector2 prev2 = ci > 0 ? P[ci - 1] - me : Vector2.zero, next2 = ci < n - 1 ? P[ci + 3] - me : Vector2.zero;
+            int link = (ci > 0 ? 1 : 0) + (ci < n - 1 ? 2 : 0) + (ci > 0 ? 4 : 0) + (ci < n - 1 ? 8 : 0);
+            Vector2 c0 = w.c[0].p * 16f, c1 = w.c[n - 1].p * 16f, chord = c1 - c0;
+            float clen = Mathf.Max(chord.magnitude, 1e-6f), vert = Mathf.Abs(chord.y) / (Mathf.Abs(chord.x) + Mathf.Abs(chord.y) + 1e-6f);
+            Vector2 cdir = chord / clen * (total / clen);
+            float chordS = arcs[0] + Vector2.Dot(w.c[ci].p * 16f - c0, cdir);
+            return new[] { ZP.V("_PrevPx", prev), ZP.V("_NextPx", next), ZP.V("_Prev2Px", prev2), ZP.V("_Next2Px", next2), ZP.F("_Link", link), ZP.F("_Seg", ci), ZP.F("_SegN", n),
+                ZP.F("_AliveMask", mask), ZP.F("_ArcPx", arcs[ci]), ZP.F("_TotalPx", total), ZP.F("_CrRPx", crPx), ZP.F("_SOff", Mathf.Repeat(w.seed * 1.37f, 128f)),
+                ZP.F("_Form", form), ZP.F("_Crumble", 0f), ZP.F("_Debris", -1f), ZP.F("_Vertness", vert), ZP.V("_ChordDir", cdir), ZP.F("_ChordS", chordS) };
+        }
+        Vector4 GgFwSegRc2016(GgFrostWall w, int ci, float crPx)
+        {   // v1 seg_rect (pad 26) enlarged 8 px sideways, 6 down, 22 up (v2 wall height)
+            int n = w.c.Count; var P = GgFwNodes1682(w, crPx); int k = ci + 1;
+            Vector2 a = ci > 0 ? (P[k - 1] - P[k]) * 0.5f : P[k - 1] - P[k];
+            Vector2 b = ci < n - 1 ? (P[k + 1] - P[k]) * 0.5f : P[k + 1] - P[k];
+            float x0 = Mathf.Min(0f, Mathf.Min(a.x, b.x)), y0 = Mathf.Min(0f, Mathf.Min(a.y, b.y)), x1 = Mathf.Max(0f, Mathf.Max(a.x, b.x)), y1 = Mathf.Max(0f, Mathf.Max(a.y, b.y));
+            const float pad = 26f, side = 8f, down = 6f, up = 22f;
+            return new Vector4(Mathf.Floor(x0) - pad - side, Mathf.Floor(y0) - pad - down, Mathf.Ceil(x1 - x0) + 2f * pad + 2f * side, Mathf.Ceil(y1 - y0) + 2f * pad + down + up);
+        }
+        Vector4 GgFwBaseRc2016(float lenPx, float bowPx, float crPx)
+        {   // live cover: half length + bow + end cap + 24 px frost skirt (FB_Frost is 48 tall) + pad
+            float cover = Mathf.Ceil(0.5f * lenPx + bowPx + crPx + 32f);
+            return new Vector4(-cover, -cover, 2f * cover, 2f * cover);
+        }
+        float GgFwFloorK2016() { int th = EtfFloorTheme1975; return th == 1 ? 1.3f : th == 2 ? 1.15f : th == 3 ? 1f : 1.1f; }
+        ZP[] GgFwBasePs2016(GgFrostWall w, int mask, float crPx, float form, float fade)
+        {
+            float lenPx = (w.c.Count > 1 ? (w.c[w.c.Count - 1].p - w.c[0].p).magnitude : TZ.fwLen1682) * 16f;
+            return new[] { ZP.V("_Dir", w.dir), ZP.F("_LenPx", lenPx), ZP.F("_BowPx", TZ.fwBow1682 * 16f), ZP.F("_SegN", w.c.Count), ZP.F("_CrRPx", crPx),
+                ZP.F("_AliveMask", mask), ZP.F("_ScarK", 0.35f), ZP.F("_K", GgFwFloorK2016()), ZP.F("_MatDark", 1f), ZP.F("_MatLift", 0.7f), ZP.F("_GlowIdle", 0.55f),
+                ZP.F("_Form", form), ZP.F("_Fade", fade), ZP.F("_SOff", Mathf.Repeat(w.seed * 1.37f, 128f)) };
+        }
         static Vector4 GgZoneRc1682(float rU) { float R = Mathf.Round(rU * 16f); float h = Mathf.Ceil(R * HellFX.GroundYSquash); return new Vector4(-(R + 8), -(h + 8), 2 * R + 16, 2 * h + 16); }
         void DrawGgFx1682(float dt)
         {
@@ -645,7 +698,7 @@ namespace Hellord
             else if (sp == 5)
             {   // one wall at a time: crystals on a chord across the aim at the cursor, bowed away from you
                 Vector2 dir = cur - _heroPos; dir = dir.sqrMagnitude > 1e-4f ? dir.normalized : PbAim1567(); Vector2 n = new Vector2(-dir.y, dir.x); float L = ZkR1651(k, T.fwLen1682); int N = Mathf.Max(2, T.fwN1682);
-                var w = new GgFrostWall { life = ZkDur1651(k, T.fwDur1682), r = ZkR1651(k, T.fwBoomR1682), mid = cur, dir = dir };
+                var w = new GgFrostWall { life = ZkDur1651(k, T.fwDur1682), r = ZkR1651(k, T.fwBoomR1682), mid = cur, dir = dir, seed = Random.value * 100f };
                 for (int i = 0; i < N; i++) { float f = i / (N - 1f) * 2f - 1f; Vector2 p = cur + n * f * L * 0.5f + dir * T.fwBow1682 * (1f - f * f); ClampToRoom(ref p, 4); w.c.Add(new GgCrystal { p = p }); }
                 _ggFw1682 = w; ZhSpecCd = ZkCd1651(k, T.fwCd1682); HellordAudio.Play("frost_cleave", 0.45f);
             }
@@ -769,22 +822,36 @@ namespace Hellord
                     if (f >= 1f) _ggPillar1682.RemoveAt(i);
                 }
             }
-            // ---- Frost Wall
+            // ---- Frost Wall (t2016: GGFX_FrostWallSeg + GGFX_FrostBase; old GGFX_FrostWall clump if the new shader is missing)
             var w = _ggFw1682;
             if (w != null)
             {
                 w.t += dt; bool any = false; foreach (var x in w.c) any |= x.alive;
                 if (w.t >= w.life || !any) { foreach (var x in w.c) if (x.alive) GgFxO1682(3, x.p, 0.4f, 0.2f); _ggFw1682 = null; }
                 else
+                {
+                    int mask = GgFwMask1682(w); float crPx = TZ.fwCrR1682 * 16f; float[] arcs; float total; GgFwArcs1682(w, crPx, out arcs, out total);
+                    float form = Mathf.Clamp01(w.t / 0.30f); bool v2 = GgFxLive1682("GGFX_FrostWallSeg");
+                    if (v2)
+                    {
+                        float lenPx = (w.c.Count > 1 ? (w.c[w.c.Count - 1].p - w.c[0].p).magnitude : TZ.fwLen1682) * 16f;
+                        var br = GgFwBaseRc2016(lenPx, TZ.fwBow1682 * 16f, crPx);
+                        GgFx1682("GGFX_FrostBase", w.mid, br.x, br.y, br.z, br.w, GgGround1682(w.mid), w.t, w.seed, GgFwBasePs2016(w, mask, crPx, form, 0f));
+                    }
                     for (int ci = 0; ci < w.c.Count; ci++)
                     {
                         var x = w.c[ci]; if (!x.alive) continue; int o = YSort(x.p.y) + 10; float fade = Mathf.Clamp01((w.life - w.t) / 0.3f);
-                        float bt = w.t - 0.1f * Mathf.Abs(ci - (w.c.Count - 1) * 0.5f), left = w.life - w.t, fp = left < 0.4f ? 0.75f + 0.25f * (1f - left / 0.4f) : Mathf.Min(0.74f, 0.1f * Mathf.Max(0f, bt) / 0.15f); // HFX: centre first, crumble over the last 0.4 s
-                        { float crSc = TZ.fwCrR1682 / (23f / 16f); var fwRc = FxScaleRc1815(new Vector4(-23, -19, 46, 51), crSc);
-                        if (!GgFx1682("GGFX_FrostWall", x.p, fwRc.x, fwRc.y, fwRc.z, fwRc.w, YSort(x.p.y), w.t, x.p.x * 0.37f, ZP.F("_Progress", fp)))
-                        { ZSegO1618(x.p, x.p + Vector2.up * 1.3f, 0.5f, new Color(GP.r, GP.g, GP.b, fade), o); ZSegO1618(x.p + Vector2.up * 0.2f, x.p + Vector2.up * 1.25f, 0.3f, new Color(GI.r, GI.g, GI.b, fade), o + 1); ZPx1618(x.p + new Vector2(-0.06f, 1.0f), 1, GW, o + 2); }
+                        if (v2)
+                        { var rc = GgFwSegRc2016(w, ci, crPx); GgFx1682("GGFX_FrostWallSeg", x.p, rc.x, rc.y, rc.z, rc.w, YSort(x.p.y), w.t, w.seed, GgFwSegPs2016(w, ci, mask, arcs, total, crPx, form)); }
+                        else
+                        {
+                            float bt = w.t - 0.1f * Mathf.Abs(ci - (w.c.Count - 1) * 0.5f), left = w.life - w.t, fp = left < 0.4f ? 0.75f + 0.25f * (1f - left / 0.4f) : Mathf.Min(0.74f, 0.1f * Mathf.Max(0f, bt) / 0.15f);
+                            var fwRc = new Vector4(-23, -19, 46, 51); // t2015: authored Ice-clump rect (t1815 had shrunk it and cut the spikes off)
+                            if (!GgFx1682("GGFX_FrostWall", x.p, fwRc.x, fwRc.y, fwRc.z, fwRc.w, YSort(x.p.y), w.t, x.p.x * 0.37f, ZP.F("_Progress", fp)))
+                            { ZSegO1618(x.p, x.p + Vector2.up * 1.3f, 0.5f, new Color(GP.r, GP.g, GP.b, fade), o); ZSegO1618(x.p + Vector2.up * 0.2f, x.p + Vector2.up * 1.25f, 0.3f, new Color(GI.r, GI.g, GI.b, fade), o + 1); ZPx1618(x.p + new Vector2(-0.06f, 1.0f), 1, GW, o + 2); }
                         }
                     }
+                }
             }
         }
         float _ggRelayT1682 = -9f, _ggMarkDur1682 = 1f, _ggHypoDur1682 = 1f;
