@@ -177,10 +177,11 @@ namespace Hellord
                 if (mode != Mode.Play) return; var l = _zoneQ; Query(at, r, l, true); SkillArea53(at, r, dmg * 0.15f, 21, true);
                 foreach (int i in l) { var e = _en[i]; if (!InGroundOval(at, e.pos, r, e.radius)) continue; e.curseT = Mathf.Max(e.curseT, 1f); Damage(e, dmg * 0.15f, false, true); }
             };
-            var job = HellFX.AuraField(t, CursePx738(r) * HArt.PPU / 16f, new Color(0.6f, 0.25f, 0.9f, 0.5f), 1.6f * SinDuration737, HellordTuning.I.curseZoneTick738, tick1941, 4);
+            float czDur = s.Dur(1.6f) * SinDuration737; // t2017: Duration supports (and Swift Affliction) reach the live zone and the shader veins
+            var job = HellFX.AuraField(t, CursePx738(r) * HArt.PPU / 16f, new Color(0.6f, 0.25f, 0.9f, 0.5f), czDur, HellordTuning.I.curseZoneTick738, tick1941, 4);
             if (job == null) { t.gameObject.SetActive(false); return; }
             tick1941(); // t1941u: the zone curses (and ticks) the moment it lands; AuraField's own first tick only came after curseZoneTick738 (0.5 s)
-            sfx928 = ShaderFxSpawn928(0, at, CursePx738(r) / 16f, 1.6f * SinDuration737); // t928u: shader veins, same radius as the aura sprite; AuraField stays as tick/damage driver
+            sfx928 = ShaderFxSpawn928(0, at, CursePx738(r) / 16f, czDur); // t928u: shader veins, same radius as the aura sprite; AuraField stays as tick/damage driver
             var jsr = job.sr; if (sfx928 >= 0 && jsr) jsr.enabled = false; int sid = sfx928;
             job.end = _ => { tt.gameObject.SetActive(false); if (jsr) jsr.enabled = true; ShaderFxEnd928(sid); };
         }

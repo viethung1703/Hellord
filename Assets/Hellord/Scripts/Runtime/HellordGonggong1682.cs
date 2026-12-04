@@ -90,7 +90,7 @@ namespace Hellord
         readonly List<Vector2> _ggBurstQ1682 = new List<Vector2>();
         Vector2 _ggAoC1682; float _ggAoNext1682;
         // basics
-        class GgWave { public SkillInst s; public Vector2 p, p0, dir; public float dmg, left, w, t; public readonly HashSet<int> carry = new HashSet<int>(); }
+        class GgWave { public SkillInst s; public Vector2 p, p0, dir; public float dmg, left, w, t, dist; public readonly HashSet<int> carry = new HashSet<int>(); }
         readonly List<GgWave> _ggWaves1682 = new List<GgWave>();
         class GgPool { public SkillInst s; public Vector2 p; public float t, dur, r, dmg; }
         readonly List<GgPool> _ggPools1682 = new List<GgPool>();
@@ -102,7 +102,7 @@ namespace Hellord
         readonly List<GgEye> _ggEyes1682 = new List<GgEye>();
         class GgShardP { public SkillInst s; public Vector2 p, v; public float t, life, dmg; }
         readonly List<GgShardP> _ggShardP1682 = new List<GgShardP>();
-        class GgFxO { public Vector2 p, q; public float t, life, r, delay, t0; public int kind, ord = int.MinValue; public string mat; public Vector4 rc; public ZP[] ps; public System.Func<GgFxO, ZP[]> pf; public bool dart; }
+        class GgFxO { public Vector2 p, q; public float t, life, r, delay, t0, baseR; public int kind, ord = int.MinValue; public string mat; public Vector4 rc; public ZP[] ps; public System.Func<GgFxO, ZP[]> pf; public bool dart; }
         readonly List<GgFxO> _ggFx1682 = new List<GgFxO>();
 
         void ClearGg1682()
@@ -271,6 +271,7 @@ namespace Hellord
                 {
                     _ggPs1682.Clear(); _ggPs1682.Add(ZP.F("_Progress", k)); if (f.kind == 4 && !f.dart) _ggPs1682.Add(ZP.V("_TargetPx", (f.q - f.p) * 16f)); if (f.dart) _ggPs1682.Add(ZP.V("_Dir", (f.q - f.p).sqrMagnitude > 1e-6f ? (f.q - f.p).normalized : Vector2.right));
                     if (f.ps != null) _ggPs1682.AddRange(f.ps); if (f.pf != null) _ggPs1682.AddRange(f.pf(f));
+                    FxInjectLiveR2017(_ggPs1682, f.r, f.baseR, f.mat != null ? GgFxMat1682(f.mat) : null);
                     if (GgFx1682(f.mat, pv, f.rc.x, f.rc.y, f.rc.z, f.rc.w, f.ord != int.MinValue ? f.ord : YSort(pv.y) + 60, lt + f.t0, 0.37f, _ggPs1682.ToArray())) continue;
                 }
                 if (f.dart) { ZSegO1618(pv - (f.q - f.p).normalized * 0.3f, pv, 0.08f, GW, YSort(pv.y) + 200); continue; }
@@ -353,7 +354,7 @@ namespace Hellord
         bool CastTidalSurge1682(SkillInst s, float dmg)
         {
             var T = TZ; Vector2 dir = PbAim1567();
-            _ggWaves1682.Add(new GgWave { s = s, p = _heroPos + dir * 0.5f, p0 = _heroPos + dir * 0.5f, dir = dir, dmg = dmg, left = T.tsDist1682, w = s.R(T.tsW1682) }); HellordAudio.Play("frost_cleave", 0.75f); return true;
+            _ggWaves1682.Add(new GgWave { s = s, p = _heroPos + dir * 0.5f, p0 = _heroPos + dir * 0.5f, dir = dir, dmg = dmg, left = s.R(T.tsDist1682), dist = s.R(T.tsDist1682) /* t2018: area also extends travel (VH Dec 5) */, w = s.R(T.tsW1682) }); HellordAudio.Play("frost_cleave", 0.75f); return true;
         }
         void TickGgWaves1682(float dt)
         {
@@ -369,12 +370,14 @@ namespace Hellord
                     if (al < -0.9f || al > 0.35f + e.radius || ac > w.w * 0.5f + e.radius) continue;
                     if (w.carry.Add(ei)) GgSurgeCarried1682++; GgDisplace1682(e, d);
                 }
-                w.t += dt; int ord = YSort(w.p.y) + 40; Vector2 a = w.p - n * w.w * 0.5f, b = w.p + n * w.w * 0.5f; float prog = 1f - w.left / Mathf.Max(0.01f, T.tsDist1682), ang = GgDeg1682(w.dir);
-                // HFX: pivot = the cast start (the front moves inside the shader), _Angle, _Progress 0.8 x travelled while rolling (0.8 -> 1 = the crash, below)
-                float tsScL = T.tsDist1682 / 6f, tsScW = w.w / 2.4f; // t1815: authored 177x83 for 6 x 2.4 u
+                w.t += dt; int ord = YSort(w.p.y) + 40; Vector2 a = w.p - n * w.w * 0.5f, b = w.p + n * w.w * 0.5f; float prog = 1f - w.left / Mathf.Max(0.01f, w.dist), ang = GgDeg1682(w.dir);
+                // t2017: shader size is _Width (half-width px) / _Length (travel px), not the quad. Live width = w.w (already s.R). _Length follows this wave's actual travel (tsDist1682), which also closes a 6 u visual vs 8 u hitbox gap. Travel hitbox is unchanged.
+                float tsScL = w.dist / 6f, tsScW = w.w / 2.4f; // t1815: authored 177x83 for 6 x 2.4 u
+                float tsHwPx = w.w * 0.5f * HArt.PPU, tsLenPx = w.dist * HArt.PPU;
+                var tsPs = new[] { ZP.F("_Angle", ang), ZP.F("_Progress", 0.8f * prog), ZP.F("_Width", tsHwPx), ZP.F("_Length", tsLenPx) };
                 Vector4 wrc = GgRotRc1682(new Vector4(-34f * tsScL, -34f * tsScW, 177f * tsScL, 83f * tsScW), ang), crc = GgRotRc1682(new Vector4(-34f * tsScL, -34f * tsScW, 177f * tsScL, 101f * tsScW), ang);
-                if (GgFx1682("GGFX_TidalSurge_Crest", w.p0, crc.x, crc.y, crc.z, crc.w, YSort(w.p0.y) + 60, w.t, 0.3f, ZP.F("_Angle", ang), ZP.F("_Progress", 0.8f * prog))) { }
-                if (!GgFx1682("GGFX_TidalSurge", w.p0, wrc.x, wrc.y, wrc.z, wrc.w, GgGround1682(w.p0), w.t, 0.3f, ZP.F("_Angle", ang), ZP.F("_Progress", 0.8f * prog)))
+                if (GgFx1682("GGFX_TidalSurge_Crest", w.p0, crc.x, crc.y, crc.z, crc.w, YSort(w.p0.y) + 60, w.t, 0.3f, tsPs)) { }
+                if (!GgFx1682("GGFX_TidalSurge", w.p0, wrc.x, wrc.y, wrc.z, wrc.w, GgGround1682(w.p0), w.t, 0.3f, tsPs))
                 {   // PLACEHOLDER: a blue wall of water with a white foam crest and a pale wake
                     ZSegO1618(a - w.dir * 0.35f, b - w.dir * 0.35f, 0.42f, new Color(GB.r, GB.g, GB.b, 0.75f), ord); ZSegO1618(a, b, 0.18f, new Color(GW.r, GW.g, GW.b, 0.9f), ord + 1);
                     ZSegO1618(a - w.dir * 0.8f, b - w.dir * 0.8f, 0.14f, new Color(GC.r, GC.g, GC.b, 0.35f), ord - 1);
@@ -385,10 +388,10 @@ namespace Hellord
                 float r = w.s.R(T.tsCrashR1682); SkillArea53(w.p, r, w.dmg * T.tsCrash1682, (int)w.s.def.id); Query(w.p, r + 1f, _ggq1682);
                 var hitL = new HashSet<int>(); foreach (int ei in _ggq1682) if (GgOk1682(_en[ei]) && (_en[ei].pos - w.p).magnitude <= r + _en[ei].radius) hitL.Add(ei); foreach (int ei in w.carry) if (GgOk1682(_en[ei])) hitL.Add(ei);
                 foreach (int ei in hitL) Hit(_en[ei], w.dmg * T.tsCrash1682, w.s, w.dir * 0.6f);
-                { var aP = new[] { ZP.F("_Angle", ang) };
+                { var aP = new[] { ZP.F("_Angle", ang), ZP.F("_Width", tsHwPx), ZP.F("_Length", tsLenPx) };
                   var wb = GgFxO1682(-1, w.p0, 0f, 0.475f, "GGFX_TidalSurge", wrc); wb.ps = aP; wb.ord = GgGround1682(w.p0); wb.t0 = w.t; wb.pf = o => new[] { ZP.F("_Progress", 0.8f + 0.2f * Mathf.Min(1f, (o.t - o.delay) / 0.125f)), ZP.F("_Fade", Mathf.Clamp01((o.t - o.delay - 0.125f) / 0.35f)) };
                   var wc = GgFxO1682(-1, w.p0, 0f, 0.125f, "GGFX_TidalSurge_Crest", crc); wc.ps = aP; wc.t0 = w.t; wc.pf = o => new[] { ZP.F("_Progress", 0.8f + 0.2f * Mathf.Min(1f, (o.t - o.delay) / 0.125f)) }; }
-                GgSurgeCrashes1682++; GgFxO1682(0, w.p, r, 0.45f, "GGFX_TidalSurge_Crash", FxScaleRc1815(new Vector4(-36, -22, 72, 73), r / 1.2f)); GgFxO1682(1, w.p, r * 0.8f, 0.25f); HellordAudio.Play("frost_cleave", 0.55f); ScreenShake.Add(1f, 0.08f);
+                GgSurgeCrashes1682++; var tsCr = GgFxO1682(0, w.p, r, 0.45f, "GGFX_TidalSurge_Crash", FxScaleRc1815(new Vector4(-36, -22, 72, 73), r / 1.2f)); tsCr.baseR = T.tsCrashR1682; GgFxO1682(1, w.p, r * 0.8f, 0.25f).baseR = T.tsCrashR1682; HellordAudio.Play("frost_cleave", 0.55f); ScreenShake.Add(1f, 0.08f);
                 _ggWaves1682.RemoveAt(i);
             }
         }
@@ -402,7 +405,7 @@ namespace Hellord
         {
             var T = TZ; SkillArea53(w.p, w.r, w.dmg * T.wpDmg1682, (int)w.s.def.id, true); Query(w.p, w.r, _ggq1682);
             foreach (int ei in _ggq1682.ToArray()) { var e = _en[ei]; if (!GgOk1682(e) || !InGroundOval(w.p, e.pos, w.r, e.radius)) continue; Hit(e, w.dmg * T.wpDmg1682, w.s, Vector2.zero); }
-            GgPoolCollapses1682++; GgFxO1682(3, w.p, w.r, 0.55f, "GGFX_Whirlpool_Collapse", new Vector4(-30, -18, 60, 68)); GgFxO1682(1, w.p, 0.6f, 0.2f); HellordAudio.Play("frost_cleave", 0.9f);
+            GgPoolCollapses1682++; var wpC = GgFxO1682(3, w.p, w.r, 0.55f, "GGFX_Whirlpool_Collapse", FxScaleRc1815(new Vector4(-30, -18, 60, 68), w.r / Mathf.Max(0.01f, T.wpR1682))); wpC.baseR = T.wpR1682; GgFxO1682(1, w.p, 0.6f, 0.2f); HellordAudio.Play("frost_cleave", 0.9f);
         }
         void TickGgPools1682(float dt)
         {
@@ -464,7 +467,7 @@ namespace Hellord
                 GgBreathTicks1682++; _lastCast[(int)s.def.id] = Time.time;
             }
             int ord = YSort(_heroPos.y) + 80; float fl = 0.85f + 0.15f * Mathf.Sin(runTime * 31f);
-            float bAng = GgDeg1682(dir); Vector4 brc = GgConeRc1682(bAng, R * 16f, T.brArc1682); var bPs = new[] { ZP.F("_Angle", bAng), ZP.F("_Hold", b.t), ZP.F("_Intensity", Mathf.Clamp01(b.t / 0.15f)) }; // HFX: _Hold in seconds held
+            float bAng = GgDeg1682(dir); Vector4 brc = GgConeRc1682(bAng, R * 16f, T.brArc1682); var bPs = new[] { ZP.F("_Angle", bAng), ZP.F("_Hold", b.t), ZP.F("_Intensity", Mathf.Clamp01(b.t / 0.15f)), ZP.F("_Radius", R * HArt.PPU), ZP.F("_Arc", T.brArc1682) }; // t2017: shader _Radius is world px (mat default 64 = 4 u; live reach is s.R(brR1682))
             GgFx1682("GGFX_BreathOfTheDeep_Ground", _heroPos, brc.x, brc.y, brc.z, brc.w, GgGround1682(_heroPos), b.t, 0.3f, bPs);
             if (!GgFx1682("GGFX_BreathOfTheDeep", _heroPos + new Vector2(7f, 16f) / 16f, brc.x, brc.y, brc.z, brc.w, YSort(_heroPos.y) + 60, b.t, 0.4f, bPs))
             {   // PLACEHOLDER: 5 frosty rays fanning out of the hand + drifting flakes
@@ -487,7 +490,7 @@ namespace Hellord
                 {
                     int q = r.done++; Vector2 p = Vector2.Lerp(r.a, r.b, (q + 1f) / (N + 1f)); float R = r.s.R(T.rfBurstR1682); SkillArea53(p, R, r.dmg * T.rfBurst1682, (int)r.s.def.id); Query(p, R, _ggq1682);
                     foreach (int ei in _ggq1682.ToArray()) { var e = _en[ei]; if (!GgOk1682(e) || (e.pos - p).magnitude > R + e.radius) continue; Hit(e, r.dmg * T.rfBurst1682, r.s, Vector2.zero); }
-                    GgRiftBursts1682++; GgFxO1682(2, p, R, 0.3f, "GGFX_BuzhouRift_Burst", FxScaleRc1815(new Vector4(-24, -20, 48, 54), R / 1.5f)).ord = YSort(p.y); HellordAudio.Play("frost_cleave", 1.5f + 0.05f * q);
+                    GgRiftBursts1682++; var rfB = GgFxO1682(2, p, R, 0.3f, "GGFX_BuzhouRift_Burst", FxScaleRc1815(new Vector4(-24, -20, 48, 54), R / 1.5f)); rfB.ord = YSort(p.y); rfB.baseR = T.rfBurstR1682; HellordAudio.Play("frost_cleave", 1.5f + 0.05f * q);
                 }
                 if (!r.spiked && r.t >= (N + 1) * T.rfStep1682)
                 {
@@ -498,7 +501,7 @@ namespace Hellord
                         if (fr) { e.freezeT = 0f; e.chillHits = 0; if (StatusFX.IsAlive(e.chillH)) StatusFX.SetFrozen(e.chillH, false); GgRiftShatters1682++; if (GgFxLive1682("GGFX_BuzhouRift_Consume")) GgFxO1682(-1, e.pos + new Vector2(0f, 4f / 16f), 0.7f, 0.45f, "GGFX_BuzhouRift_Consume", new Vector4(-44, -13, 88, 60)); else GgFxO1682(2, BodyCentre1595(e), 0.7f, 0.3f); } // the freeze is consumed
                         Hit(e, r.dmg * T.rfSpike1682 * (fr ? T.rfFrozen1682 : 1f), r.s, (e.pos - r.b).normalized * 1f);
                     }
-                    GgRiftSpikes1682++; GgFxO1682(2, r.b, R * 1.3f, 0.45f, "GGFX_BuzhouRift_Spike", FxScaleRc1815(new Vector4(-33, -29, 66, 81), R / 2.0625f)).ord = YSort(r.b.y); GgFxO1682(0, r.b, R, 0.3f); HellordAudio.Play("ice_shatter", 1f); ScreenShake.Add(1.2f, 0.1f);
+                    GgRiftSpikes1682++; var rfS = GgFxO1682(2, r.b, R * 1.3f, 0.45f, "GGFX_BuzhouRift_Spike", FxScaleRc1815(new Vector4(-33, -29, 66, 81), R / 2.0625f)); rfS.ord = YSort(r.b.y); rfS.baseR = T.rfSpikeR1682; GgFxO1682(0, r.b, R, 0.3f).baseR = T.rfSpikeR1682; HellordAudio.Play("ice_shatter", 1f); ScreenShake.Add(1.2f, 0.1f);
                 }
                 // PLACEHOLDER crack: a jagged dark-blue line up to the newest burst, fading after the spike
                 float fade = r.spiked ? Mathf.Clamp01(1f - (r.t - (N + 1) * T.rfStep1682) / 0.4f) : 1f; Vector2 tip = Vector2.Lerp(r.a, r.b, Mathf.Min(1f, r.done / (N + 1f))); Vector2 prev = r.a; int ordc = FbGround + YSort(r.a.y) + 30;
@@ -715,7 +718,7 @@ namespace Hellord
                 Vector2 c = e.pos; e.freezeT = 0f; e.chillHits = 0; if (StatusFX.IsAlive(e.chillH)) StatusFX.SetFrozen(e.chillH, false); GgShatters1682++;
                 Query(c, br, _ggq1682);
                 foreach (int oi in _ggq1682.ToArray()) { var o = _en[oi]; if (!GgOk1682(o) || (o.pos - c).magnitude > br + o.radius) continue; Hit(o, ZkHit1651(k) * T.shDmg1682, s, (o.pos - c).normalized * 0.8f); if (o != e && GgOk1682(o)) ApplyStatus(o, Status.Chill, 0f, GgCK1682(s), s); }
-                GgFxO1682(2, c, br, 0.5f, "GGFX_Shatter_Burst", FxScaleRc1815(new Vector4(-57, -15, 114, 72), br / (57f / 16f))); GgFxO1682(0, c, br, 0.3f);
+                var shB = GgFxO1682(2, c, br, 0.5f, "GGFX_Shatter_Burst", FxScaleRc1815(new Vector4(-57, -15, 114, 72), br / (57f / 16f))); shB.baseR = T.shBlastR1682; GgFxO1682(0, c, br, 0.3f).baseR = T.shBlastR1682;
             }
             HellordAudio.Play("ice_shatter", 0.9f); ScreenShake.Add(1.5f, 0.12f); return true;
         }
@@ -736,7 +739,7 @@ namespace Hellord
             var w = _ggFw1682; if (w == null || !c.alive) return; c.alive = false; var T = TZ; int k = GgK1682(1, 5); var s = ZkI1651(k);
             Query(c.p, w.r, _ggq1682);
             foreach (int ei in _ggq1682.ToArray()) { var o = _en[ei]; if (!GgOk1682(o) || (o.pos - c.p).magnitude > w.r + o.radius) continue; Hit(o, ZkHit1651(k) * T.fwDmg1682, s, (o.pos - c.p).normalized * 0.8f); if (GgOk1682(o)) ApplyStatus(o, Status.Chill, 0f, GgCK1682(s), s); }
-            GgCrystalBooms1682++; GgFxO1682(2, c.p + Vector2.up * 0.375f, w.r, 0.4f, "GGFX_FrostWall_Pop", FxScaleRc1815(new Vector4(-38, -12, 76, 54), w.r / (38f / 16f))); HellordAudio.Play("ice_shatter", 1.2f);
+            GgCrystalBooms1682++; GgFxO1682(2, c.p + Vector2.up * 0.375f, w.r, 0.4f, "GGFX_FrostWall_Pop", FxScaleRc1815(new Vector4(-38, -12, 76, 54), w.r / (38f / 16f))).baseR = T.fwBoomR1682; HellordAudio.Play("ice_shatter", 1.2f);
         }
         /// <summary>SkillArea53 (any of your areas): Frost Wall crystals inside it explode.</summary>
         void GgArea1682(Vector2 c, float r, int key)
@@ -997,7 +1000,7 @@ namespace Hellord
                 {
                     Query(c, R, _ggq1682); GgWinterBursts1682++;
                     foreach (int ei in _ggq1682.ToArray()) { var e = _en[ei]; if (!GgOk1682(e) || (e.pos - c).magnitude > R + e.radius) continue; Hit(e, ZkHit1651(k) * T.ewDmg1682, s, Vector2.zero); if (GgOk1682(e)) ApplyStatus(e, Status.Chill, 0f, GgCK1682(s), s); }
-                    if (GgFxLive1682("GGFX_EternalWinter_Shatter")) GgFxO1682(-1, c, R, 0.55f, "GGFX_EternalWinter_Shatter", new Vector4(-68, -17, 137, 83)); else { GgFxO1682(2, c + Vector2.up * 0.5f, R, 0.3f); GgFxO1682(0, c, R, 0.3f); }
+                    if (GgFxLive1682("GGFX_EternalWinter_Shatter")) { var ewS = GgFxO1682(-1, c, R, 0.55f, "GGFX_EternalWinter_Shatter", FxScaleRc1815(new Vector4(-68, -17, 137, 83), R / Mathf.Max(0.01f, T.ewR1682))); ewS.baseR = T.ewR1682; } else { GgFxO1682(2, c + Vector2.up * 0.5f, R, 0.3f).baseR = T.ewR1682; GgFxO1682(0, c, R, 0.3f).baseR = T.ewR1682; }
                 }
                 HellordAudio.Play("ice_shatter", 1.1f);
             }

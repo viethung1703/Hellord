@@ -176,6 +176,22 @@ namespace Hellord
             float s = Mathf.Max(0.01f, scale);
             return new Vector4(authored.x * s, authored.y * s, authored.z * s, authored.w * s);
         }
+        /// <summary>t2017: scale the material's authored _Size/_Radius by liveR/baseR so the shader follows the hitbox without replacing authored units (Flash _Size is often not 1:1 world px). No-ops if r or base is &lt;=0, the mat is missing, or the caller already set the name.</summary>
+        static void FxInjectLiveR2017(List<ZP> ps, float rU, float baseU, Material mat)
+        {
+            if (ps == null || rU <= 0f || baseU <= 0f || mat == null) return;
+            float k = rU / baseU;
+            FxScaleNamed2017(ps, mat, "_Size", k);
+            FxScaleNamed2017(ps, mat, "_Radius", k);
+        }
+        static void FxScaleNamed2017(List<ZP> ps, Material mat, string name, float k)
+        {
+            for (int i = 0; i < ps.Count; i++) if (ps[i].n == name) return;
+            if (!mat.HasProperty(name)) return;
+            float authored = mat.GetFloat(name);
+            if (authored <= 0f) return;
+            ps.Add(ZP.F(name, authored * k));
+        }
         /// <summary>t1822: ground-oval hit. Same live radius and HellFX.GroundYSquash as the drawn disk. Enemy radius inflates both axes.</summary>
         static bool InGroundOval(Vector2 center, Vector2 pos, float radiusU, float enemyR = 0f)
         {

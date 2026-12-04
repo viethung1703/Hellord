@@ -56,7 +56,7 @@ namespace Hellord
         readonly List<ZSun> _zSuns1618 = new List<ZSun>();
         class ZBird { public Vector2 a, dir, p; public float d, drop; public HashSet<Enemy> hit = new HashSet<Enemy>(); }
         readonly List<ZBird> _zBirds1618 = new List<ZBird>();
-        class ZFx { public Vector2 p; public float t, life, r; public int kind; public string mat; public Vector4 rc; public int ord = int.MinValue, drive; public float seed = 0.37f; } // t1625: + the spec material it stands in for
+        class ZFx { public Vector2 p; public float t, life, r, baseR; public int kind; public string mat; public Vector4 rc; public int ord = int.MinValue, drive; public float seed = 0.37f; } // t1625: + the spec material it stands in for
         readonly List<ZFx> _zFx1618 = new List<ZFx>(); // short placeholder rings / bursts
         // Hydra (t1625; replaced Volcanic Orb)
         class ZHy { public Vector2 p; public float t, dmg, seed; public SkillInst s; public float[] next = new float[ZhHydraHeads1825], spitT = { -10f, -10f, -10f }, aim = new float[ZhHydraHeads1825]; public bool[] armed = new bool[ZhHydraHeads1825]; } // fx_v2 §14: 3 heads, own clocks / targets
@@ -108,7 +108,7 @@ namespace Hellord
         void ZPx1618(Vector2 p, int px, Color c, int order) => Z37SR(HArt.Pixel(), ZSnap1618(p), new Vector2(px, px), 0f, c, order - Z37Order);
         void ZDiscO1618(Vector2 p, float r, Color c, int order, float flat = 1f) => Z37SR(_z37Disc, ZSnap1618(p), new Vector2(r * 2f, r * 2f * flat), 0f, c, order - Z37Order);
         void ZRingO1618(Vector2 p, float r, Color c, int order, float flat = 1f) => Z37SR(_z37Ring, ZSnap1618(p), new Vector2(r * 2f, r * 2f * flat), 0f, c, order - Z37Order);
-        void ZFx1618(int kind, Vector2 p, float r, float life, string mat = null, Vector4 rc = default, int ord = int.MinValue, int drive = 0) => _zFx1618.Add(new ZFx { kind = kind, p = p, r = r, life = life, mat = mat, rc = rc, ord = ord, drive = drive });
+        void ZFx1618(int kind, Vector2 p, float r, float life, string mat = null, Vector4 rc = default, int ord = int.MinValue, int drive = 0, float baseR = 0f) => _zFx1618.Add(new ZFx { kind = kind, p = p, r = r, life = life, mat = mat, rc = rc, ord = ord, drive = drive, baseR = baseR });
         void ZTiles1618(Vector2 c, float r, float life)
         {   // burning ground picture: the existing Infernal Boulder fire patch tiles (HFX), spread over the area
             FireBasicsFX1481.Tile("infernal_boulder_fire_patch", c, FbGround + YSort(c.y), life);
@@ -146,11 +146,14 @@ namespace Hellord
                 int ord = FbGround + YSort(f.p.y) + 40;
                 if (f.mat != null)
                 {   // t1625 spec drive: 0 = _Progress over the life; 1 = area _Ignite 0.4 s / _Cool over the last 0.5-0.8 s; 2 = 0.2 s hit-hold then _Progress
-                    bool sh = f.drive == 1 ? ZhFx1625(f.mat, f.p, f.rc.x, f.rc.y, f.rc.z, f.rc.w, f.ord != int.MinValue ? f.ord : ord, f.t, 0.37f, ZP.F("_Ignite", Z01(f.t / 0.4f)), ZP.F("_Cool", Z01((f.t - (f.life - Mathf.Min(0.8f, f.life * 0.3f))) / Mathf.Min(0.8f, f.life * 0.3f))))
-                           : f.drive == 4 ? ZhFx1625(f.mat, f.p, f.rc.x, f.rc.y, f.rc.z, f.rc.w, f.ord != int.MinValue ? f.ord : ord, f.t, f.seed, ZP.F("_Ignite", 1f), ZP.F("_Cool", Z01((f.t - 0.3f) / 1.4f)))
-                           : f.drive == 3 ? ZhFx1625(f.mat, f.p, f.rc.x, f.rc.y, f.rc.z, f.rc.w, f.ord != int.MinValue ? f.ord : ord, f.t, 0.37f, ZP.F("_Intensity", (0.9f * Mathf.Exp(-f.t / 0.25f) + 0.7f * Z01(f.t / 0.4f)) * (1f - Z01((f.t - (f.life - 0.8f)) / 0.8f)))) // ground light
-                           : f.drive == 2 ? ZhFx1625(f.mat, f.p, f.rc.x, f.rc.y, f.rc.z, f.rc.w, f.ord != int.MinValue ? f.ord : ord, f.t, 0.37f, ZP.F("_Progress", Z01((f.t - 0.2f) / Mathf.Max(0.05f, f.life - 0.2f))))
-                           : ZhFx1625(f.mat, f.p, f.rc.x, f.rc.y, f.rc.z, f.rc.w, f.ord != int.MinValue ? f.ord : ord, f.t, 0.37f, ZP.F("_Progress", k));
+                    var ps = new List<ZP>();
+                    if (f.drive == 1) { ps.Add(ZP.F("_Ignite", Z01(f.t / 0.4f))); ps.Add(ZP.F("_Cool", Z01((f.t - (f.life - Mathf.Min(0.8f, f.life * 0.3f))) / Mathf.Min(0.8f, f.life * 0.3f)))); }
+                    else if (f.drive == 4) { ps.Add(ZP.F("_Ignite", 1f)); ps.Add(ZP.F("_Cool", Z01((f.t - 0.3f) / 1.4f))); }
+                    else if (f.drive == 3) ps.Add(ZP.F("_Intensity", (0.9f * Mathf.Exp(-f.t / 0.25f) + 0.7f * Z01(f.t / 0.4f)) * (1f - Z01((f.t - (f.life - 0.8f)) / 0.8f)))); // ground light
+                    else if (f.drive == 2) ps.Add(ZP.F("_Progress", Z01((f.t - 0.2f) / Mathf.Max(0.05f, f.life - 0.2f))));
+                    else ps.Add(ZP.F("_Progress", k));
+                    FxInjectLiveR2017(ps, f.r, f.baseR, f.mat != null ? ZhFxMat1625(f.mat) : null);
+                    bool sh = ZhFx1625(f.mat, f.p, f.rc.x, f.rc.y, f.rc.z, f.rc.w, f.ord != int.MinValue ? f.ord : ord, f.t, f.drive == 4 ? f.seed : 0.37f, ps.ToArray());
                     if (sh || f.kind < 0) continue;
                 }
                 switch (f.kind)
@@ -178,7 +181,7 @@ namespace Hellord
             else if (m == 2) { ZhAncP1618 = p0; ZhAncT1618 = ZkDur1651(1, TZ.ancWindow1618); ZhMoveCd = ZkCd1651(1, TZ.ancCd1618); HellordAudio.Play("curse_rune_arm", 1.4f); }
             else if (m == 3)
             {
-                ZhMoveCd = ZkCd1651(2, TZ.bdCd1618); ZhBdP1618 = p0; ZhBdT1618 = 1.0f; ZFx1618(1, p0, ZkR1651(2, TZ.bdR1618), 0.4f); // t1625: vortex visual 1.0 s (spec); pull unchanged HellordAudio.Play("storm_ring", 0.6f);
+                ZhMoveCd = ZkCd1651(2, TZ.bdCd1618); ZhBdP1618 = p0; ZhBdT1618 = 1.0f; ZFx1618(1, p0, ZkR1651(2, TZ.bdR1618), 0.4f, baseR: TZ.bdR1618); // t1625: vortex visual 1.0 s (spec); pull unchanged HellordAudio.Play("storm_ring", 0.6f);
                 float bdHitR = ZkR1651(2, TZ.bdR1618); Query(p0, bdHitR, _zq1618);
                 foreach (int i in _zq1618) { var e = _en[i]; if (!e.alive || e.dying || e.boss) continue; if (!InGroundOval(p0, e.pos, bdHitR, e.radius)) continue; Vector2 d = p0 - e.pos; e.push = d * TZ.bdPull1618 * 8f; ZhPulled1618++; e.lured1651 = true; /* t1651 probe: pulled */ } // push decays at 8/s: total move = push / 8
             }
@@ -251,7 +254,7 @@ namespace Hellord
                 }
                 case 2: { Vector2 at = GroundAim716(); _zFlam1618.Add(new ZFlam { p = at, t = 0f }); ok = true; ZhSpecCd = ZkCd1651(4, TZ.flCd1618); HellordAudio.Play("curse_rune_arm", 0.8f); break; }
                 case 3: { ZhWarCry1625(); ok = true; ZhSpecCd = ZkCd1651(5, TZ.wcCd1625); break; } // t1625 War Cry (replaced Molten Shell)
-                case 4: { Vector2 at = GroundAim716(); _zRings1618.Add(new ZRingS { p = at, t = 0f, tick = 0f }); ok = true; ZhSpecCd = ZkCd1651(6, TZ.srCd1618); HellordAudio.Play("pool_cast", 0.9f); ZFx1618(0, at, ZkR1651(6, TZ.srR1618), 0.3f); break; }
+                case 4: { Vector2 at = GroundAim716(); _zRings1618.Add(new ZRingS { p = at, t = 0f, tick = 0f }); ok = true; ZhSpecCd = ZkCd1651(6, TZ.srCd1618); HellordAudio.Play("pool_cast", 0.9f); ZFx1618(0, at, ZkR1651(6, TZ.srR1618), 0.3f, baseR: TZ.srR1618); break; }
                 case 5: { ZhHearthT1618 = ZkDur1651(7, TZ.hbDur1618); ZhHearthClear1618(); ok = true; ZhSpecCd = ZkCd1651(7, TZ.hbCd1618); HellordAudio.Play("shrine_use", 1.1f); ZFx1618(-1, _heroPos, 0.8f, 0.4f, "ZFX_HearthBlessing_Cleanse", new Vector4(-26, -20 + 10, 52, 48), ZhHeroOrd1625 - 1); break; }
             }
             if (ok) ZhCasts1618++;
@@ -324,7 +327,7 @@ namespace Hellord
         void ZhWarCry1625()
         {
             var T = TZ; ZhCryCharges1625 = T.wcCharges1625; ZhCryT1625 = runTime; HellordAudio.Play("oxhead_roar", 1.0f); HellordAudio.Play("storm_ring", 0.5f); ScreenShake.Add(1.5f, 0.15f);
-            if (!ZhFxLive1625("ZFX_WarCry_Roar")) { ZFx1618(0, _heroPos, ZkR1651(5, TZ.wcR1625), 0.4f); ZFx1618(2, HeroCenter, 0.8f, 0.2f); }
+            if (!ZhFxLive1625("ZFX_WarCry_Roar")) { ZFx1618(0, _heroPos, ZkR1651(5, TZ.wcR1625), 0.4f, baseR: TZ.wcR1625); ZFx1618(2, HeroCenter, 0.8f, 0.2f); }
             Query(_heroPos, ZkR1651(5, TZ.wcR1625), _zq1618); foreach (int i in _zq1618) { var e = _en[i]; if (!e.alive || e.dying || (e.pos - _heroPos).magnitude > ZkR1651(5, TZ.wcR1625)) continue; e.zCry1625 = runTime + T.wcMarkS1625; }
         }
         /// <summary>BasicCast1517: damage multiplier for this basic cast (a War Cry charge); ZhCryUsed1625 spends it after a real cast.</summary>
@@ -440,8 +443,8 @@ namespace Hellord
             if (ZhUlt1618 != 2 || ZhUltCd > 0f) return false;
             hp = maxHp * TZ.rbHp1618; _iframe = Mathf.Max(_iframe, TZ.rbInv1618); ZhUltCd = ZkCd1651(9, TZ.rbCd1618); ZhRebirths1618++; ZhCasts1618++;
             Vector2 c = _heroPos; float R = ZkR1651(9, TZ.rbR1618); HellordAudio.Play("fire_pillar_erupt", 0.7f); HellordAudio.Play("pact_unlock", 0.9f); ScreenShake.Add(3f, 0.3f); HitStop.Play(0.1f, 0.2f, 0.4f); Toast("REBIRTH FLAME");
-            ZFx1618(-1, c, R, 1.6f, "ZFX_RebirthFlame_Pillar", FxScaleRc1815(new Vector4(-30, -14, 60, 104), R / 4f), YSort(c.y) + 30); // t1815: pillar authored for 4 u
-            After(0.65f, () => ZFx1618(-1, c, R, 1.4f, "ZFX_RebirthFlame_Storm", FxDiscRc1815(R), FbGround + YSort(c.y) + 6, 1));
+            ZFx1618(-1, c, R, 1.6f, "ZFX_RebirthFlame_Pillar", FxScaleRc1815(new Vector4(-30, -14, 60, 104), R / 4f), YSort(c.y) + 30, 0, 4f); // t1815: pillar authored for 4 u; t2017 baseR 4 u
+            After(0.65f, () => ZFx1618(-1, c, R, 1.4f, "ZFX_RebirthFlame_Storm", FxDiscRc1815(R), FbGround + YSort(c.y) + 6, 1, 4f));
             if (!ZhFxLive1625("ZFX_RebirthFlame_Pillar")) { ZFx1618(0, c, R, 0.6f); ZFx1618(2, c, R * 0.6f, 0.4f); }
             if (!ZhFxLive1625("ZFX_RebirthFlame_Pillar")) for (int k = 0; k < 8; k++) { float a = k * 45f * Mathf.Deg2Rad; Vector2 q = c + new Vector2(Mathf.Cos(a) * R * 0.6f, Mathf.Sin(a) * R * 0.6f * 0.6f); FireBasicsFX1481.Once("fire_pillar_erupt", q, YSort(q.y) + 5, 0f, 1f, 0, false, k * 1.5f); }
             Query(c, R, _zq1618); foreach (int i in _zq1618) { var e = _en[i]; if (!e.alive || !InGroundOval(c, e.pos, R, e.radius)) continue; Hit(e, ZkHit1651(9) * TZ.rbDmg1618, ZkI1651(9), (e.pos - c).normalized * 4f); ZhStormHits1618++; }
@@ -482,7 +485,7 @@ namespace Hellord
                     continue;
                 }
                 _zSuns1618.RemoveAt(i); ScreenShake.Add(4f, 0.35f); HitStop.Play(0.06f, 0.2f, 0.4f); HellordAudio.Play("fireball_impact", 0.5f); HellordAudio.Play("fire_pillar_erupt", 0.6f);
-                float areaR = ZkR1651(8, TZ.swAreaR1618); ZFx1618(-1, s.p, R, 1.0f, "ZFX_SunsWrath_Impact", FxDiscRc1815(R), YSort(s.p.y) + 200, 2); ZFx1618(-1, s.p, areaR, ZkDur1651(8, TZ.swAreaS1618), "ZFX_SunsWrath_Burn", FxDiscRc1815(areaR), FbGround + YSort(s.p.y) + 6, 1); ZFx1618(-1, s.p, areaR, ZkDur1651(8, TZ.swAreaS1618), "ZFX_SunsWrath_Light", FxDiscRc1815(areaR), FbGround + YSort(s.p.y) + 8, 3); // t1815: follow live swR / swAreaR
+                float areaR = ZkR1651(8, TZ.swAreaR1618); ZFx1618(-1, s.p, R, 1.0f, "ZFX_SunsWrath_Impact", FxDiscRc1815(R), YSort(s.p.y) + 200, 2, TZ.swR1618); ZFx1618(-1, s.p, areaR, ZkDur1651(8, TZ.swAreaS1618), "ZFX_SunsWrath_Burn", FxDiscRc1815(areaR), FbGround + YSort(s.p.y) + 6, 1, TZ.swAreaR1618); ZFx1618(-1, s.p, areaR, ZkDur1651(8, TZ.swAreaS1618), "ZFX_SunsWrath_Light", FxDiscRc1815(areaR), FbGround + YSort(s.p.y) + 8, 3, TZ.swAreaR1618); // t1815: follow live swR / swAreaR
                 bool shSun = ZhFxLive1625("ZFX_SunsWrath_Impact");
                 if (!shSun) { FireBasicsFX1481.Once("infernal_boulder_end_blast", s.p, YSort(s.p.y) + 30, 0f, 1f, 0, false, 0f, R / 3f, R / 3f); ZFx1618(0, s.p, R * 1.2f, 0.5f); ZFx1618(2, s.p, R, 0.3f); }
                 Query(s.p, R + 0.6f, _zq1618); foreach (int ei in _zq1618) { var e = _en[ei]; if (!e.alive) continue; if (!InGroundOval(s.p, e.pos, R, e.radius)) continue; Hit(e, ZkHit1651(8) * TZ.swDmg1618, ZkI1651(8), (e.pos - s.p).normalized * 3f); ZhSunHits1618++; }

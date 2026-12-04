@@ -84,7 +84,7 @@ namespace Hellord
         LzWire _lzWire1666; bool _lzWireNeedUp1666; public bool LzWireOn1666 => _lzWire1666 != null;
         class LzHound { public Vector2 p, home, face = Vector2.right; public float t, life, bite, dmg, seed, bitT = -9f; public bool moving; public Vector2 vel; /* t1669 FX: hound aura _Vel */ public SkillInst s; public Enemy tgt; public readonly Dictionary<int, float> bitAt = new Dictionary<int, float>(); }
         readonly List<LzHound> _lzHounds1666 = new List<LzHound>(); public int LzHounds1666 => _lzHounds1666.Count;
-        class LzFxO { public Vector2 p, q; public float t, life, r, delay, plife, p0, r0, r1, seed = 0.41f; public bool haze; public int kind; public string mat; public Vector4 rc; public int ord = int.MinValue; public ZP[] ps; } // t1669: plife/p0 progress curve, r0/r1 haze radii, seed
+        class LzFxO { public Vector2 p, q; public float t, life, r, delay, plife, p0, r0, r1, seed = 0.41f, baseR; public bool haze; public int kind; public string mat; public Vector4 rc; public int ord = int.MinValue; public ZP[] ps; } // t1669: plife/p0 progress curve, r0/r1 haze radii, seed
         readonly List<LzFxO> _lzFx1666 = new List<LzFxO>();
         readonly List<int> _lzq1666 = new List<int>(64);
 
@@ -154,7 +154,7 @@ namespace Hellord
         }
         bool LzFxLive1666(string mat) => TZ != null && TZ.lzFx1666 && LzFxMat1666(mat) != null;
         /// <summary>one-shot effect: kind 0 expanding ring, 1 flash disc, 2 strike flash, 3 shrinking ring, 4 dazzle star; mat = its shader (rect px l,b,w,h).</summary>
-        void LzFxO1666(int kind, Vector2 p, float r, float life, string mat = null, Vector4 rc = default, int ord = int.MinValue, params ZP[] ps) => _lzFx1666.Add(new LzFxO { kind = kind, p = p, r = r, life = life, mat = mat, rc = rc, ord = ord, ps = ps });
+        LzFxO LzFxO1666(int kind, Vector2 p, float r, float life, string mat = null, Vector4 rc = default, int ord = int.MinValue, params ZP[] ps) { var o = new LzFxO { kind = kind, p = p, r = r, life = life, mat = mat, rc = rc, ord = ord, ps = ps }; _lzFx1666.Add(o); return o; }
         /// <summary>HFX one-shot that needs no placeholder (kind -1 quad, kind -2 endpoint bolt p -> q); starts after delay s.</summary>
         void LzFxShot1666(string mat, Vector2 p, Vector4 rc, float life, int ord, float delay = 0f, params ZP[] ps) { if (LzFxLive1666(mat)) _lzFx1666.Add(new LzFxO { kind = -1, p = p, life = life, mat = mat, rc = rc, ord = ord, ps = ps, delay = delay }); }
         void LzBoltShot1666(string mat, Vector2 a, Vector2 b, float life, int ord, float delay = 0f) { if (LzFxLive1666(mat)) _lzFx1666.Add(new LzFxO { kind = -2, p = a, q = b, life = life, mat = mat, ord = ord, delay = delay }); }
@@ -197,7 +197,7 @@ namespace Hellord
             {
                 var f = _lzFx1666[i]; if (f.delay > 0f) { f.delay -= dt; continue; } f.t += dt; if (f.t >= f.life) { _lzFx1666.RemoveAt(i); continue; } float k = f.t / f.life; int ord = FbGround + YSort(f.p.y) + 40;
                 if (f.kind == -2) { LzBoltFx1666(f.mat, f.p, f.q, f.ord != int.MinValue ? f.ord : YSort(f.p.y) + 60, f.t, f.seed, 0f, ZP.F("_Progress", k)); continue; }
-                if (f.mat != null) { float pk = f.plife > 0f ? f.t / f.plife + f.p0 : k; var ps = new List<ZP> { ZP.F("_Progress", pk) }; if (f.haze) { float e = 1f - (1f - k) * (1f - k); ps.Add(ZP.F("_Radius", f.r0 + (f.r1 - f.r0) * e)); ps.Add(ZP.F("_Fade", 1f - Mathf.Clamp01((k - 0.5f) / 0.5f))); if (TZ.lzHazeMode1669 >= 0f) ps.Add(ZP.F("_HazeMode", TZ.lzHazeMode1669)); } if (f.ps != null) ps.AddRange(f.ps); if (LzFx1666(f.mat, f.p, f.rc.x, f.rc.y, f.rc.z, f.rc.w, f.ord != int.MinValue ? f.ord : ord, f.t, 0.37f, ps.ToArray())) continue; }
+                if (f.mat != null) { float pk = f.plife > 0f ? f.t / f.plife + f.p0 : k; var ps = new List<ZP> { ZP.F("_Progress", pk) }; if (f.haze) { float e = 1f - (1f - k) * (1f - k); ps.Add(ZP.F("_Radius", f.r0 + (f.r1 - f.r0) * e)); ps.Add(ZP.F("_Fade", 1f - Mathf.Clamp01((k - 0.5f) / 0.5f))); if (TZ.lzHazeMode1669 >= 0f) ps.Add(ZP.F("_HazeMode", TZ.lzHazeMode1669)); } if (f.ps != null) ps.AddRange(f.ps); FxInjectLiveR2017(ps, f.r, f.baseR, f.mat != null ? LzFxMat1666(f.mat) : null); if (LzFx1666(f.mat, f.p, f.rc.x, f.rc.y, f.rc.z, f.rc.w, f.ord != int.MinValue ? f.ord : ord, f.t, 0.37f, ps.ToArray())) continue; }
                 if (f.kind < 0) continue;
                 switch (f.kind)
                 {
@@ -232,7 +232,7 @@ namespace Hellord
             }
             else
             {
-                float r = s.R(T.dsClapR1666); LzBeat1666 = 0; LzClaps1666++; Query(at, r, _lzq1666); SkillArea53(at, r, dmg, (int)s.def.id, true); LzFxO1666(0, at, r, LzFxLive1666("LZFX_Thunderclap") ? 0.7f : 0.35f, "LZFX_Thunderclap", LzWaveRc1666(r)); if (!LzPlay1669("clapFlash", at)) LzSky1666(at); LzPlay1669("clapHaze", at, r * 16f / 40f);
+                float r = s.R(T.dsClapR1666); LzBeat1666 = 0; LzClaps1666++; Query(at, r, _lzq1666); SkillArea53(at, r, dmg, (int)s.def.id, true); LzFxO1666(0, at, r, LzFxLive1666("LZFX_Thunderclap") ? 0.7f : 0.35f, "LZFX_Thunderclap", LzWaveRc1666(r)).baseR = T.dsClapR1666; if (!LzPlay1669("clapFlash", at)) LzSky1666(at); LzPlay1669("clapHaze", at, r * 16f / 40f);
                 foreach (int i in _lzq1666.ToArray()) { var e = _en[i]; if (!LzOk1666(e) || !InGroundOval(at, e.pos, r, e.radius)) continue; Hit(e, dmg * (e.shockT > 0f ? T.dsClapShocked1666 : T.dsClapOther1666), s, (e.pos - at).normalized * 3f); }
                 HellordAudio.Play("storm_ring", 0.9f); ScreenShake.Add(1.5f, 0.12f);
             }
