@@ -711,6 +711,7 @@ namespace Hellord
             float mw = floorCols * 10 + 9, mh = floorRows * 8 + 9, mx = 636 - mw, my = 4;
             Nine(_tPanel, 0, 48, 40, 5, 5, 4, 4, mx, my, mw, mh);
             if (HellordTuning.I.hudFloorNumber) { string fl = "FLOOR " + (FloorIdx + 1) + "/" + FloorCount + " " + FloorLabel53(ThemeSlot53, false); Text(fl, 636 - TextW(fl), my + mh + 3 + FloorLblDy45(), FloorIdx == 0 ? Color.white : new Color32(0xfe, 0xe7, 0x61, 255)); } // v0.0.26
+            if (HellordTuning.I.hudRoomSize2029 && Cur != null && !string.IsNullOrEmpty(Cur.art)) { var ap = Cur.art.Split('_'); string rs = "ROOM " + (ap.Length > 1 ? ap[1].ToUpperInvariant() : Cur.art.ToUpperInvariant()); Text(rs, 636 - TextW(rs), my + mh + 3 + FloorLblDy45() + (HellordTuning.I.hudFloorNumber ? 10 : 0), new Color32(0x8b, 0x9b, 0xb4, 255)); } // t2029: room size readout (VH Dec 5) so he can judge which size feels good
             for (int i = 0; i < floor.Count; i++)
             {
                 var r = floor[i]; if (!RoomShown(i)) continue;

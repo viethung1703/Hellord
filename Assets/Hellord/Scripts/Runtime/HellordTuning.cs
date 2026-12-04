@@ -801,6 +801,7 @@ namespace Hellord
     [Tooltip("Floor 1 density per 100 u2.")] public float floor0Density49d = 2.0f; // v0.0.49d
     [Tooltip("Floor 2+ walk area min (u2).")] public float floorNRoomMinU2_49d = 400f; // v0.0.49d
     [Tooltip("Floor 2+ walk area max grows by this per floor after floor 2 (u2).")] public float roomMaxPerFloor49d = 0f; // t2028 (VH Dec 5) 60 -> 0: rooms no longer grow on deeper floors; t571u 150 -> 60 (deep floors no longer grow into 1024x576/1152x656 rooms) // v0.0.49d
+    [Tooltip("t2029: show the current room size (e.g. ROOM 768X432) under the FLOOR label on the minimap.")] public bool hudRoomSize2029 = true; // t2029 (VH Dec 5)
     [Tooltip("Floor 2+ density per 100 u2 added per floor after floor 1.")] public float densityPerFloor49d = 0.3f; // v0.0.49d
     [Tooltip("Floor 2+ ranged-kit chance added per floor after floor 1 (more types in one room).")] public float rangeKitPerFloor49d = 0.05f; // v0.0.49d
     [Tooltip("First FloorIdx where complex patterns run (Imp lunge, Ghoul grab, Brute charge, Elite blink/rings, multi-kits). 1 = floor 2.")] public int complexFloor49d = 1; // v0.0.49d
