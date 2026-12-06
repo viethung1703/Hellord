@@ -48,8 +48,9 @@ namespace Hellord
             else if (mode == Mode.Dead) DrawDeathB();
             else if (mode == Mode.Won) DrawWonB();
             if (toastT > 0 && !string.IsNullOrEmpty(toast) && (mode == Mode.Play || mode == Mode.Transition || mode == Mode.Won)) DrawToastNearHero();
-            DrawBannerB(); // v0.0.26: big centred notices
-            DrawNameBanner2036(); // t2036: NEW DEMON name plate under the goal box
+            DrawBannerB(); /* v0.0.26: big centred notices (floor / boss / curse; room start is off by t2037) */
+            DrawRoomClear2037(); /* t2037: small room-clear note at the top-right edge */
+            DrawNameBanner2036(); /* t2036: NEW DEMON name plate under the goal box (unchanged) */
             DrawRageBannerB();
             if (mode == Mode.Play || mode == Mode.Transition) DrawSinBetter737(); // t784u BETTER ROLL notice
             if (mode == Mode.Play && _sinSwap737 != null) DrawSinSwap737(); // t770u Infernal Sins swap card

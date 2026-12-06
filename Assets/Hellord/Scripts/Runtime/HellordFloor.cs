@@ -173,7 +173,8 @@ namespace Hellord
             if (leftXp > 0) { int need = HData.XpToNext(level) - xp; int give = Mathf.Min(leftXp, Mathf.Max(1, HData.XpToNext(level) / 2)); if (pendingLevels > 0) give = Mathf.Min(give, Mathf.Max(0, need - 1)); AddXp(Mathf.Max(0, give)); }
             _blasts.Clear();
             if (_chestAlive && r != null) { r.chestPending = true; r.chestPos = _chestPos; _chestAlive = false; _chestSr.gameObject.SetActive(false); }
-            if (r != null && r.active && r.type != RoomType.Boss) { r.active = false; r.locked = false; } // only via F4 (debug): an unfinished goal restarts on re-entry
+            if (r != null && r.active && r.type != RoomType.Boss) { r.active = false; r.locked = false; } /* only via F4 (debug): an unfinished goal restarts on re-entry */
+            ClearClearNote2037(); /* t2037: drop the edge note when leaving the room */
         }
 
         void EnterRoom(int idx, int exitDir)
@@ -202,8 +203,12 @@ namespace Hellord
             if (r.cleared && r.IsFight) Toast("CLEARED");
             else if (r.type == RoomType.Start) { if (firstVisit) PostBanner("FLOOR " + (FloorIdx + 1) + " OF " + FloorCount + " - " + FloorName37(), Theme == 0 ? "LEVEL 10" : Theme == 1 ? "ICE SLIDES YOU. FROST CASTERS CHILL, 3 STACKS FREEZE" : "LAVA CRACKS BURN. FIRE WHEELS ROLL, SOME DEMONS EXPLODE", BannerKind.Floor); }
             else if (r.type == RoomType.Boss) { /* the boss banner comes from SpawnBoss */ }
-            else if (HellordTuning.I.bannerRoomGoal) PostBanner(GoalTitle(r), GoalSub(r), BannerKind.Info);
-            else Toast(GoalTitle(r));
+            else if (HellordTuning.I.roomStartBanner2037)
+            {
+                if (HellordTuning.I.bannerRoomGoal) PostBanner(GoalTitle(r), GoalSub(r), BannerKind.Info);
+                else Toast(GoalTitle(r));
+            }
+            /* t2037: roomStartBanner2037 off = no mid-screen start banner and no start toast */
         }
 
         static float SizeGoalMul(int cls) { var T = HellordTuning.I; return cls <= 0 ? T.goalMulSmall : cls == 1 ? T.goalMulMedium : T.goalMulLarge; }
@@ -508,6 +513,14 @@ namespace Hellord
             }
         }
 
+        void RoomClearNotice2037(string text)
+        {
+            var T = HellordTuning.I;
+            if (T.roomClearSmall2037) { PostClearNote2037(text); return; }
+            if (text == "ROOM CLEARED") PostBanner("ROOM CLEARED", "THE DOORS ARE OPEN", BannerKind.Good);
+            else PostBanner("ROOM CLEARED", text, BannerKind.Good);
+        }
+
         void ClearRoom(FloorRoom r, bool wasInstant = false, bool forced = false)
         {
             if (r.cleared) return;
@@ -521,8 +534,8 @@ namespace Hellord
             switch (r.type)
             {
                 case RoomType.Curse: bones += 30; PostBanner("CURSE LIFTED", "+30 BONES AND A SUPPORT", BannerKind.Good); OpenChest(); break;
-                case RoomType.Treasure: _treasureSr = FloorSR("chest", _chestSmallF[0], new Vector2(_room.D.w / 2, _room.D.h / 2 + 16), YSort(-(_room.D.h / 2 + 16) / (float)HArt.PPU)); PostBanner("ROOM CLEARED", "A CHEST APPEARS", BannerKind.Good); break;
-                default: PostBanner("ROOM CLEARED", "THE DOORS ARE OPEN", BannerKind.Good); break;
+                case RoomType.Treasure: _treasureSr = FloorSR("chest", _chestSmallF[0], new Vector2(_room.D.w / 2, _room.D.h / 2 + 16), YSort(-(_room.D.h / 2 + 16) / (float)HArt.PPU)); RoomClearNotice2037("A CHEST APPEARS"); break;
+                default: RoomClearNotice2037("ROOM CLEARED"); break;
             }
         }
 

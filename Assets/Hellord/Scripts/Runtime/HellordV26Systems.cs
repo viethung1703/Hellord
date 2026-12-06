@@ -45,8 +45,74 @@ namespace Hellord
             while (_banners.Count >= 3) _banners.RemoveAt(1);
             _banners.Add(new BannerItem(title, sub, kind, hold));
         }
+        /* t2037: small room-clear note at the top-right edge (under the minimap), never mid-screen */
+        string _clearNote2037; float _clearNoteT2037;
+        void PostClearNote2037(string text)
+        {
+            text = Sanitize(text); if (string.IsNullOrEmpty(text)) return;
+            _clearNote2037 = text; _clearNoteT2037 = 0;
+        }
+        void ClearClearNote2037() { _clearNote2037 = null; _clearNoteT2037 = 0; }
+        void UpdateClearNote2037(float dt)
+        {
+            if (_clearNote2037 == null) return;
+            if (mode != Mode.Play && mode != Mode.Transition) return;
+            _clearNoteT2037 += dt;
+            float hold = Mathf.Max(0.5f, HellordTuning.I.roomClearS2037);
+            if (_clearNoteT2037 >= hold) ClearClearNote2037();
+        }
+        /* Bottom of the top-right minimap stack in unscaled design px (UiR, 0), then the configured gap. */
+        float ClearNoteTop2037()
+        {
+            var T = HellordTuning.I;
+            float mms = Mathf.Clamp(T.hudMinimapScale, 1f, 3f);
+            int rows = Mathf.Max(1, floorRows);
+            float mh = rows * 8 + 9;
+            float y = 4 + mh * mms;
+            if (T.hudFloorName)
+            {
+                int fs = Mathf.Clamp(Mathf.RoundToInt(T.hudFloorNameScale), 1, 3);
+                float fy = Mathf.Round(4 + mh * mms + T.hudFloorNameGapPx + 2);
+                y = Mathf.Max(y, fy + 7 * fs + 5);
+            }
+            int lines = 0;
+            if (T.hudFloorNumber) lines++;
+            if (T.hudRoomSize2029 && !_pathMode42) lines++;
+            if (lines > 0)
+            {
+                float first = 4 + mh + 3 + FloorLblDy45();
+                float lastBot = first + (lines - 1) * 10 + 8; /* 7 px glyph + 1 px shadow */
+                y = Mathf.Max(y, 4 + (lastBot - 4) * mms);
+            }
+            return y + Mathf.Max(0, T.roomClearGap2037);
+        }
+        void DrawRoomClear2037()
+        {
+            if (_clearNote2037 == null || (mode != Mode.Play && mode != Mode.Transition && mode != Mode.Won)) return;
+            var T = HellordTuning.I;
+            float hold = Mathf.Max(0.5f, T.roomClearS2037), fade = Mathf.Max(0.01f, T.roomClearFade2037);
+            float a = Mathf.Clamp01(Mathf.Min(_clearNoteT2037 / fade, (hold - _clearNoteT2037) / fade));
+            if (a <= 0.001f) return;
+            string s = _clearNote2037;
+            int sc = Mathf.Clamp(T.roomClearScale2037, 1, 3);
+            int pad = Mathf.Max(1, T.roomClearPad2037);
+            float tw = s.Length * 6 * sc - sc; /* pixel width of the 5x7 font at this scale */
+            float boxW = tw + pad * 2, boxH = pad + 7 * sc + sc + pad; /* even pad, includes the 1-px-per-scale shadow */
+            float x = Mathf.Round(636 - boxW), y = Mathf.Round(ClearNoteTop2037());
+            var m = GUI.matrix; var col = GUI.color; float pa = _guiA;
+            UiAnchor(UiR, 0); /* top-right, same anchored canvas as the minimap (HellordUiScale) */
+            var rc = new Rect(x, y, boxW, boxH);
+            MsgRect(rc, "roomclear2037");
+            GUI.color = new Color(HInk.r, HInk.g, HInk.b, 0.75f * a); GUI.DrawTexture(rc, Texture2D.whiteTexture);
+            GUI.color = new Color(HCyan.r, HCyan.g, HCyan.b, a); GUI.DrawTexture(new Rect(x, y, boxW, 1), Texture2D.whiteTexture);
+            _guiA = a;
+            Text(s, Mathf.Round(x + pad), Mathf.Round(y + pad), Color.white, true, sc);
+            _guiA = pa; GUI.color = col; GUI.matrix = m;
+        }
+
         void UpdateBanners(float dt)
         {
+            UpdateClearNote2037(dt);
             if (_banners.Count == 0) return;
             if (mode != Mode.Play && mode != Mode.Transition) return;
             var b = _banners[0]; b.t += dt; var T = HellordTuning.I;
@@ -54,7 +120,7 @@ namespace Hellord
             float total = T.bannerFade + b.hold + T.bannerFade; if (_banners.Count > 1 && b.t > b.hold * 0.6f + T.bannerFade) b.t = Mathf.Max(b.t, total - T.bannerFade);
             if (b.t >= total) _banners.RemoveAt(0);
         }
-        void ClearBanners() { _banners.Clear(); BannerAlpha = 0; }
+        void ClearBanners() { _banners.Clear(); BannerAlpha = 0; ClearClearNote2037(); }
         void DrawBannerB()
         {
             if (_banners.Count == 0 || (mode != Mode.Play && mode != Mode.Transition && mode != Mode.Won)) { BannerAlpha = 0; return; }

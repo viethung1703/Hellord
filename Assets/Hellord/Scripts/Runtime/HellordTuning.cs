@@ -2103,7 +2103,18 @@ namespace Hellord
         [Tooltip("t2036 display names: kind=NAME (names already used in the code / tooltips)")] public string[] demonNames2036 = { "imp=IMP", "ghoul=GHOUL", "brute=BRUTE", "splitter=SPLITTER", "hook=HOOK THROWER", "gossip=GOSSIP IMP", "elite=ELITE", "gunner=IMP GUNNER", "snowball=SNOWBALL", "ember=EMBER SPITTER", "flamewraith=FLAME WRAITH", "icesniper=ICE SNIPER", "frostbrute=FROST BRUTE", "sack=SACK LOBBER", "archer=ARCHER", "caster=FROST CASTER", "wheel=FIRE WHEEL", "frostimp=FROST IMP", "bomber=BOMBER", "riceghost=RICE GHOST", "bloater=BLOATER", "grindermonk=GRINDER MONK" };
         [Tooltip("t2036 part 4 (ON): the intro room uses introDensityMul2036 x the normal density and alive cap (needs part 1)")] public bool introThinRoom2036 = true;
         [Tooltip("t2036 intro room density / alive cap multiplier")] public float introDensityMul2036 = 0.6f;
+
+        /* ---- t2037 room notices (VH Dec 6 2026: mid-screen banners hid bullets) ---- */
+        [Header("t2037 room notices")]
+        [Tooltip("t2037 (OFF): show the big mid-screen objective banner when a fight room starts. Off = no room-start banner (it covered the fight). On plus bannerRoomGoal = the old banner")] public bool roomStartBanner2037 = false;
+        [Tooltip("t2037 (ON): room clear is a small fading note under the minimap at the top-right edge, never mid-screen. Off = the old big ROOM CLEARED banner")] public bool roomClearSmall2037 = true;
+        [Tooltip("t2037 room-clear note time on screen, s (fade in and out included)")] public float roomClearS2037 = 1.5f;
+        [Tooltip("t2037 room-clear note fade in / fade out, s")] public float roomClearFade2037 = 0.2f;
+        [Tooltip("t2037 room-clear note font scale (1 = 5x7 px)")] public int roomClearScale2037 = 1;
+        [Tooltip("t2037 even padding around the note text, design px")] public int roomClearPad2037 = 4;
+        [Tooltip("t2037 gap under the minimap / floor labels before the note, design px")] public int roomClearGap2037 = 4;
 }
 
 
 }
+
