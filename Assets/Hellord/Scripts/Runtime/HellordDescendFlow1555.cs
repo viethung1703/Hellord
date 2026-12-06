@@ -27,11 +27,18 @@ namespace Hellord
             var l = new List<SkillId>(); var raw = DfBasicsRaw1555(p); if (raw == null) return l;
             foreach (var id in raw)
             {
+                if (!OfferOk2043(id)) continue; // t2043: Thunder Hound stays out while thunderHoundOn2043 is off
                 if (!IsLmbBasic1563(id)) continue; // t1563: Chain Lightning only while chainLmb1563
                 bool hold = PT.descendOnHold1555 != null && System.Array.IndexOf(PT.descendOnHold1555, id) >= 0;
                 if (hold && !(withHold && PT.descendShowOnHold1555)) continue; if (!l.Contains(id)) l.Add(id);
             }
-            if (withHold && PT.descendShowOnHold1555 && p == 0 && PT.descendOnHold1555 != null) foreach (var id in PT.descendOnHold1555) if (!l.Contains(id)) l.Add(id);
+            // t2043: the toggle can put Thunder Hound back even though it left the default Leizu array
+            if (p == 2 && OfferOk2043(SkillId.ThunderHound) && IsLmbBasic1563(SkillId.ThunderHound) && !l.Contains(SkillId.ThunderHound))
+            {
+                bool hold = PT.descendOnHold1555 != null && System.Array.IndexOf(PT.descendOnHold1555, SkillId.ThunderHound) >= 0;
+                if (!(hold && !(withHold && PT.descendShowOnHold1555))) l.Add(SkillId.ThunderHound);
+            }
+            if (withHold && PT.descendShowOnHold1555 && p == 0 && PT.descendOnHold1555 != null) foreach (var id in PT.descendOnHold1555) if (OfferOk2043(id) && !l.Contains(id)) l.Add(id);
             return l;
         }
         bool DfHold1555(SkillId id) => PT.descendOnHold1555 != null && System.Array.IndexOf(PT.descendOnHold1555, id) >= 0;

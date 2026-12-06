@@ -12,8 +12,8 @@ namespace Hellord
         const int NAct716 = 13, NSlot716 = 8; // t818u: arrays keep 8; the belt shows BeltN716 (= skillSlotsMax818, 5)
         static int BeltN716 => Mathf.Clamp(HellordTuning.I.skillSlotsMax818, 1, NSlot716);
         static readonly string[] ActName716 = { "Skill 1", "Skill 2", "Skill 3", "Skill 4", "Skill 5", "Skill 6", "Skill 7", "Skill 8", "Dash", "Interact", "Inventory", "Map", "Pause" };
-        static readonly string[] DefMouse716 = { "LMB", "RMB", "Q", "W", "E", "R", "T", "F", "Space", "G", "I", "Tab", "Escape" };
-        static readonly string[] DefWasd716 = { "LMB", "RMB", "Q", "E", "R", "F", "Digit1", "Digit2", "Space", "G", "I", "Tab", "Escape" };
+        static readonly string[] DefMouse716 = { "LMB", "RMB", "Q", "W", "E", "R", "T", "F", "Space", "G", "I", "C", "Escape" }; /* t2043: Map was Tab; Tab is auto-aim, the big map is hold-C */
+        static readonly string[] DefWasd716 = { "LMB", "RMB", "Q", "E", "R", "F", "Digit1", "Digit2", "Space", "G", "I", "C", "Escape" }; /* t2043: Map was Tab; Tab is auto-aim, the big map is hold-C */
         public static bool Manual716, MouseMove716; static bool _ctrlLoaded716;
         static readonly string[] _bMouse716 = new string[NAct716], _bWasd716 = new string[NAct716];
         static string[] Binds716 => MouseMove716 ? _bMouse716 : _bWasd716;
@@ -25,6 +25,11 @@ namespace Hellord
             Manual716 = T.manualControl720 && PlayerPrefs.GetInt("hl716_manual", T.manualDefault716 ? 1 : 0) == 1;
             MouseMove716 = PlayerPrefs.GetInt("hl716_mouse", T.mouseMoveDefault716 ? 1 : 0) == 1;
             for (int i = 0; i < NAct716; i++) { _bMouse716[i] = PlayerPrefs.GetString("hl716_bm" + i, DefMouse716[i]); _bWasd716[i] = PlayerPrefs.GetString("hl716_bw" + i, DefWasd716[i]); }
+            // t2043: leftover Map action defaulted to Tab (t716). Tab must stay the auto-aim toggle; move a saved Tab bind to C (the hold-C big map).
+            bool moved = false;
+            if (IsTabKey2043(_bMouse716[(int)Act716.Map])) { _bMouse716[(int)Act716.Map] = "C"; moved = true; }
+            if (IsTabKey2043(_bWasd716[(int)Act716.Map])) { _bWasd716[(int)Act716.Map] = "C"; moved = true; }
+            if (moved) SaveCtrl716();
         }
         static void SaveCtrl716()
         {

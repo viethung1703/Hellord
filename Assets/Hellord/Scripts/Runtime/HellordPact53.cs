@@ -75,9 +75,12 @@ namespace Hellord
             if (mode == Mode.StartPick) BuildStartCards(); // banished skills (Necro Covenant / Blood Magic) leave the start pool
         }
 
+        /// <summary>t2043: player-facing offer filter. Thunder Hound stays out of start picks and pact pools while thunderHoundOn2043 is off. Art, SkillId and the skill code stay, and a debug grant can still use it.</summary>
+        static bool OfferOk2043(SkillId id) => id != SkillId.ThunderHound || HellordTuning.I.thunderHoundOn2043;
         public bool PactBanned53(SkillDef d)
         {
             if (d.id == SkillId.FrostBomb && !HellordTuning.I.frostBombEnabled1412) return true; // t1412u: Frost Bomb dropped for now (flag)
+            if (!OfferOk2043(d.id)) return true; // t2043: Thunder Hound left out of start / offer pools while the toggle is off
             if (Has51(BoneWardenGone539, 9) && (d.tags & STag.Projectile) != 0 && (d.tags & STag.Minion) == 0) return true; // t561u: Skeleton Archers are minions
             if (Has51(PactPath.BloodReaver, 9) && d.id == SkillId.StormRing) return true;
             return false;

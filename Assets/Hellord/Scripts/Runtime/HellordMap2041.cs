@@ -261,11 +261,20 @@ namespace Hellord
         }
 
         // ---------------- hold-key big map ----------------
-        /// <summary>Key check for BOTH input paths (HInput.BindHeld has an Input System and a legacy version). Default C: free in HInput (Tab = aim, M = F10 map reveal, N / G / H / I / J / T / K / R taken).</summary>
+        /// <summary>Key check for BOTH input paths (HInput.BindHeld has an Input System and a legacy version). Default C. t2043: Tab is never the big-map key (Tab always toggles auto-aim). If the tuning string is Tab or empty, C is used instead. M is the F10 map-reveal alias.</summary>
+        static bool IsTabKey2043(string k) => !string.IsNullOrEmpty(k) && string.Equals(k, "Tab", System.StringComparison.OrdinalIgnoreCase);
+        static string BigMapKey2043()
+        {
+            var T = HellordTuning.I; string k = string.IsNullOrEmpty(T.bigMapKey2041) ? "C" : T.bigMapKey2041;
+            return IsTabKey2043(k) ? "C" : k;
+        }
         bool BigMapHeld2041()
         {
             var T = HellordTuning.I; if (!T.bigMapOn2041 || floor.Count == 0 || _pathMode42 || mode != Mode.Play || Time.timeScale <= 0f || _tmOpen) return false;
-            string k = string.IsNullOrEmpty(T.bigMapKey2041) ? "C" : T.bigMapKey2041; return Free716(k) && HInput.BindHeld(k);
+            string k = BigMapKey2043(); if (IsTabKey2043(k) || !HInput.BindHeld(k)) return false;
+            if (!Manual716) return true;
+            if (Bind716(Act716.Map) == k) return true; // t2043: Map now defaults to C, so it must not block the hold-C map
+            return Free716(k);
         }
         /// <summary>Drawn first in DrawHudB so the HUD (goal box, HP) stays on top. Style 0 uses the Isaac shapes here.</summary>
         void DrawBigMap2041()

@@ -219,7 +219,7 @@ namespace Hellord
             if (Loading1675) { UpdateCamera(); return; } // t1675: loading screen up = the run is held (no input, no gameplay)
             if (_rageBannerT > 0) _rageBannerT -= Time.unscaledDeltaTime; // v0.0.16: real time (hit-stop no longer freezes it), 3 s
             BenchTick(); BotStateTick(); HookPauseTick();
-            if (HInput.Down(HKey.Tab)) { autoAim = !autoAim; Toast(autoAim ? "Aim: AUTO (nearest enemy)" : "Aim: MOUSE / STICK (hybrid)"); }
+            if (HInput.Down(HKey.Tab)) { autoAim = !autoAim; Toast(autoAim ? "Aim: AUTO (nearest enemy)" : "Aim: MOUSE / STICK (hybrid)"); } // t2043: Tab is auto-aim only; the big map is hold-C on both input paths
             UpdateCardKeys(); UpdateFX26();
             HellordAudio.BossTrack = BossTrack48(); /* v0.0.48 boss music */ HellordAudio.FloorTheme53 = !floorMode ? 0 : Mortar52 ? 3 : Mathf.Clamp(Theme, 0, 2); HellordAudio.FloorKey53 = floorMode ? _floorIdx : 0; // v0.0.53 per-floor music
             HellordAudio.TickHeart(maxHp > 0 && hp > 0 && hp / maxHp < HellordTuning.I.lowHpThreshold, mode == Mode.Play, mode == Mode.LevelUp || mode == Mode.Chest || Time.timeScale == 0 || _tmOpen); // v0.0.29 heartbeat follows the low-HP pulse
