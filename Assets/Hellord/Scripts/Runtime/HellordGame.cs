@@ -350,7 +350,7 @@ namespace Hellord
         Rect[] HudBlocks()
         {
             if (!HellordTuning.I.hudCornerV45) return _hudBlocks;
-            float ms = Mathf.Clamp(HellordTuning.I.hudMinimapScale, 1f, 3f); _hudBlocks45[1] = new Rect(640 - 140 * ms, 0, 140 * ms, 46 * ms); return _hudBlocks45;
+            if (MapStyle2041 != 0) { _hudBlocks45[1] = new Rect(640 - MapW2041() - 8, 0, MapW2041() + 8, MapH2041() + 36); return _hudBlocks45; } /* t2041 */ float ms = Mathf.Clamp(HellordTuning.I.hudMinimapScale, 1f, 3f); _hudBlocks45[1] = new Rect(640 - 140 * ms, 0, 140 * ms, 46 * ms); return _hudBlocks45;
         } /* v0.0.45: counters moved bottom-right */
         /// <summary>World units per HUD canvas pixel.</summary>
         float HudPxToWorld() { float z = Mathf.Max(1f, HellordUiScale.Zoom); /* t1962: shared UI scale */ return z / (HArt.PPU * CamZoom()); }

@@ -102,6 +102,7 @@ namespace Hellord
         void DrawHudB()
         {
             float dt = Event.current.type == EventType.Repaint ? Time.unscaledDeltaTime : 0;
+            DrawBigMap2041(); // t2041: hold-key big map first, so the HUD stays on top of it
             UiAnchor(UiL, 0); // t1962: HP / XP / LV top-left corner of the real canvas
             // HP widget (4,4): frame 0 full / 1 low (<30%) / 2 empty; fill 70x6 at (14,5); damage ghost shrinks over ~0.3 s
             float f = maxHp > 0 ? Mathf.Clamp01(hp / maxHp) : 0; if (_ghostHp < 0 || hp > _ghostHp) _ghostHp = hp;
@@ -128,11 +129,11 @@ namespace Hellord
                   DrawGoalB(); GUI.matrix = gm0;
                   UiAnchor(UiR, 0); // t1962: floor name + minimap top-right
                   if (HellordTuning.I.hudFloorName) { string fn = FloorLabel53(ThemeSlot53, true); int fs = Mathf.Clamp(Mathf.RoundToInt(HellordTuning.I.hudFloorNameScale), 1, 3); /* v0.0.45: hell floor name under the minimap + FLOOR label, right-aligned */
-                    float mms = Mathf.Clamp(HellordTuning.I.hudMinimapScale, 1f, 3f), fnw = TextW(fn) * fs, fnx = 636 - fnw, fy = Mathf.Round(4 + (floorRows * 8 + 9) * mms + HellordTuning.I.hudFloorNameGapPx + 2); /* v0.0.45: top edge right under the map frame, right edge = frame right edge (636); +2 = backing pad */
+                    float mms = MapScale2041, fnw = TextW(fn) * fs, fnx = 636 - fnw, fy = Mathf.Round(4 + MapH2041() * mms + HellordTuning.I.hudFloorNameGapPx + 2); /* v0.0.45: top edge right under the map frame, right edge = frame right edge (636); +2 = backing pad */
                     if (HellordTuning.I.hudFloorNameBg) { GUI.color = new Color(HInk.r, HInk.g, HInk.b, 0.7f); GUI.DrawTexture(new Rect(fnx - 3, fy - 2, fnw + 6, 7 * fs + 5), Texture2D.whiteTexture); GUI.color = Color.white; }
                     Text(fn, fnx, fy, Theme == 0 ? (Color)new Color32(0xf7, 0x76, 0x22, 255) : Theme == 1 ? (Color)new Color32(0x2c, 0xe8, 0xf5, 255) : (Color)new Color32(0xfe, 0xae, 0x34, 255), true, fs); }
                 }
-                float ms = Mathf.Clamp(HellordTuning.I.hudMinimapScale, 1f, 3f); var gm = GUI.matrix; /* v0.0.45: minimap + floor label scaled around the top-right corner */
+                float ms = MapScale2041; var gm = GUI.matrix; /* v0.0.45: minimap + floor label scaled around the top-right corner */
                 if (ms != 1f) GUI.matrix = gm * ScaleAt1962(ms, 636, 4); // t1962: pivot in design px
                 DrawMinimapB(); GUI.matrix = gm;
             }
@@ -160,7 +161,7 @@ namespace Hellord
         float FloorLblDy45()
         {
             if (!HellordTuning.I.hudFloorName) return 0;
-            int fs = Mathf.Clamp(Mathf.RoundToInt(HellordTuning.I.hudFloorNameScale), 1, 3); float mms = Mathf.Clamp(HellordTuning.I.hudMinimapScale, 1f, 3f);
+            int fs = Mathf.Clamp(Mathf.RoundToInt(HellordTuning.I.hudFloorNameScale), 1, 3); float mms = MapScale2041;
             return Mathf.Ceil((HellordTuning.I.hudFloorNameGapPx + 7 * fs + 5) / mms);
         }
         static readonly string[] FloorNames45 = { "OX PIT", "FROZEN HELL", "BURNING HELL" };

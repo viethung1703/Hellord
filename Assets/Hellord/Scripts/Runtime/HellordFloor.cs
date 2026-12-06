@@ -738,6 +738,7 @@ namespace Hellord
         {
             if (floor.Count == 0) return;
             if (_pathMode42) { DrawPathMinimap42(); return; } // v0.0.42
+            if (MapStyle2041 != 0) { DrawMinimap2041(MapStyle2041); return; } // t2041: Isaac / Gungeon styles
             float mw = floorCols * 10 + 9, mh = floorRows * 8 + 9, mx = 636 - mw, my = 4;
             Nine(_tPanel, 0, 48, 40, 5, 5, 4, 4, mx, my, mw, mh);
             if (HellordTuning.I.hudFloorNumber) { string fl = "FLOOR " + (FloorIdx + 1) + "/" + FloorCount + " " + FloorLabel53(ThemeSlot53, false); Text(fl, 636 - TextW(fl), my + mh + 3 + FloorLblDy45(), FloorIdx == 0 ? Color.white : new Color32(0xfe, 0xe7, 0x61, 255)); } // v0.0.26

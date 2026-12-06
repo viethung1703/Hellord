@@ -65,9 +65,8 @@ namespace Hellord
         float ClearNoteTop2037()
         {
             var T = HellordTuning.I;
-            float mms = Mathf.Clamp(T.hudMinimapScale, 1f, 3f);
-            int rows = Mathf.Max(1, floorRows);
-            float mh = rows * 8 + 9;
+            float mms = MapScale2041; // t2041: new styles are drawn at scale 1
+            float mh = MapH2041();
             float y = 4 + mh * mms;
             if (T.hudFloorName)
             {

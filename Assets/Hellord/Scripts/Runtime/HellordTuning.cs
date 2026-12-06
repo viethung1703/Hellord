@@ -802,6 +802,14 @@ namespace Hellord
     [Tooltip("Floor 2+ walk area min (u2).")] public float floorNRoomMinU2_49d = 400f; // v0.0.49d
     [Tooltip("Floor 2+ walk area max grows by this per floor after floor 2 (u2).")] public float roomMaxPerFloor49d = 0f; // t2028 (VH Dec 5) 60 -> 0: rooms no longer grow on deeper floors; t571u 150 -> 60 (deep floors no longer grow into 1024x576/1152x656 rooms) // v0.0.49d
     [Tooltip("t2029: show the current room size (e.g. ROOM 768X432) under the FLOOR label on the minimap.")] public bool hudRoomSize2029 = true; // t2029 (VH Dec 5)
+    [Header("t2041: minimap styles, big map, frame (VH Dec 6)")]
+    [Tooltip("t2041: minimap style. 0 = old cells with a 5px icon on every room, 1 = Isaac (even rounded boxes, icons only on special rooms), 2 = Gungeon (rooms drawn at their real proportions). 1 and 2 are drawn at whole pixels (hudMinimapScale is ignored).")] [Range(0, 2)] public int mapStyle2041 = 1;
+    [Tooltip("t2041: minimap frame. 0 = old panel texture, 1 = Well (recessed dark iron with ram-horn curls, the picked default), 2 = Ember (same well with a thin dark-red inner line), 3 = Ash (thinner dark rim), 4 = Backing (dark fill, small horn hooks).")] [Range(0, 4)] public int mapFrame2041 = 1;
+    [Tooltip("t2041: hold the big-map key to see the whole floor in a see-through map.")] public bool bigMapOn2041 = true;
+    [Tooltip("t2041: big-map key (hold). Input System key name, e.g. C. Tab is the aim toggle and M is the F10 map-reveal alias, so C is used. Ignored if a manual binding already uses it.")] public string bigMapKey2041 = "C";
+    [Tooltip("t2041: darkness over the whole screen behind the big map (0..1).")] [Range(0, 1)] public float bigMapVeil2041 = 0.4f;
+    [Tooltip("t2041: how solid the big-map panel is (0..255). Lower = more see-through.")] [Range(0, 255)] public int bigMapFillAlpha2041 = 150;
+    [Tooltip("t2041: max width of the hold-key big map as a fraction of the 640-wide design canvas. 0.53 = about 340 px. The map picks the largest whole-pixel scale that fits.")] [Range(0.30f, 1f)] public float bigMapMaxWidthFrac2041 = 0.53f;
     [Tooltip("Floor 2+ density per 100 u2 added per floor after floor 1.")] public float densityPerFloor49d = 0.3f; // v0.0.49d
     [Tooltip("Floor 2+ ranged-kit chance added per floor after floor 1 (more types in one room).")] public float rangeKitPerFloor49d = 0.05f; // v0.0.49d
     [Tooltip("First FloorIdx where complex patterns run (Imp lunge, Ghoul grab, Brute charge, Elite blink/rings, multi-kits). 1 = floor 2.")] public int complexFloor49d = 1; // v0.0.49d
