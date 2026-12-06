@@ -2107,6 +2107,7 @@ namespace Hellord
         /* ---- t2037 room notices (VH Dec 6 2026: mid-screen banners hid bullets) ---- */
         [Header("t2037 room notices")]
         [Tooltip("t2037 (OFF): show the big mid-screen objective banner when a fight room starts. Off = no room-start banner (it covered the fight). On plus bannerRoomGoal = the old banner")] public bool roomStartBanner2037 = false;
+        public bool goalWords2039 = true; /* t2039: top goal box says SURVIVE 1:30, KILL 12/40, NESTS 1/3, ELITES 2 LEFT */
         [Tooltip("t2037 (ON): room clear is a small fading note under the minimap at the top-right edge, never mid-screen. Off = the old big ROOM CLEARED banner")] public bool roomClearSmall2037 = true;
         [Tooltip("t2037 room-clear note time on screen, s (fade in and out included)")] public float roomClearS2037 = 1.5f;
         [Tooltip("t2037 room-clear note fade in / fade out, s")] public float roomClearFade2037 = 0.2f;

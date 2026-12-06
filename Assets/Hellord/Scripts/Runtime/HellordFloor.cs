@@ -709,6 +709,18 @@ namespace Hellord
             else if (r.type == RoomType.Shrine) { t = "SHOP"; fr = 1; }
             else if (r.type == RoomType.Curse && !r.cleared) { t = "CURSE?"; fr = 2; }
             else if (r.IsFight && r.cleared && r.type != RoomType.Boss) { t = "CLEAR"; fr = 1; }
+            if (t != null && HellordTuning.I.goalWords2039 && r.active) /* t2039: one word so players know the goal (VH Dec 6) */
+            {
+                if (r.goalMet && r.type != RoomType.Elite) t = RemainingCount() + " LEFT";
+                else switch (r.type)
+                {
+                    case RoomType.Survive: t = "SURVIVE " + t; break;
+                    case RoomType.Curse: t = "CURSE " + t; break;
+                    case RoomType.Hunt: case RoomType.Treasure: t = "KILL " + t; break;
+                    case RoomType.Nests: t = "NESTS " + t; break;
+                    case RoomType.Elite: t = "ELITES " + t; break;
+                }
+            }
             if (t == null || (r.type == RoomType.Boss && BossAlive)) return;
             int gwid = Mathf.Max(44, 13 + TextW(t) + 4); float gx = 320 - gwid / 2;
             Nine(_tGoal, fr * 44, 44, 13, 12, 2, 3, 2, gx, 4, gwid, 13); Text(t, gx + 13, 7, Color.white);
