@@ -708,9 +708,9 @@ namespace Hellord
         [Tooltip("Storm Ring erases enemy bullets within this band of its radius, world units")] public float stormEraseBandU49 = 0.7f; // v0.0.49
         [Tooltip("Frost Cleave erases enemy bullets in its cone")] public bool frostEraseBullets49 = true; // v0.0.49
         [Header("v0.0.49 Imp lunge (also split children)")]
-        [Tooltip("Lunge trigger range, units")] public float impLungeRangeU49 = 3f; // v0.0.49
+        [Tooltip("Lunge trigger range, units")] public float impLungeRangeU49 = 5f /* t2061 VH: 3 too short */; // v0.0.49
         [Tooltip("Lane tell, seconds")] public float impLungeTellS49 = 0.4f; // v0.0.49
-        [Tooltip("Lunge distance, units")] public float impLungeDistU49 = 2.5f; // v0.0.49
+        [Tooltip("Lunge distance, units")] public float impLungeDistU49 = 4f /* t2061: reaches from the longer range */; // v0.0.49
         [Tooltip("Lunge travel time, seconds")] public float impLungeTimeS49 = 0.2f; // v0.0.49
         [Tooltip("Lunge cooldown, seconds")] public float impLungeCdS49 = 2.5f; // v0.0.49
         [Header("v0.0.49 Ghoul reach grab")]
