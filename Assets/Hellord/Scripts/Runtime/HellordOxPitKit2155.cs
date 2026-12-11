@@ -9,7 +9,7 @@ using UnityEngine;
 namespace Hellord
 {
     [System.Serializable] public class OxKitDoor2155 { public string side; public int x, y; }
-    [System.Serializable] public class OxKitTorch2155 { public string n; public int d, x, y, ax, ay; public float seed; }
+    [System.Serializable] public class OxKitTorch2155 { public string n; public int d, x, y, ax, ay; public float seed; public int w, h; /* t2159: sprite size from the STEP 22/22-B json */ }
     [System.Serializable] public class OxKitLight2155 { public int t; public float dx, dy; }
     [System.Serializable] public class OxKitLayout2155
     {
@@ -148,7 +148,10 @@ namespace Hellord
             {
                 var t = L.torches[i]; if (t.d < 0 || t.d > 3 || !side[t.d]) continue;
                 var s = HellordRoom.Single("OxPitKit/oxpit_torch_" + t.n); if (!s) continue;
+                if (t.w > 0 && t.h > 0 && ((int)s.rect.width != t.w || (int)s.rect.height != t.h))
+                    Debug.LogWarning("[Hellord] t2159 torch " + t.n + " sprite " + s.rect.width + "x" + s.rect.height + " but layout json says " + t.w + "x" + t.h);
                 var sr = FloorSR("kittorch_" + t.n, s, new Vector2(t.x, t.y), baseOrd + 2); sr.spriteSortPoint = SpriteSortPoint.Pivot;
+                Debug.Log("[Hellord] t2159 torch " + t.n + " at (" + t.x + "," + t.y + ") size " + s.rect.width + "x" + s.rect.height + " flame anchor (" + (t.x + t.ax) + "," + (t.y + t.ay) + ") order " + sr.sortingOrder);
                 float fx = t.x + t.ax + 0.5f, fy = t.y + t.ay + 0.5f; // flame anchor pixel centre
                 if (glow && glowMat)
                 {
