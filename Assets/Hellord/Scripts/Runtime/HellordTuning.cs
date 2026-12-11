@@ -802,7 +802,7 @@ namespace Hellord
     [Tooltip("Floor 1 density per 100 u2.")] public float floor0Density49d = 2.0f; // v0.0.49d
     [Tooltip("Floor 2+ walk area min (u2).")] public float floorNRoomMinU2_49d = 400f; // v0.0.49d
     [Tooltip("Floor 2+ walk area max grows by this per floor after floor 2 (u2).")] public float roomMaxPerFloor49d = 0f; // t2028 (VH Dec 5) 60 -> 0: rooms no longer grow on deeper floors; t571u 150 -> 60 (deep floors no longer grow into 1024x576/1152x656 rooms) // v0.0.49d
-    [Tooltip("t2029: show the current room size (e.g. ROOM 768X432) under the FLOOR label on the minimap.")] public bool hudRoomSize2029 = true; // t2029 (VH Dec 5)
+    [Tooltip("t2029: show the current room size (e.g. ROOM 720X376) under the FLOOR label on the minimap. t2162: now OFF by default (debug readout; it overlapped the upper E torch). Turn on to see it.")] public bool hudRoomSize2029 = false; // t2029 (VH Dec 5)
     [Header("t2041: minimap styles, big map, frame (VH Dec 6)")]
     [Tooltip("t2041: minimap style. 0 = old cells with a 5px icon on every room, 1 = Isaac (even rounded boxes, icons only on special rooms), 2 = Gungeon (rooms drawn at their real proportions). 1 and 2 are drawn at whole pixels (hudMinimapScale is ignored).")] [Range(0, 2)] public int mapStyle2041 = 1;
     [Tooltip("t2041: minimap frame. 0 = old panel texture, 1 = Well (recessed dark iron with ram-horn curls, the picked default), 2 = Ember (same well with a thin dark-red inner line), 3 = Ash (thinner dark rim), 4 = Backing (dark fill, small horn hooks).")] [Range(0, 4)] public int mapFrame2041 = 1;

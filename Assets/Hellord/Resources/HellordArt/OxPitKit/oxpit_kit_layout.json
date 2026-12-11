@@ -1,5 +1,5 @@
 {
- "note": "t2155 Ox Pit room kit (VH approved STEP 20 art, wall md5 b541ec45). Canvas 720x376 = old 640x368 room + (40,8) offset; all numbers are room px in the 720x376 frame, y down. Source: /workspace/Hellord/Art/room_kit_oxpit/v1/oxpit_room_kit_layout.json (floor_polygon, doors_topleft_px, torches_all_room_pos_step18 + torches_s). Torch flame anchors and game-light offsets from the t2106/t2152 in-game tests. t2159: torches updated to STEP 22/22-B (W/E on the side wall face, S 12x14 bowl + arm at the band north edge); each torch has size w,h and flame anchor ax,ay in the sprite, and the game reads them from here. 'room' = the room data (w,h,wallN,wallS,wallSide,doorX,doorY,spawn) used by HellordRoom.Load for the kit room.",
+ "note": "t2155 Ox Pit room kit (VH approved STEP 20 art, wall md5 b541ec45). Canvas 720x376 = old 640x368 room + (40,8) offset; all numbers are room px in the 720x376 frame, y down. Source: /workspace/Hellord/Art/room_kit_oxpit/v1/oxpit_room_kit_layout.json (floor_polygon, doors_topleft_px, torches_all_room_pos_step18 + torches_s). Torch flame anchors and game-light offsets from the t2106/t2152 in-game tests. t2159: torches updated to STEP 22/22-B (W/E on the side wall face, S 12x14 bowl + arm at the band north edge); each torch has size w,h and flame anchor ax,ay in the sprite, and the game reads them from here. 'room' = the room data (w,h,wallN,wallS,wallSide,doorX,doorY,spawn) used by HellordRoom.Load for the kit room. t2162: S torches replaced (STEP 23): bracket torches fixed to the S door jambs, 14x14 at (318,344)/(388,344), flame anchor (5,1); STEP 22-B positions superseded.",
  "wall": "OxPitKit/oxpit_wall_border_720x376",
  "floor": "OxPitKit/oxpit_floor_v7_720x376",
  "floorPoly": [
@@ -60,23 +60,23 @@
   {
    "n": "s_l",
    "d": 2,
-   "x": 303,
-   "y": 327,
-   "ax": 6,
-   "ay": 2,
+   "x": 318,
+   "y": 344,
+   "ax": 5,
+   "ay": 1,
    "seed": 5,
-   "w": 12,
+   "w": 14,
    "h": 14
   },
   {
    "n": "s_r",
    "d": 2,
-   "x": 404,
-   "y": 327,
-   "ax": 6,
-   "ay": 2,
+   "x": 388,
+   "y": 344,
+   "ax": 5,
+   "ay": 1,
    "seed": 1,
-   "w": 12,
+   "w": 14,
    "h": 14
   },
   {
