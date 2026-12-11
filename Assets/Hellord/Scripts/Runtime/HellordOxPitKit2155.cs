@@ -14,7 +14,7 @@ namespace Hellord
     [System.Serializable] public class OxKitLayout2155
     {
         public string wall, floor; public int[] floorPoly; public OxKitDoor2155[] doors; public OxKitTorch2155[] torches; public OxKitLight2155[] lights;
-        public float flameUpPx = 6, glowUpPx = 7; public RoomData room;
+        public float flameUpPx = 6, glowUpPx = 7, flameScale = 1; /* t2164: flame sprite scale (0.7 = shorter flame in the coal bed) */ public RoomData room;
     }
 
     public static class OxPitKit2155
@@ -160,7 +160,7 @@ namespace Hellord
                 }
                 if (flame && flameMat)
                 {
-                    var fg = new GameObject("flame"); fg.transform.SetParent(sr.transform, false); fg.transform.position = HellordRoom.Px(fx, fy);
+                    var fg = new GameObject("flame"); fg.transform.SetParent(sr.transform, false); fg.transform.position = HellordRoom.Px(fx, fy); if (L.flameScale > 0.05f && L.flameScale != 1f) fg.transform.localScale = new Vector3(L.flameScale, L.flameScale, 1f);
                     var fs = fg.AddComponent<SpriteRenderer>(); fs.sprite = flame; fs.sharedMaterial = flameMat; fs.sortingOrder = baseOrd + 3;
                     var mpb = new MaterialPropertyBlock(); fs.GetPropertyBlock(mpb); mpb.SetFloat("_Seed", t.seed); fs.SetPropertyBlock(mpb);
                 }
