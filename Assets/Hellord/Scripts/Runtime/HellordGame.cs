@@ -377,6 +377,7 @@ namespace Hellord
         HellordRoom _room; public bool showKills, showDebug;
         void LoadRoom(string name)
         {
+            name = KitArt2155(name); // t2155: Ox Pit fight/start rooms -> room kit
             if (!floorMode) D2ClearCorpses1434(); // t1447: in floor mode corpses are kept per room (D2Feel1434.SetRoom in EnterRoom)
             { var TR = HellordTuning.I; var rp = floorMode && TR.roomRecolor ? V37Recolor.RampFor(Theme) : null; HellordRoom.Ramp = rp; HellordRoom.RampKey = rp == null ? "" : "|f" + Theme; HellordRoom.RampGain = HData.At(TR.roomRecolorGain, Theme + 1, 1.5f); /* v0.0.42: palette = theme */ HellordRoom.PropGain = TR.propRecolorGain; } // v0.0.37
             HellordRoom.FrozenSeed = floorMode && Theme == 1 && HellordTuning.I.frozenTilesB && FrozenTilesB.Available ? Mathf.Abs(curRoom * 7919 + FloorIdx * 104729 + name.Length * 31 + 17) : -1;
@@ -385,8 +386,10 @@ namespace Hellord
             LowWalls.Mortar52 = Mortar52; if (LowWalls.Mortar52) { HellordRoom.TileTheme = 3; HellordRoom.LowWallsOn = HellordTuning.I.lowWallsV30 && LowWalls.Available(0); } // v0.0.52 torture floors: Mortar B skin
             if (floorMode && HellordRoom.TileTheme >= 2) HellordRoom.FrozenSeed = Mathf.Abs(curRoom * 7919 + FloorIdx * 104729 + name.Length * 31 + 17);
             if (name.StartsWith("rooms_shrine") && HellordTuning.I.shrineBakedBase53) HellordRoom.FrozenSeed = -1; // pt483u: the altar statue is baked into rooms_shrine_*_base; the composed theme floor dropped it
+            if (OxPitKit2155.IsKit(name)) HellordRoom.LowWallsOn = false; // t2155
             var r = HellordRoom.Load(name); if (r == null) return;
             if (_room != null) _room.Destroy(); _room = r; _gateGlow = null; // glow lived under the old room root
+            KitCamBg2155(); // t2155: camera background = the kit padding colour #181425 in kit rooms
             if (_hero) { ClampToRoom(ref _heroPos, HeroMarginPx); if (_hero) _hero.position = _heroPos; }
             if (_en != null) foreach (var e in _en) if (e.alive && !e.boss) ClampToRoom(ref e.pos, 6);
             SnapCamera();
@@ -397,6 +400,7 @@ namespace Hellord
         {
             if (_room == null) return; _room.Walkable(marginPx, out var lo, out var hi);
             p = new Vector2(Mathf.Clamp(p.x, lo.x, hi.x), Mathf.Clamp(p.y, lo.y, hi.y));
+            KitClamp2155(ref p, marginPx); // t2155: sloped kit side walls
             PushOutBlocks42(ref p, marginPx); // v0.0.42 room shape pits
         }
         /// <summary>Sorting for y-sorted actors: same spread as v0.6 (room y 0..864px maps to roughly -432..432).</summary>
@@ -607,11 +611,12 @@ namespace Hellord
             for (int k = 0; k < 10; k++)
             {
                 float a = Random.value * Mathf.PI * 2; var p = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * rad;
-                if (_room == null || (p.x >= lo.x && p.x <= hi.x && p.y >= lo.y && p.y <= hi.y && (p - _heroPos).sqrMagnitude >= minD2)) return p;
+                if (_room == null || (p.x >= lo.x && p.x <= hi.x && p.y >= lo.y && p.y <= hi.y && KitInside2155(p, 8) /* t2155 */ && (p - _heroPos).sqrMagnitude >= minD2)) return p;
             }
             // v0.0.26 (small rooms are smaller than the view): any floor point at least minD from the hero, else the farthest of a few tries
             Vector2 best = new Vector2(Random.Range(lo.x, hi.x), Random.Range(lo.y, hi.y)); float bd = (best - _heroPos).sqrMagnitude;
-            for (int k = 0; k < 14 && bd < minD2; k++) { var p = new Vector2(Random.Range(lo.x, hi.x), Random.Range(lo.y, hi.y)); float d = (p - _heroPos).sqrMagnitude; if (d > bd) { bd = d; best = p; } }
+            for (int k = 0; k < 14 && bd < minD2; k++) { var p = new Vector2(Random.Range(lo.x, hi.x), Random.Range(lo.y, hi.y)); KitClamp2155(ref p, 8); float d = (p - _heroPos).sqrMagnitude; if (d > bd) { bd = d; best = p; } }
+            KitClamp2155(ref best, 8); // t2155
             return best;
         }
         Enemy SpawnEnemyAt(EType t, Vector2? at)

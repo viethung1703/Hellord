@@ -143,7 +143,7 @@ namespace Hellord
         [Tooltip("v0.0.23: low-HP pulse colour (sRGB, edges only). Brighter than the edge fog so the warning reads on dark floors")] public Color lowHpPulseColor = new Color(0.62f, 0.07f, 0.04f, 1f);
 
         [Header("Rooms v0.0.26: size mix, density, clear rule")]
-        [Tooltip("Weights for picking a fight room's size class (small 640x368 / 768x432, medium 896x512 / 1024x576, large 1152x656 / 1280x736). The start room is always small, shrine/secret keep their own art, the boss room stays 1536x864")] public float roomSmallWeight = 0.45f, roomMediumWeight = 0.40f, roomLargeWeight = 0.15f;
+        [Tooltip("CURRENT (t2028, VH Dec 5; Ox Pit superseded by t2155 Dec 11: with oxPitRoomKit2155 on, every Ox Pit fight room is the 720x376 room kit whatever size is picked here): every fight room is 640x368 or 768x432 because the walk-area cap (roomSurviveMaxU2_49 1100 / roomWalkMaxU2_49, roomMaxPerFloor49d 0) re-rolls anything bigger; boss arena keeps its own size. These weights still pick the size class first (old classes: small 640x368 / 768x432, medium 896x512 / 1024x576, large 1152x656 / 1280x736), but medium/large get re-rolled to small.")] public float roomSmallWeight = 0.45f, roomMediumWeight = 0.40f, roomLargeWeight = 0.15f;
         [Tooltip("Smallest size class allowed for Nests and Elite rooms (0 small, 1 medium, 2 large): three nests / elite + guards need space")] [Range(0, 2)] public int nestsMinSize = 1, eliteMinSize = 1;
         [Tooltip("Demons alive at once per 100 square world units of walkable floor, at the start of a room (density scales with room AREA)")] public float densityPer100Units = 1.7f;
         public float densityMin = 6f, densityMax = 70f;
@@ -561,7 +561,8 @@ namespace Hellord
         [Tooltip("Chance per step that a Burning G crack turns 90 degrees (makes a bend).")] [Range(0, 1)] public float lavaGTurnChance = 0.3f; // v0.0.44
         [Tooltip("Burning G wake/tell length in seconds before a crack goes active (0 = json 390 ms). Wake frames stretch to fill it.")] public float lavaGTellS = 0f; // v0.0.44
         [Tooltip("Burning G lava hit distance (units) from the crack centre line while active.")] public float lavaGHitHalfU = 0.55f; // v0.0.44
-        [Tooltip("Low walls + per-side doors (Ox Pit v30d, Frozen/Burning v32): 32px side walls, 24px bottom wall, each door side its own drawing (no rotation). Off = old 24/16px walls and the rotated ui_door.")] public bool lowWallsV30 = true; // v0.0.44
+        [Tooltip("Low walls + per-side doors (Ox Pit v30d, Frozen/Burning v32; Ox Pit fight rooms use the t2155 room kit instead when oxPitRoomKit2155 is on): 32px side walls, 24px bottom wall, each door side its own drawing (no rotation). Off = old 24/16px walls and the rotated ui_door.")] public bool lowWallsV30 = true; // v0.0.44
+        [Tooltip("t2155 (VH approved Dec 11 2026): Ox Pit fight and start rooms use the hand-made room kit (Resources/HellordArt/OxPitKit): one 720x376 room = the full art canvas (old 640x368 room + 40 px left/right, 8 px top padding), walkable floor = the kit floor trapezoid (top y90 x148..574, bottom y339 x91..631), doors/torches from OxPitKit/oxpit_kit_layout.json, camera background #181425. Off = the old baked v26 rooms with low walls.")] public bool oxPitRoomKit2155 = true;
         [Tooltip("Side wall thickness in room px when low walls are on (art is 32 wide).")] public int lowWallSidePx = 32; // v0.0.44
         [Tooltip("Bottom wall thickness in room px when low walls are on (art is 24 tall).")] public int lowWallBottomPx = 24; // v0.0.44
         [Tooltip("Soft additive glow (door_glow_soft_64x64) on open low-wall doors.")] public bool lowDoorGlow = true; // v0.0.44

@@ -46,12 +46,16 @@ namespace Hellord
 
         public static HellordRoom Load(string name)
         {
-            var ta = Resources.Load<TextAsset>("HellordArt/" + name + "_data");
-            if (ta == null) { Debug.LogWarning("[Hellord] room data missing: " + name); return null; }
-            var r = new HellordRoom { Name = name, D = JsonUtility.FromJson<RoomData>(ta.text) };
+            // t2155: the Ox Pit kit room's data lives in OxPitKit/oxpit_kit_layout.json ("room")
+            RoomData kd = OxPitKit2155.IsKit(name) ? OxPitKit2155.Data() : null;
+            var ta = kd != null ? null : Resources.Load<TextAsset>("HellordArt/" + name + "_data");
+            if (kd == null && ta == null) { Debug.LogWarning("[Hellord] room data missing: " + name); return null; }
+            var r = new HellordRoom { Name = name, D = kd ?? JsonUtility.FromJson<RoomData>(ta.text) };
             if (name == "v26_boss") ShrinkBoss677(r.D); // t677u
-            if (LowWallsOn) { r.D.wallSide = HellordTuning.I.lowWallSidePx; r.D.wallS = HellordTuning.I.lowWallBottomPx; }
+            bool kit2155 = OxPitKit2155.IsKit(name); // t2155: Ox Pit room kit (own walls, no low walls / baked base)
+            if (LowWallsOn && !kit2155) { r.D.wallSide = HellordTuning.I.lowWallSidePx; r.D.wallS = HellordTuning.I.lowWallBottomPx; }
             r.Root = new GameObject("Room_" + name).transform;
+            if (kit2155) { OxPitKit2155.BuildLayers(r); return r; }
             var bs = FrozenSeed >= 0 ? (TileTheme == 3 ? MortarTiles52.Tiles.BuildBase(r.D, FrozenSeed) : TileTheme == 2 ? BurningTilesG.Tiles.BuildBase(r.D, FrozenSeed) : FrozenTilesB.BuildBase(r.D, FrozenSeed)) : null; r._baseNative = bs != null;
             if (!bs) bs = SingleR(name + "_base");
             if (bs) r._baseSr = MakeSR("base", r.Root, bs, Px(0, 0), BaseOrder, null);

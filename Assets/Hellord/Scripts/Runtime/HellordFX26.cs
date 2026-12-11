@@ -72,6 +72,7 @@ namespace Hellord
         void FX26RegisterDoors()
         {
             if (!FT.fxDoors) return; EnsureFX26(); DoorFX.Clear(); _doorFxH.Clear();
+            if (KitRoom2155) return; // t2155: kit doors carry their own closed/open + room-type art (approved t2094/t2106 look: no lock bars / padlock overlays)
             foreach (var d in _doors)
             {
                 if (d.secret || d.sr == null) continue;

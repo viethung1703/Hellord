@@ -41,7 +41,7 @@ namespace Hellord
         public int curRoom, floorCols, floorRows, layoutIndex = -1; int _fightsCleared; bool _mapRevealed; const float DoorTol = 22f; readonly HashSet<FloorRoom> _debugRevealed = new HashSet<FloorRoom>(); float _roomT, _floorSpawnAcc;
 
         // floor objects (rebuilt per room)
-        class FDoor { public int dir, to; public bool boss, secret; public SpriteRenderer sr, glow; public float lockT, openT; public LwItem lw; public Sprite[] lwF; }
+        class FDoor { public int dir, to; public bool boss, secret; public SpriteRenderer sr, glow; public float lockT, openT; public LwItem lw; public Sprite[] lwF; public Sprite kitOpen, kitClosed; /* t2155 room kit door */ }
         Transform _floorRoot; readonly List<FDoor> _doors = new List<FDoor>(4); readonly List<SpriteRenderer> _floorSr = new List<SpriteRenderer>();
         SpriteRenderer[] _bigChestSr; SpriteRenderer _altarSr, _stairsSr, _treasureSr; bool _stairsOn;
         Sprite[] _doorF, _doorBossF, _stairsF, _wallSecretF, _chestSmallF, _chestBigF, _nestF; Sprite _altarS;
@@ -109,6 +109,7 @@ namespace Hellord
             if (gen43) Random.state = rstate43;
             if (FloorIdx == 0) // v0.0.95 t1014u: never hive on floor 1 (hand layouts / gen fallback)
                 foreach (var rr in floor) if (rr.type == RoomType.Nests) { rr.type = RoomType.Survive; rr.art = PickArt(RoomType.Survive, out rr.sizeClass); rr.cleared = false; }
+            KitAssignArt2155(); // t2155
             curRoom = -1; EnterRoom(start, -1);
         }
         // v0.0.26: fight rooms come in small / medium / large (weights in HellordTuning); art = v26_<WxH>_a|b baked by tools/bake_rooms_v26.py
@@ -146,12 +147,14 @@ namespace Hellord
         Vector2 DoorPivotPx(int d)
         {
             var D = _room.D;
+            if (KitRoom2155) return KitDoorPivot2155(d); // t2155
             if (LowWallsOn44) switch (d) { case 0: return new Vector2(DoorX, D.wallN); case 1: return new Vector2(D.w - D.wallSide, DoorY); case 2: return new Vector2(DoorX, D.h - D.wallS); default: return new Vector2(D.wallSide, DoorY); }
             switch (d) { case 0: return new Vector2(DoorX, D.wallN); case 1: return new Vector2(D.w - 24, DoorY); case 2: return new Vector2(DoorX, D.h - 24); default: return new Vector2(24, DoorY); }
         }
         Vector2 ArrivePx(int d)
         {
             var D = _room.D;
+            if (KitRoom2155) return KitArrive2155(d); // t2155
             switch (d) { case 0: return new Vector2(DoorX, D.wallN + 20); case 1: return new Vector2(D.w - D.wallSide - 20, DoorY); case 2: return new Vector2(DoorX, D.h - D.wallS - 20); default: return new Vector2(D.wallSide + 20, DoorY); }
         }
 
@@ -275,6 +278,7 @@ namespace Hellord
                 var fd = new FDoor { dir = d, to = to, boss = floor[to].type == RoomType.Boss || r.type == RoomType.Boss, secret = r.secretLink && d == 0 };
                 var p = DoorPivotPx(d);
                 if (fd.secret) fd.sr = FloorSR("wall_secret", _wallSecretF[r.secretOpen ? 2 : 1], new Vector2(DoorX, _room.D.wallN), order);
+                else if (KitRoom2155 && KitDoor2155(fd)) { } // t2155 room kit doors (type art by destination)
                 else if (LowWallsOn44 && LowDoor44(fd, order)) { }
                 else if (fd.boss) fd.sr = FloorSR("door_boss", _doorBossF[0], d == 0 ? new Vector2(p.x, p.y) : p, order, rot[d]);
                 else fd.sr = FloorSR("door", _doorF[0], p, order, rot[d]);
@@ -282,6 +286,7 @@ namespace Hellord
             }
             var D = _room.D;
             if (LowWallsOn44) BuildLowWalls44();
+            if (KitRoom2155) KitTorches2155(); // t2155 wall torches + flames + torch lights
             if (r.type == RoomType.Secret && D.chests != null)
             {
                 _bigChestSr = new SpriteRenderer[D.chests.Length];
@@ -293,7 +298,7 @@ namespace Hellord
             FX26RegisterDoors(); // v0.0.26 DoorFX
         }
         // ================= v0.0.44 low walls + per-side doors =================
-        bool LowWallsOn44 => HellordTuning.I.lowWallsV30 && _room != null && LowWalls.Available(Theme);
+        bool LowWallsOn44 => HellordTuning.I.lowWallsV30 && _room != null && LowWalls.Available(Theme) && !KitRoom2155; // t2155: the kit has its own walls
         static readonly string[] Side44 = { "N", "E", "S", "W" };
         /// <summary>Door strip for this side from the level's json (its own drawing, no rotation). False = art missing, use the old rotated door.</summary>
         bool LowDoor44(FDoor fd, int order)
@@ -380,8 +385,8 @@ namespace Hellord
                     {
                         case 0: push = mv.y > 0.5f && hp.y <= D.wallN + HeroMarginPx + 2 && Mathf.Abs(hp.x - DoorX) < DoorTol; break;
                         case 2: push = mv.y < -0.5f && hp.y >= D.h - D.wallS - HeroMarginPx - 2 && Mathf.Abs(hp.x - DoorX) < DoorTol; break;
-                        case 1: push = mv.x > 0.5f && hp.x >= D.w - D.wallSide - HeroMarginPx - 2 && Mathf.Abs(hp.y - DoorY) < DoorTol; break;
-                        case 3: push = mv.x < -0.5f && hp.x <= D.wallSide + HeroMarginPx + 2 && Mathf.Abs(hp.y - DoorY) < DoorTol; break;
+                        case 1: push = KitRoom2155 ? KitDoorPush2155(1, hp, mv) : mv.x > 0.5f && hp.x >= D.w - D.wallSide - HeroMarginPx - 2 && Mathf.Abs(hp.y - DoorY) < DoorTol; break; // t2155 sloped kit walls
+                        case 3: push = KitRoom2155 ? KitDoorPush2155(3, hp, mv) : mv.x < -0.5f && hp.x <= D.wallSide + HeroMarginPx + 2 && Mathf.Abs(hp.y - DoorY) < DoorTol; break;
                     }
                     if (!push) continue;
                     if (d.secret && !r.secretOpen)
@@ -432,6 +437,7 @@ namespace Hellord
                 if (d.secret) continue;
                 if (r.locked) { d.lockT += dt; d.openT = 0; } else d.lockT = 0;
                 if (!r.locked) d.openT += dt;
+                if (d.kitOpen != null) { d.sr.sprite = r.locked ? d.kitClosed : d.kitOpen; continue; } // t2155 kit door: closed while locked
                 if (d.lw != null && d.lwF != null)
                 {
                     int fi = d.boss ? LowWalls.FrameIdx(d.lw, r.locked ? "locked" : "open") : LowWalls.NormalFrame(d.lw, r.locked, d.lockT, d.openT);
@@ -485,7 +491,7 @@ namespace Hellord
         /// <summary>v0.0.26: demons still to kill for the clear = alive + dying splitters that will still split.</summary>
         public int RemainingCount() { int n = 0; foreach (var e in _en) { if (e.boss) continue; if (e.alive || (e.dying && e.type == EType.Splitter && !e.splitDone)) n++; } return n; }
         /// <summary>v0.0.26: walkable room area in world units^2 (the density controller scales with this).</summary>
-        public float RoomArea() { if (_room == null) return 600f; var D = _room.D; return Mathf.Max(100f, (D.w - 2 * D.wallSide) / 16f * ((D.h - D.wallN - D.wallS) / 16f) - _blockAreaU2); } // v0.0.42: minus shape pits
+        public float RoomArea() { if (_room == null) return 600f; if (KitRoom2155) return Mathf.Max(100f, OxPitKit2155.AreaU2() - _blockAreaU2); /* t2155 floor trapezoid */ var D = _room.D; return Mathf.Max(100f, (D.w - 2 * D.wallSide) / 16f * ((D.h - D.wallN - D.wallS) / 16f) - _blockAreaU2); } // v0.0.42: minus shape pits
         public float FloorTargetAlive(float m, float mul)
         {
             var T = HellordTuning.I;
@@ -742,7 +748,7 @@ namespace Hellord
             float mw = floorCols * 10 + 9, mh = floorRows * 8 + 9, mx = 636 - mw, my = 4;
             Nine(_tPanel, 0, 48, 40, 5, 5, 4, 4, mx, my, mw, mh);
             if (HellordTuning.I.hudFloorNumber) { string fl = "FLOOR " + (FloorIdx + 1) + "/" + FloorCount + " " + FloorLabel53(ThemeSlot53, false); Text(fl, 636 - TextW(fl), my + mh + 3 + FloorLblDy45(), FloorIdx == 0 ? Color.white : new Color32(0xfe, 0xe7, 0x61, 255)); } // v0.0.26
-            if (HellordTuning.I.hudRoomSize2029 && Cur != null && !string.IsNullOrEmpty(Cur.art)) { var ap = Cur.art.Split('_'); string rs = "ROOM " + (ap.Length > 1 ? ap[1].ToUpperInvariant() : Cur.art.ToUpperInvariant()); Text(rs, 636 - TextW(rs), my + mh + 3 + FloorLblDy45() + (HellordTuning.I.hudFloorNumber ? 10 : 0), new Color32(0x8b, 0x9b, 0xb4, 255)); } // t2029: room size readout (VH Dec 5) so he can judge which size feels good
+            if (HellordTuning.I.hudRoomSize2029 && Cur != null && !string.IsNullOrEmpty(Cur.art)) { var ap = Cur.art.Split('_'); string rs = _room != null ? "ROOM " + _room.D.w + "X" + _room.D.h /* t2155: the loaded room's real size */ : "ROOM " + (ap.Length > 1 ? ap[1].ToUpperInvariant() : Cur.art.ToUpperInvariant()); Text(rs, 636 - TextW(rs), my + mh + 3 + FloorLblDy45() + (HellordTuning.I.hudFloorNumber ? 10 : 0), new Color32(0x8b, 0x9b, 0xb4, 255)); } // t2029: room size readout (VH Dec 5) so he can judge which size feels good
             for (int i = 0; i < floor.Count; i++)
             {
                 var r = floor[i]; if (!RoomShown(i)) continue;

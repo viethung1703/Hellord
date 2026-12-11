@@ -256,7 +256,7 @@ namespace Hellord
             var L = Lay2041(style, false); float mw = L.pw, mh = L.ph, mx = 636 - mw, my = 4;
             DrawMapFrame2041(mx, my, mw, mh, false);
             if (HellordTuning.I.hudFloorNumber) { string fl = "FLOOR " + (FloorIdx + 1) + "/" + FloorCount + " " + FloorLabel53(ThemeSlot53, false); Text(fl, 636 - TextW(fl), my + mh + 3 + FloorLblDy45(), FloorIdx == 0 ? Color.white : new Color32(0xfe, 0xe7, 0x61, 255)); }
-            if (HellordTuning.I.hudRoomSize2029 && Cur != null && !string.IsNullOrEmpty(Cur.art)) { var ap = Cur.art.Split('_'); string rs = "ROOM " + (ap.Length > 1 ? ap[1].ToUpperInvariant() : Cur.art.ToUpperInvariant()); Text(rs, 636 - TextW(rs), my + mh + 3 + FloorLblDy45() + (HellordTuning.I.hudFloorNumber ? 10 : 0), new Color32(0x8b, 0x9b, 0xb4, 255)); }
+            if (HellordTuning.I.hudRoomSize2029 && Cur != null && !string.IsNullOrEmpty(Cur.art)) { var ap = Cur.art.Split('_'); string rs = _room != null ? "ROOM " + _room.D.w + "X" + _room.D.h /* t2155: the loaded room's real size */ : "ROOM " + (ap.Length > 1 ? ap[1].ToUpperInvariant() : Cur.art.ToUpperInvariant()); Text(rs, 636 - TextW(rs), my + mh + 3 + FloorLblDy45() + (HellordTuning.I.hudFloorNumber ? 10 : 0), new Color32(0x8b, 0x9b, 0xb4, 255)); }
             DrawMapBody2041(L, mx, my);
         }
 

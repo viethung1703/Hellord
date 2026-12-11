@@ -1,0 +1,195 @@
+{
+ "note": "t2155 Ox Pit room kit (VH approved STEP 20 art, wall md5 b541ec45). Canvas 720x376 = old 640x368 room + (40,8) offset; all numbers are room px in the 720x376 frame, y down. Source: /workspace/Hellord/Art/room_kit_oxpit/v1/oxpit_room_kit_layout.json (floor_polygon, doors_topleft_px, torches_all_room_pos_step18 + torches_s). Torch flame anchors and game-light offsets from the t2106/t2152 in-game tests. 'room' = the room data (w,h,wallN,wallS,wallSide,doorX,doorY,spawn) used by HellordRoom.Load for the kit room.",
+ "wall": "OxPitKit/oxpit_wall_border_720x376",
+ "floor": "OxPitKit/oxpit_floor_v7_720x376",
+ "floorPoly": [
+  148,
+  90,
+  574,
+  90,
+  631,
+  339,
+  91,
+  339
+ ],
+ "doors": [
+  {
+   "side": "n",
+   "x": 332,
+   "y": 38
+  },
+  {
+   "side": "e",
+   "x": 596,
+   "y": 157
+  },
+  {
+   "side": "s",
+   "x": 325,
+   "y": 340
+  },
+  {
+   "side": "w",
+   "x": 56,
+   "y": 157
+  }
+ ],
+ "torches": [
+  {
+   "n": "n_l",
+   "d": 0,
+   "x": 314,
+   "y": 48,
+   "ax": 10,
+   "ay": 1,
+   "seed": 0
+  },
+  {
+   "n": "n_r",
+   "d": 0,
+   "x": 389,
+   "y": 48,
+   "ax": 10,
+   "ay": 1,
+   "seed": 3
+  },
+  {
+   "n": "s_l",
+   "d": 2,
+   "x": 302,
+   "y": 355,
+   "ax": 7,
+   "ay": 1,
+   "seed": 5
+  },
+  {
+   "n": "s_r",
+   "d": 2,
+   "x": 406,
+   "y": 355,
+   "ax": 7,
+   "ay": 1,
+   "seed": 1
+  },
+  {
+   "n": "e_l",
+   "d": 1,
+   "x": 587,
+   "y": 122,
+   "ax": 9,
+   "ay": 1,
+   "seed": 6
+  },
+  {
+   "n": "e_r",
+   "d": 1,
+   "x": 613,
+   "y": 242,
+   "ax": 8,
+   "ay": 2,
+   "seed": 2
+  },
+  {
+   "n": "w_l",
+   "d": 3,
+   "x": 109,
+   "y": 120,
+   "ax": 9,
+   "ay": 1,
+   "seed": 7
+  },
+  {
+   "n": "w_r",
+   "d": 3,
+   "x": 86,
+   "y": 242,
+   "ax": 8,
+   "ay": 1,
+   "seed": 4
+  }
+ ],
+ "lights": [
+  {
+   "t": 0,
+   "dx": -4.0,
+   "dy": -6.0
+  },
+  {
+   "t": 1,
+   "dx": 4.0,
+   "dy": -6.0
+  },
+  {
+   "t": 2,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 3,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 4,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 4,
+   "dx": 12.0,
+   "dy": 36.0
+  },
+  {
+   "t": 5,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 5,
+   "dx": 0.0,
+   "dy": -12.0
+  },
+  {
+   "t": 6,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 6,
+   "dx": -24.0,
+   "dy": 40.0
+  },
+  {
+   "t": 7,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 7,
+   "dx": -16.0,
+   "dy": -20.0
+  },
+  {
+   "t": 6,
+   "dx": 8.0,
+   "dy": 92.0
+  }
+ ],
+ "flameUpPx": 6,
+ "glowUpPx": 7,
+ "room": {
+  "w": 720,
+  "h": 376,
+  "wallN": 90,
+  "wallS": 37,
+  "wallSide": 91,
+  "doorX": 360,
+  "doorY": 196,
+  "spawnX": 360,
+  "spawnY": 228,
+  "props": [],
+  "braziers": [],
+  "lights": [],
+  "gates": []
+ }
+}

@@ -115,6 +115,7 @@ namespace Hellord
             Random.state = st;
             HellordAudio.MusicPitch = HData.At(T.themeMusicPitch, Theme + 1, 1f);
             Debug.Log("[Hellord] v0.0.42 floor " + (_floorIdx + 1) + " (" + FloorLabel53(ThemeSlot53, false) + ") seed " + _runSeed42 + ": " + mid + " steps, " + floor.Count + " rooms");
+            KitAssignArt2155(); // t2155
             curRoom = -1; EnterRoom(0, -1);
         }
         static int Count42(Dictionary<RoomType, int> c, RoomType t) => c.TryGetValue(t, out var n) ? n : 0;
@@ -255,7 +256,7 @@ namespace Hellord
         void BuildBlocks42(FloorRoom r)
         {
             _blocks42.Clear(); _blockAreaU2 = 0;
-            if (!_pathMode42 || r == null || r.shape == 0 || _room == null || !r.IsFight || r.type == RoomType.Boss) return;
+            if (!_pathMode42 || r == null || r.shape == 0 || _room == null || !r.IsFight || r.type == RoomType.Boss || KitRoom2155) return; // t2155: no rect pits in the kit room
             var T = HellordTuning.I; var D = _room.D; var rng = new System.Random(r.shapeSeed);
             float L = D.wallSide, R = D.w - D.wallSide, Tp = D.wallN, B = D.h - D.wallS, WW = R - L, WH = B - Tp;
             var avoid = new List<Vector2>(16);
