@@ -665,6 +665,9 @@ namespace Hellord
         /// <summary>Fills _q-like list with alive enemies whose body circle overlaps (p, r).</summary>
         void Query(Vector2 p, float r, List<int> outList, bool ground = false)
         {
+#if HELLORD_AUTOTEST
+            VzQuery2170(r); // t2170: the sup2170 check records the hit-query radii used during a cast
+#endif
             outList.Clear(); float rr = r + 2.0f; // cell window covers radius + typical enemy radius
             int x0 = Mathf.FloorToInt((p.x - rr) / Cell), x1 = Mathf.FloorToInt((p.x + rr) / Cell), y0 = Mathf.FloorToInt((p.y - rr) / Cell), y1 = Mathf.FloorToInt((p.y + rr) / Cell);
             long cells = ((long)x1 - x0 + 1) * ((long)y1 - y0 + 1); int steps = 0;

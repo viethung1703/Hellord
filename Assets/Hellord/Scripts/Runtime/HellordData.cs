@@ -406,7 +406,9 @@ namespace Hellord
     }
 
     /// <summary>t2170: one cast's resolved support stats (SkillInst.Resolve). area = AreaMul, size = sqrt(area) = the body / FX scale, dmg / cd / dur multipliers, extra projectiles, pierce, fork, chain, repeats.</summary>
-    public struct CastStats2170 { public float area, size, dmg, cd, dur; public int projExtra, pierce, fork, chain, repeat; }
+    public struct CastStats2170 { public float area, size, dmg, cd, dur; public int projExtra, pierce, fork, chain, repeat;
+        /// <summary>t2170: every support stat (SStat1651, indexed by the enum) as this cast resolves it. Resolve() fills it from Stat(), the one fold every skill reads.</summary>
+        public float[] all; }
     /// <summary>A skill owned by the player: level + socketed supports.</summary>
     public class SkillInst
     {
@@ -483,7 +485,13 @@ namespace Hellord
         /// <summary>t2170: the art scale of a shape whose hit uses R() (a corridor width, wall length, reach): AreaMul, the same factor as its hit.</summary>
         public float Len => AreaMul;
         /// <summary>t2170: the resolved stats of one cast (all socketed supports + sins / pacts), read once per cast.</summary>
-        public CastStats2170 Resolve() => new CastStats2170 { area = AreaMul, size = Size, dmg = More(), cd = CdMul, dur = DurMul, projExtra = ProjExtra, pierce = PierceN, fork = ForkN, chain = ChainExtra, repeat = RepeatN };
+        public CastStats2170 Resolve()
+        {
+            var c = new CastStats2170 { area = AreaMul, size = Size, dmg = More(), cd = CdMul, dur = DurMul, projExtra = ProjExtra, pierce = PierceN, fork = ForkN, chain = ChainExtra, repeat = RepeatN };
+            var all = (SStat1651[])System.Enum.GetValues(typeof(SStat1651)); c.all = new float[all.Length];
+            for (int i = 0; i < all.Length; i++) c.all[(int)all[i]] = Stat(all[i]);
+            return c;
+        }
         public float More() => Stat(SStat1651.DmgMul); // t1651: Added Damage, Multi's penalty (only where Multi adds projectiles), future damage mods
         public float CdMul => def.kit1651 ? Stat(SStat1651.CdMul) : HellordGame.SinSkCdAt818(def.id) * HellordGame.FbCd1481(def.id) * Stat(SStat1651.CdMul) * HellordGame.PCd49 * ((def.tags & (STag.Zone | STag.Orbital)) != 0 ? HellordGame.SlothCd53 : 1f) * HellordGame.PactCdS53 * HellordGame.SinCd737; // v0.0.49 Intensity; v0.0.53 Sloth Throne / Price of Wrath
         public float AreaMul => def.kit1651 ? Stat(SStat1651.AreaMul) : HellordGame.SinSkAreaAt818(def.id) * Stat(SStat1651.AreaMul) * HellordGame.PArea49 * ((def.tags & (STag.Zone | STag.Orbital)) != 0 ? HellordGame.SlothArea53 : 1f) * HellordGame.BoneArea536(def) * HellordGame.SinArea737; // t536u Grave Reach / Grave Colossus // v0.0.49 aggression x Intensity

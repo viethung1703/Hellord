@@ -51,6 +51,9 @@ namespace Hellord
         /// <summary>alive demons whose body box touches the swept drawn segment a-b (radius r). Broad phase on the feet grid (a body is above its feet).</summary>
         public void QueryBody1595(Vector2 a, Vector2 b, float r, List<int> outList)
         {
+#if HELLORD_AUTOTEST
+            VzQuery2170(r); // t2170: swept body queries count as hit queries too
+#endif
             outList.Clear(); var T = HellordTuning.I; float mw = 1.5f * T.bodyWMul1595, mh = 4.0f * T.bodyHMul1595; // biggest body (boss 2.4 x 3.6) + margin
             int x0 = Mathf.FloorToInt((Mathf.Min(a.x, b.x) - r - mw) / Cell), x1 = Mathf.FloorToInt((Mathf.Max(a.x, b.x) + r + mw) / Cell);
             int y0 = Mathf.FloorToInt((Mathf.Min(a.y, b.y) - r - mh) / Cell), y1 = Mathf.FloorToInt((Mathf.Max(a.y, b.y) + r + 0.1f) / Cell);

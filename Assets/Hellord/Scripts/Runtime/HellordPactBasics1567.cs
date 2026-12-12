@@ -433,7 +433,7 @@ namespace Hellord
                 {
                     k.erupted = true; SlamErupts1567++; bool v2q = k.fis != null && k.fis.v2; /* t1576 v2: damage only, the fissure replays the v2 layers */ float er = k.r > 0f ? k.r * T.slamSegEruptMul1567 : T.eruptRU1567 * area; Query(k.p, er + 1f, _pbQ);
                     foreach (int ei in _pbQ) { var e = _en[ei]; if (!PbOk(e)) continue; Vector2 v = e.pos - k.p; float m = v.magnitude; if (m > er + e.radius * 0.5f) continue; if (k.fis != null && !k.fis.eruptHit.Add(ei)) continue; PbHit1567(e, k.dmg, k.s, (m > 0.05f ? v / m : Vector2.up) * T.eruptKnock1567); SlamEruptHits1567++; }
-                    string ek = PbEv1567("slam.erupt", "xs_erupt"); if (v2q) { } else if (ek.Length > 0 && PbFxOnce1567(ek, k.p, YSort(k.p.y) + 3, 0, -2f / 30f, (k.seed & 1) == 1, PbMatch1567(er, T.slamEruptArtPx1567))) { if (k.fis == null || (k.seed & 1) == 0) SlamDust1567(k.p, T.eruptDustPx1567, 3); } else { // HFX eruption: its damage frame f2 lands now
+                    string ek = PbEv1567("slam.erupt", "xs_erupt"); if (v2q) { } else if (ek.Length > 0 && PbFxOnce1567(ek, k.p, YSort(k.p.y) + 3, 0, -2f / 30f, (k.seed & 1) == 1, PbMatch1567(er, T.slamEruptArtPx1567))) { if (k.fis == null || (k.seed & 1) == 0) { float dsz = k.s != null ? k.s.Size : 1f; SlamDust1567(k.p, T.eruptDustPx1567 * dsz, 3, dsz); } // t2170: eruption dust of a round crack (Heaven-Cleaver, Earthshaker Leap, basic slam) follows the crack Size too } else { // HFX eruption: its damage frame f2 lands now
                     _pbRings.Add(new PbRing { c = k.p, r0 = 0.2f, r1 = er, dur = T.eruptRingS1567, col = PbEmber, order = YSort(k.p.y) + 32, strip = "earth_slam/erupt" });
                     PbPop1567(k.p + Vector2.up * 0.5f, T.eruptRingS1567, PbEmber, 12, er * 0.7f); } if (!v2q && (k.fis == null || k.fis.segs == 0 || (k.seed - k.fis.id * 31) == 0)) { PbShake1567(4, T.eruptShakeMul1567); PbFlash1567(4, k.p, T.eruptFlashMul1567); PbHeat1567(k.p, er * 1.5f, 0.3f); } HellordAudio.Play("curse_rune_burst", PbPitch1567(4) * T.eruptPitchMul1567);
                 }
@@ -442,7 +442,7 @@ namespace Hellord
             if (!T.slamForward1567) SlamCracks1567 = _pbCracks.Count;
         }
 
-        void SlamDust1567(Vector2 at, float px, int f0, float sc = 1f) /* t2170: sc = the slam area scale (puff size), px already carries it for the spread */
+        void SlamDust1567(Vector2 at, float px, int f0, float sc) /* t2170: sc = the slam area scale (puff size), px already carries it for the spread */
         {   // HFX: 4 puffs around P, alternating v1 / v2, at +f0 / +f0+1 frames, flip X when left of P
             for (int q = 0; q < 4; q++) { float ang = 45f + 90f * q; Vector2 d = PbRot(Vector2.right, ang); d.y *= 0.6f; Vector2 p = at + d * (px / HArt.PPU); PbFxOnce1567((q & 1) == 0 ? "xs_dust1" : "xs_dust2", p, YSort(p.y) + 2, 0, (f0 + (q & 1)) / 30f, d.x < 0f, sc); }
         }

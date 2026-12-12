@@ -177,7 +177,11 @@ namespace Hellord
             if (ZhUlt1618 == 4 && ZhNearMissNow1618()) { ZhNearMiss1618++; ZFx1618(2, HeroCenter, 0.7f, 0.25f); if (ZhNearMiss1618 == Mathf.Max(1, TZ.vbNeed1618)) HellordAudio.Play("pact_unlock", 1.3f); }
             int m = ZhMove1618; if (m == 0 || ZhMoveCd > 0f) return; // on cooldown = plain dash
             ZhCasts1618++;
-            if (m == 1) { ZhEffP1618 = p0; ZhEffT1618 = ZkDur1651(0, TZ.effLife1618); ZhMoveCd = ZkCd1651(0, TZ.effCd1618); HellordAudio.Play("fireball_cast", 0.7f); HordeFX.CheapBurst(p0 + Vector2.up * 0.6f, ZO, 8); }
+            if (m == 1) { ZhEffP1618 = p0; ZhEffT1618 = ZkDur1651(0, TZ.effLife1618); ZhMoveCd = ZkCd1651(0, TZ.effCd1618); HellordAudio.Play("fireball_cast", 0.7f); HordeFX.CheapBurst(p0 + Vector2.up * 0.6f, ZO, 8);
+#if HELLORD_AUTOTEST
+                VzQuery2170(ZkR1651(0, TZ.effR1618)); // t2170: record the effigy lure radius when it is placed
+#endif
+            }
             else if (m == 2) { ZhAncP1618 = p0; ZhAncT1618 = ZkDur1651(1, TZ.ancWindow1618); ZhMoveCd = ZkCd1651(1, TZ.ancCd1618); HellordAudio.Play("curse_rune_arm", 1.4f); }
             else if (m == 3)
             {
@@ -196,7 +200,11 @@ namespace Hellord
         }
         void ZhLure1618(Enemy e, ref Vector2 v, float sp)
         {
-            if (ZhEffT1618 <= 0f || e.boss) return; Vector2 d = ZhEffP1618 - e.pos; float m = d.magnitude; if (m > ZkR1651(0, TZ.effR1618)) return;
+            if (ZhEffT1618 <= 0f || e.boss) return; Vector2 d = ZhEffP1618 - e.pos; float m = d.magnitude; float lureR = ZkR1651(0, TZ.effR1618);
+#if HELLORD_AUTOTEST
+            VzQuery2170(lureR); // t2170: the effigy lure radius is an area test that does not go through Query
+#endif
+            if (m > lureR) return;
             v = m > 0.3f ? d / m * sp : Vector2.zero; ZhLured1618++; e.lured1651 = true; /* t1651 probe */
         }
         bool ZhNearMissNow1618()
