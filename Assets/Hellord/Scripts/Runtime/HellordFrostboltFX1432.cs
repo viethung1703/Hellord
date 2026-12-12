@@ -49,12 +49,12 @@ namespace Hellord
         public static int DirRow(Vector2 v) { float a = Mathf.Atan2(-v.y, v.x) * Mathf.Rad2Deg; if (a < 0f) a += 360f; return Mathf.RoundToInt(a / 22.5f) & 15; }
 
         /// <summary>EVERY FRAME per orb in flight. `age` = seconds since launch (drives the 0.33 s loop).</summary>
-        public static void Orb(object key, Vector2 p, Vector2 v, float age, int order)
+        public static void Orb(object key, Vector2 p, Vector2 v, float age, int order, float scale = 1f /* t2170: area body scale (SkillInst.Size) */)
         {
             if (!Ok) return; Fl s = null; foreach (var x in _i._fl_) if (x.live && x.key == key) { s = x; break; }
             if (s == null) { foreach (var x in _i._fl_) if (!x.live) { s = x; break; } if (s == null) { s = new Fl { sp = NewSR(_i.transform, "fb"), gl = NewSR(_i.transform, "fbg") }; _i._fl_.Add(s); if (_glowOk) s.gl.sharedMaterial = _mFl; } s.live = true; s.key = key; }
             int row = DirRow(v), f = ((int)(age * FPS)) % 10; var pos = new Vector3(Snap(p.x), Snap(p.y), 0f); s.seen = Time.unscaledTime;
-            s.sp.enabled = true; s.sp.sprite = _fl[row, f]; s.sp.transform.position = pos; s.sp.sortingOrder = order;
+            s.sp.enabled = true; s.sp.sprite = _fl[row, f]; s.sp.transform.position = pos; s.sp.sortingOrder = order; var lsc = Vector3.one * Mathf.Max(0.05f, scale); s.sp.transform.localScale = lsc; s.gl.transform.localScale = lsc;
             if (_glowOk) { s.gl.enabled = true; s.gl.sprite = _flG[row, f]; s.gl.transform.position = pos; s.gl.sortingOrder = order + 1; s.gl.color = Color.white; } else s.gl.enabled = false;
         }
         public static void Release(object key) { if (_i == null) return; foreach (var x in _i._fl_) if (x.live && x.key == key) { HideFl(x); return; } }

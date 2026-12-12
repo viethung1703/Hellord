@@ -107,12 +107,12 @@ namespace Hellord
         }
 
         /// <summary>Burning tile of any HFX band / patch strip: ignite f0-5, 12-frame loop f6-17 with a random start phase, then the die frames (f18..n-1) over the last n-18 frames of its lifetime (lifeS seconds, from the end of delayF). cap > 0: when that many of the same key are alive the oldest starts dying now.</summary>
-        public static void Tile(string key, Vector2 pos, int order, float lifeS, float delayF = 0f, int cap = 0, int ign = 6, int phase = -1)
+        public static void Tile(string key, Vector2 pos, int order, float lifeS, float delayF = 0f, int cap = 0, int ign = 6, int phase = -1, float scale = 1f /* t2170: area body scale (SkillInst.Size) */)
         {
             if (!Ok || !_s.TryGetValue(key, out var s) || s.n < ign + 12 + 4) return; var a = _i; int dieN = s.n - ign - 12;
             if (cap > 0) { int c = 0; OnceI old = null; foreach (var o in a._once) if (o.p.live && o.key == key && o.life > 0f) { c++; if (o.age * FPS + dieN < o.life && (old == null || o.age > old.age)) old = o; } if (c >= cap && old != null) old.life = old.age * FPS + dieN; }
             OnceI x = null; foreach (var o in a._once) if (!o.p.live) { x = o; break; } if (x == null) { x = new OnceI { p = a.NewPair() }; a._once.Add(x); }
-            x.p.live = true; x.s = s; x.age = -delayF / FPS; x.sx = 1f; x.sy = 1f; x.speed = 1f; x.pos = pos; x.order = order; x.rot = 0; x.flip = false; x.key = key; x.life = Mathf.Max(ign + dieN, lifeS * FPS); x.ign = ign; x.phase = phase >= 0 ? phase % 12 : Random.Range(0, 12); if (delayF > 0f) Hide(x.p); else Put(x.p, s, 0, 0, pos, order, 0f, false);
+            x.p.live = true; x.s = s; x.age = -delayF / FPS; x.sx = Mathf.Max(0.01f, scale); x.sy = x.sx; x.speed = 1f; x.pos = pos; x.order = order; x.rot = 0; x.flip = false; x.key = key; x.life = Mathf.Max(ign + dieN, lifeS * FPS); x.ign = ign; x.phase = phase >= 0 ? phase % 12 : Random.Range(0, 12); if (delayF > 0f) Hide(x.p); else Put(x.p, s, 0, 0, pos, order, 0f, false, x.sx, 1f, x.sy);
         }
         static int TileFrame(OnceI o) { float f = o.age * FPS; int g = o.ign, dieN = o.s.n - g - 12; if (f >= o.life) return -1; if (f < g) return (int)f; if (f >= o.life - dieN) return g + 12 + Mathf.Clamp((int)(f - (o.life - dieN)), 0, dieN - 1); return g + (((int)f - g + o.phase) % 12); } // HFX v4 life_idx(age, T, ign, loop 12, n)
 

@@ -185,18 +185,19 @@ namespace Hellord
         void FbBandTile1481(FbBall b, Vector2 at, int seg)
         {   // HFX v4: band / band_b alternate by segment parity, life_idx(age, 60, ign 4, loop 12) with phase = seg x 5 mod 12, y-sorted with units
             var T = HellordTuning.I; int oy = YSort(at.y); string key = (seg & 1) == 0 || FireBasicsFX1481.Frames("infernal_boulder_band_b") == 0 ? "infernal_boulder_band" : "infernal_boulder_band_b";
-            FireBasicsFX1481.Tile(key, at, oy + T.rrBandSort1481, T.rrBandS1481 * SinDuration737, 0f, T.rrBandMax1481, T.rrBandIgnF1481, ((seg * T.rrBandPhaseStep1481) % 12 + 12) % 12);
-            if (T.rrDarkBandEvery1481 > 0 && b.tiles % T.rrDarkBandEvery1481 == 0) FireBasicsFX1481.Dark(at, T.rrDarkBandRxPx1481, T.rrDarkBandRyPx1481, T.rrDarkBandAlpha1481, Mathf.Max(0f, T.rrBandS1481 * SinDuration737 - T.fbDarkOutS1481), FbDarkOrd1481(at.y)); // t1511b darkening along the band
-            if ((b.tiles++ & 1) == 0) FbPatch1481(at, b.s.RA(T.rrBandRU1481), b.s.RA(T.rrBandRU1481), T.rrBandS1481, 0f, T.rrBandTickS1481, b.dmg * T.rrBandTickMul1481, b.s);
+            float bz = b.s != null ? b.s.Size : 1f; /* t2170: the band is the ball's area: art and damage patch both follow SkillInst.Size */
+            FireBasicsFX1481.Tile(key, at, oy + T.rrBandSort1481, T.rrBandS1481 * SinDuration737, 0f, T.rrBandMax1481, T.rrBandIgnF1481, ((seg * T.rrBandPhaseStep1481) % 12 + 12) % 12, bz);
+            if (T.rrDarkBandEvery1481 > 0 && b.tiles % T.rrDarkBandEvery1481 == 0) FireBasicsFX1481.Dark(at, T.rrDarkBandRxPx1481 * bz, T.rrDarkBandRyPx1481 * bz, T.rrDarkBandAlpha1481, Mathf.Max(0f, T.rrBandS1481 * SinDuration737 - T.fbDarkOutS1481), FbDarkOrd1481(at.y)); // t1511b darkening along the band
+            if ((b.tiles++ & 1) == 0) FbPatch1481(at, b.s.Body(T.rrBandRU1481), b.s.Body(T.rrBandRU1481), T.rrBandS1481, 0f, T.rrBandTickS1481, b.dmg * T.rrBandTickMul1481, b.s);
         }
         void FbBallEnd1481(FbBall b)
         {
-            var T = HellordTuning.I; Vector2 at = b.p; ClampToRoom(ref at, 5); int ord = YSort(at.y); float area = b.s.RA(1f);
+            var T = HellordTuning.I; Vector2 at = b.p; ClampToRoom(ref at, 5); int ord = YSort(at.y); float area = b.s.Size; /* t2170: one body scale for blast + patch art and hit */
             FbArea1481(at, T.rrBlastRU1481 * area, b.dmg * T.rrBlastMul1481, b.s, 0f); ScreenShake.Add(2, 0.12f);
             const float RrArtBlastRU1481 = 1.625f; // HFX v4 end-blast authored for this radius
             float rrSc = (T.rrBlastRU1481 * area) / RrArtBlastRU1481;
             FireBasicsFX1481.Once("infernal_boulder_end_blast", at, ord + 40, 0f, 1f, 0, false, 0f, rrSc, rrSc); FireBasicsFX1481.Dark(at, T.rrDarkRxPx1481 * rrSc, T.rrDarkRyPx1481 * rrSc, T.rrDarkAlpha1481, T.rrDarkHoldS1481, FbDarkOrd1481(at.y)); // t1815: scale to live rrBlastRU1481
-            FireBasicsFX1481.Tile("infernal_boulder_fire_patch", at, FbGround + ord, T.rrPatchS1481 * SinDuration737, T.rrPatchDelayF1481, 0, T.rrPatchIgnF1481);              // fire patch from blast + 2 f, 75 f
+            FireBasicsFX1481.Tile("infernal_boulder_fire_patch", at, FbGround + ord, T.rrPatchS1481 * SinDuration737, T.rrPatchDelayF1481, 0, T.rrPatchIgnF1481, -1, area); // t2170: patch art follows the patch hit ellipse (x area)              // fire patch from blast + 2 f, 75 f
             FbPatch1481(at, T.rrPatchRxU1481 * area, T.rrPatchRyU1481 * area, T.rrPatchS1481, T.rrPatchDelayF1481 / FbFps, T.rrPatchTickS1481, b.dmg * T.rrPatchTickMul1481, b.s);
             float fade = Random.Range(T.rrLoopFadeMin1481, T.rrLoopFadeMax1481); HellordAudio.LoopStop(b.loop, fade); HellordAudio.PlayDelayed("magma_rock_stop", fade); // fade the roll out, then the stop
         }
@@ -290,7 +291,7 @@ namespace Hellord
                 float rem = o.range - o.dist, easeU = Mathf.Max(0.01f, T.rrEaseFrac1481 * o.range), vMul = rem < easeU ? Mathf.Lerp(T.rrEaseMinV1481, 1f, rem / easeU) : 1f;
                 if (o.pc != null && o.pc.homR > 0f) { Vector2 hd = ProjHome1651(o.pc, o.p, o.dir, dt); if ((hd - o.dir).sqrMagnitude > 1e-8f) { o.dir = hd; o.row = FireBasicsFX1481.DirRow(hd); } } /* t1651 Homing */
                 float step = Mathf.Min(rem, T.rrSpeedU1481 * PSpeed49 * vMul * dt); Vector2 prev = o.p; o.p += o.dir * step; o.dist += step; bool wall = FbWall1481(o.p);
-                float sc = Mathf.Max(0.1f, T.rrBallScale1481), hitR = T.rrBallU1481 * 0.5f * sc; Query(o.p, hitR + 0.6f, _fbQ);
+                float sc = Mathf.Max(0.1f, T.rrBallScale1481) * (o.s != null ? o.s.Size : 1f), hitR = T.rrBallU1481 * 0.5f * sc; /* t2170: the ball is an area body: its sprite, shadow and hit radius all follow SkillInst.Size */ Query(o.p, hitR + 0.6f, _fbQ);
                 foreach (int ei in _fbQ)
                 {
                     var e = _en[ei]; if (!e.alive || o.hit.Contains(e.id) || (e.pos - o.p).magnitude > hitR + e.radius) continue;

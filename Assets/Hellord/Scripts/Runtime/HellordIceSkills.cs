@@ -111,7 +111,7 @@ namespace Hellord
             for (int i = 0; i < n; i++)
             {
                 Vector2 d = (Vector2)(Quaternion.Euler(0, 0, (i - (n - 1) * 0.5f) * spread) * dir); Vector2 p0 = tail1528 ? c : c + d * 0.25f;
-                var o = new IceOrb { p = p0, v = d * HData.At(T.frostbSpeedU, s.level, 5.5f), life = T.frostbLifeS, dmg = dmg, r = T.frostbRadiusU, burstR = burstR, trailLife = trail, s = s };
+                var o = new IceOrb { p = p0, v = d * HData.At(T.frostbSpeedU, s.level, 5.5f), life = T.frostbLifeS, dmg = dmg, r = s.Body(T.frostbRadiusU) /* t2170: the orb is an area body (it pierces everything): hit and art follow SkillInst.Size */, burstR = burstR, trailLife = trail, s = s };
                 _iceOrbs.Add(o);
             }
             HellordAudio.Play("frost_cleave", 1.25f); IceVfxCast(c + dir * 0.35f);
@@ -176,7 +176,7 @@ namespace Hellord
             { if (i >= _iceOrbs.Count) continue; /* t1464: a kill inside this loop can ClearIce() */
                 var o = _iceOrbs[i]; o.age += dt; o.life -= dt; Vector2 prev = o.p; o.p += o.v * dt; bool wall = false;
                 if (_room != null) { _room.Walkable(6, out var lo, out var hi); if (o.p.x < lo.x || o.p.x > hi.x || o.p.y < lo.y || o.p.y > hi.y) wall = true; } // room bounds only (orbs fly over pits)
-                bool bodyF = BodyOn1595; if (bodyF) QueryBody1595(prev + Vector2.up * 0.08f, o.p + Vector2.up * 0.08f, T.frostbBodyRU1595, _iceQ); else Query(o.p, o.r + 0.6f, _iceQ); // t1595: the drawn orb (0.08 u up) vs body boxes
+                bool bodyF = BodyOn1595; if (bodyF) QueryBody1595(prev + Vector2.up * 0.08f, o.p + Vector2.up * 0.08f, o.s.Body(T.frostbBodyRU1595), _iceQ); else Query(o.p, o.r + 0.6f, _iceQ); // t1595: the drawn orb (0.08 u up) vs body boxes
                 foreach (int ei in _iceQ)
                 {
                     var e = _en[ei]; if (!e.alive || o.hit.Contains(e.id) || (!bodyF && (e.pos - o.p).magnitude > o.r + e.radius)) continue;
@@ -188,7 +188,7 @@ namespace Hellord
                     _icePatches.Add(new IcePatch { p = o.p, r = o.s.RA(T.frostbPatchU), life = o.trailLife, life0 = o.trailLife, tick = 0.05f, s = o.s });
                 }
                 if (wall || o.life <= 0f) { IceOrbBurst(o); FrostboltFX1432.Release(o); { if (i < _iceOrbs.Count) _iceOrbs.RemoveAt(i); } continue; }
-                IceVfxOrb(o, o.p, o.v, o.age);
+                IceVfxOrb(o, o.p, o.v, o.age, o.s.Size);
             }
             // ---- chill ground
             for (int i = _icePatches.Count - 1; i >= 0; i--)
@@ -277,9 +277,9 @@ namespace Hellord
         /// <summary>ONCE per cast: small muzzle puff at the casting hand.</summary>
         void IceVfxCast(Vector2 p) { if (FrostboltFX1432.Cast(p, YSort(p.y) + 40)) return; HordeFX.CheapBurst(p, IceArt.Cyan, 4); }
         /// <summary>EVERY FRAME per orb in flight: crystal-cored cold bolt with a comet tail. Fallback (effect off): two small discs.</summary>
-        void IceVfxOrb(object key, Vector2 p, Vector2 v, float age)
+        void IceVfxOrb(object key, Vector2 p, Vector2 v, float age, float size = 1f /* t2170: SkillInst.Size */)
         {
-            if (FrostboltFX1432.Ok) { FrostboltFX1432.Orb(key, p + Vector2.up * 0.08f, v, age, YSort(p.y) + 30); return; } // t1432: D2R Ice Bolt strips (toggle HellordTuning.frostbolt1432)
+            if (FrostboltFX1432.Ok) { FrostboltFX1432.Orb(key, p + Vector2.up * 0.08f, v, age, YSort(p.y) + 30, size); return; } // t1432: D2R Ice Bolt strips (toggle HellordTuning.frostbolt1432)
             if (IceFX3.Ok) { IceFX3.Orb(p + Vector2.up * 0.08f, v, age, YSort(p.y) + 30); return; }
             Vector2 at = p + Vector2.up * 0.1f; ZDisc(at, 0.3f, IceArt.Hex(0x0099db, 0.9f), 1f, 7); ZDisc(at, 0.15f, Color.white, 1f, 8);
         }

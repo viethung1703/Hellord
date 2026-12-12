@@ -160,7 +160,7 @@ namespace Hellord
             while (_pbFis.Count >= Mathf.Max(1, T.crackCap1567)) { var old = _pbFis[0]; _pbFis.RemoveAt(0); _pbCracks.RemoveAll(k => k.fis == old); }
             var f = new PbFis { a = a, dir = dir, len = len, w = w, dmg = dmg, s = s, id = _pbFisId1567++ }; _pbFis.Add(f); AftershockLine1868(s, a, dir, len, w, dmg); // t1868 Aftershock
             SlamImpacts1567++; SlamCracks1567 = _pbFis.Count; SlamCracksPeak1567 = Mathf.Max(SlamCracksPeak1567, _pbFis.Count); SlamLastAt1567 = at; SlamLastHeroMove1567 = (_heroPos - hero0).magnitude; SlamLineLen1567 = len;
-            string ik = PbEv1567("slam.impact", "xs_impact"); if (ik.Length > 0 && PbFxOnce1567(ik, at, YSort(at.y) + 4, 0, 0f, false, PbMatch1567(w * 0.5f, T.slamImpactArtPx1567))) SlamDust1567(at, T.slamDustPx1567, 1);
+            string ik = PbEv1567("slam.impact", "xs_impact"); if (ik.Length > 0 && PbFxOnce1567(ik, at, YSort(at.y) + 4, 0, 0f, false, PbMatch1567(w * 0.5f, T.slamImpactArtPx1567))) SlamDust1567(at, T.slamDustPx1567 * area, 1, area); /* t2170: dust follows the slam Size */
             else PbPop1567(at + Vector2.up * 0.2f, T.slamRingS1567, PbDust, 10, w * 0.4f);
             PbShake1567(4); PbFlash1567(4, at); PbHeat1567(at, w, 0.35f);
             UpdateFis1567(0f); PbCasts1567[4]++; HellordAudio.Play("oxhead_stomp_strike", PbPitch1567(4)); return true;
@@ -187,7 +187,7 @@ namespace Hellord
                     float d0 = f.segs * seg; Vector2 c = f.a + f.dir * Mathf.Min(f.len, d0 + seg * 0.5f);
                     _pbCracks.Add(new PbCrack { p = c, life = T.crackLifeS1567, dmg = f.dmg * T.eruptMul1567, s = f.s, seed = f.id * 31 + f.segs, fis = f, r = Mathf.Max(hw, seg * 0.6f), rot = Mathf.Atan2(f.dir.y, f.dir.x) * Mathf.Rad2Deg });
                     string sk = PbEv1567("slam.segment", "xs_impact"); if (sk.Length > 0) PbFxOnce1567(sk, c, YSort(c.y) + 4, 0, 0f, (f.segs & 1) == 1, PbMatch1567(hw, T.slamImpactArtPx1567)); else PbPop1567(c + Vector2.up * 0.2f, T.slamRingS1567, PbDust, 8, hw * 0.8f);
-                    if ((f.segs & 1) == 0) SlamDust1567(c, T.slamDustPx1567 * hw * HArt.PPU / 24f, 1);
+                    if ((f.segs & 1) == 0) SlamDust1567(c, T.slamDustPx1567 * hw * HArt.PPU / 24f, 1, f.s != null ? f.s.Size : 1f); // t2170: puff size follows the slam Size too
                     f.segs++;
                 }
                 if (f.front >= f.len && !_pbCracks.Exists(k => k.fis == f)) _pbFis.RemoveAt(i);
@@ -279,15 +279,16 @@ namespace Hellord
         void DrawSlamV2_1567(PbFis f)
         {
             var T = HellordTuning.I; float t = f.t; int F = Mathf.FloorToInt(t * 30f + 0.0001f), row = f.row; Vector2 P = f.a; int top = YSort(P.y - T.slamV2TopU1567);
+            float sz = f.s != null ? f.s.Size : 1f; // t2170: the baked fissure is drawn at the slam Size (its hit width W and impact circle use the same RA)
             bool after = T.slamV2Aftershock1567; float aS = T.slamV2AftershockS1567; int aF = Mathf.RoundToInt(aS * 30f); var st = T.slamV2StageF1567;
             // ground decal: decal_dir16 f0-23 (crack tears + cools), then code-stepped stages; aftershock: tell 1/2, replay decal f12-23 x0.8
             string dk = PbEv1567("slam.v2.decal", "xs2_decal"), sk = PbEv1567("slam.v2.stages", "xs2_stages"); int gO = FbGround + YSort(P.y) - 100;
-            if (F < 24) PbArtPut1567(dk, row, t, false, P, gO);
-            else if (after && F >= aF && F < aF + 12) { _pbGlowMul1567 = T.slamV2AfterGlow1567; PbArtPutF1567(dk, row, 12 + (F - aF), P, gO); _pbGlowMul1567 = 1f; }
+            if (F < 24) PbArtPut1567(dk, row, t, false, P, gO, false, sz);
+            else if (after && F >= aF && F < aF + 12) { _pbGlowMul1567 = T.slamV2AfterGlow1567; PbArtPutF1567(dk, row, 12 + (F - aF), P, gO, false, 1f, sz); _pbGlowMul1567 = 1f; }
             else
             {
                 int stg = after && F >= aF - 9 && F < aF ? 1 + ((F - (aF - 9)) / Mathf.Max(1, T.crackBlinkF1567)) % 2 : F < PbAt1567(st, 0, 54) ? 0 : F < PbAt1567(st, 1, 114) ? 3 : F < PbAt1567(st, 2, 129) ? 4 : F < PbAt1567(st, 3, 144) ? 5 : -1;
-                if (stg >= 0) PbArtPutF1567(sk, row, stg, P, gO);
+                if (stg >= 0) PbArtPutF1567(sk, row, stg, P, gO, false, 1f, sz);
             }
             // one-shot layers at impact (and again at the optional aftershock, glow x0.8)
             for (int pass = 0; pass < (after ? 2 : 1); pass++)
@@ -295,31 +296,31 @@ namespace Hellord
                 float lt = pass == 0 ? t : t - aS; if (lt < 0f) continue; _pbGlowMul1567 = pass == 0 ? 1f : T.slamV2AfterGlow1567;
                 {   // t1578 rocks_v2b (Y-sorted, glow) -> v2c debris just after (rocks key + 2, glow) -> v2c debris shadow on the ground (after the decal, under actors) -> v2c dust smoke +10
                     // t1591: the rejected v2 rocks / dust and v2b debris / dust strips are deleted; always the v2c dirt set
-                    SlamV2Rocks1567(f, lt, row, P, PbEv1567("slam.v2b.rocks", "xs2b_rocks"), 0);
-                    SlamV2Rocks1567(f, lt, row, P, PbEv1567("slam.v2c.debris", "xs2c_debris"), 2);
-                    if (T.slamV2bShadow1567) PbArtPut1567(PbEv1567("slam.v2c.shadow", "xs2c_dshadow"), row, lt, false, P, gO + 5);
-                    if (T.slamV2bDust1567) PbArtPut1567(PbEv1567("slam.v2c.dust", "xs2c_dust"), row, lt, false, P, top + 10);
+                    SlamV2Rocks1567(f, lt, row, P, PbEv1567("slam.v2b.rocks", "xs2b_rocks"), 0, sz);
+                    SlamV2Rocks1567(f, lt, row, P, PbEv1567("slam.v2c.debris", "xs2c_debris"), 2, sz);
+                    if (T.slamV2bShadow1567) PbArtPut1567(PbEv1567("slam.v2c.shadow", "xs2c_dshadow"), row, lt, false, P, gO + 5, false, sz);
+                    if (T.slamV2bDust1567) PbArtPut1567(PbEv1567("slam.v2c.dust", "xs2c_dust"), row, lt, false, P, top + 10, false, sz);
                 }
-                PbArtPut1567(PbEv1567("slam.v2.sparks", "xs2_sparks"), row, lt, false, P, top + 20);
-                if (pass == 0) PbArtPut1567(PbEv1567("slam.v2.flash", "xs2_flash"), 0, lt, false, P, top + 30);
+                PbArtPut1567(PbEv1567("slam.v2.sparks", "xs2_sparks"), row, lt, false, P, top + 20, false, sz);
+                if (pass == 0) PbArtPut1567(PbEv1567("slam.v2.flash", "xs2_flash"), 0, lt, false, P, top + 30, false, sz);
                 if (T.pbHeatWave1567 && T.slamV2Shock1567) SlamV2Shock1567(row, lt, P, top + 40);
                 _pbGlowMul1567 = 1f;
             }
         }
-        void SlamV2Rocks1567(PbFis f, float lt, int row, Vector2 P, string rk, int dO)
+        void SlamV2Rocks1567(PbFis f, float lt, int row, Vector2 P, string rk, int dO, float sz = 1f)
         {
             var T = HellordTuning.I; var a = string.IsNullOrEmpty(rk) ? null : PbA1567(rk); if (a == null) return; int fi = PbAF1567(a, lt, false); if (fi < 0) return; row = Mathf.Clamp(row, 0, a.rows - 1);
             bool vert = (row >= 2 && row <= 6) || (row >= 10 && row <= 14); int bands = vert ? Mathf.Max(1, T.slamV2RockBands1567) : 1;
             if (bands <= 1)
             {   // spec sort key: P.y + 40 px (toward the camera) for rows 2-6, else P.y
-                int o = YSort(P.y - (row >= 2 && row <= 6 ? T.slamV2RockKeyPx1567 / HArt.PPU : 0f)) + dO; PbPut1567(a.f[row, fi], P, 0f, 1f, 1f, Color.white, o);
-                if (a.g != null && a.mat != null) PbPut1567(a.g[row, fi], P, 0f, 1f, 1f, new Color(1, 1, 1, _pbGlowMul1567), o + 1, false, a.mat); return;
+                int o = YSort(P.y - (row >= 2 && row <= 6 ? T.slamV2RockKeyPx1567 / HArt.PPU : 0f)) + dO; PbPut1567(a.f[row, fi], P, 0f, sz, sz, Color.white, o);
+                if (a.g != null && a.mat != null) PbPut1567(a.g[row, fi], P, 0f, sz, sz, new Color(1, 1, 1, _pbGlowMul1567), o + 1, false, a.mat); return;
             }
             var bc = SlamV2Bands1567(a, bands);
             for (int b = 0; b < bands; b++)
             {   // each horizontal band Y-sorts at its own bottom edge, so a demon standing inside the fissure goes in front of the far slabs and behind the near ones
-                int o = YSort(P.y - bc.bot[row, b] / HArt.PPU) + dO; PbPut1567(bc.B[row, fi, b], P, 0f, 1f, 1f, Color.white, o);
-                if (bc.G != null && a.mat != null) PbPut1567(bc.G[row, fi, b], P, 0f, 1f, 1f, new Color(1, 1, 1, _pbGlowMul1567), o + 1, false, a.mat);
+                int o = YSort(P.y - bc.bot[row, b] / HArt.PPU) + dO; PbPut1567(bc.B[row, fi, b], P, 0f, sz, sz, Color.white, o);
+                if (bc.G != null && a.mat != null) PbPut1567(bc.G[row, fi, b], P, 0f, sz, sz, new Color(1, 1, 1, _pbGlowMul1567), o + 1, false, a.mat);
             }
         }
         void SlamV2Shock1567(int row, float lt, Vector2 P, int order)

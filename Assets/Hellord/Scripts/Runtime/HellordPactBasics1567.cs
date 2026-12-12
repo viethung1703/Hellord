@@ -416,7 +416,7 @@ namespace Hellord
             while (_pbCracks.Count >= Mathf.Max(1, T.crackCap1567)) _pbCracks.RemoveAt(0);
             _pbCracks.Add(new PbCrack { p = at, life = T.crackLifeS1567, dmg = dmg * T.eruptMul1567, s = s, seed = SlamImpacts1567 });
             SlamImpacts1567++; SlamCracks1567 = _pbCracks.Count; SlamCracksPeak1567 = Mathf.Max(SlamCracksPeak1567, _pbCracks.Count); SlamLastAt1567 = at; SlamLastHeroMove1567 = (_heroPos - hero0).magnitude;
-            if (PbFxOnce1567("xs_impact", at, YSort(at.y) + 4)) SlamDust1567(at, T.slamDustPx1567, 1); else { // HFX round impact + 4 dust puffs at +1/+2 f
+            if (PbFxOnce1567("xs_impact", at, YSort(at.y) + 4, 0, 0f, false, area)) SlamDust1567(at, T.slamDustPx1567 * area, 1, area); /* t2170: impact art = same Size as the hit (r = slamRU x RA) */ else { // HFX round impact + 4 dust puffs at +1/+2 f
             _pbRings.Add(new PbRing { c = at, r0 = 0.3f, r1 = r, dur = T.slamRingS1567, col = PbDust, order = YSort(at.y) + 30, strip = "earth_slam/impact" });
             PbPop1567(at + Vector2.up * 0.2f, T.slamRingS1567, PbDust, 10, r * 0.6f); } PbShake1567(4); PbFlash1567(4, at);
             PbCasts1567[4]++; HellordAudio.Play("oxhead_stomp_strike", PbPitch1567(4)); return true;
@@ -442,9 +442,9 @@ namespace Hellord
             if (!T.slamForward1567) SlamCracks1567 = _pbCracks.Count;
         }
 
-        void SlamDust1567(Vector2 at, float px, int f0)
+        void SlamDust1567(Vector2 at, float px, int f0, float sc = 1f) /* t2170: sc = the slam area scale (puff size), px already carries it for the spread */
         {   // HFX: 4 puffs around P, alternating v1 / v2, at +f0 / +f0+1 frames, flip X when left of P
-            for (int q = 0; q < 4; q++) { float ang = 45f + 90f * q; Vector2 d = PbRot(Vector2.right, ang); d.y *= 0.6f; Vector2 p = at + d * (px / HArt.PPU); PbFxOnce1567((q & 1) == 0 ? "xs_dust1" : "xs_dust2", p, YSort(p.y) + 2, 0, (f0 + (q & 1)) / 30f, d.x < 0f); }
+            for (int q = 0; q < 4; q++) { float ang = 45f + 90f * q; Vector2 d = PbRot(Vector2.right, ang); d.y *= 0.6f; Vector2 p = at + d * (px / HArt.PPU); PbFxOnce1567((q & 1) == 0 ? "xs_dust1" : "xs_dust2", p, YSort(p.y) + 2, 0, (f0 + (q & 1)) / 30f, d.x < 0f, sc); }
         }
 
         // =============================================================== TWIN AXE THROW
@@ -586,7 +586,7 @@ namespace Hellord
                 if (PbA1567(PbEv1567("slam.crack", "xs_crack")) != null)
                 {   // HFX code-stepped decal: 0 fresh, 1/2 alternate (tell) before the eruption, 3 spent while it slows, 4 / 5 fade
                     float fs = T.crackFadeS1567, tell = T.eruptDelayS1567 - T.crackTellS1567; int stg = k.t < tell ? 0 : !k.erupted ? 1 + ((int)((k.t - tell) * 30f) / Mathf.Max(1, T.crackBlinkF1567)) % 2 : k.t < k.life - fs ? 3 : k.t < k.life - fs * 0.5f ? 4 : 5;
-                    PbArtPutF1567(PbEv1567("slam.crack", "xs_crack"), 0, stg, k.p, FbGround + YSort(k.p.y), (k.seed & 1) == 1, 1f, k.r > 0f ? PbMatch1567(k.r, T.slamCrackArtPx1567) : 1f); continue;
+                    PbArtPutF1567(PbEv1567("slam.crack", "xs_crack"), 0, stg, k.p, FbGround + YSort(k.p.y), (k.seed & 1) == 1, 1f, k.r > 0f ? PbMatch1567(k.r, T.slamCrackArtPx1567) : k.s != null ? k.s.Size : 1f); continue; /* t2170: a round crack (no k.r) slows in crackRU x RA, so its art takes the same Size */
                 }
                 float a = Mathf.Clamp01(k.t / 0.08f) * Mathf.Clamp01((k.life - k.t) / 0.4f); var st = PbStrip1567("earth_slam/cracks");
                 if (st != null) { PbPut1567(PbFrame1567("earth_slam/cracks", st, k.t, false), k.p, 0f, 1f, 1f, new Color(1, 1, 1, a), FbGround + YSort(k.p.y)); continue; }

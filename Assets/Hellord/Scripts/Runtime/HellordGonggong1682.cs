@@ -932,8 +932,8 @@ namespace Hellord
                 Query((prev + r.p) * 0.5f, (r.p - prev).magnitude * 0.5f + hw + 1f, _ggq1682);
                 foreach (int ei in _ggq1682.ToArray()) { var e = _en[ei]; if (!GgOk1682(e) || r.hit.Contains(ei) || PbSegDist(e.pos, prev, r.p) > hw + e.radius) continue; r.hit.Add(ei); Hit(e, ZkHit1651(k) * T.ramDmg1682, s, Vector2.zero); GgRamHits1682++; }
                 SkillArea53(r.p, hw, ZkHit1651(k) * T.ramDmg1682, (int)SkillId.GgRamOfBuzhou);
-                int o = ZhHeroOrd1625 + 2; Vector2 rtp = r.dir * r.len * 16f; Vector4 rrc = GgSegRc1682(rtp, 24f); // HFX: pivot = charge start, _TargetPx = the full path
-                GgFx1682("GGFX_Ram_Head", r.p, -36, -22, 72, 72, YSort(r.p.y) + 60, r.t, 0.5f, ZP.V("_Dir", r.dir), ZP.F("_Form", Mathf.Clamp01(r.t / 0.08f)), ZP.F("_Intensity", 1f));
+                int o = ZhHeroOrd1625 + 2; Vector2 rtp = r.dir * r.len * 16f; float rL = s.Len; /* t2170: the ram IS its hit band (half-width R(ramW)): head, torrent band and shards follow the same factor */ Vector4 rrc = GgSegRc1682(rtp, 24f * rL); // HFX: pivot = charge start, _TargetPx = the full path
+                GgFx1682("GGFX_Ram_Head", r.p, -36 * rL, -22 * rL, 72 * rL, 72 * rL, YSort(r.p.y) + 60, r.t, 0.5f, ZP.V("_Dir", r.dir), ZP.F("_Form", Mathf.Clamp01(r.t / 0.08f)), ZP.F("_Intensity", 1f));
                 if (!GgFx1682("GGFX_Ram_Charge", r.a, rrc.x, rrc.y, rrc.z, rrc.w, GgGround1682(r.a), r.t, 0.5f, ZP.V("_TargetPx", rtp), ZP.F("_Progress", f), ZP.F("_Fade", 0f)))
                 { Vector2 n = new Vector2(-r.dir.y, r.dir.x); ZSegO1618(r.p + Vector2.up * 0.7f + r.dir * 0.5f - n * 0.5f, r.p + Vector2.up * 0.7f + r.dir * 0.5f + n * 0.5f, 0.18f, GW, o); ZSegO1618(r.a, r.p, hw * 2f, new Color(GB.r, GB.g, GB.b, 0.25f), FbGround + YSort(r.p.y) + 30); }
                 if (f >= 1f || wall)
@@ -943,7 +943,7 @@ namespace Hellord
                     for (int i = 0; i < N; i++)
                     {
                         float an = i * 137.5f * Mathf.Deg2Rad, rr = R * Mathf.Sqrt((i + 0.5f) / N); Vector2 p = r.p + new Vector2(Mathf.Cos(an), Mathf.Sin(an) * 0.7f) * rr; ClampToRoom(ref p, 4); float dl = 0.1f + T.ramRainS1682 * i / N; _ggShards1682.Add(new GgShard { p = p, delay = dl });
-                        if (GgFxLive1682("GGFX_Ram_Shard")) { float st = dl - 0.3f; var so = GgFxO1682(-1, p, 0f, 0.6f - Mathf.Max(0f, -st), "GGFX_Ram_Shard", new Vector4(-30, -14, 60, 140)); so.delay = Mathf.Max(0f, st); so.t0 = Mathf.Max(0f, -st); so.pf = o2 => new[] { ZP.F("_Progress", Mathf.Clamp01((o2.t - o2.delay + o2.t0) / 0.6f)) }; } // HFX: spawned 0.3 s before the impact, 0.6 s life (falls, then shatters)
+                        if (GgFxLive1682("GGFX_Ram_Shard")) { float st = dl - 0.3f; var so = GgFxO1682(-1, p, 0f, 0.6f - Mathf.Max(0f, -st), "GGFX_Ram_Shard", new Vector4(-30, -14, 60, 140) * rL); so.delay = Mathf.Max(0f, st); so.t0 = Mathf.Max(0f, -st); so.pf = o2 => new[] { ZP.F("_Progress", Mathf.Clamp01((o2.t - o2.delay + o2.t0) / 0.6f)) }; } // HFX: spawned 0.3 s before the impact, 0.6 s life (falls, then shatters)
                     }
                     GgFxO1682(0, r.p, 1.5f, 0.35f); HellordAudio.Play("oxhead_stomp_strike", 1f); ScreenShake.Add(3f, 0.25f);
                 }
@@ -983,7 +983,7 @@ namespace Hellord
             if (GgWinterT1682 > 0f)
             {
                 int k = GgK1682(2, 3); var s = ZkI1651(k); GgWinterT1682 -= dt; _ggWinterNext1682 -= dt; float reach = ZkR1651(k, T.ewReach1682);
-                if (_ggWinterNext1682 <= 0f) { _ggWinterNext1682 = T.ewEvery1682; if (GgFxLive1682("GGFX_EternalWinter_Pulse")) GgFxO1682(-1, _heroPos, 0f, 0.8f, "GGFX_EternalWinter_Pulse", new Vector4(-226, -132, 452, 264)).ord = GgGround1682(_heroPos); for (int i = 0; i < maxEnemies; i++) { var e = _en[i]; if (e == null || !GgOk1682(e) || (e.pos - _heroPos).magnitude > reach + e.radius) continue; ApplyStatus(e, Status.Chill, 0f, GgCK1682(s), s); e.lured1651 = true; GgWinterChills1682++; } }
+                if (_ggWinterNext1682 <= 0f) { _ggWinterNext1682 = T.ewEvery1682; if (GgFxLive1682("GGFX_EternalWinter_Pulse")) GgFxO1682(-1, _heroPos, 0f, 0.8f, "GGFX_EternalWinter_Pulse", new Vector4(-226, -132, 452, 264) * s.Len /* t2170: the pulse shows the reach R(ewReach): same factor */).ord = GgGround1682(_heroPos); for (int i = 0; i < maxEnemies; i++) { var e = _en[i]; if (e == null || !GgOk1682(e) || (e.pos - _heroPos).magnitude > reach + e.radius) continue; ApplyStatus(e, Status.Chill, 0f, GgCK1682(s), s); e.lured1651 = true; GgWinterChills1682++; } }
                 if (!GgFx1682("GGFX_EternalWinter", _heroPos, -330, -190, 660, 380, GgGround1682(_heroPos), runTime, /* HFX v2: ground frost, no screen overlay */ 0.3f, ZP.F("_Ignite", Mathf.Min(1f, (_ggWinterDur1682 - GgWinterT1682) / 0.5f)), ZP.F("_Fade", 1f - Mathf.Min(1f, GgWinterT1682 / 0.5f)), ZP.F("_Intensity", 1f)))
                     for (int q = 0; q < 24; q++) { float x = Mathf.Repeat(q * 7.3f + runTime * 0.8f, 26f) - 13f, y = 8f - Mathf.Repeat(q * 3.1f + runTime * (1.5f + q % 3 * 0.4f), 16f); ZPx1618(_heroPos + new Vector2(x, y), 1, GW, 30000); }
                 else

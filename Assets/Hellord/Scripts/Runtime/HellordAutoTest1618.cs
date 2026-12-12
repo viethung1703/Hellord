@@ -33,6 +33,7 @@ namespace Hellord
                 case "groundsort1644": return AtGroundSort1644(); // t1644 clip: fire ground over corpses, under living enemies
                 case "ultprog1646": return AtUltProg1646(); // t1646 clip: R slot ultimate progress
                 case "sup1651": return AtSup1651(); // t1651 support matrix
+                case "sup2170": return AtSup2170(); // t2170 support x skill visual check (area pieces scale, count supports add copies)
                 case "ggclip1682_basics": return AtGgClip1682(0); // t1682 Gonggong kit clips + checks
                 case "ggclip1682_move": return AtGgClip1682(1);
                 case "ggclip1682_special": return AtGgClip1682(2);

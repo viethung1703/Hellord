@@ -132,7 +132,7 @@ namespace Hellord
         {
             for (int k = 0; k < n; k++)
             {
-                yield return null; if (mode != Mode.Play) mode = Mode.Play; pendingLevels = 0; _heroPos = _smH1651; atMouse986 = SmAim1651(f); AtMove1396 = Vector2.zero;
+                yield return null; if (mode != Mode.Play) mode = Mode.Play; pendingLevels = 0; _heroPos = _smH1651; atMouse986 = SmAim1651(f); AtMove1396 = Vector2.zero; VzSample2170(); /* t2170 visual sampler (off unless sup2170 turns it on) */
                 if (f != SmFix1651.Leech) hp = maxHp;
                 foreach (var e in _en) if (e.alive && !e.boss && !_smL1651.Contains(e)) { StopStatuses(e); DetachFx(e); e.alive = false; e.dying = false; e.sr.gameObject.SetActive(false); } // waves / splits
                 foreach (var p in _pk) if (p.alive) p.magnet = false;
@@ -174,6 +174,10 @@ namespace Hellord
         int _smPath0;
         void SmKitSetI1651(SkillInst si)
         {
+            int xt = System.Array.IndexOf(XtIds1838, si.def.id); // t2170: Xingtian kit (0-3 movement, 4-8 specials, 9-12 ultimates; a Xingtian run)
+            if (xt >= 0) { _smK1651 = XtK0 + xt; ResetKit1651(); _zkI1651[XtK0 + xt] = si; _pactPath51 = 3; ZhRunMove1639 = xt < 4 ? xt + 1 : 0; ZhRunSpec1639 = xt >= 4 && xt < 9 ? xt - 3 : 0; ZhRunUlt1639 = xt >= 9 ? xt - 8 : 0; return; }
+            int nk = System.Array.IndexOf(NkIds1713, si.def.id); // t2170: Zhong Kui kit (0-2 movement, 3-6 specials, 7-9 ultimates; a Zhong Kui run)
+            if (nk >= 0) { _smK1651 = NkK0 + nk; ResetKit1651(); _zkI1651[NkK0 + nk] = si; _pactPath51 = 1; ZhRunMove1639 = nk < 3 ? nk + 1 : 0; ZhRunSpec1639 = nk >= 3 && nk < 7 ? nk - 2 : 0; ZhRunUlt1639 = nk >= 7 ? nk - 6 : 0; return; }
             int gg = System.Array.IndexOf(GgIds1682, si.def.id); // t1682: Gonggong kit (0-12 = 4 movement, 5 specials, 4 ultimates; a Gonggong run)
             if (gg >= 0) { _smK1651 = GgK0 + gg; ResetKit1651(); _zkI1651[GgK0 + gg] = si; _pactPath51 = 4; ZhRunMove1639 = gg < 4 ? gg + 1 : 0; ZhRunSpec1639 = gg >= 4 && gg < 9 ? gg - 3 : 0; ZhRunUlt1639 = gg >= 9 ? gg - 8 : 0; return; }
             int lz = System.Array.IndexOf(LzIds1666, si.def.id); // t1666: Leizu kit (index 0-11 = 4 movement, 4 specials, 4 ultimates; a Leizu run)
@@ -184,6 +188,8 @@ namespace Hellord
         IEnumerator SmKitCastI1651(SkillId id)
         {
             int k = _smK1651; _smKT0 = runTime;
+            if (k >= XtK0) { yield return SmXtCast2170(k - XtK0); yield break; } // t2170
+            if (k >= NkK0) { yield return SmNkCast2170(k - NkK0); yield break; } // t2170
             if (k >= GgK0) { yield return SmGgCast1682(k - GgK0); yield break; } // t1682
             if (k >= LzK0) { yield return SmLzCast1666(k - LzK0); yield break; } // t1666
             if (k < 3) { ZhDashStart1618(_heroPos); AtCd1651 = ZhMoveCd; }
@@ -205,6 +211,7 @@ namespace Hellord
         }
         float SmKitProbeI1651(SkillId id)
         {
+            if (_smK1651 >= NkK0) return _smXnP2170; // t2170: Zhong Kui / Xingtian (Duration probe = the longest timer the cast set)
             if (_smK1651 >= GgK0) return SmGgProbe1682(_smK1651 - GgK0); // t1682
             if (_smK1651 >= LzK0) return SmLzProbe1666(_smK1651 - LzK0); // t1666
             switch (_smK1651)
@@ -252,7 +259,7 @@ namespace Hellord
         IEnumerator AtSup1651()
         {
             string scen = "sup1651"; var T = HellordTuning.I;
-            { var ki = new List<SkillId>(ZkIds1651); ki.AddRange(LzIds1666); for (int gi = 0; gi < GgIds1682.Length; gi++) if (GgIdOn1682(gi)) ki.Add(GgIds1682[gi]); /* t1682; t1687: only the skills on the kit */ SmKitIds1651 = ki.ToArray(); } /* t1666: + the 12 Leizu kit skills */ _smPath0 = 0; SmKitSet1651 = (g, si) => g.SmKitSetI1651(si); SmKitCast1651 = (g, id) => g.SmKitCastI1651(id); SmKitProbe1651 = (g, id) => g.SmKitProbeI1651(id); // t1651 stage 4: kit skills join the matrix
+            { var ki = new List<SkillId>(ZkIds1651); ki.AddRange(LzIds1666); for (int gi = 0; gi < GgIds1682.Length; gi++) if (GgIdOn1682(gi)) ki.Add(GgIds1682[gi]); ki.AddRange(NkIds1713); ki.AddRange(XtIds1838); /* t2170: + Zhong Kui and Xingtian kits (were not in the matrix) */ /* t1682; t1687: only the skills on the kit */ SmKitIds1651 = ki.ToArray(); } /* t1666: + the 12 Leizu kit skills */ _smPath0 = 0; SmKitSet1651 = (g, si) => g.SmKitSetI1651(si); SmKitCast1651 = (g, id) => g.SmKitCastI1651(id); SmKitProbe1651 = (g, id) => g.SmKitProbeI1651(id); // t1651 stage 4: kit skills join the matrix
             yield return ZhStart1618(scen, null, SkillId.Fireball); _zKeepHp = false;
             float crit0 = crit; int cf0 = Time.captureFramerate; Time.captureFramerate = 30; bool pa0 = _pactActive51; _pactActive51 = false; bool ko0 = TZ.kitSlotOverride1639; TZ.kitSlotOverride1639 = false; /* kit slots come from the run picks the test sets, not the testing override */ // neutral: no pact node effects (Pyromancer turns statuses into burn, etc.)
             var cams = new List<Camera>(); foreach (var c in Camera.allCameras) if (c.enabled && System.Environment.GetCommandLineArgs().Length > 0 && !System.Array.Exists(System.Environment.GetCommandLineArgs(), a => a == "-smRender")) { c.enabled = false; cams.Add(c); }
