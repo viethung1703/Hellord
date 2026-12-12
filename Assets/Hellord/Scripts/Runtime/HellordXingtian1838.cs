@@ -473,6 +473,9 @@ namespace Hellord
             var m = _xtMark1838; float bank = _xtMarkBank1838; _xtMark1838 = null; _xtMarkUntil1838 = 0f; _xtMarkBank1838 = 0f; if (m == null) return;
             var T = TZ; int k = XtK1838(1, 1); float r = ZkR1651(k, T.xtMarkR1838), dmg = bank * T.xtMarkShare1838; var s = ZkI1651(k);
             XtMarkBursts1838++; XtLastMarkBurst1838 = dmg;
+#if HELLORD_AUTOTEST
+            VzQuery2170(r); // t2170: the burst radius is only queried when the bank holds damage; record it on every burst
+#endif
             if (dmg > 0f)
             {
                 Query(at, r, _xtq1838, true); var hitL = new List<Enemy>();
