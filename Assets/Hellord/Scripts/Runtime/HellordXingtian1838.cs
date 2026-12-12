@@ -405,7 +405,7 @@ namespace Hellord
         void XtPlantCrack1838(Vector2 at, int k, float lifeMul = 1f)
         {
             var P = HellordTuning.I; while (_pbCracks.Count >= Mathf.Max(1, P.crackCap1567)) _pbCracks.RemoveAt(0);
-            _pbCracks.Add(new PbCrack { p = at, life = P.crackLifeS1567 * lifeMul, dmg = ZkHit1651(k) * P.eruptMul1567, s = ZkI1651(k), seed = 7001 + XtCasts1838 });
+            AtCrackLife2170(P.crackLifeS1567 * lifeMul); /* t2170 autotest recorder */ _pbCracks.Add(new PbCrack { p = at, life = P.crackLifeS1567 * lifeMul, dmg = ZkHit1651(k) * P.eruptMul1567, s = ZkI1651(k), seed = 7001 + XtCasts1838 });
         }
         void TickXtMove1838(float dt)
         {

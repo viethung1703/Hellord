@@ -30,6 +30,9 @@ namespace Hellord
 
     public partial class HellordGame : MonoBehaviour
     {
+#if !HELLORD_AUTOTEST
+        void AtCrackLife2170(float life) { } // t2170: autotest-only crack lifetime recorder (HellordAutoTest2170.cs)
+#endif
         [Header("Tuning (proposals)")]
         public float baseMaxHp = 100, baseSpeed = 4.5f, basePickup = 2.2f, baseCrit = 0.05f;
         public int maxEnemies = 500;

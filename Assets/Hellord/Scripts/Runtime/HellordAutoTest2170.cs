@@ -48,6 +48,9 @@ namespace Hellord
         // ---- t2170 gameplay side: hit-query radii used during the cast (Query / QueryBody1595), plus batched HeroSkillFX mesh vertices
         readonly Dictionary<float, int> _vzQ2170 = new Dictionary<float, int>();
         readonly Dictionary<string, float> _vzMesh2170 = new Dictionary<string, float>();
+        // t2170: longest lifetime a cracked-ground field was planted with during a sup1651 cast (every shared crack planter records it). Duration on crack skills is measured on this.
+        float _atCrackLife2170;
+        void AtCrackLife2170(float life) { if (life > _atCrackLife2170) _atCrackLife2170 = life; }
         void VzQuery2170(float r)
         {
             if (!_vzOn2170 || r <= 0.01f || r > 40f || float.IsNaN(r)) return; float k = Mathf.Round(r * 1000f) / 1000f; _vzQ2170.TryGetValue(k, out int n); _vzQ2170[k] = n + 1;
@@ -101,7 +104,7 @@ namespace Hellord
         float _smXnP2170;
         IEnumerator SmXtCast2170(int i)
         {
-            _smXnP2170 = 0f; var T = TZ;
+            _smXnP2170 = 0f; _atCrackLife2170 = 0f; var T = TZ;
             if (i < 4) { _dashDir49 = Vector2.right; ZhDashStart1618(_heroPos); AtCd1651 = ZhMoveCd; XtDashAfter1838(); _dashT49 = DashTime1972; } // t2170: the dash itself runs (as Dash49 does), so a leap lands and slams
             else if (i < 9)
             {
@@ -113,7 +116,7 @@ namespace Hellord
         }
         IEnumerator SmNkCast2170(int i)
         {
-            _smXnP2170 = 0f;
+            _smXnP2170 = 0f; _atCrackLife2170 = 0f;
             if (i < 3) { _dashDir49 = Vector2.right; ZhDashStart1618(_heroPos); AtCd1651 = ZhMoveCd; NkDashAfter1713(); _dashT49 = DashTime1972; } // t2170: the dash itself runs
             else if (i < 7) { ZhSpecCd = 0f; NkSpecial1713(); AtCd1651 = ZhSpecCd; }
             else

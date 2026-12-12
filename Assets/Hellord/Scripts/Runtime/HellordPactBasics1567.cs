@@ -414,7 +414,7 @@ namespace Hellord
             foreach (int ei in _pbQ) { var e = _en[ei]; if (!PbOk(e)) continue; Vector2 v = e.pos - at; float m = v.magnitude; if (m > r + e.radius * 0.5f) continue; PbHit1567(e, dmg, s, (m > 0.05f ? v / m : dir) * T.slamKnock1567); }
             AftershockRoll1868(s, at, r, dmg); // t1868 Aftershock
             while (_pbCracks.Count >= Mathf.Max(1, T.crackCap1567)) _pbCracks.RemoveAt(0);
-            _pbCracks.Add(new PbCrack { p = at, life = T.crackLifeS1567, dmg = dmg * T.eruptMul1567, s = s, seed = SlamImpacts1567 });
+            AtCrackLife2170(T.crackLifeS1567); /* t2170 autotest recorder */ _pbCracks.Add(new PbCrack { p = at, life = T.crackLifeS1567, dmg = dmg * T.eruptMul1567, s = s, seed = SlamImpacts1567 });
             SlamImpacts1567++; SlamCracks1567 = _pbCracks.Count; SlamCracksPeak1567 = Mathf.Max(SlamCracksPeak1567, _pbCracks.Count); SlamLastAt1567 = at; SlamLastHeroMove1567 = (_heroPos - hero0).magnitude;
             if (PbFxOnce1567("xs_impact", at, YSort(at.y) + 4, 0, 0f, false, area)) SlamDust1567(at, T.slamDustPx1567 * area, 1, area); /* t2170: impact art = same Size as the hit (r = slamRU x RA) */ else { // HFX round impact + 4 dust puffs at +1/+2 f
             _pbRings.Add(new PbRing { c = at, r0 = 0.3f, r1 = r, dur = T.slamRingS1567, col = PbDust, order = YSort(at.y) + 30, strip = "earth_slam/impact" });

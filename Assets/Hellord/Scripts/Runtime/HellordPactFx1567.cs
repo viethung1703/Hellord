@@ -185,7 +185,7 @@ namespace Hellord
                 while (f.segs * seg <= f.front + 0.001f && f.segs * seg <= f.len)
                 {
                     float d0 = f.segs * seg; Vector2 c = f.a + f.dir * Mathf.Min(f.len, d0 + seg * 0.5f);
-                    _pbCracks.Add(new PbCrack { p = c, life = T.crackLifeS1567, dmg = f.dmg * T.eruptMul1567, s = f.s, seed = f.id * 31 + f.segs, fis = f, r = Mathf.Max(hw, seg * 0.6f), rot = Mathf.Atan2(f.dir.y, f.dir.x) * Mathf.Rad2Deg });
+                    AtCrackLife2170(T.crackLifeS1567); /* t2170 autotest recorder */ _pbCracks.Add(new PbCrack { p = c, life = T.crackLifeS1567, dmg = f.dmg * T.eruptMul1567, s = f.s, seed = f.id * 31 + f.segs, fis = f, r = Mathf.Max(hw, seg * 0.6f), rot = Mathf.Atan2(f.dir.y, f.dir.x) * Mathf.Rad2Deg });
                     string sk = PbEv1567("slam.segment", "xs_impact"); if (sk.Length > 0) PbFxOnce1567(sk, c, YSort(c.y) + 4, 0, 0f, (f.segs & 1) == 1, PbMatch1567(hw, T.slamImpactArtPx1567)); else PbPop1567(c + Vector2.up * 0.2f, T.slamRingS1567, PbDust, 8, hw * 0.8f);
                     if ((f.segs & 1) == 0) SlamDust1567(c, T.slamDustPx1567 * hw * HArt.PPU / 24f, 1, f.s != null ? f.s.Size : 1f); // t2170: puff size follows the slam Size too
                     f.segs++;
@@ -257,7 +257,7 @@ namespace Hellord
             while (f.segs * seg <= f.front + 0.001f && f.segs * seg <= f.len)
             {   // invisible slow segments under the baked decal (aftershock = optional delayed damage)
                 Vector2 c = f.a + f.dir * Mathf.Min(f.len, f.segs * seg + seg * 0.5f);
-                _pbCracks.Add(new PbCrack { p = c, life = T.slamV2LifeS1567 - f.t, dmg = f.dmg * T.eruptMul1567, s = f.s, seed = f.id * 31 + f.segs, fis = f, r = Mathf.Max(hw, seg * 0.6f), erupted = !T.slamV2Aftershock1567, eruptAt = Mathf.Max(0.01f, T.slamV2AftershockS1567 - f.t) });
+                AtCrackLife2170(T.slamV2LifeS1567 - f.t); /* t2170 autotest recorder */ _pbCracks.Add(new PbCrack { p = c, life = T.slamV2LifeS1567 - f.t, dmg = f.dmg * T.eruptMul1567, s = f.s, seed = f.id * 31 + f.segs, fis = f, r = Mathf.Max(hw, seg * 0.6f), erupted = !T.slamV2Aftershock1567, eruptAt = Mathf.Max(0.01f, T.slamV2AftershockS1567 - f.t) });
                 f.segs++;
             }
             if (f.t >= T.slamV2LifeS1567 && !_pbCracks.Exists(k => k.fis == f)) _pbFis.RemoveAt(idx);
