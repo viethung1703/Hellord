@@ -46,8 +46,9 @@ namespace Hellord
 
         public static HellordRoom Load(string name)
         {
-            // t2155: the Ox Pit kit room's data lives in OxPitKit/oxpit_kit_layout.json ("room")
-            RoomData kd = OxPitKit2155.IsKit(name) ? OxPitKit2155.Data() : null;
+            // t2155: the Ox Pit kit room's data lives in OxPitKit/oxpit_kit_layout.json ("room"); t2173: any theme kit room, from its own kit json
+            OxPitKit2155.BeginLoad(name);
+            RoomData kd = OxPitKit2155.IsKit(name) ? OxPitKit2155.Data(name) : null;
             var ta = kd != null ? null : Resources.Load<TextAsset>("HellordArt/" + name + "_data");
             if (kd == null && ta == null) { Debug.LogWarning("[Hellord] room data missing: " + name); return null; }
             var r = new HellordRoom { Name = name, D = kd ?? JsonUtility.FromJson<RoomData>(ta.text) };
@@ -228,6 +229,13 @@ namespace Hellord
             var s0 = Single(name); if (!s0) return null;
             var t = V37Recolor.Map(s0.texture, Ramp, RampGain, false);
             var s = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0, 1), HArt.PPU, 0, SpriteMeshType.FullRect); s.name = key; return _single[key] = s;
+        }
+        /// <summary>t2173: is this HellordArt sprite present (loaded cache or Resources)? No warning when missing, so a theme without kit art falls back quietly.</summary>
+        public static bool HasArt2173(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return false;
+            if (_single.TryGetValue(name, out var s) && s) return true;
+            return Resources.Load<Texture2D>("HellordArt/" + name) != null;
         }
         public static Sprite Single(string name)
         {
