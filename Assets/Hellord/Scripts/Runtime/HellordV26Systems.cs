@@ -17,6 +17,7 @@ namespace Hellord
         Color FloorTint() { var a = HellordTuning.I.floorTints; if (a == null || a.Length == 0) return Color.white; return a[Mathf.Clamp(Theme, 0, a.Length - 1)]; } // v0.0.42: tint = theme
         Color FloorGradeLinear()
         {
+            if (KitGrade2173(out var kg2173)) return kg2173; // t2173b: kit rooms can carry their own grade in the kit layout json
             var T = HellordTuning.I; Color g = T.gradeTint; var a = T.floorGradeMul;
             if (a != null && a.Length > 0) { var m = a[Mathf.Clamp(Theme, 0, a.Length - 1)]; g = new Color(g.r * m.r, g.g * m.g, g.b * m.b, 1); } // v0.0.42: grade = theme
             if (floorMode && Mortar52) { float k = T.mortarGradeK677; g = new Color(g.r * k, g.g * k, g.b * k, 1); } // t677u Mortar only

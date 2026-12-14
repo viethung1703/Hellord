@@ -18,11 +18,11 @@ namespace Hellord
         // wall face, so the feet stop 16px below the 48px wall base (was a full 52px body height against the test line).
         const float BossHeadY = 3.6f, BossRadius = 1.2f, BossHurtY = 1.5f, BossContact = 1.25f, HornY = 2.375f, NorthMargin = 1f; static float HornReach => HellordTuning.I.bossHornReachU; // v0.0.27: reach 6.25 -> 7.5 (tuning)
         static float BossHp => HellordTuning.I.bossHp;
-        static float BoneGateX => 960 * HellordRoom.BossSX677; static float HerdLaneX => 984 * HellordRoom.BossSX677; const float HerdSpeedPx = 240, HerdStartY = 40; const int HerdLen = 3; // bone drop-gate top-left x (clip room), oxen lane centre
+        static OxKitLayout2155 KB2174 => OxPitKit2155.CurrentBossLayout; /* t2174: kit boss arena layout or null (old v26_boss) */ static float BoneGateX => KB2174 != null && KB2174.gateX >= 0 ? KB2174.gateX : 960 * HellordRoom.BossSX677; static float BoneGateY => KB2174 != null && KB2174.gateY >= 0 ? KB2174.gateY : 0; static float HerdLaneX => KB2174 != null && KB2174.herdLaneX >= 0 ? KB2174.herdLaneX : 984 * HellordRoom.BossSX677; const float HerdSpeedPx = 240; static float HerdStartY => BoneGateY + 40; const int HerdLen = 3; // bone drop-gate top-left x (clip room), oxen lane centre
         const float LanePx = 56f; static float HornRangePx => HellordTuning.I.bossHornReachU * 16f; // the cone tell is drawn at the real reach
         bool _sweepRetracked, _sweepFollow; float _sweepTotal, _lungeLeft;
         // v0.0.9: arena start: hero south-centre, boss north-centre (280 px apart, both framed by the boss camera); 1.5 s intro before any attack/contact
-        static float BossHeroStartX => 768 * HellordRoom.BossSX677; static float BossHeroStartY => 580 * HellordRoom.BossSY677; static float BossStartX => 768 * HellordRoom.BossSX677; static float BossStartY => 400 * HellordRoom.BossSY677; const float BossIntro = 1.5f; float _bossIntroT, _bossSpawnT; // t677u scaled with the boss room
+        static bool KP2174(int[] a) => KB2174 != null && a != null && a.Length >= 2; static float BossHeroStartX => KP2174(KB2174?.heroStart) ? KB2174.heroStart[0] : 768 * HellordRoom.BossSX677; static float BossHeroStartY => KP2174(KB2174?.heroStart) ? KB2174.heroStart[1] : 580 * HellordRoom.BossSY677; static float BossStartX => KP2174(KB2174?.bossStart) ? KB2174.bossStart[0] : 768 * HellordRoom.BossSX677; static float BossStartY => KP2174(KB2174?.bossStart) ? KB2174.bossStart[1] : 400 * HellordRoom.BossSY677; /* t2174 kit boss starts from the layout */ const float BossIntro = 1.5f; float _bossIntroT, _bossSpawnT; // t677u scaled with the boss room
                 int BossSlot => maxEnemies - 1;
         Enemy _boss; Transform _bossRoot; SpriteRenderer _bossBody; SpriteRenderer _gateGlow; LaneTell _lane;
         BS _bs; float _bsT, _squash; int _atk; bool _bossSpawned, _raging, _arenaOn; Vector2 _chargeDir, _herdA, _herdB; float _sweepDeg;
@@ -65,7 +65,7 @@ namespace Hellord
             _bossSpawned = true; _bossEntryT = 2.0f; var e = _boss;
             // v0.7: move to the Ox Pit boss room; the horde is cleared (the room is the arena; walls block movement)
             foreach (var o in _en) if (o != e && o.alive) { StopStatuses(o); DetachFx(o); o.alive = false; o.dying = false; o.sr.gameObject.SetActive(false); }
-            if (_room == null || _room.Name != ClipRoom) { LoadRoom(ClipRoom); _heroPos = HellordRoom.Px(BossHeroStartX, BossHeroStartY); _hero.position = _heroPos; SnapCamera(); } // v0.8: already there when entered through the boss door
+            if (_room == null || (_room.Name != ClipRoom && !OxPitKit2155.IsBossRoom(_room.Name))) { LoadRoom(ClipRoom); /* t2174: a kit boss arena counts as "already there" */ _heroPos = HellordRoom.Px(BossHeroStartX, BossHeroStartY); _hero.position = _heroPos; SnapCamera(); } // v0.8: already there when entered through the boss door
             _arenaOn = true; SetWalls(true);
             e.pos = HellordRoom.Px(BossStartX, BossStartY); _bossIntroT = BossIntro; e.type = EType.Elite; e.elite = true; e.boss = true;
             e.maxHp = e.hp = SinBossHpMul818() * BossHp * (1 + HellordTuning.I.bossHpPerMinute * (runTime / 60f)) * (1 + HellordTuning.I.floorBossHpGrowth * FloorIdx); e.speed = HellordTuning.I.bossP1Speed * (1 + 0.04f * FloorIdx); e.radius = BossRadius; e.hitY = BossHurtY; e.dmg = 20; e.xp = 60; e.alive = true; e.dying = false;
@@ -117,10 +117,11 @@ namespace Hellord
                 case BS.X44: UpdateAtk44(e, dt, dist); break;
                 case BS.Charge:
                 {
-                    e.pos += _chargeDir * 15f * Rage * dt;
+                    e.pos += _chargeDir * KitStepLen2174(e.pos, _chargeDir, 15f * Rage * dt); // t2174: kit rooms: the step stops exactly at the wall the tell lane ended on
                     BossBounds(out var lo, out var hi); Vector2 n = Vector2.zero;
                     if (e.pos.x < lo.x) { e.pos.x = lo.x; n.x = 1; } else if (e.pos.x > hi.x) { e.pos.x = hi.x; n.x = -1; }
                     if (e.pos.y < lo.y) { e.pos.y = lo.y; n.y = 1; } else if (e.pos.y > hi.y) { e.pos.y = hi.y; n.y = -1; }
+                    { float px = e.pos.x; if (BossKitClamp2174(ref e.pos) && n == Vector2.zero) n = new Vector2(e.pos.x > px ? 1 : -1, 0); } // t2174 sloped kit wall
                     if (n != Vector2.zero || _bsT <= 0) WallStun(e, n == Vector2.zero ? -_chargeDir : n.normalized);
                     break;
                 }
@@ -136,10 +137,11 @@ namespace Hellord
                     break;
                 case BS.Lunge:
                 {   // v0.0.27: short telegraphed dash toward where the hero stood, then a follow-up horn sweep
-                    var TL = HellordTuning.I; float step = Mathf.Min(_lungeLeft, (_spear ? TL.horseSpearSpeed : TL.bossLungeSpeed) * Rage * dt); e.pos += _chargeDir * step; _lungeLeft -= step;
+                    var TL = HellordTuning.I; float step = KitStepLen2174(e.pos, _chargeDir, Mathf.Min(_lungeLeft, (_spear ? TL.horseSpearSpeed : TL.bossLungeSpeed) * Rage * dt)); e.pos += _chargeDir * step; _lungeLeft -= step;
                     BossBounds(out var llo, out var lhi); bool wall = false;
                     if (e.pos.x < llo.x) { e.pos.x = llo.x; wall = true; } else if (e.pos.x > lhi.x) { e.pos.x = lhi.x; wall = true; }
                     if (e.pos.y < llo.y) { e.pos.y = llo.y; wall = true; } else if (e.pos.y > lhi.y) { e.pos.y = lhi.y; wall = true; }
+                    if (BossKitClamp2174(ref e.pos)) wall = true; // t2174 sloped kit wall
                     if (dist < (_spear ? TL.horseSpearHalfWidthU + 0.3f : TL.bossLungeHalfWidthU)) HurtHero(e.dmg * (_spear ? TL.horseSpearDmgMul : TL.bossLungeDmgMul), "boss_lunge", true);
                     if (_lungeLeft <= 0.01f || wall || _bsT <= 0)
                     {
@@ -210,6 +212,7 @@ namespace Hellord
             // squash-stretch on the root (game side, per HELLORD_FX_MAP) - the SR child stays free for the pack's stun wobble
             _squash = Mathf.MoveTowards(_squash, 0, dt * 0.8f);
             _bossRoot.localScale = new Vector3(1 - _squash, 1 + _squash, 1);
+            BossKitClamp2174(ref e.pos); // t2174: walk / every move stays inside the sloped kit floor
             _bossRoot.position = new Vector3(Snap(e.pos.x), Snap(e.pos.y), 0);
             _bossBody.sortingOrder = YSort(e.pos.y);
             AnimateBoss(dt, _bs == BS.Charge || _bs == BS.ChargeTell || _bs == BS.Lunge || _bs == BS.LungeTell ? _chargeDir.x < 0 : to.x < 0); UpdateGate(dt);
@@ -300,6 +303,7 @@ namespace Hellord
 
         float RayToWall(Vector2 p, Vector2 d)
         {
+            if (KitRoom2155) return Mathf.Max(0.5f, KitFirstHit2174(p, d, 99f)); // t2174: kit rooms: the same wall test the charge / lunge / dash steps use
             BossBounds(out var lo, out var hi); float t = 99;
             if (d.x > 1e-4f) t = Mathf.Min(t, (hi.x - p.x) / d.x); else if (d.x < -1e-4f) t = Mathf.Min(t, (lo.x - p.x) / d.x);
             if (d.y > 1e-4f) t = Mathf.Min(t, (hi.y - p.y) / d.y); else if (d.y < -1e-4f) t = Mathf.Min(t, (lo.y - p.y) / d.y);
@@ -313,8 +317,8 @@ namespace Hellord
             if (!_gate) return;
             if (!on) { if (_boss == null || !_boss.dying) _gate.gameObject.SetActive(false); if (_gateGlow) _gateGlow.enabled = false; return; }
             _gate.gameObject.SetActive(true); _gate.sprite = _gateF[0];
-            _gate.transform.position = HellordRoom.Px(BoneGateX + 24, 47); // pivot (24,47) -> top-left lands on (960,0)
-            if (_room != null && (_gateGlow == null)) { _gateGlow = _room.AddLight(new RoomLight { s = "oxpit_gate_open_glow", x = (int)BoneGateX - 16, y = 0, mul = 0, k = 0.9f }, HellordRoom.LightOrder + 200); }
+            _gate.transform.position = HellordRoom.Px(BoneGateX + 24, BoneGateY + 47); /* t2174: kit boss gate y from the layout */ // pivot (24,47) -> top-left lands on (960,0)
+            if (_room != null && (_gateGlow == null)) { _gateGlow = _room.AddLight(new RoomLight { s = "oxpit_gate_open_glow", x = (int)BoneGateX - 16, y = (int)BoneGateY, mul = 0, k = 0.9f }, HellordRoom.LightOrder + 200); }
             if (_gateGlow) _gateGlow.enabled = false;
         }
 

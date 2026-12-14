@@ -20,6 +20,7 @@ namespace Hellord
         float[] _st586, _ss586, _sc586, _tw586, _tr586, _tg586, _tb586; // t991u stamp accum
         readonly List<Color> _scol661 = new List<Color>(); // t661u: per-source tint (a = 0 untinted)
         readonly List<Vector3> _src586 = new List<Vector3>(); // z = light weight (t660u)
+        readonly List<Vector2> _srcA586 = new List<Vector2>(); // t2174: x = radius multiplier, y = white core on (1) / off (0); parallel to _src586
         readonly List<Vector3> _flash660 = new List<Vector3>(); readonly List<Color> _flashC661 = new List<Color>(); // t660u impact flashes: xy world, z = time left; t661u colour
         int _flF677 = -1, _flN677; void Flash661(Vector2 p, Color c) { var T = HellordTuning.I; if (Time.frameCount != _flF677) { _flF677 = Time.frameCount; _flN677 = 0; } if (T.v2Light586 && T.v2ProjLight660 && _flash660.Count < 32 && _flN677++ < T.flashPerFrame677) { _flash660.Add(new Vector3(p.x, p.y, T.v2FlashS660)); _flashC661.Add(c); } }
         /// <summary>t661u (VH t591u): light colour per skill element; alpha 0 = NO light (Blood Whip, Skeleton Warriors / Archers, basic/physical).</summary>
@@ -84,7 +85,7 @@ namespace Hellord
             var T = HellordTuning.I; if (!T.v2Light586 || !atmosOn) return;
             foreach (var p in _firePools) if (p.sr) p.sr.enabled = false;
             if (_room != null) foreach (var l in _room.Lights) if (l.sr && l.warm) l.sr.enabled = false;
-            for (int i = HellordRoom.Glow586.Count - 1; i >= 0; i--) { var g = HellordRoom.Glow586[i]; if (!g) { HellordRoom.Glow586.RemoveAt(i); continue; } g.enabled = false; }
+            for (int i = HellordRoom.Glow586.Count - 1; i >= 0; i--) { var g = HellordRoom.Glow586[i]; if (!g) { HellordRoom.Glow586.RemoveAt(i); if (HellordRoom.GlowAdj586.Count > 0) HellordRoom.GlowAdj586.Remove(g); continue; } g.enabled = false; }
         }
 
         // t991u/t992u: FPS probe counters (wall-clock ms of CPU light mask rebuild)
@@ -106,11 +107,11 @@ namespace Hellord
             else if (_st586 == null || _st586.Length != nPx)
             { _st586 = new float[nPx]; _ss586 = new float[nPx]; _sc586 = new float[nPx]; _tw586 = new float[nPx]; _tr586 = new float[nPx]; _tg586 = new float[nPx]; _tb586 = new float[nPx]; }
             // sources in mask px (viewport -> mask; texture row 0 = bottom, same as viewport y)
-            _src586.Clear(); _scol661.Clear(); float margin = T.v2TorchR586 * 1.2f;
-            void Add(Vector3 wp, float w = 1f, Color tc = default) { var v = _cam.WorldToViewportPoint(wp); if (v.x < -margin || v.x > 1 + margin || v.y < -margin * 2 || v.y > 1 + margin * 2) return; _src586.Add(new Vector3(v.x * W, v.y * H, w)); _scol661.Add(tc); }
+            _src586.Clear(); _srcA586.Clear(); _scol661.Clear(); float margin = T.v2TorchR586 * 1.2f;
+            void Add(Vector3 wp, float w = 1f, Color tc = default, float rm = 1f, float core = 1f) { var v = _cam.WorldToViewportPoint(wp); float mg = margin * Mathf.Max(1f, rm); if (v.x < -mg || v.x > 1 + mg || v.y < -mg * 2 || v.y > 1 + mg * 2) return; _src586.Add(new Vector3(v.x * W, v.y * H, w)); _srcA586.Add(new Vector2(rm, core)); _scol661.Add(tc); }
             foreach (var p in _firePools) if (p.sr) Add(p.sr.transform.position);
             foreach (var l in _room.Lights) if (l.sr && l.warm) Add(l.sr.transform.position);
-            foreach (var g in HellordRoom.Glow586) if (g && g.gameObject.activeInHierarchy) Add(g.transform.position);
+            foreach (var g in HellordRoom.Glow586) if (g && g.gameObject.activeInHierarchy) { if (HellordRoom.GlowAdj586.Count > 0 && HellordRoom.GlowAdj586.TryGetValue(g, out var adj)) Add(g.transform.position, adj.x, default, adj.y, adj.z); else Add(g.transform.position); } // t2174: layout fill lights
             if (T.v2ProjLight660)
             {   // t660u: projectiles / arrows / impact flashes as light sources
                 // t991u: cap dynamic skill lights — Fireball cast/hit used to push src to 47+ and O(W*H*S) the mask (~24ms)
@@ -145,21 +146,22 @@ namespace Hellord
                 for (int i = 0; i < _src586.Count; i++)
                 {
                     float sx = _src586[i].x, sy = _src586[i].y, w = _src586[i].z; var tc = _scol661[i]; bool tinted = tc.a > 0;
-                    int x0 = Mathf.Max(0, (int)(sx - radX)), x1 = Mathf.Min(W - 1, (int)(sx + radX));
-                    int y0 = Mathf.Max(0, (int)(sy - radY)), y1 = Mathf.Min(H - 1, (int)(sy + radY));
+                    float rmI = _srcA586[i].x, trI = tr * rmI, coreOn = _srcA586[i].y; int radXI = rmI == 1f ? radX : Mathf.CeilToInt(trI), radYI = rmI == 1f ? radY : Mathf.CeilToInt(trI * invYs); // t2174: per-source radius
+                    int x0 = Mathf.Max(0, (int)(sx - radXI)), x1 = Mathf.Min(W - 1, (int)(sx + radXI));
+                    int y0 = Mathf.Max(0, (int)(sy - radYI)), y1 = Mathf.Min(H - 1, (int)(sy + radYI));
                     for (int y = y0; y <= y1; y++)
                     {
                         float dy = (y + 0.5f - sy) * ys; float dy2 = dy * dy;
                         int row = y * W;
                         for (int x = x0; x <= x1; x++)
                         {
-                            float dx = x + 0.5f - sx; float d2 = dx * dx + dy2; if (d2 >= tr * tr) continue;
+                            float dx = x + 0.5f - sx; float d2 = dx * dx + dy2; if (d2 >= trI * trI) continue;
                             float d = Mathf.Sqrt(d2);
-                            float u = 1f - d / tr; float cont = w * torchK * Mathf.Pow(u, 1.3f) * fl;
+                            float u = 1f - d / trI; float cont = w * torchK * Mathf.Pow(u, 1.3f) * fl;
                             int k = row + x;
                             if (tinted) { _tw586[k] += cont; _ss586[k] += cont; _tr586[k] += cont * tc.r; _tg586[k] += cont * tc.g; _tb586[k] += cont * tc.b; }
                             else _st586[k] += cont;
-                            if (d < cr && !(tinted && noSkillCore)) { float c = 1f - d / cr; _sc586[k] += Mathf.Min(1f, w) * c * c; }
+                            if (coreOn > 0f && d < cr && !(tinted && noSkillCore)) { float c = 1f - d / cr; _sc586[k] += Mathf.Min(1f, w) * c * c; }
                         }
                     }
                 }
@@ -186,8 +188,8 @@ namespace Hellord
                     float st = 0, ss677 = 0, sc = 0, tw = 0, tr6 = 0, tg6 = 0, tb6 = 0;
                     for (int i = 0; i < _src586.Count; i++)
                     {
-                        float dx = px - _src586[i].x, dy = (py - _src586[i].y) * ys; float d = Mathf.Sqrt(dx * dx + dy * dy); if (d >= tr) continue;
-                        float w = _src586[i].z, cont = w * torchK * Mathf.Pow(1 - d / tr, 1.3f) * fl; var tc = _scol661[i]; if (tc.a > 0) { tw += cont; ss677 += cont; tr6 += cont * tc.r; tg6 += cont * tc.g; tb6 += cont * tc.b; } else st += cont; if (d < cr && !(tc.a > 0 && noSkillCore)) { float c = 1 - d / cr; sc += Mathf.Min(1f, w) * c * c; }
+                        float dx = px - _src586[i].x, dy = (py - _src586[i].y) * ys; float d = Mathf.Sqrt(dx * dx + dy * dy); float trL = tr * _srcA586[i].x; if (d >= trL) continue;
+                        float w = _src586[i].z, cont = w * torchK * Mathf.Pow(1 - d / trL, 1.3f) * fl; var tc = _scol661[i]; if (tc.a > 0) { tw += cont; ss677 += cont; tr6 += cont * tc.r; tg6 += cont * tc.g; tb6 += cont * tc.b; } else st += cont; if (_srcA586[i].y > 0f && d < cr && !(tc.a > 0 && noSkillCore)) { float c = 1 - d / cr; sc += Mathf.Min(1f, w) * c * c; }
                     }
                     float hd677 = 1 - lh * heroDamp, lt = 1 - (1 - (1 - Mathf.Exp(-st))) * (1 - Mathf.Min(skillCap, 1 - Mathf.Exp(-ss677)) * hd677), L = Mathf.Clamp01(amb + (1 - (1 - lh) * (1 - lt)) * (1 - amb));
                     int k = y * W + x; _lmPx586[k] = new Color32(dr, dg, db, (byte)(255 * (1 - L)));

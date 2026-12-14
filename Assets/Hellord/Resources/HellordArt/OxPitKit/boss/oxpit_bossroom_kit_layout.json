@@ -1,0 +1,316 @@
+{
+ "note": "Hellord Art boss_v2 (Dec 14 2026): \"big normal room\" boss arena, canvas 776x408. Same wall band thickness and side-wall slope as the normal kit (57 px over 249 rows); only the floor is bigger (floorPoly area 1.243x the normal room). Hole edge per row: left x = round(155 - 57/249*(y-90)), right x = 778 - left, rows 90..371. Doors = boss doors in this folder, wall pixels re-baked for this canvas. Torches: first 8 flank doors (drawn only when that side has a door), the 4 with always=true are wall torches drawn in every boss room. bg / torchFx / grade empty = inherited from the theme normal kit. gateX/herdLaneX moved with the room centre (same offsets as v1), checked against the 48x48 gate sprite in the repo (t2174): gate x470..518 y40..88 sits on the N wall face between the N door torch (x420..436) and the always torch (x550), herd lane x493 is the gate centre. t2174 light: optional 'fills' (invisible floor fill lights {x,y,k,r}; k = weight, 1 = one wall torch, r = radius multiplier) and 'lightW'/'lightR' (scale of the torch lights) feed only the V2 light mask; absent = unchanged.",
+ "wall": "OxPitKit/boss/oxpit_bossroom_wall_border_776x408",
+ "floor": "OxPitKit/boss/oxpit_bossroom_floor_776x408",
+ "floorPoly": [
+  155,
+  90,
+  623,
+  90,
+  687,
+  371,
+  91,
+  371
+ ],
+ "doors": [
+  {
+   "side": "n",
+   "x": 360,
+   "y": 38
+  },
+  {
+   "side": "e",
+   "x": 648,
+   "y": 171
+  },
+  {
+   "side": "s",
+   "x": 353,
+   "y": 372
+  },
+  {
+   "side": "w",
+   "x": 60,
+   "y": 171
+  }
+ ],
+ "torches": [
+  {
+   "n": "n_l",
+   "d": 0,
+   "x": 340,
+   "y": 47,
+   "ax": 8,
+   "ay": 9,
+   "seed": 0,
+   "w": 16,
+   "h": 16
+  },
+  {
+   "n": "n_r",
+   "d": 0,
+   "x": 420,
+   "y": 47,
+   "ax": 8,
+   "ay": 9,
+   "seed": 3,
+   "w": 16,
+   "h": 16
+  },
+  {
+   "n": "s_l",
+   "d": 2,
+   "x": 346,
+   "y": 375,
+   "ax": 5,
+   "ay": 5,
+   "seed": 5,
+   "w": 14,
+   "h": 12
+  },
+  {
+   "n": "s_r",
+   "d": 2,
+   "x": 416,
+   "y": 375,
+   "ax": 8,
+   "ay": 5,
+   "seed": 1,
+   "w": 14,
+   "h": 12
+  },
+  {
+   "n": "e_l",
+   "d": 1,
+   "x": 640,
+   "y": 135,
+   "ax": 8,
+   "ay": 9,
+   "seed": 6,
+   "w": 22,
+   "h": 22
+  },
+  {
+   "n": "e_r",
+   "d": 1,
+   "x": 670,
+   "y": 247,
+   "ax": 8,
+   "ay": 9,
+   "seed": 2,
+   "w": 22,
+   "h": 22
+  },
+  {
+   "n": "w_l",
+   "d": 3,
+   "x": 112,
+   "y": 135,
+   "ax": 14,
+   "ay": 9,
+   "seed": 7,
+   "w": 22,
+   "h": 22
+  },
+  {
+   "n": "w_r",
+   "d": 3,
+   "x": 84,
+   "y": 247,
+   "ax": 14,
+   "ay": 9,
+   "seed": 4,
+   "w": 22,
+   "h": 22
+  },
+  {
+   "n": "n_l",
+   "d": 0,
+   "x": 210,
+   "y": 47,
+   "ax": 8,
+   "ay": 9,
+   "seed": 11,
+   "w": 16,
+   "h": 16,
+   "always": true
+  },
+  {
+   "n": "n_r",
+   "d": 0,
+   "x": 550,
+   "y": 47,
+   "ax": 8,
+   "ay": 9,
+   "seed": 8,
+   "w": 16,
+   "h": 16,
+   "always": true
+  },
+  {
+   "n": "w_r",
+   "d": 3,
+   "x": 65,
+   "y": 328,
+   "ax": 14,
+   "ay": 9,
+   "seed": 10,
+   "w": 22,
+   "h": 22,
+   "always": true
+  },
+  {
+   "n": "e_r",
+   "d": 1,
+   "x": 689,
+   "y": 328,
+   "ax": 8,
+   "ay": 9,
+   "seed": 15,
+   "w": 22,
+   "h": 22,
+   "always": true
+  }
+ ],
+ "lights": [
+  {
+   "t": 0,
+   "dx": -4.0,
+   "dy": -6.0
+  },
+  {
+   "t": 1,
+   "dx": 4.0,
+   "dy": -6.0
+  },
+  {
+   "t": 2,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 3,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 4,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 4,
+   "dx": 12.0,
+   "dy": 36.0
+  },
+  {
+   "t": 5,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 5,
+   "dx": 0.0,
+   "dy": -12.0
+  },
+  {
+   "t": 6,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 6,
+   "dx": -24.0,
+   "dy": 40.0
+  },
+  {
+   "t": 7,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 7,
+   "dx": -16.0,
+   "dy": -20.0
+  },
+  {
+   "t": 6,
+   "dx": 8.0,
+   "dy": 92.0
+  },
+  {
+   "t": 8,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 9,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 10,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 11,
+   "dx": 0.0,
+   "dy": 0.0
+  }
+ ],
+ "flameUpPx": 4,
+ "glowUpPx": 5,
+ "flameScale": 0.7,
+ "bg": "",
+ "torchFx": "",
+ "grade": "",
+ "heroStart": [
+  388,
+  322
+ ],
+ "bossStart": [
+  388,
+  170
+ ],
+ "gateX": 470,
+ "gateY": 40,
+ "herdLaneX": 493,
+ "room": {
+  "w": 776,
+  "h": 408,
+  "wallN": 90,
+  "wallS": 37,
+  "wallSide": 91,
+  "doorX": 388,
+  "doorY": 210,
+  "spawnX": 388,
+  "spawnY": 322,
+  "props": [],
+  "braziers": [],
+  "lights": [],
+  "gates": []
+ },
+ "lightW": 1,
+ "lightR": 1,
+ "fills": [
+  {
+   "x": 388,
+   "y": 190,
+   "k": 0.8,
+   "r": 1.8
+  },
+  {
+   "x": 230,
+   "y": 290,
+   "k": 0.35,
+   "r": 1.7
+  },
+  {
+   "x": 546,
+   "y": 290,
+   "k": 0.35,
+   "r": 1.7
+  }
+ ]
+}

@@ -56,7 +56,7 @@ namespace Hellord
             bool kit2155 = OxPitKit2155.IsKit(name); // t2155: Ox Pit room kit (own walls, no low walls / baked base)
             if (LowWallsOn && !kit2155) { r.D.wallSide = HellordTuning.I.lowWallSidePx; r.D.wallS = HellordTuning.I.lowWallBottomPx; }
             r.Root = new GameObject("Room_" + name).transform;
-            if (kit2155) { OxPitKit2155.BuildLayers(r); return r; }
+            if (kit2155) { BossSX677 = BossSY677 = 1; /* t2174: kit art is never scaled */ OxPitKit2155.BuildLayers(r); return r; }
             var bs = FrozenSeed >= 0 ? (TileTheme == 3 ? MortarTiles52.Tiles.BuildBase(r.D, FrozenSeed) : TileTheme == 2 ? BurningTilesG.Tiles.BuildBase(r.D, FrozenSeed) : FrozenTilesB.BuildBase(r.D, FrozenSeed)) : null; r._baseNative = bs != null;
             if (!bs) bs = SingleR(name + "_base");
             if (bs) r._baseSr = MakeSR("base", r.Root, bs, Px(0, 0), BaseOrder, null);
@@ -108,6 +108,8 @@ namespace Hellord
             return _glow46[R] = Sprite.Create(t, new Rect(0, 0, N, N), new Vector2(0.5f, 0.5f), HArt.PPU, 0, SpriteMeshType.FullRect);
         }
         /// <summary>v0.0.46: additive glow centred on room px (cx,cy), only for a real light source.</summary>
+        /// <summary>t2174: optional per-glow light-mask tuning for a source in Glow586: x = weight, y = radius multiplier, z = white core on/off (1/0). A glow with no entry behaves exactly as before (1, 1, 1).</summary>
+        public static readonly Dictionary<SpriteRenderer, Vector3> GlowAdj586 = new Dictionary<SpriteRenderer, Vector3>();
         public static readonly List<SpriteRenderer> Glow586 = new List<SpriteRenderer>(); // t586u: every source glow (skull torch, lava), used as V2 light sources
         public static SpriteRenderer SourceGlow46(Transform parent, float cx, float cy, int R, float k, int order)
         {

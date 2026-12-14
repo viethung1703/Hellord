@@ -364,7 +364,7 @@ namespace Hellord
         {
             if (_room == null || _cam == null) return want;
             // t1022u: after Ox Pit real scale, WorldRect IS the fight room — skip nested arena cam clamp (felt like sticky/slow camera)
-            Rect r = (_bossArenaOn1006 && BossAlive && HellordRoom.BossSX677 >= 0.999f) ? BossArenaCamRect1006() : _room.WorldRect; float hh = _cam.orthographicSize, hw = hh * _cam.aspect;
+            Rect r = (_bossArenaOn1006 && BossAlive && HellordRoom.BossSX677 >= 0.999f && !KitRoom2155 /* t2174: kit boss arena = whole canvas */) ? BossArenaCamRect1006() : _room.WorldRect; float hh = _cam.orthographicSize, hw = hh * _cam.aspect;
             // v0.0.15: the view may overscroll past the room edge by the HUD band so a hero hugging a wall/corner is never under the HUD
             float u = HudPxToWorld(), padT = 40 * u, padB = 20 * u, padX = 10 * u;
             float x = r.width <= hw * 2 ? r.center.x : Mathf.Clamp(want.x, r.xMin + hw - padX, r.xMax - hw + padX);

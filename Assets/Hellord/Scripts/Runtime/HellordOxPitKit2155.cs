@@ -19,13 +19,19 @@ using UnityEngine;
 namespace Hellord
 {
     [System.Serializable] public class OxKitDoor2155 { public string side; public int x, y; }
-    [System.Serializable] public class OxKitTorch2155 { public string n; public int d, x, y, ax, ay; public float seed; public int w, h; /* t2159: sprite size from the STEP 22/22-B json */ }
+    [System.Serializable] public class OxKitTorch2155 { public string n; public int d, x, y, ax, ay; public float seed; public int w, h; /* t2159: sprite size from the STEP 22/22-B json */ public bool always; /* t2174: drawn even when its wall side has no door (boss room wall torches) */ }
     [System.Serializable] public class OxKitLight2155 { public int t; public float dx, dy; }
+    /// <summary>t2174: invisible fill light on the floor (room px). Only feeds the V2 light mask: k = weight (1 = one wall torch), r = radius multiplier (1 = torch radius). No sprite, no flame.</summary>
+    [System.Serializable] public class OxKitFill2155 { public float x, y, k = 1f, r = 1f; }
     [System.Serializable] public class OxKitLayout2155
     {
         public string wall, floor; public int[] floorPoly; public OxKitDoor2155[] doors; public OxKitTorch2155[] torches; public OxKitLight2155[] lights;
+        public OxKitFill2155[] fills; /* t2174 optional: invisible floor fill lights so a big room (boss arena) reads as lit as a normal kit room; null = none (normal kits unchanged) */
+        public float lightW = 1f, lightR = 1f; /* t2174 optional: weight / radius multiplier of this layout's torch "lights" in the V2 light mask (1 = unchanged) */
         public float flameUpPx = 6, glowUpPx = 7, flameScale = 1; /* t2164: flame sprite scale (0.7 = shorter flame in the coal bed) */ public RoomData room;
         public string bg, torchFx; /* t2173 optional: camera background "#RRGGBB" (empty = #181425); torch FX style "" / "flame" (default) or "cold" */
+        public int[] heroStart, bossStart; public int gateX = -1, gateY = -1, herdLaneX = -1; /* t2174 boss kit only: hero / boss start px, bone drop-gate sprite top-left px, oxen herd lane x px (empty / -1 = the old v26_boss formula) */
+        public string grade; /* t2173b optional: kit-room floor/prop grade as LINEAR multipliers "r,g,b" (empty = the theme grade, unchanged). Keeps kit art near its authored colours. */
     }
 
     /// <summary>t2173: one theme's room kit (folder, file prefix, layout json, room name used as the loaded room's name).</summary>
@@ -35,6 +41,11 @@ namespace Hellord
         public string LayoutPath => "HellordArt/" + folder + "/" + layoutName;
         public string Prefix => folder + "/" + prefix + "_";
         internal OxKitLayout2155 layout; internal bool loaded, avail; internal Color bg = OxPitKit2155.Bg;
+        /// <summary>t2174: boss-arena kit of this theme (own layout json, floor, wall and boss doors; torch sprites from the theme's normal kit).</summary>
+        public bool isBoss;
+        /// <summary>t2174: normal kit of the same theme slot (boss kits only), source of the torch sprites and of the inherited bg / torchFx / grade.</summary>
+        public RoomKit2173 Parent => isBoss ? OxPitKit2155.ForSlot(slot) : null;
+        public string TorchPrefix => Parent != null ? Parent.Prefix : Prefix;
     }
 
     public static class OxPitKit2155
@@ -51,9 +62,22 @@ namespace Hellord
             new RoomKit2173 { slot = 2, folder = "BurningKit", prefix = "burning", layoutName = "burning_kit_layout", roomName = "burning_kit_720x376" },
             new RoomKit2173 { slot = 3, folder = "MortarKit", prefix = "mortar", layoutName = "mortar_kit_layout", roomName = "mortar_kit_720x376" },
         };
+        // ---- t2174 boss-arena kits (one per theme slot): Resources/HellordArt/<Folder>/boss/<prefix>_bossroom_kit_layout.json ----
+        static readonly RoomKit2173[] BossKits =
+        {
+            new RoomKit2173 { slot = 0, isBoss = true, folder = "OxPitKit/boss", prefix = "oxpit_bossroom", layoutName = "oxpit_bossroom_kit_layout", roomName = "oxpit_bossroom_kit_776x408" },
+            new RoomKit2173 { slot = 1, isBoss = true, folder = "FrozenKit/boss", prefix = "frozen_bossroom", layoutName = "frozen_bossroom_kit_layout", roomName = "frozen_bossroom_kit_776x408" },
+            new RoomKit2173 { slot = 2, isBoss = true, folder = "BurningKit/boss", prefix = "burning_bossroom", layoutName = "burning_bossroom_kit_layout", roomName = "burning_bossroom_kit_776x408" },
+            new RoomKit2173 { slot = 3, isBoss = true, folder = "MortarKit/boss", prefix = "mortar_bossroom", layoutName = "mortar_bossroom_kit_layout", roomName = "mortar_bossroom_kit_776x408" },
+        };
         static readonly string[] Sides = { "n", "e", "s", "w" };
-        /// <summary>The kit a loaded room name belongs to, or null for a normal room.</summary>
-        public static RoomKit2173 KitOf(string roomName) { if (string.IsNullOrEmpty(roomName)) return null; foreach (var k in Kits) if (k.roomName == roomName) return k; return null; }
+        /// <summary>The kit a loaded room name belongs to (normal or t2174 boss kit), or null for a normal room.</summary>
+        public static RoomKit2173 KitOf(string roomName) { if (string.IsNullOrEmpty(roomName)) return null; foreach (var k in Kits) if (k.roomName == roomName) return k; foreach (var k in BossKits) if (k.roomName == roomName) return k; return null; }
+        public static RoomKit2173 BossForSlot(int slot) => slot >= 0 && slot < BossKits.Length ? BossKits[slot] : null;
+        /// <summary>t2174: is this loaded room a kit boss arena?</summary>
+        public static bool IsBossRoom(string roomName) { var k = KitOf(roomName); return k != null && k.isBoss; }
+        /// <summary>t2174: layout of the kit boss arena the game is in, or null (old v26_boss room or not in a boss room).</summary>
+        public static OxKitLayout2155 CurrentBossLayout => Current != null && Current.isBoss ? Current.layout : null;
         public static RoomKit2173 ForSlot(int slot) => slot >= 0 && slot < Kits.Length ? Kits[slot] : null;
         /// <summary>t2173: theme slot of the floor being loaded (set by LoadRoom): 0 Ox Pit, 1 Frozen, 2 Burning, 3 Mortar.</summary>
         public static int LoadSlot;
@@ -70,6 +94,8 @@ namespace Hellord
         }
         /// <summary>The kit this theme slot plays with, or null (switch off or kit art missing) = today's rooms.</summary>
         public static RoomKit2173 ActiveFor(int slot) { var k = ForSlot(slot); return k != null && SwitchOn(slot) && AvailableKit(k) ? k : null; }
+        /// <summary>t2174: the boss-arena kit this theme slot plays with, or null (theme switch or bossRoomKit2174 off, or boss art incomplete) = today's v26_boss room.</summary>
+        public static RoomKit2173 ActiveBossFor(int slot) { var k = BossForSlot(slot); return k != null && HellordTuning.I.bossRoomKit2174 && SwitchOn(slot) && AvailableKit(k) ? k : null; }
 
         static void LoadKit(RoomKit2173 k)
         {
@@ -77,10 +103,18 @@ namespace Hellord
             try
             {
                 var ta = Resources.Load<TextAsset>(k.LayoutPath);
-                if (ta == null) { if (k.slot == 0) Debug.LogWarning("[Hellord] t2155 missing OxPitKit/oxpit_kit_layout"); return; } // other kits: no art yet = silent fallback
+                if (ta == null) { if (k.slot == 0 && !k.isBoss) Debug.LogWarning("[Hellord] t2155 missing OxPitKit/oxpit_kit_layout"); return; } // other kits: no art yet = silent fallback
                 k.layout = JsonUtility.FromJson<OxKitLayout2155>(ta.text);
+                Inherit2174(k);
             }
             catch (System.Exception e) { k.layout = null; Debug.LogWarning("[Hellord] t2173 room kit " + k.folder + " layout could not be read: " + e.Message); }
+        }
+        /// <summary>t2174: a boss kit's empty bg / torchFx / grade take the theme's normal kit values.</summary>
+        internal static void Inherit2174(RoomKit2173 k)
+        {
+            if (k == null || !k.isBoss || k.layout == null) return;
+            var p = k.Parent; if (p != null) LoadKit(p); var pl = p != null ? p.layout : null; if (pl == null) return;
+            if (string.IsNullOrEmpty(k.layout.bg)) k.layout.bg = pl.bg; if (string.IsNullOrEmpty(k.layout.torchFx)) k.layout.torchFx = pl.torchFx; if (string.IsNullOrEmpty(k.layout.grade)) k.layout.grade = pl.grade;
         }
         /// <summary>Kit art complete? Layout + room data + floorPoly + floor + wall + the 8 plain door sprites (closed/open x 4 sides).</summary>
         public static bool AvailableKit(RoomKit2173 k)
@@ -88,7 +122,12 @@ namespace Hellord
             if (k == null) return false; LoadKit(k); if (k.avail) return true;
             var l = k.layout; if (l == null || l.room == null || l.room.w <= 0 || l.room.h <= 0 || l.floorPoly == null || l.floorPoly.Length < 8) return false;
             if (string.IsNullOrEmpty(l.floor) || string.IsNullOrEmpty(l.wall) || !HellordRoom.HasArt2173(l.floor) || !HellordRoom.HasArt2173(l.wall)) return false;
-            foreach (var s in Sides) if (!HellordRoom.HasArt2173(k.Prefix + "door_" + s + "_closed") || !HellordRoom.HasArt2173(k.Prefix + "door_" + s + "_open")) return false;
+            if (k.isBoss) // t2174: a boss kit needs the boss door (closed + open) of every side its layout lists
+            {
+                if (l.doors == null || l.doors.Length == 0) return false;
+                foreach (var d in l.doors) if (d == null || !HellordRoom.HasArt2173(k.Prefix + "door_boss_" + d.side + "_closed") || !HellordRoom.HasArt2173(k.Prefix + "door_boss_" + d.side + "_open")) return false;
+            }
+            else foreach (var s in Sides) if (!HellordRoom.HasArt2173(k.Prefix + "door_" + s + "_closed") || !HellordRoom.HasArt2173(k.Prefix + "door_" + s + "_open")) return false;
             if (!string.IsNullOrEmpty(l.bg) && ColorUtility.TryParseHtmlString(l.bg.StartsWith("#") ? l.bg : "#" + l.bg, out var c)) k.bg = c;
             return k.avail = true;
         }
@@ -196,11 +235,15 @@ namespace Hellord
         bool KitRoom2155 => _room != null && OxPitKit2155.IsKit(_room.Name);
         RoomKit2173 KitCur2173 => OxPitKit2155.Current ?? OxPitKit2155.ForSlot(0);
         /// <summary>v26 fight/start art -> the kit room (boss arena, shrine and secret rooms keep their own art).</summary>
-        string KitArt2155(string art) { var k = KitOn2155 ? OxPitKit2155.ActiveFor(KitSlot2173) : null; return k != null && art != null && art.StartsWith("v26_") && art != ClipRoom ? k.roomName : art; }
+        string KitArt2155(string art)
+        {
+            if (art == ClipRoom) { var b = floorMode ? OxPitKit2155.ActiveBossFor(KitSlot2173) : null; return b != null ? b.roomName : art; } // t2174: boss arena kit only when its art is complete
+            var k = KitOn2155 ? OxPitKit2155.ActiveFor(KitSlot2173) : null; return k != null && art != null && art.StartsWith("v26_") && art != ClipRoom ? k.roomName : art;
+        }
         /// <summary>Called after a floor is generated: kit rooms have no v0.0.42 pit shapes (the pits are laid out for rectangular rooms).</summary>
         void KitAssignArt2155()
         {
-            if (!KitOn2155) return;
+            if (!floorMode) return; // t2174: also runs when only the boss kit is active (KitArt2155 leaves other art unchanged)
             foreach (var r in floor) { var a = KitArt2155(r.art); if (a != r.art) { r.art = a; r.shape = 0; } }
         }
         bool KitInside2155(Vector2 p, float marginPx)
@@ -260,8 +303,9 @@ namespace Hellord
             int baseOrd = HellordRoom.BaseOrder + 300;
             for (int i = 0; i < L.torches.Length; i++)
             {
-                var t = L.torches[i]; if (t.d < 0 || t.d > 3 || !side[t.d]) continue;
-                string tn = K.Prefix + "torch_" + t.n; if (!HellordRoom.HasArt2173(tn)) continue;
+                var t = L.torches[i]; if (t.d < 0 || t.d > 3 || (!side[t.d] && !t.always)) continue; // t2174: "always" wall torches light a boss room with one door
+                string tn = K.TorchPrefix + "torch_" + t.n; // t2174: boss kits reuse the theme's normal torch sprites
+                if (!HellordRoom.HasArt2173(tn)) continue;
                 var s = HellordRoom.Single(tn); if (!s) continue;
                 if (t.w > 0 && t.h > 0 && ((int)s.rect.width != t.w || (int)s.rect.height != t.h))
                     Debug.LogWarning("[Hellord] t2159 torch " + t.n + " sprite " + s.rect.width + "x" + s.rect.height + " but layout json says " + t.w + "x" + t.h);
@@ -282,9 +326,64 @@ namespace Hellord
                 if (L.lights != null) foreach (var c in L.lights) if (c.t == i)
                 {
                     var lg = HellordRoom.SourceGlow46(sr.transform, fx + c.dx, fy - L.flameUpPx + c.dy, T.bossArenaFillRPx1021, T.bossArenaFillK1021, HellordRoom.LightOrder + 300 + i);
+                    if (L.lightW != 1f || L.lightR != 1f) HellordRoom.GlowAdj586[lg] = new Vector3(L.lightW, L.lightR, 1f); // t2174
                     if (cold && lg && lg.sprite) { var cs = OxPitKit2155.ColdSrcGlow(lg.sprite); lg.sprite = cs; var mp = new MaterialPropertyBlock(); lg.GetPropertyBlock(mp); mp.SetTexture("_MainTex", cs.texture); lg.SetPropertyBlock(mp); }
                 }
             }
+            // t2174: invisible fill lights (layout "fills"); they only feed the V2 light mask, soft pools like the torches
+            if (L.fills != null) for (int i = 0; i < L.fills.Length; i++)
+            {
+                var f = L.fills[i]; var lg = HellordRoom.SourceGlow46(_floorRoot, f.x, f.y, T.bossArenaFillRPx1021, T.bossArenaFillK1021, HellordRoom.LightOrder + 320 + i);
+                if (lg == null) continue; lg.enabled = false; _floorSr.Add(lg); HellordRoom.GlowAdj586[lg] = new Vector3(f.k, f.r, 0f);
+            }
+        }
+        /// <summary>t2173b: optional per-kit grade override from the active kit room's layout json ("grade": "r,g,b", linear). False = use the theme grade.</summary>
+        bool KitGrade2173(out Color g)
+        {
+            g = Color.white;
+            if (!KitRoom2155 || OxPitKit2155.Current == null || OxPitKit2155.Current.layout == null) return false;
+            var s = OxPitKit2155.Current.layout.grade; if (string.IsNullOrEmpty(s)) return false;
+            var p = s.Split(','); if (p.Length != 3) return false;
+            var ci = System.Globalization.CultureInfo.InvariantCulture; float r, gg, b;
+            if (!float.TryParse(p[0].Trim(), System.Globalization.NumberStyles.Float, ci, out r) || !float.TryParse(p[1].Trim(), System.Globalization.NumberStyles.Float, ci, out gg) || !float.TryParse(p[2].Trim(), System.Globalization.NumberStyles.Float, ci, out b)) return false;
+            g = new Color(r, gg, b, 1); return true;
+        }
+        /// <summary>t2174: keep the boss feet inside the sloped kit floor (after the rect clamp). True = it was pushed back (hit a wall).</summary>
+        bool BossKitClamp2174(ref Vector2 p)
+        {
+            if (!KitRoom2155) return false; var q = p; KitClamp2155(ref q, BossRadius * 16f); bool hit = Mathf.Abs(q.x - p.x) > 1e-4f; p = q; return hit;
+        }
+        /// <summary>t2174: the ONE wall test every boss dash and every tell lane uses in a kit room: outside the boss rect bounds or outside the sloped floor (same margin as BossKitClamp2174).</summary>
+        bool KitBossBlocked2174(Vector2 q, Vector2 lo, Vector2 hi)
+        {
+            if (q.x < lo.x || q.x > hi.x || q.y < lo.y || q.y > hi.y) return true;
+            return !KitInside2155(q, BossRadius * 16f - 0.01f);
+        }
+        /// <summary>t2174: distance from p along unit d (max len) to the first wall contact of the boss feet, found by marching 1 px then bisecting, so the answer does not depend on the frame time.
+        /// RayToWall (tell lane) and the charge / lunge / dash step all call this, so the lane always ends exactly where the boss stops. Not a kit room: len.</summary>
+        float KitFirstHit2174(Vector2 p, Vector2 d, float len)
+        {
+            if (!KitRoom2155 || _room == null) return len;
+            BossBounds(out var lo, out var hi);
+            if (KitBossBlocked2174(p, lo, hi)) return 0f;
+            const float step = 0.0625f; float s = 0f;
+            while (s < len)
+            {
+                float n = Mathf.Min(len, s + step);
+                if (KitBossBlocked2174(p + d * n, lo, hi))
+                {
+                    float a = s, b = n; for (int i = 0; i < 12; i++) { float m = (a + b) * 0.5f; if (KitBossBlocked2174(p + d * m, lo, hi)) b = m; else a = m; }
+                    return a;
+                }
+                s = n;
+            }
+            return len;
+        }
+        /// <summary>t2174: step length for a dash frame: the planned step, cut to just past the first wall contact (0.01u beyond, so the normal clamp code registers the hit and snaps the boss back onto the wall).</summary>
+        float KitStepLen2174(Vector2 p, Vector2 d, float step)
+        {
+            if (!KitRoom2155 || step <= 1e-5f) return step;
+            float h = KitFirstHit2174(p, d, step); return h < step ? Mathf.Min(step, h + 0.01f) : step;
         }
         void KitCamBg2155() { OxPitKit2155.Current = _room != null ? OxPitKit2155.KitOf(_room.Name) : null; var c = OxPitKit2155.CamBg(KitRoom2155); if (_cam) _cam.backgroundColor = c; if (_displayCam) _displayCam.backgroundColor = c; }
     }

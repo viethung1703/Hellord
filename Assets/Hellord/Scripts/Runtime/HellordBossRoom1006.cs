@@ -22,7 +22,7 @@ namespace Hellord
             _bossArenaOn1006 = true;
             _room.Walkable(8, out var flo, out var fhi);
             // t1022u: when Ox Pit is really scaled, arena = full walkable (no nested 960 box inside still-huge art)
-            if (HellordRoom.BossSX677 < 0.999f)
+            if (HellordRoom.BossSX677 < 0.999f || KitRoom2155) // t2174: a kit boss arena is built at play size = whole floor
             {
                 _bossArenaLo1006 = flo; _bossArenaHi1006 = fhi;
             }
@@ -37,7 +37,7 @@ namespace Hellord
             }
             ClampToArena(ref _heroPos); if (_hero) _hero.position = _heroPos;
             if (BossAlive) { var bp = _boss.pos; ClampToArena(ref bp); _boss.pos = bp; if (_bossRoot) _bossRoot.position = bp; }
-            if (T.bossArenaLights1006) PlaceBossArenaLights1006();
+            if (T.bossArenaLights1006 && !KitRoom2155) PlaceBossArenaLights1006(); // t2174: kit boss arena is lit by its wall torches, no floor braziers
             _bossAddsT1006 = 0.8f;
             if (T.bossAdds1006) SpawnBossAdds1006(T.bossAddsStart1006);
             Debug.Log($"[Hellord] t1006u boss arena [{_bossArenaLo1006.x:0.0},{_bossArenaLo1006.y:0.0}]-[{_bossArenaHi1006.x:0.0},{_bossArenaHi1006.y:0.0}] lights={_bossArenaGlow1006.Count} props={_bossArenaProp1026.Count}");
@@ -232,6 +232,7 @@ namespace Hellord
                     else if (edge == 2) p.x = lo.x + 0.4f;
                     else p.x = hi.x - 0.4f;
                 }
+                KitClamp2155(ref p, 8); // t2174: adds spawn inside the sloped kit floor
                 float d = (p - _heroPos).sqrMagnitude;
                 if (BossAlive && (p - _boss.pos).sqrMagnitude < 6.25f) continue;
                 if (d > bd) { bd = d; best = p; }

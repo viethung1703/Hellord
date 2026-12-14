@@ -467,9 +467,10 @@ namespace Hellord
         }
         bool MoveDash44(Enemy e, float speed, float dt)
         {
-            e.pos += _dir44 * speed * Rage * dt; BossBounds(out var lo, out var hi); bool wall = false;
+            e.pos += _dir44 * KitStepLen2174(e.pos, _dir44, speed * Rage * dt); BossBounds(out var lo, out var hi); bool wall = false;
             if (e.pos.x < lo.x) { e.pos.x = lo.x; wall = true; } else if (e.pos.x > hi.x) { e.pos.x = hi.x; wall = true; }
             if (e.pos.y < lo.y) { e.pos.y = lo.y; wall = true; } else if (e.pos.y > hi.y) { e.pos.y = hi.y; wall = true; }
+            if (BossKitClamp2174(ref e.pos)) wall = true; // t2174 sloped kit wall
             return wall;
         }
         void UpdateAtk44(Enemy e, float dt, float dist)
