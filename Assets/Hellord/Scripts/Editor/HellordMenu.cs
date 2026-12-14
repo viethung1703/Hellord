@@ -270,7 +270,7 @@ namespace Hellord.EditorTools
             if (!assetPath.StartsWith("Assets/Hellord/")) return;
             // t1688: GonggongFX shader data textures keep their authored .meta import (noise = Repeat + Bilinear, ramp = Point + Clamp).
             // Forcing Clamp + Point here broke every noise lookup outside 0..1 (Eternal Winter v2 drew a flat white wash with smeared rows).
-            if (assetPath.StartsWith("Assets/Hellord/Resources/GonggongFX/") || assetPath.StartsWith("Assets/Hellord/Resources/ZhongKuiFX/") || assetPath.StartsWith("Assets/Hellord/Resources/XingtianFX/") /* t1838: Xingtian HFX v3 noise = Repeat + Bilinear (Clamp cut the Roar shock to one shard) */) return;
+            if (assetPath.StartsWith("Assets/Hellord/Resources/GonggongFX/") || assetPath.StartsWith("Assets/Hellord/Resources/ZhongKuiFX/") || assetPath.StartsWith("Assets/Hellord/Resources/XingtianFX/") /* t1838: Xingtian HFX v3 noise = Repeat + Bilinear (Clamp cut the Roar shock to one shard) */ || assetPath == "Assets/Hellord/Resources/HellordArt/FrozenHell/frozen_icepatch_field.png" /* t2173: HFX ice patch field keeps its .meta (Bilinear distance field, alpha untouched) */) return;
             var ti = (TextureImporter)assetImporter;
             ti.filterMode = FilterMode.Point; ti.textureCompression = TextureImporterCompression.Uncompressed; ti.mipmapEnabled = false;
             ti.npotScale = TextureImporterNPOTScale.None; ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp;

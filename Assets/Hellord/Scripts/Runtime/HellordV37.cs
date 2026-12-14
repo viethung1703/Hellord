@@ -243,14 +243,20 @@ namespace Hellord
             int[] cm = S != null && S.cooldown != null ? S.cooldown.ms : new[] { 120, 120, 120 }; return 2 - Mathf.Clamp(MsCol44(cm, Mathf.Min(ph, cool - 0.001f), false), 0, 2);
         }
 
-        Sprite[] _iceF44;
+        Sprite[] _iceF44; static Sprite _icePatchSpr2173; static Material _icePatchMat2173; // t2173
         /// <summary>v0.0.44: Frozen floor B ice patch sprite (64x28, 4f glint loop from the json) stretched over the slide ellipse, floor-level under every sprite. Null = tileset off / missing.</summary>
         SpriteRenderer FrozenIce44(Vector2 c, float rad)
         {
             var T = HellordTuning.I; if (!T.frozenTilesB || Theme != 1 || _room == null) return null;
-            _iceF44 = FrozenTilesB.IceFrames(out _); if (_iceF44 == null || _iceF44.Length == 0) return null;
+            // t2173: Hellord FX translucent ice patch shader; the old sprite stays as the fallback
+            if (_icePatchSpr2173 == null) _icePatchSpr2173 = Resources.Load<Sprite>("HellordArt/FrozenHell/frozen_icepatch_field");
+            if (_icePatchMat2173 == null) _icePatchMat2173 = Resources.Load<Material>("HellordArt/FrozenHell/frozen_icepatch");
+            bool sh = _icePatchSpr2173 != null && _icePatchMat2173 != null && _icePatchMat2173.shader != null && _icePatchMat2173.shader.isSupported;
+            if (sh) _iceF44 = new[] { _icePatchSpr2173 }; else { _iceF44 = FrozenTilesB.IceFrames(out _); if (_iceF44 == null || _iceF44.Length == 0) return null; }
             var go = new GameObject("frozen_ice_patch"); go.transform.SetParent(_room.Root, false); go.transform.position = c;
-            var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = _iceF44[0]; sr.sortingOrder = HellordRoom.BaseOrder + 100; sr.color = new Color(1, 1, 1, T.frozenIceAlpha);
+            var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = _iceF44[0]; sr.sortingOrder = HellordRoom.BaseOrder + 100;
+            if (sh) { sr.sharedMaterial = _icePatchMat2173; sr.color = new Color(Mathf.Repeat(c.x * 0.137f + c.y * 0.291f, 1f), 0f, 0f, T.frozenIceAlpha); }
+            else sr.color = new Color(1, 1, 1, T.frozenIceAlpha);
             var b = _iceF44[0].bounds.size; float k = Mathf.Max(0.05f, T.frozenIceScale);
             go.transform.localScale = new Vector3(2f * rad * k / Mathf.Max(0.01f, b.x), 2f * rad * 0.7f * k / Mathf.Max(0.01f, b.y), 1);
             return sr;

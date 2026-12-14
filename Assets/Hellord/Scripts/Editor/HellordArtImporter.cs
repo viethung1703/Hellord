@@ -32,6 +32,7 @@ namespace Hellord.EditorTools
                 tf.npotScale = TextureImporterNPOTScale.None; tf.sRGBTexture = ramp; tf.alphaIsTransparency = false;
                 tf.filterMode = ramp ? FilterMode.Point : FilterMode.Bilinear; tf.wrapMode = ramp ? TextureWrapMode.Clamp : TextureWrapMode.Repeat; return;
             }
+            if (assetPath.Replace('\\', '/').EndsWith("/Hellord/Resources/HellordArt/FrozenHell/frozen_icepatch_field.png")) return; // t2173: HFX ice patch field keeps its own .meta (linear data, Bilinear, PPU 32)
             if (!assetPath.Replace('\\', '/').Contains("/Hellord/Resources/HellordArt/")) return;
             var ti = (TextureImporter)assetImporter;
             string fn80 = System.IO.Path.GetFileName(assetPath);
