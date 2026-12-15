@@ -492,7 +492,7 @@ namespace Hellord
         [Tooltip("With lightsSourcedV46: small dithered glow on each skull torch prop (oxpit_prop_skullpost flame)")] public bool torchGlow46 = true; // v0.0.46
         [Tooltip("Skull torch glow radius px and additive strength")] public int torchGlowRadiusPx46 = 16; public float torchGlowK46 = 0.22f; // v0.0.46
         [Tooltip("With lightsSourcedV46: small dithered glow under each Burning lava crack cell")] public bool lavaGlow46 = true; // v0.0.46
-        [Tooltip("Lava cell glow radius px and additive strength")] public int lavaGlowRadiusPx46 = 18; public float lavaGlowK46 = 0.14f; // v0.0.46
+        [Tooltip("Lava cell glow radius px and additive strength. t2221 (VH Dec 15 2026: Burning lava crack too big, smaller and thinner): 18 -> 10 px, scaled with the thinner lava v2 sheet")] public int lavaGlowRadiusPx46 = 10; public float lavaGlowK46 = 0.14f; // v0.0.46
         [Tooltip("Lava / torch glow colour")] public Color sourceGlowColor46 = new Color(0.97f, 0.46f, 0.13f, 1f); // v0.0.46
         [Header("t586u V2 light mask (step38v): white light on hero + sources, full floor colour")]
         [Tooltip("V2 light mask on: floors keep full colour (d2Ambient606 skipped), orange glow sprites and the vignette are hidden, and a per-frame light mask (hero pool + torch pools, white) darkens everything outside the light")] public bool v2Light586 = true;
@@ -556,11 +556,11 @@ namespace Hellord
         [Tooltip("Ember mote alpha multiplier (fewer bright specks washing the dark)")][Range(0f, 1f)] public float d2EmberAlpha606 = 0.6f; // v0.0.61 t606u 0.7 -> t607u D 0.6
         [Tooltip("Dark backing box behind the hell floor name. Off = text only with its 1px shadow")] public bool hudFloorNameBg = false; // v0.0.46
         [Tooltip("Tint on the composed Burning G room base (white = art as drawn).")] public Color burningTilesGTint = Color.white; // v0.0.44
-        [Tooltip("Burning G lava crack length in 32px cells, min (end pieces included, >= 2).")] public int lavaGLenMin = 3; // v0.0.44
-        [Tooltip("Burning G lava crack length in 32px cells, max.")] public int lavaGLenMax = 6; // v0.0.44
+        [Tooltip("Burning G lava crack length in 32px cells, min (end pieces included, >= 2). t2221 (VH Dec 15 2026: smaller and thinner): 3 -> 2")] public int lavaGLenMin = 2; // v0.0.44
+        [Tooltip("Burning G lava crack length in 32px cells, max. t2221 (VH Dec 15 2026: smaller and thinner): 6 -> 4")] public int lavaGLenMax = 4; // v0.0.44
         [Tooltip("Chance per step that a Burning G crack turns 90 degrees (makes a bend).")] [Range(0, 1)] public float lavaGTurnChance = 0.3f; // v0.0.44
         [Tooltip("Burning G wake/tell length in seconds before a crack goes active (0 = json 390 ms). Wake frames stretch to fill it.")] public float lavaGTellS = 0f; // v0.0.44
-        [Tooltip("Burning G lava hit distance (units) from the crack centre line while active.")] public float lavaGHitHalfU = 0.55f; // v0.0.44
+        [Tooltip("Burning G lava hit distance (units) from the crack centre line while active. t2221 (VH Dec 15 2026: smaller and thinner): 0.55 -> 0.3, a ~9.6 px band matching the thinner lava v2 sheet (7-9 px incl. glow)")] public float lavaGHitHalfU = 0.3f; // v0.0.44
         [Tooltip("Low walls + per-side doors (Ox Pit v30d, Frozen/Burning v32; Ox Pit fight rooms use the t2155 room kit instead when oxPitRoomKit2155 is on): 32px side walls, 24px bottom wall, each door side its own drawing (no rotation). Off = old 24/16px walls and the rotated ui_door.")] public bool lowWallsV30 = true; // v0.0.44
         [Tooltip("t2155 (VH approved Dec 11 2026): Ox Pit fight and start rooms use the hand-made room kit (Resources/HellordArt/OxPitKit): one 720x376 room = the full art canvas (old 640x368 room + 40 px left/right, 8 px top padding), walkable floor = the kit floor trapezoid (top y90 x148..574, bottom y339 x91..631), doors/torches from OxPitKit/oxpit_kit_layout.json, camera background #181425. Off = the old baked v26 rooms with low walls.")] public bool oxPitRoomKit2155 = true;
         [Tooltip("t2173 (VH Dec 14 2026: remake the other hells like the Ox Pit room kit): Frozen Hell fight and start rooms use the Frozen room kit (Resources/HellordArt/FrozenKit, frozen_kit_layout.json, same keys as Ox Pit; cold torch flame via torchFx 'cold') when that art is present. Off or art missing = today's Frozen rooms (Frozen tiles B + low walls).")] public bool frozenRoomKit2173 = true;
