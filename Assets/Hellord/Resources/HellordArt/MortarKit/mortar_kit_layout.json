@@ -1,0 +1,215 @@
+{
+ "note": "MOCKUP (Hellord Art, Dec 15 2026, not approved by VH yet): Mortar Hell room kit from VH-picked option A2, code-made from the approved Ox Pit kit (STEP 24). Same 720x376 canvas, floorPoly, wall shapes, door openings, door/torch positions, sizes, flame anchors, lights and room data as Ox Pit; Mortar bran floor, small brown brick walls, quoin corner posts, Mortar S strip, Mortar arches + bronze grate doors, stone-bowl torches. Palette E32 + 7 Mortar kit extras (#1e1816 #2e2619 #433626 #4e4032 #5c4c32 #685844 #847258). grade 1.06,0.96,0.82 (linear r,g,b).",
+ "wall": "MortarKit/mortar_wall_border_720x376",
+ "floor": "MortarKit/mortar_floor_v7_720x376",
+ "floorPoly": [
+  148,
+  90,
+  574,
+  90,
+  631,
+  339,
+  91,
+  339
+ ],
+ "doors": [
+  {
+   "side": "n",
+   "x": 332,
+   "y": 38
+  },
+  {
+   "side": "e",
+   "x": 596,
+   "y": 157
+  },
+  {
+   "side": "s",
+   "x": 325,
+   "y": 340
+  },
+  {
+   "side": "w",
+   "x": 56,
+   "y": 157
+  }
+ ],
+ "torches": [
+  {
+   "n": "n_l",
+   "d": 0,
+   "x": 312,
+   "y": 47,
+   "ax": 8,
+   "ay": 9,
+   "seed": 0,
+   "w": 16,
+   "h": 16
+  },
+  {
+   "n": "n_r",
+   "d": 0,
+   "x": 392,
+   "y": 47,
+   "ax": 8,
+   "ay": 9,
+   "seed": 3,
+   "w": 16,
+   "h": 16
+  },
+  {
+   "n": "s_l",
+   "d": 2,
+   "x": 318,
+   "y": 343,
+   "ax": 5,
+   "ay": 5,
+   "seed": 5,
+   "w": 14,
+   "h": 12
+  },
+  {
+   "n": "s_r",
+   "d": 2,
+   "x": 388,
+   "y": 343,
+   "ax": 8,
+   "ay": 5,
+   "seed": 1,
+   "w": 14,
+   "h": 12
+  },
+  {
+   "n": "e_l",
+   "d": 1,
+   "x": 588,
+   "y": 121,
+   "ax": 8,
+   "ay": 9,
+   "seed": 6,
+   "w": 22,
+   "h": 22
+  },
+  {
+   "n": "e_r",
+   "d": 1,
+   "x": 618,
+   "y": 233,
+   "ax": 8,
+   "ay": 9,
+   "seed": 2,
+   "w": 22,
+   "h": 22
+  },
+  {
+   "n": "w_l",
+   "d": 3,
+   "x": 108,
+   "y": 121,
+   "ax": 14,
+   "ay": 9,
+   "seed": 7,
+   "w": 22,
+   "h": 22
+  },
+  {
+   "n": "w_r",
+   "d": 3,
+   "x": 80,
+   "y": 233,
+   "ax": 14,
+   "ay": 9,
+   "seed": 4,
+   "w": 22,
+   "h": 22
+  }
+ ],
+ "lights": [
+  {
+   "t": 0,
+   "dx": -4.0,
+   "dy": -6.0
+  },
+  {
+   "t": 1,
+   "dx": 4.0,
+   "dy": -6.0
+  },
+  {
+   "t": 2,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 3,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 4,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 4,
+   "dx": 12.0,
+   "dy": 36.0
+  },
+  {
+   "t": 5,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 5,
+   "dx": 0.0,
+   "dy": -12.0
+  },
+  {
+   "t": 6,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 6,
+   "dx": -24.0,
+   "dy": 40.0
+  },
+  {
+   "t": 7,
+   "dx": 0.0,
+   "dy": 0.0
+  },
+  {
+   "t": 7,
+   "dx": -16.0,
+   "dy": -20.0
+  },
+  {
+   "t": 6,
+   "dx": 8.0,
+   "dy": 92.0
+  }
+ ],
+ "flameUpPx": 4,
+ "glowUpPx": 5,
+ "room": {
+  "w": 720,
+  "h": 376,
+  "wallN": 90,
+  "wallS": 37,
+  "wallSide": 91,
+  "doorX": 360,
+  "doorY": 196,
+  "spawnX": 360,
+  "spawnY": 228,
+  "props": [],
+  "braziers": [],
+  "lights": [],
+  "gates": []
+ },
+ "flameScale": 0.7,
+ "bg": "#181425",
+ "torchFx": "flame",
+ "grade": "1.06,0.96,0.82"
+}
