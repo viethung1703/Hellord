@@ -264,13 +264,13 @@ namespace Hellord.EditorTools
     /// <summary>Forces pixel-art import settings on Hellord textures (Point, no compression, no mips).</summary>
     public class HellordTextureImport : AssetPostprocessor
     {
-        public override uint GetVersion() { return 1688; } // t1688: bump = reimport once so the GonggongFX exclusion takes effect (other textures import unchanged)
+        public override uint GetVersion() { return 2237; } // t2237: bump = reimport once so the FlammGround_ exclusion takes effect (t1688: GonggongFX exclusion)
         void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith("Assets/Hellord/")) return;
             // t1688: GonggongFX shader data textures keep their authored .meta import (noise = Repeat + Bilinear, ramp = Point + Clamp).
             // Forcing Clamp + Point here broke every noise lookup outside 0..1 (Eternal Winter v2 drew a flat white wash with smeared rows).
-            if (assetPath.StartsWith("Assets/Hellord/Resources/GonggongFX/") || assetPath.StartsWith("Assets/Hellord/Resources/ZhongKuiFX/") || assetPath.StartsWith("Assets/Hellord/Resources/XingtianFX/") /* t1838: Xingtian HFX v3 noise = Repeat + Bilinear (Clamp cut the Roar shock to one shard) */ || assetPath == "Assets/Hellord/Resources/HellordArt/FrozenHell/frozen_icepatch_field.png" /* t2173: HFX ice patch field keeps its .meta (Bilinear distance field, alpha untouched) */) return;
+            if (assetPath.StartsWith("Assets/Hellord/Resources/GonggongFX/") || assetPath.StartsWith("Assets/Hellord/Resources/ZhongKuiFX/") || assetPath.StartsWith("Assets/Hellord/Resources/XingtianFX/") /* t1838: Xingtian HFX v3 noise = Repeat + Bilinear (Clamp cut the Roar shock to one shard) */ || assetPath == "Assets/Hellord/Resources/HellordArt/FrozenHell/frozen_icepatch_field.png" /* t2173: HFX ice patch field keeps its .meta (Bilinear distance field, alpha untouched) */ || assetPath.StartsWith("Assets/Hellord/Resources/ZhurongFX/Textures/FlammGround_") /* t2237: MM Flammability v4 data textures keep their .meta (alphaIsTransparency off: alpha 0 there does not mean transparent, and dilating RGB into alpha-0 texels smeared the vein/scorch channels; Ring = Repeat) */) return;
             var ti = (TextureImporter)assetImporter;
             ti.filterMode = FilterMode.Point; ti.textureCompression = TextureImporterCompression.Uncompressed; ti.mipmapEnabled = false;
             ti.npotScale = TextureImporterNPOTScale.None; ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp;
