@@ -95,14 +95,14 @@ namespace Hellord
             }
             _bsT -= dt; UpdateBossPatterns(dt); UpdateBossAdds1006(dt); // v0.0.17 bullet layer; t1006u trash
             Vector2 to = _heroPos - e.pos; float dist = to.magnitude; Vector2 dir = dist > 0.01f ? to / dist : Vector2.right;
-            if (!_raging && e.hp < e.maxHp * 0.25f) StartBloodrage();          // v0.6: 25% = Bloodrage notch on the HP bar / art note
-            else if (!_phase2 && e.hp < e.maxHp * HellordTuning.I.bossPhase2At && (_bs == BS.Walk || _bs == BS.Recover)) { _phase2 = true; Play("phase_change", true); HellordAudio.Stop("oxhead_horn_windup"); HellordAudio.Play("oxhead_phase_change"); HellordAudio.DuckMusic(6f, 2.2f); _hpFlashF = 2; _hpFlashT = 0.6f; Go(BS.Recover, 1.0f); ScreenShake.Add(2f, 0.25f); }
+            if (!_raging && e.hp < e.maxHp * 0.25f && (!Script2239 || ScriptRest2239)) StartBloodrage(); // t2239c: bloodrage waits for a script rest          // v0.6: 25% = Bloodrage notch on the HP bar / art note
+            else if (!Script2239 && !_phase2 && e.hp < e.maxHp * HellordTuning.I.bossPhase2At && (_bs == BS.Walk || _bs == BS.Recover)) { _phase2 = true; Play("phase_change", true); HellordAudio.Stop("oxhead_horn_windup"); HellordAudio.Play("oxhead_phase_change"); HellordAudio.DuckMusic(6f, 2.2f); _hpFlashF = 2; _hpFlashT = 0.6f; Go(BS.Recover, 1.0f); ScreenShake.Add(2f, 0.25f); }
             switch (_bs)
             {
                 case BS.Walk:
                     if (!Hold2239) { e.pos += dir * e.speed * Rage * Walk2239 * dt; /* t2239: stands still for a pattern tell, slower while its volleys run */
                     Play(Mathf.Abs(dir.x) >= Mathf.Abs(dir.y) ? "move_E" : dir.y > 0 ? "move_N" : "move_S"); }
-                    if (_bsT <= 0 && !SchedBusy46) StartCycleAttack37(_cycle37[_atk++ % _cycle37.Length], dist);
+                    if (_bsT <= 0 && !SchedBusy46 && !Script2239) StartCycleAttack37(_cycle37[_atk++ % _cycle37.Length], dist);
                     break;
                 case BS.ChargeTell:
                     _squash = Mathf.MoveTowards(_squash, -0.12f, dt); // wind-up crouch

@@ -2545,6 +2545,8 @@ The room-start banner is gone, so the small goal box at the top middle now says 
 
 ## Boss rework t2239 (Dec 16 2026, VH: "bosses feel too easy and redo a bit to match new shoot em up style and room")
 
+> **SUPERSEDED (Dec 16 2026, t2239c).** VH rejected this version ("no item on the wall that suppose to shoot bullet; boss skills not clear at all; ... it look like it keep shooting what ever"). The cooldown picker, random gaps and lanes, bullet walls from empty wall, the "IS FURIOUS!" toast, the phase-2 multipliers (x1.25 bullets, +1 volley, faster tells), the 0.5 s minimum tell and HP x2.4 below are replaced by the "Boss rework v2 t2239c" section further down. Kept for history only.
+
 - New shared, data-driven boss bullet system `HellordBossPatterns2239.cs` (`bossPatterns2239` on). While on it replaces the old ring/fan/spiral cycle (HellordBossBullets) and the v46 per-boss patterns (code-drawn placeholder bullets). Each boss keeps its own melee moves (charges, stomps, sweeps, breath, Glacier Slam).
 - Existing enemy bullet art only (imp_gunner, brute_arc, frost_ring, ice_sniper, ember_pearl, gossip_glyph, wraith_spiral; Horse-Face now frost_mist, see t2239b). Every pattern has a tell of at least 0.5 s (`bp2239MinTellS`): windup/roar anim, dust puff, pattern warn.
 - Pattern kinds: aimed burst, ring with a gap, spiral, alternating fan, wall with a dodge lane (from the arena wall behind the boss), bouncing fan.
@@ -2554,3 +2556,42 @@ The room-start banner is gone, so the small goal box at the top middle now says 
 - Boss stays inside the 36x16.6 u arena and on camera: 0 off-camera frames in all 4 fights.
 - Tunables: bossPatterns2239, bp2239Phase2At, bp2239CdP1, bp2239CdP2, bp2239FirstS, bp2239MinTellS, bp2239P2CountMul, bp2239P2VolleysAdd, bp2239P2TempoMul, bp2239AddWave, bp2239FireWalkMul, bp2239BulletCap, bp2239LifeS, bp2239HpMul, bp2239Ox/Gorilla/Qilin/Horse pattern lists.
 - t2239b (Dec 16 2026 follow-up): Horse-Face Pestle Wall, Spear Burst and Glyph Bounce now use the pale frost_mist bullet (dark edge), radius 0.27 / 0.25 / 0.27, hit puff colour c0cbdc, because the purple glyph / wraith shots could not be seen on the Mortar floor. Tell anims: shared fallback TellAnim2239 maps horn_windup / stomp_windup to roar on the Gorilla and Qilin sheets; the Qilin sheet shows its breath wind-up frames during a pattern tell.
+
+## Boss rework v2 t2239c (Dec 16 2026, VH approved the redesign in bullet_hell_research.md)
+
+VH's answers: wall shooters are destructible (Gungeon style); no on-screen skill names (signs = pose, floor sign, sound only); melee moves go inside the scripted cycle. Toggle `bossScript2239` (on); off = the t2239 cooldown picker (superseded section above) still works.
+
+- **Strict scripted cycle per boss** (`HellordBossScript2239.cs`): rest -> tell -> attack -> recover, plus a 1.2 s stagger (stun pose) after a skill marked `!`. One skill at a time, fixed order, melee and bullets never overlap. Scripts in HellordTuning (`bp2239Script<Boss>P1/P2`):
+
+| Boss | Phase 1 | Phase 2 (adds 1 skill + wall-shooter combo) |
+|---|---|---|
+| Ox-Head (and Frost Ox) | charge, Horn Fan, Bull Wall, Stomp Ring! | charge, Horn Fan + N-shooter combo, Bull Wall, Stomp Ring!, Blood Spiral |
+| Ice Gorilla | slam, Boulder Bounce, belly slide, Frost Gate, Shard Burst | slam, Boulder Bounce + combo, slide, Frost Gate, Shard Burst, Blizzard Spiral! |
+| Qilin Chariot | charge, Wheel Spiral, Flame Wall, Hoof Ring! | charge, Wheel Spiral + combo, Flame Wall, Hoof Ring!, fire breath |
+| Horse-Face | charge, Spear Burst, Pestle Wall, Sack Scatter | charge, Spear Burst + combo, Pestle Wall, Sack Scatter!, spear combo |
+
+- **Timing:** rest 1.6 s (phase 2: 1.2 s), tells at least 0.7 s (`bp2239MinTellS`, was 0.5), recover 0.6 s, stagger 1.2 s. **Clean rests:** after an attack the rest only starts when at most 2 boss bullets are left and no shooter is firing (max wait 2.5 s); leftovers are then cancelled with a small puff (`bp2239RestClearMax`, `bp2239RestClearTimeoutS`, `bp2239RestCancel`). Nothing fires during a rest. Bloodrage and the phase change wait for a rest.
+- **Phase 2** at 50% HP, applied at the next rest: roar, shake, one wave of 4 floor demons, then the phase-2 script from its first step. No toast text. Phase-2 skills keep the same speed and counts (the old x1.25 / +1 volley / x0.85 tempo apply only with `bossScript2239` off).
+- **Every skill has its own pose, floor sign and sound** (existing SFX only):
+
+| Boss | Skill | Pose | Floor sign | Tell sound / fire sound |
+|---|---|---|---|---|
+| Ox-Head | Horn Fan | horn_windup | cone | oxhead_horn_windup / fireball_cast |
+| Ox-Head | Stomp Ring | stomp_windup | ring with gap (gap on the hero) | oxhead_stomp_windup / oxhead_stomp_strike |
+| Ox-Head | Bull Wall (wall shooters) | roar | shooter lanes | oxhead_roar / magma_rock_launch |
+| Ox-Head | Blood Spiral (P2) | phase_change | spiral | oxhead_phase_change / curse_rune_burst |
+| Ice Gorilla | Boulder Bounce | boulder pick-up (row 5) | cone | frost_bomb_pulse / magma_throw_cast |
+| Ice Gorilla | Shard Burst | leap crouch (row 7) | aim line (locks 0.3 s before firing) | frost_cleave / ice_shatter |
+| Ice Gorilla | Frost Gate (wall shooters) | roar (row 10) | shooter lanes | oxhead_roar 0.85 / frost_bomb_pulse |
+| Ice Gorilla | Blizzard Spiral (P2) | rear-up (row 4) | spiral | pool_cast / frost_cleave |
+| Qilin | Wheel Spiral | breath inhale (rows 10-12) | spiral | fire_pillar_telegraph / fireball_cast |
+| Qilin | Hoof Ring | hoof raise (rows 7-9) | ring with gap | oxhead_stomp_windup 1.2 / magma_rock_hit |
+| Qilin | Flame Wall (wall shooters) | charge rear-back (rows 4-6) | shooter lanes | oxhead_roar 1.3 / fire_pillar_erupt |
+| Horse-Face | Spear Burst | pestle overhead (horn_windup slot) | aim line | spear_cast / whip_cast |
+| Horse-Face | Sack Scatter | sack throw (stomp_windup slot) | landing circle on the hero's spot | magma_throw_cast / magma_throw_land |
+| Horse-Face | Pestle Wall (wall shooters) | leap-in (roar slot) | shooter lanes | oxhead_roar 1.15 / hook_chain_throw |
+
+  Wall-shooter charge: hook_windup_rattle 1.1 (combo shots 1.32). Shooter break: magma_rock_hit 0.8 + shake. Honest note: Gorilla's tell rows are also its boulder / leap / slam melee rows, and Qilin's are its charge / stomp / breath melee rows, so a tell and the matching melee start look alike. Dedicated tell poses need new sheet rows from MoneyMaker.
+- **Wall shooters** (shared system, all 4 kit boss arenas): 2 on the N wall (x 285 and 600), 1 W (60,290), 1 E (718,290), clear of doors, torches and gate (checked against the kit layout json and art). Closed until the boss calls them; 0.9 s charge with a lane sign on the floor; fixed volley (3 bullets 10 deg apart, 4 volleys 0.3 s apart, 5 u/s) that leaves gaps; then close. Phase-2 combo: during the combo step the N shooters take turns firing one slow shot (3.5 u/s) every 2.2 s after a 0.9 s charge. **Destructible:** 240 HP (x floor boss HP growth), normal hit flash, broken frame stays for the fight, the boss skips wall skills when all are broken, no XP. When the boss dies the rest close for good.
+- **Art (MoneyMaker, hand-pixelled, Dec 16):** `wallshooter_{oxpit,frozen,burning,mortar}_{N,W,E}.png` (Ox-skull gargoyle, ice maw, iron dragon vent, stone mortar spout) and the floor signs `warn_cone / ring_gap / lane / spiral3 / spiral4 / landing / aim` in `Resources/HellordArt/BossWallShooters2239/` (sync: `tools/sync_bosswallshooters_2239.py`). Signs draw at native pixel size with MM's own alpha (ground FX rule).
+- **Boss HP x2.0** (`bp2239HpMul`, was x2.4). Harness (depth 2, Fireball / Chain Lightning / Hellfire Pillar / Bone Orbit at Lv5, bot kiting): Ox-Head 84.0 s, Ice Gorilla 80.4 s, Qilin 86.8 s, Horse-Face 91.0 s; max live bullets 31-49 (cap 220); 0 off-camera frames; 100% of rest time free of boss bullets.

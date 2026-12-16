@@ -163,7 +163,7 @@ namespace Hellord
         {
             var r = Cur; _ice.Clear(); _cracks.Clear(); Z37Clear(); // v0.0.37
             // stray enemies are removed (the floor is room-based); bones bank, blood is capped (v0.0.9)
-            foreach (var e in _en) { if (e.boss) continue; if (e.alive || e.dying || e.nest) { DetachFx(e); StopStatuses(e); } e.alive = false; e.dying = false; e.nest = false; e.sr.gameObject.SetActive(false); }
+            foreach (var e in _en) { if (e.boss) continue; if (e.alive || e.dying || e.nest) { DetachFx(e); StopStatuses(e); } e.alive = false; e.dying = false; e.nest = false; if (e.ws2239 != 0) { e.ws2239 = 0; e.tr.localScale = Vector3.one; } e.sr.gameObject.SetActive(false); }
             foreach (var p in _pr) KillProj(p); ClearHooks(); FX26RoomUnload();
             int leftXp = 0;
             foreach (var p in _pk)

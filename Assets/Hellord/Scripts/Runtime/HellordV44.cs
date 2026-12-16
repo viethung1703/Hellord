@@ -771,6 +771,15 @@ namespace Hellord
                 int c = MsCol44(GMsWalk, _animT, true);
                 if (_anim.EndsWith("_N")) { row = 3; col = c; } else if (_anim.EndsWith("_S")) { row = 1; col = c; } else { row = 2; col = c; side = true; }
             }
+            else if (Hold2239 && On2239 && (_anim == "horn_windup" || _anim == "stomp_windup" || _anim == "phase_change"))
+            {
+                // t2239c: one distinct sheet pose per pattern tell (was: every tell = roar). horn_windup = boulder pick-up (row 5),
+                // stomp_windup = leap crouch (row 7), phase_change = rear-up slam wind-up (row 4). Shared with the melee moves of those rows.
+                float tp = Mathf.Clamp01(_animT / Mathf.Max(0.05f, _animT + _tell2239));
+                if (_anim == "horn_windup") { row = 5; col = Mathf.Min(3, (int)(tp * 4f)); }
+                else if (_anim == "stomp_windup") { row = 7; col = tp < 0.45f ? 0 : 1; }
+                else { row = 4; col = Mathf.Min(3, (int)(tp * 4f)); }
+            }
             else if (_anim == "roar" || _anim == "phase_change") { row = 10; col = MsCol44(GMsRoar, _animT, false); }
             bool flipS = row == 0 || row == 4 || row == 7 || row == 10 || row >= 13;
             _bossBody.sprite = F[row * 8 + Mathf.Clamp(col, 0, 7)];
@@ -855,7 +864,16 @@ namespace Hellord
                     }
                 }
             }
-            else if (Hold2239 && On2239) { face = QFace44(_heroPos - _boss.pos); west = (_heroPos - _boss.pos).x < 0; row = 10 + (face == 1 ? 1 : face == 2 ? 2 : 0); col = MsSpan44(face == 2 ? QMsBreathN : QMsBreath, 0, 2, Mathf.Clamp01(_animT / Mathf.Max(0.05f, _tell2239 + 0.3f))); } // t2239b: the Qilin sheet has no roar row driven by _anim; pattern tells play its breath wind-up frames
+            else if (Hold2239 && On2239)
+            {
+                // t2239b/c: the Qilin sheet has no _anim-driven tell rows, so each pattern tell name maps to its own wind-up rows:
+                // horn_windup = charge rear-back (rows 4-6), stomp_windup / phase_change = hoof raise (rows 7-9, up to the hit frame), roar = breath inhale (rows 10-12).
+                face = QFace44(_heroPos - _boss.pos); west = (_heroPos - _boss.pos).x < 0; int fo = face == 1 ? 1 : face == 2 ? 2 : 0;
+                float tp = Mathf.Clamp01(_animT / Mathf.Max(0.05f, _animT + _tell2239));
+                if (_anim == "horn_windup") { row = 4 + fo; col = MsSpan44(QMsCharge, 0, 2, tp); }
+                else if (_anim == "stomp_windup" || _anim == "phase_change") { row = 7 + fo; int hit = face == 2 ? T.qStompHitFN : T.qStompHitF; col = MsSpan44(QMsStomp, 0, Mathf.Max(0, hit - 1), tp); }
+                else { row = 10 + fo; col = MsSpan44(face == 2 ? QMsBreathN : QMsBreath, 0, 2, Mathf.Clamp01(_animT / Mathf.Max(0.05f, _tell2239 + 0.3f))); }
+            } // t2239b: the Qilin sheet has no roar row driven by _anim; pattern tells play its breath wind-up frames
             else if (_qHurtT44 > 0 && hsd) { row = 13 + hf; face = hf; col = MsCol44(QMsHurt, QMsHurt.Sum44() / 1000f - _qHurtT44, false); }
             else if (_anim.StartsWith("move_"))
             {
