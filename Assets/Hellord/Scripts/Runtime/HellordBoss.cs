@@ -68,12 +68,12 @@ namespace Hellord
             if (_room == null || (_room.Name != ClipRoom && !OxPitKit2155.IsBossRoom(_room.Name))) { LoadRoom(ClipRoom); /* t2174: a kit boss arena counts as "already there" */ _heroPos = HellordRoom.Px(BossHeroStartX, BossHeroStartY); _hero.position = _heroPos; SnapCamera(); } // v0.8: already there when entered through the boss door
             _arenaOn = true; SetWalls(true);
             e.pos = HellordRoom.Px(BossStartX, BossStartY); _bossIntroT = BossIntro; e.type = EType.Elite; e.elite = true; e.boss = true;
-            e.maxHp = e.hp = SinBossHpMul818() * BossHp * (1 + HellordTuning.I.bossHpPerMinute * (runTime / 60f)) * (1 + HellordTuning.I.floorBossHpGrowth * FloorIdx); e.speed = HellordTuning.I.bossP1Speed * (1 + 0.04f * FloorIdx); e.radius = BossRadius; e.hitY = BossHurtY; e.dmg = 20; e.xp = 60; e.alive = true; e.dying = false;
+            e.maxHp = e.hp = SinBossHpMul818() * BossHp * (On2239 ? HellordTuning.I.bp2239HpMul : 1f) * (1 + HellordTuning.I.bossHpPerMinute * (runTime / 60f)) * (1 + HellordTuning.I.floorBossHpGrowth * FloorIdx); e.speed = HellordTuning.I.bossP1Speed * (1 + 0.04f * FloorIdx); e.radius = BossRadius; e.hitY = BossHurtY; e.dmg = 20; e.xp = 60; e.alive = true; e.dying = false;
             SetBossLook37(); e.frames = _bossF; _phase2 = false; Play("roar", true); HellordAudio.Play("oxhead_roar"); _gs = Gate.Closed;
             e.burnT = e.chillT = e.shockT = e.bleedT = e.curseT = e.freezeT = e.orbitCd = e.auraCd = 0; e.chillHits = 0; e.iceBuild = 0; e.push = Vector2.zero; e.hitT = 0;
             _bossRoot.position = e.pos; _bossRoot.localScale = Vector3.one; _bossBody.transform.localPosition = Vector3.zero; /* t502u */ _bossRoot.gameObject.SetActive(true); _bossBody.gameObject.SetActive(true); _bossBody.enabled = true; _bossBody.color = Color.white;
             HordeFX.Prepare(_bossBody); if (e.fx == null) AttachFx(e);
-            _raging = false; _atk = 0; Go(BS.Walk, 1.5f); ClearBBullets(); _bbCd = 2.0f; _bbPat = 0; _spiralA = 0;
+            _raging = false; _atk = 0; Go(BS.Walk, 1.5f); ClearBBullets(); Reset2239(); _bbCd = 2.0f; _bbPat = 0; _spiralA = 0;
             ScreenShake.Add(3, 0.3f); TellFX.DustPuff(e.pos, 7, 14);
             SetupBossArena1006(); // t1006u: smaller lit arena + trash adds
             SnapCamera(); // v0.0.16: frame the boss AFTER it is placed (EnterRoom snapped before the boss existed -> head clipped at the top)
@@ -100,8 +100,8 @@ namespace Hellord
             switch (_bs)
             {
                 case BS.Walk:
-                    e.pos += dir * e.speed * Rage * dt;
-                    Play(Mathf.Abs(dir.x) >= Mathf.Abs(dir.y) ? "move_E" : dir.y > 0 ? "move_N" : "move_S");
+                    if (!Hold2239) { e.pos += dir * e.speed * Rage * Walk2239 * dt; /* t2239: stands still for a pattern tell, slower while its volleys run */
+                    Play(Mathf.Abs(dir.x) >= Mathf.Abs(dir.y) ? "move_E" : dir.y > 0 ? "move_N" : "move_S"); }
                     if (_bsT <= 0 && !SchedBusy46) StartCycleAttack37(_cycle37[_atk++ % _cycle37.Length], dist);
                     break;
                 case BS.ChargeTell:

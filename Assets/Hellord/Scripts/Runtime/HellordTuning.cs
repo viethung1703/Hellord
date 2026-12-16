@@ -587,6 +587,42 @@ namespace Hellord
         [Tooltip("Minimap + FLOOR label scale around the top-right corner (1 = old size). 1.5 = 3 screen px per map px at 2x zoom")] public float hudMinimapScale = 1.5f; // v0.0.45
         [Header("v0.0.46 per-boss projectile patterns")]
         [Tooltip("Each boss fires its own pattern set (Ox Horn Toss / Stomp Quake / Bull Rush Wake, Gorilla Icicle Rain / Boulder Roll / Shard Fan / slam spikes, Qilin Hoof Meteors / Wheel Spokes / flame-trail fireballs / rage Fire Wheels, Frost Ox puffs, Horse-Face lasso). Off = the old shared ring / fan / double ring / spiral cycle")] public bool bossPatternsV46 = true; // v0.0.46
+
+    [Header("t2239 shared boss bullet patterns (VH Dec 16: shoot em up style, small arenas)")]
+    [Tooltip("t2239: every boss fires its own list below through ONE shared pattern system, with the regular demons' bullet art (no code-drawn placeholders). Off = the v0.0.46 per-boss placeholder patterns (bossPatternsV46) / older layers")] public bool bossPatterns2239 = true;
+    [Tooltip("t2239: phase 2 starts below this HP fraction (roar + add wave + phase-2 patterns + denser / faster volleys)")] public float bp2239Phase2At = 0.5f;
+    [Tooltip("t2239: seconds between patterns in phase 1 / phase 2 (after the tell + volleys; divided by 1 + floorBossPatternRate x floor)")] public float bp2239CdP1 = 1.6f, bp2239CdP2 = 1.0f;
+    [Tooltip("t2239: first pattern this many seconds after the boss spawns")] public float bp2239FirstS = 2.2f;
+    [Tooltip("t2239: no pattern tell is ever shorter than this (readable wind-up)")] public float bp2239MinTellS = 0.5f;
+    [Tooltip("t2239: phase 2 multiplies bullet counts by this, adds this many volleys, multiplies tell + volley gaps by this (< 1 = faster, still >= bp2239MinTellS)")] public float bp2239P2CountMul = 1.25f; public int bp2239P2VolleysAdd = 1; public float bp2239P2TempoMul = 0.85f;
+    [Tooltip("t2239: boss HP multiplier while the shared pattern system is on. Dec 16 2026 harness (depth 2, 5 skills at Lv5): old bosses died in 30-40 s, VH said too easy; x2.4 targets about 70-90 s. Stacks on bossHp")] public float bp2239HpMul = 2.4f;
+    [Tooltip("t2239: demons from the floor's own boss-add roster spawned once when phase 2 starts (0 = none). The regular trickle stays bossAdds1006")] public int bp2239AddWave = 4;
+    [Tooltip("t2239: boss walk speed multiplier while a pattern's volleys run (it stands still during the tell)")] public float bp2239FireWalkMul = 0.35f;
+    [Tooltip("t2239: enemy bullet pool cap while a boss is alive (normal cap bulletMaxRedo1967 would cut volleys short) and boss bullet life in seconds (walls cross the whole arena)")] public int bp2239BulletCap = 220; public float bp2239LifeS = 9f;
+    [Tooltip("t2239 Ox-Head (Ox Pit): orange gunner shots. Horn Fan (aimed fan, weaving gaps), Stomp Ring (ring with a drifting gap), phase 2 Bull Wall (wall of shots from the wall behind him with one dodge lane). Melee charges / sweep / stomp stay his identity")]
+    public BossPat2239[] bp2239Ox = {
+        new BossPat2239 { name = "Horn Fan", kind = 3, bullet = "imp_gunner", colorHex = 0xf77622, anim = "horn_windup", tellS = 0.7f, count = 7, speed = 6f, spreadDeg = 70f, volleys = 3, volleyGapS = 0.45f, radius = 0.2f },
+        new BossPat2239 { name = "Stomp Ring", kind = 1, bullet = "brute_arc", colorHex = 0xfeae34, anim = "stomp_windup", tellS = 0.8f, count = 18, speed = 4.5f, spreadDeg = 70f, volleys = 2, volleyGapS = 0.6f, spinDeg = 25f, radius = 0.22f },
+        new BossPat2239 { name = "Bull Wall", kind = 4, bullet = "imp_gunner", colorHex = 0xf77622, anim = "roar", tellS = 0.9f, count = 13, speed = 5f, spreadDeg = 30f, volleys = 2, volleyGapS = 1.1f, spinDeg = 25f, radius = 0.2f, phase2Only = true },
+    };
+    [Tooltip("t2239 Ice Gorilla (Frozen): ice shards. Boulder Bounce (fan that ricochets off the arena walls), Shard Burst (aimed 3-shot bursts), phase 2 Blizzard Spiral (3-arm rotating spiral)")]
+    public BossPat2239[] bp2239Gorilla = {
+        new BossPat2239 { name = "Boulder Bounce", kind = 5, bullet = "frost_ring", colorHex = 0x2ce8f5, anim = "stomp_windup", tellS = 0.8f, count = 5, speed = 5.5f, spreadDeg = 60f, volleys = 1, bounces = 2, radius = 0.24f },
+        new BossPat2239 { name = "Shard Burst", kind = 0, bullet = "ice_sniper", colorHex = 0xc0cbdc, anim = "horn_windup", tellS = 0.6f, count = 3, speed = 8f, spreadDeg = 14f, volleys = 4, volleyGapS = 0.4f, radius = 0.18f },
+        new BossPat2239 { name = "Blizzard Spiral", kind = 2, bullet = "frost_ring", colorHex = 0x2ce8f5, anim = "roar", tellS = 0.9f, count = 3, speed = 4.5f, volleys = 16, volleyGapS = 0.16f, spinDeg = 17f, radius = 0.2f, phase2Only = true },
+    };
+    [Tooltip("t2239 Qilin Chariot (Burning): ember pearls. Wheel Spiral (4 spokes turning like the chariot wheel), Hoof Ring (two rings, gap drifts), phase 2 Flame Wall (wall with a lane that shifts each volley)")]
+    public BossPat2239[] bp2239Qilin = {
+        new BossPat2239 { name = "Wheel Spiral", kind = 2, bullet = "ember_pearl", colorHex = 0xfee761, anim = "roar", tellS = 0.8f, count = 4, speed = 4.5f, volleys = 14, volleyGapS = 0.18f, spinDeg = 13f, radius = 0.2f },
+        new BossPat2239 { name = "Hoof Ring", kind = 1, bullet = "ember_pearl", colorHex = 0xfeae34, anim = "stomp_windup", tellS = 0.75f, count = 20, speed = 4.8f, spreadDeg = 60f, volleys = 2, volleyGapS = 0.5f, spinDeg = -40f, radius = 0.2f },
+        new BossPat2239 { name = "Flame Wall", kind = 4, bullet = "ember_pearl", colorHex = 0xf77622, anim = "horn_windup", tellS = 0.9f, count = 12, speed = 5f, spreadDeg = 30f, volleys = 3, volleyGapS = 0.9f, spinDeg = 30f, radius = 0.2f, phase2Only = true },
+    };
+    [Tooltip("t2239 Horse-Face (Mortar): t2239b pale frost-mist shots with dark edge (the old purple glyph / wraith shots vanished on the gold-brown Mortar floor). Pestle Wall (two walls, lane moves), Spear Burst (fast aimed 2-shot bursts), phase 2 Glyph Bounce (fan of shots that bounce once)")]
+    public BossPat2239[] bp2239Horse = {
+        new BossPat2239 { name = "Pestle Wall", kind = 4, bullet = "frost_mist", colorHex = 0xc0cbdc, anim = "stomp_windup", tellS = 0.8f, count = 12, speed = 4.8f, spreadDeg = 32f, volleys = 2, volleyGapS = 1.0f, spinDeg = 30f, radius = 0.27f },
+        new BossPat2239 { name = "Spear Burst", kind = 0, bullet = "frost_mist", colorHex = 0xc0cbdc, anim = "horn_windup", tellS = 0.6f, count = 2, speed = 9f, spreadDeg = 8f, volleys = 4, volleyGapS = 0.38f, radius = 0.25f },
+        new BossPat2239 { name = "Glyph Bounce", kind = 5, bullet = "frost_mist", colorHex = 0xc0cbdc, anim = "roar", tellS = 0.8f, count = 7, speed = 5f, spreadDeg = 80f, volleys = 2, volleyGapS = 0.7f, bounces = 1, radius = 0.27f, phase2Only = true },
+    };
         [Tooltip("Seconds between patterns: phase 1, phase 2, rage (divided by the floor pattern-rate growth)")] public float bp46CdP1 = 3.2f, bp46CdP2 = 2.6f, bp46CdRage = 2.0f; // v0.0.46
         [Tooltip("Rage tempo: tells and the pattern cooldown are multiplied by this (tells never go under bp46MinTellS)")] public float bp46RageTempo = 0.85f; // v0.0.46
         [Tooltip("Shortest allowed tell (s) for any pattern")] public float bp46MinTellS = 0.5f; // v0.0.46

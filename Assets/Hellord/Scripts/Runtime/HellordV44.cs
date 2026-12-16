@@ -855,6 +855,7 @@ namespace Hellord
                     }
                 }
             }
+            else if (Hold2239 && On2239) { face = QFace44(_heroPos - _boss.pos); west = (_heroPos - _boss.pos).x < 0; row = 10 + (face == 1 ? 1 : face == 2 ? 2 : 0); col = MsSpan44(face == 2 ? QMsBreathN : QMsBreath, 0, 2, Mathf.Clamp01(_animT / Mathf.Max(0.05f, _tell2239 + 0.3f))); } // t2239b: the Qilin sheet has no roar row driven by _anim; pattern tells play its breath wind-up frames
             else if (_qHurtT44 > 0 && hsd) { row = 13 + hf; face = hf; col = MsCol44(QMsHurt, QMsHurt.Sum44() / 1000f - _qHurtT44, false); }
             else if (_anim.StartsWith("move_"))
             {

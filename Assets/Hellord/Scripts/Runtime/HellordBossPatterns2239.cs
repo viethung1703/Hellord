@@ -1,0 +1,176 @@
+using System;
+using System.Collections.Generic;
+using PixelFXPack;
+using UnityEngine;
+
+// t2239 (VH Dec 16: "bosses feel too easy and redo a bit to match new shoot em up style and room"): ONE shared, data-driven boss
+// bullet-pattern layer for every boss (Ox-Head / Ice Gorilla / Qilin Chariot / Horse-Face), built on the regular demons' bullets
+// (Fire49 + their t1975 / t2002 bullet art by src key) instead of the v0.0.46 code-drawn PLACEHOLDER46 sprites.
+//   * Each boss has its own pattern list in HellordTuning (bp2239Ox / Gorilla / Qilin / Horse). A pattern = kind + bullet art + numbers.
+//     kinds: 0 aimed burst, 1 ring with a gap, 2 rotating spiral, 3 fan (alternating offsets), 4 wall of bullets with a dodge lane
+//     (spawned from the arena wall behind the boss), 5 bouncing fan (bullets reflect off the arena walls 'bounces' times).
+//   * Every pattern: the boss stops, plays its own windup row (anim) for tellS (>= bp2239MinTellS), PixelBossWarn decal under it,
+//     dust puff at the muzzle; only then the volleys fire. The melee cycle (charges / stomps / sweeps) is held while a pattern runs
+//     (v0.0.46 scheduler _busy46), so the two never overlap.
+//   * Phase 2 below bp2239Phase2At HP: roar, a short add wave from the floor's own roster (SpawnBossAdds1006), the phase2Only patterns
+//     join the rotation, counts x p2CountMul, + p2VolleysAdd volleys, cooldown x bp2239P2CdMul.
+// Toggle: HellordTuning.bossPatterns2239 (off = the v0.0.46 / older layers exactly as before).
+namespace Hellord
+{
+    [Serializable]
+    public class BossPat2239
+    {
+        [Tooltip("Name for logs / notes")] public string name = "pattern";
+        [Tooltip("0 aimed burst, 1 ring with gap, 2 rotating spiral, 3 fan (alternating half-step offsets), 4 wall with a dodge lane (from the arena wall behind the boss), 5 bouncing fan (reflects off the arena walls)")] public int kind;
+        [Tooltip("Enemy bullet art key (etf_materials_1975 bullets: imp_shot, imp_gunner, brute_arc, ember_pearl, frost_ring, frost_mist, wraith_spiral, hook_orbit, gossip_glyph, ghoul_bile, archer, ice_sniper, hook_hurl)")] public string bullet = "imp_gunner";
+        [Tooltip("Hit puff colour (hex) - the bullet itself draws with its art")] public int colorHex = 0xf77622;
+        [Tooltip("Boss windup row played during the tell (stomp_windup / horn_windup / roar)")] public string anim = "stomp_windup";
+        [Tooltip("Wind-up seconds before the first volley (never below bp2239MinTellS)")] public float tellS = 0.7f;
+        [Tooltip("Bullets per volley (ring / fan / burst / spiral arms / wall bullets across the arena)")] public int count = 12;
+        [Tooltip("Bullet speed u/s")] public float speed = 5f;
+        [Tooltip("Fan / burst spread in degrees; ring: gap width in degrees; wall: lane width in units x 10")] public float spreadDeg = 60f;
+        [Tooltip("Volleys per pattern and seconds between them")] public int volleys = 1; public float volleyGapS = 0.3f;
+        [Tooltip("Degrees the pattern turns per volley (spiral spin, ring gap drift, wall lane shift in units x 10)")] public float spinDeg;
+        [Tooltip("Wall bounces (kind 5)")] public int bounces;
+        [Tooltip("Bullet hit radius u")] public float radius = 0.2f;
+        [Tooltip("Damage x (base = bossBulletDamage x bossDamageMul x floor growth)")] public float dmgMul = 1f;
+        [Tooltip("Only used in phase 2")] public bool phase2Only;
+    }
+
+    public partial class HellordGame
+    {
+        bool _p2_2239; float _cd2239 = 2f, _tell2239 = -1f, _vol2239T; int _cnt2239, _vol2239Left, _vol2239I; BossPat2239 _pat2239, _run2239;
+        Vector2 _aim2239; float _gapDeg2239, _lane2239;
+        public int bp2239Fired, bp2239Patterns, bp2239Phase2s; public string bp2239Last = "";
+        static HellordTuning T2239 => HellordTuning.I;
+        bool On2239 => T2239 != null && T2239.bossPatterns2239;
+        /// <summary>True while the boss stands for a pattern tell (BS.Walk does not move / re-pick its walk row).</summary>
+        bool Hold2239 => On2239 && BossAlive && _tell2239 >= 0f;
+        /// <summary>Walk speed multiplier while a pattern's volleys run.</summary>
+        float Walk2239 => On2239 && _run2239 != null ? T2239.bp2239FireWalkMul : 1f;
+        BossPat2239[] Set2239() { var T = T2239; return IsGorilla ? T.bp2239Gorilla : IsQilin ? T.bp2239Qilin : IsHorse ? T.bp2239Horse : T.bp2239Ox; }
+        void Reset2239() { _p2_2239 = false; _cd2239 = T2239 != null ? T2239.bp2239FirstS : 2f; _tell2239 = -1f; _run2239 = null; _pat2239 = null; _cnt2239 = 0; }
+        void Arena2239(out Vector2 lo, out Vector2 hi) { if (_bossArenaOn1006) { lo = _bossArenaLo1006; hi = _bossArenaHi1006; } else RoomBox44(out lo, out hi); }
+        float BulletDmg2239(BossPat2239 p) => BBulletDmg * T2239.bossDamageMul * (1f + T2239.floorBossDmgGrowth * FloorIdx) * p.dmgMul;
+        int Count2239(BossPat2239 p) => Mathf.Max(1, Mathf.RoundToInt(p.count * (_p2_2239 ? T2239.bp2239P2CountMul : 1f)));
+        Vector2 Muzzle2239 => _boss.pos + Vector2.up * 0.2f;
+
+        void UpdateBossPatterns2239(float dt)
+        {
+            var T = T2239; var e = _boss;
+            if (_bs == BS.Walk) _walk46 += dt; else _walk46 = 0;
+            if (_busy46 > 0) { _busy46 -= dt; if (_busy46 <= 0 && _bs == BS.Walk) _bsT = Mathf.Max(_bsT, T.bossMeleeMinWalkS); }
+            if (!_p2_2239 && e.hp < e.maxHp * T.bp2239Phase2At) Phase2_2239();
+            if (_run2239 != null)
+            {
+                _vol2239T -= dt;
+                if (_vol2239T <= 0f) { Volley2239(_run2239, _vol2239I++); _vol2239Left--; _vol2239T = _run2239.volleyGapS * (_p2_2239 ? T.bp2239P2TempoMul : 1f); if (_vol2239Left <= 0) { _run2239 = null; _busy46 = Mathf.Max(_busy46, T.bossGapAfterPatternS); } }
+                return;
+            }
+            if (_tell2239 >= 0f)
+            {
+                _tell2239 -= dt; _squash = Mathf.MoveTowards(_squash, -0.08f, dt);
+                if (_tell2239 < 0f && _pat2239 != null) { _run2239 = _pat2239; _vol2239I = 0; _vol2239Left = Mathf.Max(1, _pat2239.volleys + (_p2_2239 ? T.bp2239P2VolleysAdd : 0)); _vol2239T = 0f; ScreenShake.Add(0.6f, 0.1f); }
+                return;
+            }
+            if (_bs == BS.Stun || _bossIntroT > 0f) return;
+            if (!(_bs == BS.Walk && _walk46 >= T.bossGapAfterMeleeS)) return;
+            _cd2239 -= dt; if (_cd2239 > 0f) return;
+            var set = Set2239(); if (set == null || set.Length == 0) return;
+            BossPat2239 p = null;
+            for (int k = 0; k < set.Length && p == null; k++) { var c = set[(_cnt2239 + k) % set.Length]; if (c != null && (!c.phase2Only || _p2_2239)) { p = c; _cnt2239 += k; } }
+            _cnt2239++; if (p == null) return;
+            StartTell2239(p);
+            float cd = (_p2_2239 ? T.bp2239CdP2 : T.bp2239CdP1) / (1f + T.floorBossPatternRate * FloorIdx);
+            _cd2239 = cd; _busy46 = _tell2239 + p.volleys * p.volleyGapS + T.bossGapAfterPatternS + 0.5f;
+        }
+
+        /// <summary>t2239b shared tell-anim fallback. The Gorilla sheet draws only roar / phase_change from _anim, and the Qilin sheet draws no _anim tell at all (its tells show the breath wind-up while Hold2239), so a tell anim the current boss sheet does not draw maps to roar. Horse-Face remaps all Ox-Head slots, so it keeps its own.</summary>
+        string TellAnim2239(string a)
+        {
+            if ((GorillaSheetOn44 || QilinSheetOn44) && a != "roar" && a != "phase_change") return "roar";
+            return a;
+        }
+
+        void StartTell2239(BossPat2239 p)
+        {
+            var T = T2239; _pat2239 = p; float tell = Mathf.Max(T.bp2239MinTellS, p.tellS * (_p2_2239 ? T.bp2239P2TempoMul : 1f)); _tell2239 = tell;
+            Vector2 m = Muzzle2239; _aim2239 = _heroPos; Vector2 d = _heroPos - m; float deg = Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg;
+            _gapDeg2239 = deg + UnityEngine.Random.Range(-35f, 35f); _lane2239 = UnityEngine.Random.Range(-1f, 1f);
+            Play(TellAnim2239(p.anim), true); TellFX.DustPuff(BBMuzzle, 6, 12);
+            if (p.kind == 0 || p.kind == 3 || p.kind == 5) PWarn984(1, BBMuzzle, tell, 72f, deg, Mathf.Max(16f, p.kind == 0 ? p.spreadDeg * 2f : p.spreadDeg));
+            else PWarn984(0, BBMuzzle, tell, p.kind == 4 ? 40f : 30f);
+            bp2239Patterns++; bp2239Last = p.name;
+            if (showDebug) Debug.Log("[t2239] pattern " + p.name + " tell " + tell.ToString("0.00") + " p2 " + _p2_2239);
+        }
+
+        void Phase2_2239()
+        {
+            var T = T2239; _p2_2239 = true; bp2239Phase2s++;
+            Play("roar", true); HellordAudio.Play("oxhead_roar"); ScreenShake.Add(1.5f, 0.25f); Toast(BossName37() + " IS FURIOUS!");
+            if (T.bp2239AddWave > 0 && T.bossAdds1006) SpawnBossAdds1006(T.bp2239AddWave);
+            _cd2239 = Mathf.Min(_cd2239, 0.6f);
+        }
+
+        void Shot2239(BossPat2239 p, Vector2 at, Vector2 dir)
+        {
+            var b = Fire49(at, dir.normalized * p.speed, p.radius, BulletDmg2239(p), E32(p.colorHex), p.bullet);
+            if (b != null) { b.bnc2239 = p.kind == 5 ? p.bounces : 0; b.life = Mathf.Max(b.life, T2239.bp2239LifeS); bp2239Fired++; }
+        }
+
+        void Volley2239(BossPat2239 p, int vi)
+        {
+            var T = T2239; Vector2 m = Muzzle2239; int n = Count2239(p);
+            Vector2 aim = (p.kind == 0 || p.kind == 3 || p.kind == 5) ? _heroPos - m : _aim2239 - m; if (aim.sqrMagnitude < 0.01f) aim = Vector2.down;
+            float a0 = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
+            switch (p.kind)
+            {
+                case 0: // aimed burst: tight cone re-aimed every volley
+                    for (int i = 0; i < n; i++) { float a = n > 1 ? -p.spreadDeg * 0.5f + p.spreadDeg * i / (n - 1) : 0f; Shot2239(p, m, Rot49(Vector2.right, a0 + a)); }
+                    break;
+                case 1: // ring with a gap that drifts spinDeg per volley
+                {
+                    float gap = _gapDeg2239 + p.spinDeg * vi, half = p.spreadDeg * 0.5f;
+                    for (int i = 0; i < n; i++) { float a = gap + half + (360f - p.spreadDeg) * (i + 0.5f) / n; Shot2239(p, m, Rot49(Vector2.right, a)); }
+                    break;
+                }
+                case 2: // rotating spiral: n arms, turning spinDeg each volley
+                    for (int i = 0; i < n; i++) Shot2239(p, m, Rot49(Vector2.right, _gapDeg2239 + p.spinDeg * vi + 360f * i / n));
+                    break;
+                case 3: case 5: // fan; odd volleys shift half a step so the safe gaps move
+                {
+                    float step = n > 1 ? p.spreadDeg / (n - 1) : 0f, off = (vi & 1) == 1 ? step * 0.5f : 0f;
+                    for (int i = 0; i < n; i++) Shot2239(p, m, Rot49(Vector2.right, a0 - p.spreadDeg * 0.5f + step * i + off));
+                    break;
+                }
+                case 4: // wall with a dodge lane, launched from the arena wall behind the boss toward the hero's side
+                {
+                    Arena2239(out var lo, out var hi); Vector2 d = _aim2239 - _boss.pos; bool horiz = Mathf.Abs(d.x) * 0.75f >= Mathf.Abs(d.y);
+                    float lane = p.spreadDeg * 0.1f, shift = p.spinDeg * 0.1f * ((vi & 1) == 1 ? 1f : -1f) * (vi > 0 ? 1f : 0f);
+                    if (horiz)
+                    {
+                        float x = d.x > 0 ? lo.x + 0.2f : hi.x - 0.2f, laneC = Mathf.Clamp(_aim2239.y + _lane2239 * 1.5f + shift, lo.y + lane, hi.y - lane);
+                        Vector2 v = new Vector2(Mathf.Sign(d.x), 0f);
+                        for (int i = 0; i < n; i++) { float y = Mathf.Lerp(lo.y, hi.y, (i + 0.5f) / n); if (Mathf.Abs(y - laneC) < lane * 0.5f) continue; Shot2239(p, new Vector2(x, y), v); }
+                    }
+                    else
+                    {
+                        float y = d.y > 0 ? lo.y + 0.2f : hi.y - 0.2f, laneC = Mathf.Clamp(_aim2239.x + _lane2239 * 1.5f + shift, lo.x + lane, hi.x - lane);
+                        Vector2 v = new Vector2(0f, Mathf.Sign(d.y));
+                        for (int i = 0; i < n; i++) { float x = Mathf.Lerp(lo.x, hi.x, (i + 0.5f) / n); if (Mathf.Abs(x - laneC) < lane * 0.5f) continue; Shot2239(p, new Vector2(x, y), v); }
+                    }
+                    break;
+                }
+            }
+            HellordAudio.Play("fireball_cast", 1.3f);
+        }
+
+        /// <summary>Called from UpdateBullets49's wall check: true = the bullet bounced (keep it).</summary>
+        bool Bounce2239(EB49 b, Vector2 q)
+        {
+            if (b.bnc2239 <= 0) return false;
+            if (Mathf.Abs(q.x - b.p.x) > 1e-3f) b.v.x = -b.v.x; if (Mathf.Abs(q.y - b.p.y) > 1e-3f) b.v.y = -b.v.y;
+            b.p = q + b.v.normalized * 0.05f; b.bnc2239--; HordeFX.CheapBurst(b.p + Vector2.up * 0.6f, b.sr.color, 2); return true;
+        }
+    }
+}

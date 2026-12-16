@@ -83,6 +83,7 @@ namespace Hellord
         /// <summary>Called from UpdateBoss every frame after the intro.</summary>
         void UpdateBossPatterns(float dt)
         {
+            if (On2239) { UpdateBossPatterns2239(dt); return; } // t2239 shared data-driven boss patterns
             if (HellordTuning.I.bossPatternsV46) { UpdateBossPatterns46(dt); return; }
             if (_bs == BS.Stun) { _bbTellT = -1; _bbPending = -1; return; } // stunned = punish window, no new bullets
             // read-in: crouch + muzzle dust, then fire
