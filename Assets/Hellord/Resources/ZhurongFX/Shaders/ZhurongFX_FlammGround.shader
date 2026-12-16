@@ -1,37 +1,44 @@
-// Hellord / Zhurong Flammability curse GROUND effect v3 (HFX, 16 Dec 2026). NEW shader file: ZhurongFX_Ground is shared by 6 other effects, so it is not touched.
-// Only ZFX_Flammability_Curse and ZFX_Flammability_Curse_Glow point at this one. Same drive interface (_Origin/_FxTime/_Seed/_Ignite/_Cool/_Radius).
-// Base layer = MULTIPLY on the floor (Blend DstColor Zero), glow layer = additive (One One). Maths: ZhurongFX_FlammGround.hlsl. Includes ZhurongFX_Pipeline.hlsl from the repo.
+// Hellord / Zhurong Flammability curse GROUND effect v4 (MoneyMaker redo, 16 Dec 2026). Replaces HFX v3 (same shader name, same file names, same .shader GUID).
+// Look: hand-made pixel art (FlammGround_Art: molten veins, scorch blotches, char flecks; FlammGround_Ring: the rim's ember/char/gap pattern)
+// driven by a small shader for the fuse ignite, smoulder crawl, landing flare and burn-out. Reference: PoE 2 Flammability (thin ember-wire circle + molten tendrils).
+// Base layer = MULTIPLY on the floor (Blend DstColor Zero); ember pixels write 0 here so the glow layer's colour lands exactly (crisp palette pixels).
+// Glow layer = additive (One One), _GlowGain 1. Same drive interface: _Origin/_FxTime/_Seed/_Ignite/_Cool/_Radius. Maths: ZhurongFX_FlammGround.hlsl.
 Shader "Hellord/Zhurong/FlammGround"
 {
     Properties
     {
-        [NoScaleOffset] _MaskTex ("Mask (FlammGround_Mask128): R soft noise, G soft noise 2, B crack edge distance /12 px. LINEAR (sRGB off), Bilinear, Repeat, no mips", 2D) = "gray" {}
+        [NoScaleOffset] _ArtTex ("FlammGround_Art 128x80: R vein growth order, G 255 core / 110 lip, B scorch level*40 (4,5 = flecks), A smoulder spot. POINT, Clamp, sRGB OFF, no mips, uncompressed", 2D) = "black" {}
+        [NoScaleOffset] _RingTex ("FlammGround_Ring 128x1: R rim class*60 (0 gap,1 char,2..4 ember), G soot depth*60. POINT, Repeat, sRGB OFF, no mips, uncompressed", 2D) = "black" {}
         _Origin ("Pivot world xy (units). Code sets it every frame", Vector) = (0, 0, 0, 0)
         _PPU ("Pixels per unit", Float) = 16
-        _FxTime ("Seconds since spawn (code)", Float) = 0
-        _StepFps ("Animation step rate", Float) = 15
-        _Seed ("Per-instance seed 0..1", Float) = 0
+        _FxTime ("Seconds since spawn (code; includes the delay)", Float) = 0
+        _Delay ("Ignite delay seconds (for the landing flare timing)", Float) = 1.5
+        _StepFps ("Animation step rate (pixel-art cadence)", Float) = 12
+        _Seed ("Per-instance seed 0..1 (also the angle the fuse starts from)", Float) = 0
         _Layer ("0 = base (multiply), 1 = glow (additive)", Float) = 0
-        _GlowGain ("Glow gain (glow material only; house core cap 0.7, VH wants it quiet so the mat uses 0.5)", Float) = 0.5
-        _Radius ("Outer radius px (ground plane, x axis). Code: R * 16", Float) = 48
+        _GlowGain ("Glow gain. 1 = ember pixels land exactly on palette colours", Float) = 1
+        _Radius ("Outer radius px (ground plane, x axis). Code: R * 16", Float) = 60.8
         _Squash ("Ground ellipse y scale (HellFX.GroundYSquash = 0.6)", Float) = 0.6
+        _ArtRadius ("Radius the art texture was drawn for (px)", Float) = 60.8
         _Ignite ("Ignite 0..1 (code, over the delay)", Range(0,1)) = 1
         _Cool ("Cool / die 0..1 (code)", Range(0,1)) = 0
-        _Amount ("Overall strength of the floor tint", Range(0,1)) = 1
-        _EdgeSoft ("Soft edge width, fraction of radius", Range(0.05,0.6)) = 0.30
-        _EdgeWarp ("Edge wobble, fraction of radius", Range(0,0.6)) = 0.26
-        _TintIn ("Floor multiply, interior (gamma hex-style; shader receives linear)", Color) = (0.86, 0.74, 0.70, 1)
-        _TintRim ("Floor multiply, soft rim band (gamma)", Color) = (0.72, 0.55, 0.52, 1)
-        _TintCrack ("Floor multiply, cracks (gamma)", Color) = (0.48, 0.36, 0.36, 1)
-        _CrackOn ("Crack coverage threshold (higher = fewer cracks)", Range(0,1)) = 0.58
-        _CrackHW ("Crack half width, ground px (2.4 -> about 3 px tall after the 0.6 squash)", Float) = 2.4
-        _EmberHW ("Ember line half width, ground px", Float) = 1.5
-        _HaloHW ("Crack halo half width, ground px", Float) = 4.0
-        _EmberA ("Ember dark red (a22633)", Color) = (0.635, 0.149, 0.200, 1)
-        _EmberB ("Ember red-orange (e43b44)", Color) = (0.894, 0.231, 0.267, 1)
-        _EmberC ("Ember orange (f77622)", Color) = (0.969, 0.463, 0.133, 1)
-        _MoteHot ("Mote hot (feae34)", Color) = (0.996, 0.682, 0.204, 1)
-        _FlickerHz ("Ember pulse, cycles per second (3 bands, so about 4 x this many changes/s; keep <= 0.5)", Float) = 0.4
+        _Amount ("Scorch strength", Range(0,1)) = 1
+        _MulIn ("Multiply: whole interior (gamma)", Color) = (0.97, 0.95, 0.94, 1)
+        _MulS1 ("Multiply: scorch level 1", Color) = (0.93, 0.89, 0.87, 1)
+        _MulS2 ("Multiply: scorch level 2", Color) = (0.86, 0.79, 0.77, 1)
+        _MulS3 ("Multiply: scorch level 3", Color) = (0.79, 0.70, 0.68, 1)
+        _MulF1 ("Multiply: char fleck mid", Color) = (0.66, 0.56, 0.55, 1)
+        _MulF2 ("Multiply: char fleck dark", Color) = (0.52, 0.42, 0.43, 1)
+        _MulBand ("Multiply: soot band inside the rim", Color) = (0.74, 0.62, 0.60, 1)
+        _MulChar ("Multiply: char line (rim / cold veins)", Color) = (0.55, 0.40, 0.40, 1)
+        _MulLip ("Multiply: vein lip / cold rim lip", Color) = (0.70, 0.58, 0.56, 1)
+        _ColE ("Dull ember (a22633)", Color) = (0.635, 0.149, 0.200, 1)
+        _ColE2 ("Ember (e43b44)", Color) = (0.894, 0.231, 0.267, 1)
+        _ColO ("Hot (f77622)", Color) = (0.969, 0.463, 0.133, 1)
+        _ColY ("Fuse head (feae34)", Color) = (0.996, 0.682, 0.204, 1)
+        _ColW ("Flare core (fee761)", Color) = (0.996, 0.906, 0.380, 1)
+        _ColAsh ("Ash (5a6988)", Color) = (0.353, 0.412, 0.533, 1)
+        _SpillGain ("Warm light spill next to hot pixels", Range(0,1)) = 0.45
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend ("Src blend (base 2 DstColor = multiply, glow 1 One)", Float) = 2
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend ("Dst blend (base 0 Zero, glow 1 One)", Float) = 0
     }
@@ -48,14 +55,7 @@ Shader "Hellord/Zhurong/FlammGround"
             #pragma target 3.0
             #define ZFX_URP 1
             #include "ZhurongFX_Pipeline.hlsl"
-            CBUFFER_START(UnityPerMaterial)
-                float4 _Origin; float _PPU; float _FxTime; float _StepFps; float _Seed; float _Layer; float _GlowGain;
-                float _Radius; float _Squash; float _Ignite; float _Cool; float _Amount; float _EdgeSoft; float _EdgeWarp;
-                float4 _TintIn; float4 _TintRim; float4 _TintCrack; float _CrackOn; float _CrackHW; float _EmberHW; float _HaloHW;
-                float4 _EmberA; float4 _EmberB; float4 _EmberC; float4 _MoteHot; float _FlickerHz;
-                float _SrcBlend; float _DstBlend;
-            CBUFFER_END
-            sampler2D _MaskTex;
+            #include "ZhurongFX_FlammGround_Props.hlsl"
             #include "ZhurongFX_FlammGround.hlsl"
             ENDHLSL
         }
@@ -72,14 +72,7 @@ Shader "Hellord/Zhurong/FlammGround"
             #pragma fragment frag
             #pragma target 3.0
             #include "ZhurongFX_Pipeline.hlsl"
-            CBUFFER_START(UnityPerMaterial)
-                float4 _Origin; float _PPU; float _FxTime; float _StepFps; float _Seed; float _Layer; float _GlowGain;
-                float _Radius; float _Squash; float _Ignite; float _Cool; float _Amount; float _EdgeSoft; float _EdgeWarp;
-                float4 _TintIn; float4 _TintRim; float4 _TintCrack; float _CrackOn; float _CrackHW; float _EmberHW; float _HaloHW;
-                float4 _EmberA; float4 _EmberB; float4 _EmberC; float4 _MoteHot; float _FlickerHz;
-                float _SrcBlend; float _DstBlend;
-            CBUFFER_END
-            sampler2D _MaskTex;
+            #include "ZhurongFX_FlammGround_Props.hlsl"
             #include "ZhurongFX_FlammGround.hlsl"
             ENDHLSL
         }

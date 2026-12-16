@@ -23,40 +23,48 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
-    - _MaskTex:
-        m_Texture: {fileID: 2800000, guid: 0db2fb612e05b47c83b5d57e782f1203, type: 3}
+    - _ArtTex:
+        m_Texture: {fileID: 2800000, guid: 5e5b2a4d90d549359d763ef3479c3f7a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RingTex:
+        m_Texture: {fileID: 2800000, guid: 730934b9dd1a4eed8d26b4a3fc9a2ee0, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _PPU: 16
     - _FxTime: 0
-    - _StepFps: 15
+    - _Delay: 1.5
+    - _StepFps: 12
     - _Seed: 0
     - _Layer: 1
-    - _GlowGain: 0.5
+    - _GlowGain: 1
     - _Radius: 60.8
     - _Squash: 0.6
+    - _ArtRadius: 60.8
     - _Ignite: 1
     - _Cool: 0
     - _Amount: 1
-    - _EdgeSoft: 0.3
-    - _EdgeWarp: 0.26
-    - _CrackOn: 0.58
-    - _CrackHW: 2.4
-    - _EmberHW: 1.5
-    - _HaloHW: 4
-    - _FlickerHz: 0.4
+    - _SpillGain: 0.45
     - _SrcBlend: 1
     - _DstBlend: 1
     m_Colors:
     - _Origin: {r: 0, g: 0, b: 0, a: 0}
-    - _TintIn: {r: 0.86, g: 0.74, b: 0.7, a: 1}
-    - _TintRim: {r: 0.72, g: 0.55, b: 0.52, a: 1}
-    - _TintCrack: {r: 0.48, g: 0.36, b: 0.36, a: 1}
-    - _EmberA: {r: 0.635, g: 0.149, b: 0.2, a: 1}
-    - _EmberB: {r: 0.894, g: 0.231, b: 0.267, a: 1}
-    - _EmberC: {r: 0.969, g: 0.463, b: 0.133, a: 1}
-    - _MoteHot: {r: 0.996, g: 0.682, b: 0.204, a: 1}
+    - _MulIn: {r: 0.97, g: 0.95, b: 0.94, a: 1}
+    - _MulS1: {r: 0.93, g: 0.89, b: 0.87, a: 1}
+    - _MulS2: {r: 0.86, g: 0.79, b: 0.77, a: 1}
+    - _MulS3: {r: 0.79, g: 0.7, b: 0.68, a: 1}
+    - _MulF1: {r: 0.66, g: 0.56, b: 0.55, a: 1}
+    - _MulF2: {r: 0.52, g: 0.42, b: 0.43, a: 1}
+    - _MulBand: {r: 0.74, g: 0.62, b: 0.6, a: 1}
+    - _MulChar: {r: 0.55, g: 0.4, b: 0.4, a: 1}
+    - _MulLip: {r: 0.7, g: 0.58, b: 0.56, a: 1}
+    - _ColE: {r: 0.635, g: 0.149, b: 0.2, a: 1}
+    - _ColE2: {r: 0.894, g: 0.231, b: 0.267, a: 1}
+    - _ColO: {r: 0.969, g: 0.463, b: 0.133, a: 1}
+    - _ColY: {r: 0.996, g: 0.682, b: 0.204, a: 1}
+    - _ColW: {r: 0.996, g: 0.906, b: 0.38, a: 1}
+    - _ColAsh: {r: 0.353, g: 0.412, b: 0.533, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
