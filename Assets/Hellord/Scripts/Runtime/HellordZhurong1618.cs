@@ -44,7 +44,7 @@ namespace Hellord
         [System.NonSerialized] public Vector2 ZhEffP1618, ZhAncP1618, ZhBdP1618; [System.NonSerialized] public float ZhEffT1618, ZhAncT1618, ZhBdT1618;
         // specials
         [System.NonSerialized] public Enemy ZhMark1618; int _zMarkId1618; [System.NonSerialized] public float ZhMarkT1618, ZhMarkGauge1618, ZhPyreBuffT1618;
-        class ZFlam { public Vector2 p; public float t; public bool done; }
+        class ZFlam { public Vector2 p; public float t; public bool done; public float seed = 0.45f; }
         readonly List<ZFlam> _zFlam1618 = new List<ZFlam>(); readonly List<Enemy> _zCursed1618 = new List<Enemy>();
         [System.NonSerialized] public int ZhCryCharges1625; // t1625 War Cry (replaced Molten Shell): powered basics left
         class ZRingS { public Vector2 p; public float t, tick; }
@@ -260,7 +260,7 @@ namespace Hellord
                     ZhMark1618 = best; _zMarkId1618 = best.id; ZhMarkT1618 = ZkDur1651(3, TZ.pmLife1618); ZhMarkGauge1618 = 0f; ok = true; ZhSpecCd = ZkCd1651(3, TZ.pmCd1618); HellordAudio.Play("curse_rune_arm", 1.2f); ZFx1618(0, best.pos, 0.9f, 0.3f);
                     break;
                 }
-                case 2: { Vector2 at = GroundAim716(); _zFlam1618.Add(new ZFlam { p = at, t = 0f }); ok = true; ZhSpecCd = ZkCd1651(4, TZ.flCd1618); HellordAudio.Play("curse_rune_arm", 0.8f); break; }
+                case 2: { Vector2 at = GroundAim716(); _zFlam1618.Add(new ZFlam { p = at, t = 0f, seed = ZhFlamSeed2236(at) }); ok = true; ZhSpecCd = ZkCd1651(4, TZ.flCd1618); HellordAudio.Play("curse_rune_arm", 0.8f); break; }
                 case 3: { ZhWarCry1625(); ok = true; ZhSpecCd = ZkCd1651(5, TZ.wcCd1625); break; } // t1625 War Cry (replaced Molten Shell)
                 case 4: { Vector2 at = GroundAim716(); _zRings1618.Add(new ZRingS { p = at, t = 0f, tick = 0f }); ok = true; ZhSpecCd = ZkCd1651(6, TZ.srCd1618); HellordAudio.Play("pool_cast", 0.9f); ZFx1618(0, at, ZkR1651(6, TZ.srR1618), 0.3f, baseR: TZ.srR1618); break; }
                 case 5: { ZhHearthT1618 = ZkDur1651(7, TZ.hbDur1618); ZhHearthClear1618(); ok = true; ZhSpecCd = ZkCd1651(7, TZ.hbCd1618); HellordAudio.Play("shrine_use", 1.1f); ZFx1618(-1, _heroPos, 0.8f, 0.4f, "ZFX_HearthBlessing_Cleanse", new Vector4(-26, -20 + 10, 52, 48), ZhHeroOrd1625 - 1); break; }
@@ -301,13 +301,16 @@ namespace Hellord
             if (ZhUlt1618 == 1) ZhSunMeter1618 = Mathf.Min(TZ.swMeter1618, ZhSunMeter1618 + d);
             return m;
         }
+        // t2236: each Flammability cast gets its own shader seed (was a constant 0.45 for every patch). Derived from the cast position + a per-run cast counter, so two patches never look alike.
+        int _zhFlamN2236;
+        float ZhFlamSeed2236(Vector2 p) { _zhFlamN2236++; float h = Mathf.Sin(p.x * 12.9898f + p.y * 78.233f + _zhFlamN2236 * 37.719f) * 43758.5453f; return Mathf.Repeat(Mathf.Abs(h), 1f); }
         void TickFlam1618(float dt)
         {
             for (int i = _zFlam1618.Count - 1; i >= 0; i--)
             {
                 var f = _zFlam1618[i]; f.t += dt; float R = ZkR1651(4, TZ.flR1618), D = TZ.flDelay1618; int og = FbGround + YSort(f.p.y) + 6;
                 float cool = Z01((f.t - D - ZkDur1651(4, TZ.flDur1618)) / 0.6f);
-                var flRc = FxDiscRc1815(R); bool shd = ZhFx1625("ZFX_Flammability_Curse", f.p, flRc.x, flRc.y, flRc.z, flRc.w, og, f.t, 0.45f, ZP.F("_Ignite", Z01(f.t / Mathf.Max(0.05f, D))), ZP.F("_Cool", cool), ZP.F("_Radius", R * 16f));
+                var flRc = FxDiscRc1815(R); bool shd = ZhFx1625("ZFX_Flammability_Curse", f.p, flRc.x, flRc.y, flRc.z, flRc.w, og, f.t, f.seed, ZP.F("_Ignite", Z01(f.t / Mathf.Max(0.05f, D))), ZP.F("_Cool", cool), ZP.F("_Radius", R * 16f));
                 if (f.done) { if (cool >= 1f) _zFlam1618.RemoveAt(i); continue; } // t1625: the cursed ground stays for the spec's sustain + cool (no gameplay)
                 {
                     float k = Mathf.Clamp01(f.t / Mathf.Max(0.05f, D));
