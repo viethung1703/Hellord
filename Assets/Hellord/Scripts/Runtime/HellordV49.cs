@@ -116,7 +116,7 @@ namespace Hellord
         }
 
         // ---------------- enemy bullets ----------------
-        class EB49 { public int bnc2239; /* t2239 boss wall bounces */ public float wg2239; public bool boss2239; /* t2239c fired by a boss pattern / wall shooter (rest clear check) */ /* t2239c seconds the room-wall kill is skipped (wall shooter bullets leave the mouth on the wall band) */ public Enemy by1838; /* t1838 who fired (Armour Broken weakness) */ public Enemy own1967; public int gen1967, k1967, tag1967; public float ang1967, rad1967, spin1967, t1967; /* t1967: k 0 plain, 1 orbit (attached to own1967), 2 wall-stick */ public bool alive, vis, st53; public Vector2 p, v; public float r, dmg, life; public int chill; public string src; public SpriteRenderer sr, core; public float drag1998; public int burst1998; public bool own1998; /* t1998 slide drag, flak burst count, own sprite (not restyled) */ public float vis2003 = 1f; /* t2003 burst bullet art scale (burstScale2003) */ }
+        class EB49 { public int bnc2239; /* t2239 boss wall bounces */ public float wg2239; public bool boss2239; public bool wsShot2239; /* t2255 wall-shooter bullet */ /* t2239c fired by a boss pattern / wall shooter (rest clear check) */ /* t2239c seconds the room-wall kill is skipped (wall shooter bullets leave the mouth on the wall band) */ public Enemy by1838; /* t1838 who fired (Armour Broken weakness) */ public Enemy own1967; public int gen1967, k1967, tag1967; public float ang1967, rad1967, spin1967, t1967; /* t1967: k 0 plain, 1 orbit (attached to own1967), 2 wall-stick */ public bool alive, vis, st53; public Vector2 p, v; public float r, dmg, life; public int chill; public string src; public SpriteRenderer sr, core; public float drag1998; public int burst1998; public bool own1998; /* t1998 slide drag, flak burst count, own sprite (not restyled) */ public float vis2003 = 1f; /* t2003 burst bullet art scale (burstScale2003) */ }
         readonly List<EB49> _eb49 = new List<EB49>(64); Sprite _disc49; int _ebAlive49;
         Sprite Disc49()
         {
@@ -143,7 +143,7 @@ namespace Hellord
             Color core = new Color(1f, 1f, 1f, 0.95f); FireMods1967(ref p, ref v, ref r, ref dmg, ref col, ref core, src, chill); // t1967 Cursed bullets / Echo copy
             v = GfBulletVel1972(v, src); // t1972 Gungeon-feel bullet speed (off = unchanged)
             b.p = p; b.v = v; b.r = r; b.dmg = dmg; b.life = T49.bulletLifeS49; b.chill = chill; b.src = src; b.by1838 = XtShooter1838(p);
-            b.bnc2239 = 0; b.wg2239 = 0f; b.boss2239 = false; b.k1967 = 0; b.tag1967 = 0; b.own1967 = null; b.t1967 = 0; b.drag1998 = 0f; b.burst1998 = 0; b.vis2003 = 1f; // t1998 / t2003
+            b.bnc2239 = 0; b.wg2239 = 0f; b.boss2239 = false; b.wsShot2239 = false; b.k1967 = 0; b.tag1967 = 0; b.own1967 = null; b.t1967 = 0; b.drag1998 = 0f; b.burst1998 = 0; b.vis2003 = 1f; // t1998 / t2003
             b.sr.color = col; b.core.color = core; b.sr.transform.localScale = Vector3.one * r * 2.6f; b.core.transform.localScale = Vector3.one * 0.5f;
             PlaceBullet49(b);
             return b;

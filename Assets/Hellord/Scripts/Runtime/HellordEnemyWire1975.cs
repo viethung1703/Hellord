@@ -667,7 +667,7 @@ namespace Hellord
                 if (b.sr == null) continue;
                 if (!b.alive) { _etfBorn1975.Remove(b); continue; }
                 if (b.own1998) continue; // t1998 code-drawn snowball / sack keep their own sprite
-                var mat = on && !b.vis ? EnemyTellFX1975.BulletMat(b.src) : null; var bk = mat != null ? EnemyTellFX1975.Bullet(mat) : null;
+                var mat = on && !b.vis ? EnemyTellFX1975.BulletMat(b.wsShot2239 && !string.IsNullOrEmpty(HellordTuning.I.bp2239ShooterBullet) ? HellordTuning.I.bp2239ShooterBullet : b.src) : null; var bk = mat != null ? EnemyTellFX1975.Bullet(mat) : null;
                 int sc = 1; if (bk != null && T75.enemyBulletVisualScale1975 > 1.01f && BulletReadable1975(b.src)) // t1975 readable look: size = the old on-screen size (2.6 x r x 16 px) x the multiplier, in whole-pixel steps of the art
                 { sc = Mathf.Clamp(Mathf.FloorToInt(b.r * 2.6f * HArt.PPU * T75.enemyBulletVisualScale1975 / Mathf.Max(4f, bk.design) + 0.5f), 2, 6); bk = EnemyTellFX1975.Bullet(mat, sc); }
                 if (bk == null) { if (b.sr.sprite != Disc49()) { b.sr.sprite = Disc49(); b.core.sprite = Disc49(); b.core.enabled = true; RestoreCore1975(b.core); b.sr.transform.localScale = Vector3.one * b.r * 2.6f; b.core.transform.localScale = Vector3.one * 0.5f; } continue; }

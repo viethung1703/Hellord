@@ -120,6 +120,11 @@ namespace Hellord
                 if (_orbs.Count > 0 && ElemCol661(Own53(SkillId.BoneOrbit)).a > 0) { var bc = ElemCol661(Own53(SkillId.BoneOrbit)); foreach (var o in _orbs) if (o && o.gameObject.activeInHierarchy && pc < dynCap) { pc++; Add(o.transform.position, T.v2OrbK661, bc); } }
                 float dtf = Time.deltaTime; for (int i = _flash660.Count - 1; i >= 0; i--) { var q = _flash660[i]; q.z -= dtf; if (q.z <= 0) { _flash660.RemoveAt(i); _flashC661.RemoveAt(i); continue; } _flash660[i] = q; if (pc < dynCap) { pc++; Add(new Vector3(q.x, q.y, 0), T.v2FlashK660 * _flashC661[i].a * q.z / Mathf.Max(0.01f, T.v2FlashS660), _flashC661[i]); } }
             }
+            if (T.bp2239ShooterBulletLight > 0f)
+            {   // t2255: wall-shooter bullets and their muzzle flashes carry a small light, so they stay readable in the dark edge of the arena (the mask darkens everything outside the hero / torch pools)
+                foreach (var b in _eb49) if (b != null && b.alive && b.wsShot2239) Add(b.p, T.bp2239ShooterBulletLight);
+                WsFlashLights2239(Add);
+            }
             var hv = _cam.WorldToViewportPoint(new Vector3(_heroPos.x, _heroPos.y, 0)); Vector2 hp = new Vector2(hv.x * W, hv.y * H);
             // t1041u: optional world-unit hero pool (stable across zoom / full-room). Torch pools stay view-fractional.
             float r0, r1;

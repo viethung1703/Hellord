@@ -31,6 +31,25 @@ using UnityEngine;
 // Signs draw at their native pixel size (no scaling), pre-rotated frames instead of rotating pixel art (only lane / aim rotate, by 90s on walls).
 namespace Hellord
 {
+    /// <summary>t2255 wall-shooter bullet + muzzle flash art, cut straight from the existing ETF_bullets atlas / TF_FlakPop strip (fx_enemy_tells). Loaded directly so it does not depend on the ETF material system.</summary>
+    public static class BossWsShotArt2239
+    {
+        public static Func<string, Texture2D> LoadTex = n => Resources.Load<Texture2D>("HellordArt/fx_enemy_tells/" + n);
+        static Sprite _bullet; static Sprite[] _flash; static bool _tried;
+        static void Init()
+        {
+            if (_tried) return; _tried = true;
+            string key = HellordTuning.I != null && !string.IsNullOrEmpty(HellordTuning.I.bp2239ShooterBullet) ? HellordTuning.I.bp2239ShooterBullet : "brute_arc";
+            int seq = key == "ember_pearl" ? 48 : key == "frost_ring" ? 64 : key == "ghoul_bile" ? 144 : 32; // ETF_bullets cells, 24x24, 16 cols
+            var t = LoadTex("ETF_bullets");
+            if (t != null) { t.filterMode = FilterMode.Point; int cx = (seq % 16) * 24, cyTop = (seq / 16) * 24; _bullet = Sprite.Create(t, new Rect(cx, t.height - cyTop - 24, 24, 24), new Vector2(0.5f, 0.5f), HArt.PPU, 0, SpriteMeshType.FullRect); _bullet.name = "ws2239_bullet_" + key; }
+            var f = LoadTex("TF_FlakPop");
+            if (f != null) { f.filterMode = FilterMode.Point; int n = Mathf.Max(1, f.width / 32); _flash = new Sprite[n]; for (int i = 0; i < n; i++) { _flash[i] = Sprite.Create(f, new Rect(i * 32, 0, 32, f.height), new Vector2(0.5f, 0.5f), HArt.PPU, 0, SpriteMeshType.FullRect); _flash[i].name = "ws2239_flash_" + i; } }
+        }
+        public static Sprite Bullet() { Init(); return _bullet; }
+        public static Sprite[] Flash() { Init(); return _flash; }
+    }
+
     public static class BossWsArt2239
     {
         public const string Dir = "HellordArt/BossWallShooters2239/";
@@ -125,7 +144,7 @@ namespace Hellord
         void UpdateScript2239(float dt)
         {
             var T = T2239; var e = _boss;
-            UpdateSigns2239(dt);
+            UpdateSigns2239(dt); UpdateWsFlash2239(dt);
             if (!_p2_2239 && !_p2Pend2239 && e.hp < e.maxHp * T.bp2239Phase2At) _p2Pend2239 = true;
             UpdateCombo2239(dt);
             switch (_st2239)
@@ -238,9 +257,9 @@ namespace Hellord
         void ClearSigns2239() { foreach (var g in _signs2239) if (g.sr) Destroy(g.sr.gameObject); _signs2239.Clear(); }
 
         // ================= wall shooters =================
-        class WS2239 { public Enemy e; public int wall, idx; public Vector2 art, muzzle, dir; public int st; public float t; public int volLeft; public BossPat2239 pat; public Sprite[] fr; public bool combo, dbg, flip; public float edgeU; }
+        class WS2239 { public Enemy e; public int wall, idx; public Vector2 art, muzzle, dir; public int st; public float t; public int volLeft; public BossPat2239 pat; public Sprite[] fr; public bool combo, dbg, flip; public float edgeU; public Vector2 aim; }
         readonly List<WS2239> _ws2239 = new List<WS2239>();
-        public int ws2239Spawned, ws2239Broken, ws2239Shots;
+        public int ws2239Spawned, ws2239Broken, ws2239Shots, ws2239Volleys;
         static float KitEdgeX2239(int[] poly, float y, bool right)
         {
             // floorPoly = TL, TR, BR, BL (canvas px). Interpolate the left (TL->BL) or right (TR->BR) edge at row y.
@@ -250,7 +269,7 @@ namespace Hellord
         }
         void SpawnShooters2239()
         {
-            _ws2239.Clear(); ws2239Spawned = ws2239Broken = ws2239Shots = 0;
+            _ws2239.Clear(); ws2239Spawned = ws2239Broken = ws2239Shots = ws2239Volleys = 0;
             var T = T2239; if (!Script2239 || !T.bp2239Shooters) return;
             var K = OxPitKit2155.Current; var L = OxPitKit2155.CurrentBossLayout; if (K == null || L == null || T.bp2239ShooterPx == null) return;
             string theme = (K.prefix ?? "").Split('_')[0];
@@ -287,6 +306,8 @@ namespace Hellord
         {
             var T = T2239; w.pat = p; w.st = 1; w.t = Mathf.Max(T.bp2239MinTellS, charge); w.volLeft = Mathf.Max(1, p.volleys); w.combo = combo;
             Vector2 st = w.muzzle + w.dir * w.edgeU; float deg = Mathf.Atan2(w.dir.y, w.dir.x) * Mathf.Rad2Deg, len = RayToWall(st + w.dir * 0.05f, w.dir);
+            w.aim = AimShooter2239(w);
+            if (w.aim != w.dir) { deg = Mathf.Atan2(w.aim.y, w.aim.x) * Mathf.Rad2Deg; len = RayToWall(st + w.aim * 0.05f, w.aim); }
             if (!Sign2239("lane", st, deg, len, w.t)) PWarn984(1, st, w.t, Mathf.Min(len, 12f) * HArt.PPU, deg, Mathf.Max(8f, p.spreadDeg));
         }
         void UpdateCombo2239(float dt)
@@ -321,15 +342,50 @@ namespace Hellord
                     for (int i = 0; i < n; i++)
                     {
                         float a = n > 1 ? -p.spreadDeg * 0.5f + p.spreadDeg * i / (n - 1) : 0f;
-                        var b = Fire49(w.muzzle, Rot49(w.dir, a) * p.speed, p.radius, BulletDmg2239(p), E32(p.colorHex), p.bullet);
-                        if (b != null) { b.boss2239 = true; b.bnc2239 = 0; b.wg2239 = (w.edgeU + 0.3f) / Mathf.Max(0.5f, p.speed); b.life = Mathf.Max(b.life, T2239.bp2239LifeS); ws2239Shots++; bp2239Fired++; }
+                        var b = Fire49(w.muzzle, Rot49(w.aim == Vector2.zero ? w.dir : w.aim, a) * p.speed, p.radius, BulletDmg2239(p), E32(p.colorHex), p.bullet);
+                        if (b != null) { b.boss2239 = true; b.wsShot2239 = true; b.vis2003 = Mathf.Max(1f, T2239.bp2239ShooterBulletVis); StyleWsBullet2239(b); b.bnc2239 = 0; b.wg2239 = (w.edgeU + 0.3f) / Mathf.Max(0.5f, p.speed); b.life = Mathf.Max(b.life, T2239.bp2239LifeS); ws2239Shots++; bp2239Fired++; }
                     }
+                    if (T2239.bp2239ShooterMuzzleFx) MuzzleFlash2239(w.muzzle + w.dir * 0.35f, w.dir); // t2255 short muzzle flash (existing TF_FlakPop pixel art, drawn directly)
+                    ws2239Volleys++;
                     if (!string.IsNullOrEmpty(p.fireSfx)) HellordAudio.Play(p.fireSfx, p.fireSfxPitch > 0f ? p.fireSfxPitch : -1f);
                     w.volLeft--; w.t = p.volleyGapS; if (w.volLeft <= 0) { w.st = 0; w.combo = false; }
                 }
             }
             if (w.fr != null) e.sr.sprite = w.fr[w.st == 1 ? 1 : w.st == 2 ? 2 : 0];
             else e.sr.color = e.hitT > 0 ? Color.white : w.st == 1 ? new Color(0.75f, 0.45f, 0.2f) : w.st == 2 ? new Color(0.9f, 0.3f, 0.2f) : new Color(0.25f, 0.24f, 0.3f);
+        }
+        /// <summary>t2255 shooter bullet look: existing bright-core / dark-rim bullet art, bigger (visual only), kept as its own sprite so no restyle / disc fallback replaces it.</summary>
+        void StyleWsBullet2239(EB49 b)
+        {
+            var sp = BossWsShotArt2239.Bullet(); if (sp == null || b.sr == null) return;
+            b.own1998 = true; b.sr.sprite = sp; b.sr.color = Color.white; if (b.core != null) b.core.enabled = false;
+            b.sr.transform.localScale = Vector3.one * Mathf.Max(1f, T2239.bp2239ShooterBulletVis);
+        }
+        class WsFlash2239 { public SpriteRenderer sr; public float t; }
+        readonly List<WsFlash2239> _wsFlash2239 = new List<WsFlash2239>();
+        void MuzzleFlash2239(Vector2 p, Vector2 dir)
+        {
+            var fr = BossWsShotArt2239.Flash(); if (fr == null) return;
+            WsFlash2239 f = null; foreach (var q in _wsFlash2239) if (q.t >= 0.3f) { f = q; break; }
+            if (f == null) { var go = new GameObject("ws2239_muzzle"); go.transform.SetParent(transform, false); f = new WsFlash2239 { sr = go.AddComponent<SpriteRenderer>() }; f.sr.sharedMaterial = WsFlashMat2239(); _wsFlash2239.Add(f); }
+            f.t = 0f; f.sr.enabled = true; f.sr.sprite = fr[0]; f.sr.color = Color.white; f.sr.sortingOrder = T2239.bulletSort49 + 2;
+            f.sr.transform.position = new Vector3(p.x, p.y, 0f); f.sr.transform.localScale = Vector3.one * Mathf.Max(0.5f, T2239.bp2239ShooterMuzzleScale);
+        }
+        Material WsFlashMat2239() { foreach (var b in _eb49) if (b.sr != null && b.sr.sharedMaterial != null) return b.sr.sharedMaterial; return null; }
+        /// <summary>t2255: live muzzle flashes as light sources for the V2 light mask.</summary>
+        void WsFlashLights2239(System.Action<Vector3, float, Color, float, float> add) { var T = T2239; if (T.bp2239ShooterBulletLight <= 0f) return; foreach (var f in _wsFlash2239) if (f.t < 0.3f && f.sr != null) add(f.sr.transform.position, T.bp2239ShooterBulletLight * 1.5f, default, 1f, 1f); }
+        void UpdateWsFlash2239(float dt)
+        {
+            var fr = BossWsShotArt2239.Flash(); if (fr == null) return;
+            foreach (var f in _wsFlash2239) { if (f.t >= 0.3f) continue; f.t += dt; if (f.t >= 0.3f) { f.sr.enabled = false; continue; } f.sr.sprite = fr[Mathf.Min(fr.Length - 1, Mathf.FloorToInt(f.t / 0.3f * fr.Length))]; }
+        }
+        /// <summary>t2255: aim locked at charge start toward the arena centre (the lit play area the hero fights in), limited to +-bp2239ShooterAimMaxDeg off the straight-out direction, so shots from a shooter in the dark edge / off-camera cross the play area.</summary>
+        Vector2 AimShooter2239(WS2239 w)
+        {
+            var T = T2239; if (!T.bp2239ShooterAimCentre || T.bp2239ShooterAimMaxDeg <= 0f) return w.dir;
+            Arena2239(out var lo, out var hi); Vector2 to = (lo + hi) * 0.5f - w.muzzle; if (to.sqrMagnitude < 0.01f) return w.dir;
+            float off = Vector2.SignedAngle(w.dir, to); off = Mathf.Clamp(off, -T.bp2239ShooterAimMaxDeg, T.bp2239ShooterAimMaxDeg);
+            float r = off * Mathf.Deg2Rad, c = Mathf.Cos(r), sn = Mathf.Sin(r); return new Vector2(w.dir.x * c - w.dir.y * sn, w.dir.x * sn + w.dir.y * c).normalized;
         }
         /// <summary>KillEnemy hook: the shooter breaks (broken frame stays as a room remain for the fight), no XP, no kill count.</summary>
         void OnShooterBroken2239(Enemy e)
