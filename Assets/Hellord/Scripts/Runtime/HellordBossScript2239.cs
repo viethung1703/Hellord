@@ -193,7 +193,7 @@ namespace Hellord
 
         float _clrT2239; public float sc2239ClearTime; public int sc2239Cancelled;
         int BossBulletsLive2239() { int n = 0; foreach (var b in _eb49) if (b.alive && b.boss2239) n++; return n; }
-        void CancelBossBullets2239() { foreach (var b in _eb49) if (b.alive && b.boss2239) { KillBullet49(b, true); sc2239Cancelled++; } }
+        void CancelBossBullets2239() { foreach (var b in _eb49) if (b.alive && b.boss2239 && !b.wsShot2239) { KillBullet49(b, true); sc2239Cancelled++; } } // t2255b: wall-shooter bullets are not cleared by the rest; they fly on across the floor until the opposite wall, the hero or their lifetime
         void NextStep2239()
         {
             var set = Parse2239(ScriptStr2239()); var pats = Set2239();
