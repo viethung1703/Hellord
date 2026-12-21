@@ -189,9 +189,10 @@ namespace Hellord
             TmLabel("JUMP TO A DEPTH (new random rooms; keeps skills / level)");
             for (int f = 0; f < Mathf.Max(3, FloorCount); f++) if (TmBtn("Depth " + (f + 1) + " - " + FloorLabel53(ThemeAt(f), false), f < FloorCount, FloorIdx == f)) { int ff = f; TmAction(() => TmJumpFloor(ff)); }
             TmLabel("JUMP TO A THEME (its depth in this run; if it is not in this run, the current depth is re-themed)");
-            for (int th = 0; th < 4; th++)
+            for (int th = 0; th < 5; th++)
             {
                 if (th == 3 && !(HellordTuning.I.mortarFloor52 && MortarTiles52.Available)) continue;
+                if (th == 4 && !HellordTuning.I.bloodPoolFloor2307) continue;
                 bool on = ThemeSlot53 == th;
                 if (TmBtn(FloorLabel53(th, true), true, on))
                 {
@@ -408,6 +409,7 @@ namespace Hellord
             if (TmBtn("Qilin Chariot (Burning Hell)")) TmAction(() => { _bossKind44 = -1; TmSpawnBoss(2); });
             TmLabel("UNUSED BOSSES (kept for a future floor; spawn in this floor's boss room)");
             if (TmBtn("Horse-Face")) TmAction(() => { TmDespawnBoss(); _bossKind44 = 2; TmJumpBoss(); });
+            if (TmBtn("Blood-Pool Centipede")) TmAction(() => { TmDespawnBoss(); _bossKind44 = 5; TmJumpBoss(); });
             if (TmBtn("Frost Ox-Head (old)")) TmAction(() => { TmDespawnBoss(); _bossKind44 = 1; TmJumpBoss(); });
             TmLabel("BOSS TOOLS");
             if (TmBtn("Kill the boss", BossAlive)) TmAction(() => { TmClose(); if (BossAlive) Damage(_boss, _boss.hp + 1, false, true); });

@@ -79,7 +79,7 @@ namespace Hellord
         static readonly string[] FloorNames37 = { "OX PIT", "FROZEN HELL", "BURNING HELL" };
         string FloorName37() => FloorLabel53(ThemeSlot53, true); // v0.0.42: theme, not depth
         bool IsHorse => BossKind44 == 2; bool IsFrostOx => BossKind44 == 1; // v0.0.42: the boss follows the floor THEME (random order), not the depth
-        string BossName37() => IsGorilla ? "ICE GORILLA" : IsQilin ? "QILIN CHARIOT" : IsHorse ? "HORSE-FACE" : IsFrostOx ? "FROST OX-HEAD" : "OX-HEAD";
+        string BossName37() => IsCentipede ? "BLOOD-POOL CENTIPEDE" : IsGorilla ? "ICE GORILLA" : IsQilin ? "QILIN CHARIOT" : IsHorse ? "HORSE-FACE" : IsFrostOx ? "FROST OX-HEAD" : "OX-HEAD";
 
         void ResetV37()
         {

@@ -15,16 +15,16 @@ namespace Hellord
     {
         // ================= run seed + theme order =================
         int _runSeed42 = -1; int[] _themeOrder42;
-        const int ThemeSlots42 = 12;
+        const int ThemeSlots42 = 60;
         public int RunSeed42 => _runSeed42;
         /// <summary>v0.0.42: which hell this floor is (0 Ox Pit, 1 Frozen, 2 Burning). Depth is FloorIdx.</summary>
         /// t495u: the run order holds 4 floor themes (0 Ox Pit, 1 Frozen, 2 Burning, 3 Mortar). Mortar plays on Ox rules (hazards, palette, Ox enemy pool),
         /// so 'Theme' (the gameplay hell) reads Mortar as 0; ThemeSlot53 / Mortar52 tell the look, name, music, boss and Mortar enemies apart.
         public int Theme => floorMode ? ThemeOf53(ThemeAt(_floorIdx)) : 0;
         public int ThemeSlot53 => floorMode ? ThemeAt(_floorIdx) : 0;
-        static int ThemeOf53(int slot) => slot == 3 ? 0 : slot;
+        static int ThemeOf53(int slot) => (slot == 3 || slot == 4) ? 0 : slot;
         int ThemeAt(int depth) { if (_themeOrder42 == null) PlanRun42(); return _themeOrder42[Mathf.Abs(depth) % ThemeSlots42]; }
-        string FloorLabel53(int slot, bool longName) => slot == 3 ? (longName ? "MORTAR HELL" : "MORTAR") : longName ? new[] { "OX PIT", "FROZEN HELL", "BURNING HELL" }[Mathf.Clamp(slot, 0, 2)] : ThemeNames42[Mathf.Clamp(slot, 0, 2)];
+        string FloorLabel53(int slot, bool longName) => slot == 4 ? (longName ? "POOL OF BLOOD" : "BLOOD POOL") : slot == 3 ? (longName ? "MORTAR HELL" : "MORTAR") : longName ? new[] { "OX PIT", "FROZEN HELL", "BURNING HELL" }[Mathf.Clamp(slot, 0, 2)] : ThemeNames42[Mathf.Clamp(slot, 0, 2)];
         static readonly string[] ThemeNames42 = { "OX PIT", "FROZEN", "BURNING" };
 
         /// <summary>v0.0.42: new run: pick the run seed and the theme of every depth.</summary>
@@ -34,10 +34,13 @@ namespace Hellord
             if (s < 0) { int ms = (int)ArgFPublic("-mapseed", -1); s = ms >= 0 ? ms : (System.Environment.TickCount & 0x7fffffff) % 1000000; }
             _runSeed42 = s; var rng = new System.Random(s);
             _themeOrder42 = new int[ThemeSlots42];
-            int nt = T.mortarFloor52 && MortarTiles52.Available ? 4 : 3; // t495u: Mortar is a 4th theme (art missing / toggle off = 3)
+            var pool = new List<int> { 0, 1, 2 };
+            if (T.mortarFloor52 && MortarTiles52.Available) pool.Add(3);
+            if (T.bloodPoolFloor2307) pool.Add(4);
+            int nt = pool.Count;
             for (int b = 0; b < ThemeSlots42 / nt; b++)
             {
-                int[] blk = nt == 4 ? new[] { 0, 1, 2, 3 } : new[] { 0, 1, 2 };
+                int[] blk = pool.ToArray();
                 if (T.randomFloorOrder)
                 {
                     for (int i = nt - 1; i > 0; i--) { int j = rng.Next(i + 1); int t = blk[i]; blk[i] = blk[j]; blk[j] = t; }

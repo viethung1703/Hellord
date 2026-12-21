@@ -10,7 +10,7 @@ namespace Hellord
     public enum EType { Imp, Ghoul, Brute, Elite, Splitter, SplitChild, HookThrower, GossipImp } // v0.0.24: HookThrower, v0.0.25: GossipImp (Level 1, placeholder art)
     public class Enemy
     {
-        public int v44Fx = -1, v44Tr = -1; public byte m53; public int calc53, eqEl53 = -1, bst53; public bool calcB53; public float eqT53, bstore53, stun53, brit536; // t536u Brittle Mark expiry (runTime) // v0.0.53 pact node state (Calcify, Equilibrium, Hemorrhage). public byte m53: mortar demon kind+1 (0 = none) // v0.0.44 MinionFX handles (tell / fire trail), -1 = none
+        public int v44Fx = -1, v44Tr = -1; public byte m53; public byte bp5, bp5St; public int bp5Idx; public float bp5T; public Vector2 bp5P; public int calc53, eqEl53 = -1, bst53; public bool calcB53; public float eqT53, bstore53, stun53, brit536; // t536u Brittle Mark expiry (runTime) // v0.0.53 pact node state (Calcify, Equilibrium, Hemorrhage). public byte m53: mortar demon kind+1 (0 = none) // v0.0.44 MinionFX handles (tell / fire trail), -1 = none
         public int id; public EType type; public bool alive, elite; public Vector2 pos, push; public float hp, maxHp, speed, radius, dmg, animT;
         public SpriteRenderer sr; public Transform tr; public Sprite[] frames; public int xp, cx, cy; public float hitT; public PixelFX fx; public int shockH = -1, bleedH = -1, burnH = -1, chillH = -1; public bool boss;
         public float stag1434, stagDur1434, stagCd1434, kbT1434, kbDur1434, kbDist1434, kbDone1434; public Vector2 kbDir1434; public bool fbKill1481; public int ws2239; /* t2239c: boss wall shooter slot (index+1), 0 = not a shooter */ public bool over1434, frozenDeath1434, d2scaled1434, gib1434, burn1434, fx1434, fxFrozen1434; public float corpseLife1434; public bool pop1434, slam1434; public D2Corpse1434 cp1434; public float agT1447, atkV1457; public Sprite[] fxFr1434; public Vector2 deathDir1434; public bool fxHold1434, fxFlip1434; /* t1446 PixelLab death events */ /* t1434 D2 feel */ public float hitY, deathT; public bool dying, splitDone, nest; public int walkRow; // v0.6: hurt-circle height (units above feet), death anim, facing row
@@ -418,7 +418,7 @@ namespace Hellord
 #if HELLORD_AUTOTEST
             if (AtMove1396.sqrMagnitude > 0.0001f) mv = AtMove1396; // autotest: scripted walk (t1396; t1618 moved into the repo)
 #endif
-            Vector2 heroP0 = _heroPos; Dash49(mv, dt); _heroPos += HeroVel37(mv, baseSpeed * speedMul * GfHeroSpeedMul1972 * RollWalkMul1972 /* t1972 preset walk speed; no walking mid-roll */ * LzMoveMul1666() /* t1666 Live Wire / Storm Stride */ * GgMoveMul1682() /* t1682 Breath / Frozen River */ * (ZhNoSlow1618 ? 1f : HookMoveMul() * HeroSlowMul37() * HeroChillMul44() * HoldMul49()), dt) * dt; /* t1618 Molten Heart / Hearth Blessing: can't be slowed */ // v0.0.24: slowed while a hook drags you; v0.0.37: ice + frost slow
+            Vector2 heroP0 = _heroPos; Dash49(mv, dt); _heroPos += HeroVel37(mv, baseSpeed * speedMul * GfHeroSpeedMul1972 * RollWalkMul1972 /* t1972 preset walk speed; no walking mid-roll */ * LzMoveMul1666() /* t1666 Live Wire / Storm Stride */ * GgMoveMul1682() /* t1682 Breath / Frozen River */ * (ZhNoSlow1618 ? 1f : HookMoveMul() * HeroSlowMul37() * HeroChillMul44() * HoldMul49() * MireSlowMul5()), dt) * dt; /* t1618 Molten Heart / Hearth Blessing: can't be slowed */ // v0.0.24: slowed while a hook drags you; v0.0.37: ice + frost slow
             if (mv.sqrMagnitude > 0.01f) _lastDir = mv.normalized;
             ClampToRoom(ref _heroPos, HeroMarginPx); ClampToArena(ref _heroPos); BlockShrineStatue(ref _heroPos); BlockSpikes46(ref _heroPos); HeroVelClamp37(heroP0, dt);
             _hero.position = new Vector3(Snap(_heroPos.x), Snap(_heroPos.y), 0) + HeroRecoil1517(); // t1517: attack recoil (1-2 px)
@@ -644,12 +644,13 @@ namespace Hellord
                 default: e.maxHp = TT.eliteHp; /* v0.0.28: was 600 */ e.speed = 1.7f; e.radius = 0.7f; e.hitY = 1.3f; e.dmg = 12; /* v0.0.16: was 20 */ e.xp = 25; break;
             }
             e.dmg *= TT.contactDamageMul * (1 + (TT.soften679 ? TT.enemyDmgGrowth679 : TT.floorEnemyDmgGrowth) * fl); e.speed *= TT.enemySpeedMul * (1 + TT.floorSpeedGrowth * fl); // v0.0.26 pressure
-            e.maxHp *= hpMul; e.hp = e.maxHp; e.alive = true; e.agT1447 = 0f; e.animT = Random.value * 4; e.dying = false; e.splitDone = false; e.nest = false; e.deathT = 0; e.walkRow = 0; e.variant = 0; e.m53 = 0; e.k49 = 0; e.s49 = 0; e.n49 = 0; e.t49 = 0; e.cd49 = 0.8f + Random.value * 1.5f; e.fuseT = -1; e.v44St = 0; e.v44T = 0; e.tr.rotation = Quaternion.identity;
+            e.maxHp *= hpMul; e.hp = e.maxHp; e.alive = true; e.agT1447 = 0f; e.animT = Random.value * 4; e.dying = false; e.splitDone = false; e.nest = false; e.deathT = 0; e.walkRow = 0; e.variant = 0; e.m53 = 0; e.bp5 = 0; e.bp5St = 0; e.bp5Idx = 0; e.bp5T = 0f; e.bp5P = Vector2.zero; e.k49 = 0; e.s49 = 0; e.n49 = 0; e.t49 = 0; e.cd49 = 0.8f + Random.value * 1.5f; e.fuseT = -1; e.v44St = 0; e.v44T = 0; e.tr.rotation = Quaternion.identity;
             e.lured1651 = false; e.burnSrc1651 = e.bleedSrc1651 = null; /* t1651 */
             e.burnT = e.chillT = e.shockT = e.bleedT = e.curseT = e.freezeT = e.orbitCd = e.auraCd = e.slowT = e.stun53 = e.brit536 = e.zFlam1618 = e.zCry1625 = e.ggHypo1682 = e.lzCond1666 = e.lzShockDur1669 = e.lzDazzT1669 = e.nkDecr1713 = e.nkDecrFrom1713 = e.nkPlague1713 = e.nkPlagueDps1713 = e.xtBrk1838 = e.xtBrkAmp1838 = e.xtRite1838 = 0; e.lzShockAt1669 = -9f; /* t1618, t1625, t1713 */ e.lured1651 = false; e.chillHits = 0; e.iceBuild = 0; e.push = Vector2.zero; D2Reset1434(e);
             e.sr.sprite = e.frames[0]; e.sr.color = Color.white; e.xtTint1838 = false; e.sr.flipX = false; e.sr.enabled = true; e.sr.gameObject.SetActive(true); HordeFX.Prepare(e.sr);
             StopStatuses(e); e.tr.localScale = Vector3.one * EnemyArtMap.Map[t].scale; e.tr.position = e.pos; e.hitT = 0;
             Spawned1967(e); // t1967 enemy redo state reset
+            MaybeConvertToBloodPoolDemon5(e); // Floor 5 Pool of Blood demons
             return e;
         }
 
@@ -705,6 +706,9 @@ namespace Hellord
                 if (e.dotTick <= 0) { e.dotTick = 0.5f; float d = e.bleedT > 0 ? e.bleedDps : 0; /* v0.0.21: burn damage comes from BurnFX.OnTick */ if (d > 0) { DotDamage1651(e, d * 0.5f * XtBleedK1838(e) /* t1838 Blood Rite aggravate / Berserker Fury */, e.bleedSrc1651, false); /* t1651: the bleed carries its skill */ if (!e.alive) continue; } }
                 if (e.boss) { e.hitT -= dt; D2Aggro1447(e, 0f, dt); UpdateBoss(e, dt); UpdateStatusFx(e); UpdateStatusHandles(e); continue; }
                 if (e.ws2239 > 0) { UpdateWallShooter2239(e, dt); UpdateStatusFx(e); continue; } // t2239c boss wall shooter
+                if (e.bp5 == 3) { UpdateCentipedeSegProxy5(e, dt); continue; } // Boss 5 Centipede body segment proxy
+                if (e.bp5 == 4) { UpdateCentipedeSac5(e, dt); UpdateStatusFx(e); continue; } // Boss 5 destructible mire sac
+                if (e.bp5 == 1 || e.bp5 == 2) { UpdateBloodPoolDemon5(e, dt); continue; } // Floor 5 Mire Burrower / Lantern Siphon
                 if (e.nest) { UpdateNest(e, dt); continue; }
                 Vector2 to = _heroPos - e.pos; float dist = to.magnitude; D2Aggro1447(e, dist, dt);
                 float sp = e.freezeT > 0 || e.stun53 > 0 || e.stag1434 > 0 ? 0 : e.speed * (e.chillT > 0 ? EnemyChillMul1825 : 1f) * (e.slowT > 0 ? 1f - e.slowAmt : 1f);
@@ -810,6 +814,7 @@ namespace Hellord
         void Damage(Enemy e, float dmg, bool canCrit, bool dot, bool noNumber = false)
         {
             if (!e.alive) return;
+            if (e.bp5 == 3) { if (BossAlive) { e.hitT = 0.14f; float segMul = _boss.hitT > 0.03f ? 0.30f : 1.0f; Damage(_boss, dmg * segMul, canCrit, dot, noNumber); } return; }
             bool lzX = LzFloorHp1666 >= 0f; // t1666 Static Field: exact share, never below the floor
             if (e.shockT > 0 && !lzX) dmg *= 1f + e.shockAmp;
             if (e.boss && BossStunned && !lzX) dmg *= 2f; // punish window
@@ -844,6 +849,7 @@ namespace Hellord
             e.alive = false; e.burn1434 = e.burnT > 0 || _d2Fire; e.fbKill1481 = FbNoBlob1481(); /* t1511b */ if (e.type == EType.HookThrower || e.type == EType.GossipImp) HookCleanup(e);
             EndMinionFx44(e); // v0.0.44
             if (e.ws2239 > 0) { OnShooterBroken2239(e); return; } // t2239c boss wall shooter breaks
+            if (e.bp5 == 4) { OnCentipedeSacKilled5(e); return; } // Boss 5 destructible mire sac killed
             if (e.nest) { OnNestKilled(e); return; }
             PactKill53(e); // v0.0.53 pact (reads statuses before they stop)
             if (mode != Mode.Dead && mode != Mode.Won) kills++; FloorKill(e); SinOnKill737(e); // v0.0.53 B14: no kills counted after death (HUD vs death screen mismatch)
@@ -873,6 +879,7 @@ namespace Hellord
         void UpdateDeath(Enemy e, float dt)
         {
             if (e.boss) { UpdateBossDeath(e, dt); return; }
+            if (DeathBloodPoolDemon5(e, dt)) return;
             bool plv1454 = (e.variant >= 3 || e.m53 > 0) && D2Pl1446(e); // t1454: PixelLab death (POP, pool, permanent corpse) replaces the own-sheet death when the art exists
             if (!plv1454 && e.variant >= 3 && Death44(e, dt)) return;
             if (!plv1454 && e.m53 > 0 && Death53(e, dt)) return; // v0.0.53
