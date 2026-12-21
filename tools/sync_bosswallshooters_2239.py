@@ -4,7 +4,7 @@
 Source: /workspace/Hellord/Art/boss_wallshooters_dec16/ (README.md there = sizes, pivots, muzzles).
 Writes: Assets/Hellord/Resources/HellordArt/BossWallShooters2239/<file>.png + .meta (PPU 16, Point, no compression, no mips, sRGB),
 loaded at runtime by BossWsArt2239 (HellordBossScript2239.cs), which slices the strips / 4x4 grids itself.
-Copies only the game files (wallshooter_<theme>_<N|W|E>.png, warn_*.png), never the MOCKUP_ image.
+Copies only the game files (wallshooter_<theme>_<N|W|E>.png, warn_*.png, and t2264 ws_bullet_<theme>.png when present), never the MOCKUP_ image.
 usage: sync_bosswallshooters_2239.py [--check-only] [repo_root]
 """
 import os, re, sys, shutil, uuid
@@ -46,20 +46,24 @@ def main():
         from PIL import Image
     except ImportError:
         Image = None
+    bullets = ['ws_bullet_%s.png' % t for t in THEMES]  # t2264 per-theme wall-shooter bullets, 4 frames x 16x16 (optional until MoneyMaker delivers them)
+    files = EXPECT + [f for f in bullets if os.path.exists(os.path.join(SRC, f))]
+    for f in bullets:
+        if f not in files: print('optional, not delivered yet:', f)
     missing = [f for f in EXPECT if not os.path.exists(os.path.join(SRC, f))]
     for f in missing: print('MISSING', f)
     bad = 0
-    for f in EXPECT:
+    for f in files:
         p = os.path.join(SRC, f)
         if Image and os.path.exists(p):
-            s = Image.open(p).size; want = SIZES.get(size_key(f))
+            s = Image.open(p).size; want = (64, 16) if f.startswith('ws_bullet_') else SIZES.get(size_key(f))
             if want and s != want: print('SIZE', f, s, 'expected', want); bad += 1
     if check: print('check only:', len(EXPECT) - len(missing), 'of', len(EXPECT), 'present,', bad, 'size mismatches'); return
     dst = os.path.join(root, REL); os.makedirs(dst, exist_ok=True)
     fm = dst + '.meta'
     if not os.path.exists(fm): open(fm, 'w').write(FOLDER_META.format(g=guid('folder')))
     n = 0
-    for f in EXPECT:
+    for f in files:
         p = os.path.join(SRC, f)
         if not os.path.exists(p): continue
         shutil.copyfile(p, os.path.join(dst, f)); open(os.path.join(dst, f + '.meta'), 'w').write(tex_meta(f)); n += 1

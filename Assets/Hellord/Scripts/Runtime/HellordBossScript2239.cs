@@ -47,6 +47,8 @@ namespace Hellord
             if (f != null) { f.filterMode = FilterMode.Point; int n = Mathf.Max(1, f.width / 32); _flash = new Sprite[n]; for (int i = 0; i < n; i++) { _flash[i] = Sprite.Create(f, new Rect(i * 32, 0, 32, f.height), new Vector2(0.5f, 0.5f), HArt.PPU, 0, SpriteMeshType.FullRect); _flash[i].name = "ws2239_flash_" + i; } }
         }
         public static Sprite Bullet() { Init(); return _bullet; }
+        /// <summary>t2264 current kit theme (oxpit / frozen / burning / mortar) for the per-theme wall-shooter bullet strip.</summary>
+        public static string Theme() { var K = OxPitKit2155.Current; string t = K != null ? (K.prefix ?? "").Split('_')[0] : ""; return System.Array.IndexOf(BossWsArt2239.Themes, t) >= 0 ? t : "oxpit"; }
         public static Sprite[] Flash() { Init(); return _flash; }
     }
 
@@ -94,6 +96,8 @@ namespace Hellord
             { var t = Load("warn_aim"); c = null; if (t != null) { int h = t.height / 2; c = new[] { Mk(t, new Rect(0, h, t.width, h), new Vector2(0f, 0.5f), "warn_aim_track"), Mk(t, new Rect(0, 0, t.width, h), new Vector2(0f, 0.5f), "warn_aim_locked") }; } _c[key] = c; }
             return c != null ? c[Mathf.Clamp(row, 0, 1)] : null;
         }
+        /// <summary>t2264 per-theme wall-shooter bullet: ws_bullet_&lt;theme&gt;.png, 4 frames x 16x16 side by side, native 1x. Null = not delivered yet (caller uses the shared t2255 bullet).</summary>
+        public static Sprite[] BulletStrip(string theme) { var f = Strip("ws_bullet_" + theme, 4, new Vector2(0.5f, 0.5f)); return f; }
         public static Sprite Single(string key, bool leftOrigin) { var s = Strip(key, 1, leftOrigin ? new Vector2(0f, 0.5f) : new Vector2(0.5f, 0.5f)); return s != null ? s[0] : null; }
         public static void ClearCache() { _c.Clear(); }
     }
@@ -138,13 +142,15 @@ namespace Hellord
         {
             var T = T2239; _st2239 = StRest2239; _stT2239 = T != null ? T.bp2239FirstS : 2f; _stepI2239 = 0; _p2Pend2239 = false; _comboOn2239 = false; _comboI2239 = 0;
             sc2239Steps = sc2239Rests = sc2239Staggers = sc2239Melee = sc2239Pats = sc2239WallSkills = sc2239Combos = 0; sc2239RestTime = sc2239TellTime = sc2239ClearTime = 0f; sc2239Cancelled = 0; _clrT2239 = 0f; sc2239Last = "";
-            ClearSigns2239(); SpawnShooters2239();
+            ClearSigns2239(); ClearMortars2239(); ResetOxRework2277(); SpawnShooters2239();
         }
 
         void UpdateScript2239(float dt)
         {
+            if (OxReworkActive) { UpdateOxRework2277(dt); return; }
             var T = T2239; var e = _boss;
-            UpdateSigns2239(dt); UpdateWsFlash2239(dt);
+            UpdateSigns2239(dt); UpdateWsFlash2239(dt); UpdateMortars2239(dt);
+            if (Up2239) { UpdatePairs2239(dt); UpdateTrail2239(dt); } // t2267 paired waves + charge ember / fire-patch trail
             if (!_p2_2239 && !_p2Pend2239 && e.hp < e.maxHp * T.bp2239Phase2At) _p2Pend2239 = true;
             UpdateCombo2239(dt);
             switch (_st2239)
@@ -177,6 +183,14 @@ namespace Hellord
                     return;
                 case StStagger2239:
                     if (_bs == BS.Walk) { _st2239 = StRecover2239; _stT2239 = T.bp2239RecoverS; Play("idle", true); }
+                    return;
+                case StRecover2239 when Up2239:
+                    // t2267 (VH Dec 18 approved bullet_hell_boss_design_v2): short recover, clear-wait capped at bp2239RestClearMaxS2267, leftover boss bullets are NOT deleted,
+                    // so a slow pattern is still on screen when the next tell starts. Shooters still busy do not hold the rest either (their bullets keep flying).
+                    _stT2239 -= dt; if (_stT2239 > 0f) return;
+                    _clrT2239 += dt; sc2239ClearTime += dt;
+                    if (BossBulletsLive2239() > T.bp2239RestClearMax && _clrT2239 < T.bp2239RestClearMaxS2267) return;
+                    _clrT2239 = 0f; _comboOn2239 = false; _st2239 = StRest2239; _stT2239 = _p2_2239 ? T.bp2239RestP2 : T.bp2239RestP1; sc2239Rests++;
                     return;
                 case StRecover2239:
                     // t2239c (VH "it keeps shooting whatever"): the rest only starts once the last attack's bullets have left the arena
@@ -251,13 +265,15 @@ namespace Hellord
                 if (g.aim && !g.locked && g.t >= g.tot - 0.3f) { var lk = BossWsArt2239.Aim(1); if (lk != null) { var sz = g.sr.size; g.sr.sprite = lk; g.sr.size = sz; } g.locked = true; }
                 float a = g.t <= g.tot ? Mathf.Sqrt(Mathf.Clamp01(g.t / g.tot)) : 1f - (g.t - g.tot) / Mathf.Max(0.01f, T.bp2239SignFadeS);
                 if (a <= 0f && g.t > g.tot) { Destroy(g.sr.gameObject); _signs2239.RemoveAt(i); continue; }
-                g.sr.color = new Color(1f, 1f, 1f, Mathf.Clamp01(a) * T.bp2239SignAlpha);
+                Color tc = FrozenSigns2239() ? T.bp2239SignFrozenTint : Color.white; // t2264 Frozen Hell: deeper crimson so the signs read over the bright ice pools
+                g.sr.color = new Color(tc.r, tc.g, tc.b, Mathf.Clamp01(a) * T.bp2239SignAlpha);
             }
         }
+        bool FrozenSigns2239() { var K = OxPitKit2155.Current; return K != null && (K.prefix ?? "").StartsWith("frozen"); }
         void ClearSigns2239() { foreach (var g in _signs2239) if (g.sr) Destroy(g.sr.gameObject); _signs2239.Clear(); }
 
         // ================= wall shooters =================
-        class WS2239 { public Enemy e; public int wall, idx; public Vector2 art, muzzle, dir; public int st; public float t; public int volLeft; public BossPat2239 pat; public Sprite[] fr; public bool combo, dbg, flip; public float edgeU; public Vector2 aim; }
+        class WS2239 { public Enemy e; public int wall, idx; public Vector2 art, muzzle, dir; public int st; public float t; public int volLeft; public BossPat2239 pat; public Sprite[] fr; public bool combo, dbg, flip; public float edgeU; public Vector2 aim; public float delay, charge; public int shotI; /* t2264 ws modes: start delay (s), charge seconds kept for the delayed start, shots fired so far */ }
         readonly List<WS2239> _ws2239 = new List<WS2239>();
         public int ws2239Spawned, ws2239Broken, ws2239Shots, ws2239Volleys;
         static float KitEdgeX2239(int[] poly, float y, bool right)
@@ -270,7 +286,7 @@ namespace Hellord
         void SpawnShooters2239()
         {
             _ws2239.Clear(); ws2239Spawned = ws2239Broken = ws2239Shots = ws2239Volleys = 0;
-            var T = T2239; if (!Script2239 || !T.bp2239Shooters) return;
+            var T = T2239; if (!Script2239 || !T.bp2239Shooters || OxReworkActive) return;
             var K = OxPitKit2155.Current; var L = OxPitKit2155.CurrentBossLayout; if (K == null || L == null || T.bp2239ShooterPx == null) return;
             string theme = (K.prefix ?? "").Split('_')[0];
             for (int i = 0; i < T.bp2239ShooterPx.Length; i++)
@@ -295,25 +311,42 @@ namespace Hellord
         }
         WS2239 WsOf2239(Enemy e) { int i = e.ws2239 - 1; for (int k = 0; k < _ws2239.Count; k++) if (_ws2239[k].e == e) return _ws2239[k]; return null; }
         bool ShooterReady2239() { foreach (var w in _ws2239) if (w.e.alive && w.e.ws2239 > 0 && w.st == 0) return true; return false; }
-        bool ShootersBusy2239(bool combos) { foreach (var w in _ws2239) if (w.e.alive && w.e.ws2239 > 0 && w.st != 0 && (combos || !w.combo)) return true; return false; }
+        bool ShootersBusy2239(bool combos) { if (_mort2239.Count > 0) return true; /* t2264 mortar shells still in the air */ foreach (var w in _ws2239) if (w.e.alive && w.e.ws2239 > 0 && w.st != 0 && (combos || !w.combo)) return true; return false; }
         void ShootersFire2239(BossPat2239 p, float charge, bool combo)
         {
             bool any = false;
-            foreach (var w in _ws2239) if (w.e.alive && w.e.ws2239 > 0 && w.st == 0) { StartShooter2239(w, p, charge, combo); any = true; }
+            _mortTargets2239.Clear(); int order = 0;
+            foreach (var w in _ws2239) if (w.e.alive && w.e.ws2239 > 0 && w.st == 0)
+            {
+                float delay = 0f; int m = combo ? 0 : p.wsMode; // t2264: +n combo shots keep the plain single shot
+                if (m == 1 && w.wall != 0) delay = T2239.bp2239WsOxSideDelayS; // Ox-Head: W/E wave starts after the N wave
+                else if (m == 2 && Up2239) delay = order * T2239.bp2239WsIceSeqS2267; // t2267 Ice Gorilla: lances fire in sequence around the room
+                else if (m == 3) delay = order * T2239.bp2239WsSweepStaggerS; // Qilin: hoses staggered
+                else if (m == 4) delay = order * T2239.bp2239WsMortarShellGapS * 0.5f; // Horse-Face: mortars staggered
+                order++;
+                if (delay > 0.01f) { w.pat = p; w.st = 3; w.t = delay; w.delay = delay; w.charge = charge; w.combo = combo; w.volLeft = 0; w.shotI = 0; }
+                else StartShooter2239(w, p, charge, combo);
+                any = true;
+            }
             if (any) HellordAudio.Play(T2239.bp2239ShooterChargeSfx, T2239.bp2239ShooterChargePitch);
         }
         void StartShooter2239(WS2239 w, BossPat2239 p, float charge, bool combo)
         {
-            var T = T2239; w.pat = p; w.st = 1; w.t = Mathf.Max(T.bp2239MinTellS, charge); w.volLeft = Mathf.Max(1, p.volleys); w.combo = combo;
+            var T = T2239; w.pat = p; w.st = 1; w.t = Mathf.Max(T.bp2239MinTellS, charge); w.volLeft = Mathf.Max(1, p.volleys); w.combo = combo; w.shotI = 0;
+            int mode = combo ? 0 : p.wsMode;
             Vector2 st = w.muzzle + w.dir * w.edgeU; float deg = Mathf.Atan2(w.dir.y, w.dir.x) * Mathf.Rad2Deg, len = RayToWall(st + w.dir * 0.05f, w.dir);
-            w.aim = AimShooter2239(w);
+            w.aim = mode == 2 ? AimHeroShooter2239(w) : mode == 1 ? w.dir : AimShooter2239(w); // t2264: ice = locked on the hero, ox sweep = straight out of the wall
             if (w.aim != w.dir) { deg = Mathf.Atan2(w.aim.y, w.aim.x) * Mathf.Rad2Deg; len = RayToWall(st + w.aim * 0.05f, w.aim); }
+            if (mode == 4) return; // t2264 mortar: no lane; each shell gets its own warn_landing ring
+            if (mode == 2) { if (!Sign2239("aim", st, deg, len, w.t) && !Sign2239("lane", st, deg, len, w.t)) PWarn984(1, st, w.t, Mathf.Min(len, 12f) * HArt.PPU, deg, 8f); return; }
+            if (mode == 3) len = Mathf.Min(len, 7f); // sweep: a short lane shows the hose's centre line, the arc itself is read from the stream
             if (!Sign2239("lane", st, deg, len, w.t)) PWarn984(1, st, w.t, Mathf.Min(len, 12f) * HArt.PPU, deg, Mathf.Max(8f, p.spreadDeg));
         }
         void UpdateCombo2239(float dt)
         {
             if (!_comboOn2239) return;
             _comboT2239 -= dt; if (_comboT2239 > 0f) return;
+            if (Up2239) { ComboLayer2239(); return; }
             var T = T2239; _comboT2239 = T.bp2239ComboEveryS; var set = Set2239(); BossPat2239 src = null;
             if (set != null) foreach (var q in set) if (q != null && q.kind == 6) { src = q; break; }
             if (src == null) return;
@@ -332,18 +365,28 @@ namespace Hellord
             var w = WsOf2239(e); e.hitT -= dt;
             if (w == null || !BossAlive) { CloseShooter2239(e, w); return; }
             e.tr.position = w.art; UpdateSigns2239(0f);
-            if (w.st == 1) { w.t -= dt; if (w.t <= 0f) { w.st = 2; w.t = 0f; } }
+            if (w.st == 3) { w.t -= dt; if (w.t <= 0f) { StartShooter2239(w, w.pat, w.charge, w.combo); HellordAudio.Play(T2239.bp2239ShooterChargeSfx, T2239.bp2239ShooterChargePitch); } } // t2264 delayed wave
+            else if (w.st == 1) { w.t -= dt; if (w.t <= 0f) { w.st = 2; w.t = 0f; } }
             else if (w.st == 2)
             {
                 w.t -= dt;
                 if (w.t <= 0f)
                 {
-                    var p = w.pat; int n = Mathf.Max(1, p.count);
-                    for (int i = 0; i < n; i++)
+                    var p = w.pat; int mode = w.combo ? 0 : p.wsMode;
+                    if (mode == 4) LaunchMortar2239(w, p);
+                    else if (mode == 1 && Up2239 && w.wall == 0 && w == FirstNorth2239()) OxWall2239(w, p); // t2267 Ox-Head: N shooters lay a slow wall with one safe lane that shifts each volley
+                    else if (mode == 1 && Up2239 && w.wall == 0) { }
+                    else
                     {
-                        float a = n > 1 ? -p.spreadDeg * 0.5f + p.spreadDeg * i / (n - 1) : 0f;
-                        var b = Fire49(w.muzzle, Rot49(w.aim == Vector2.zero ? w.dir : w.aim, a) * p.speed, p.radius, BulletDmg2239(p), E32(p.colorHex), p.bullet);
-                        if (b != null) { b.boss2239 = true; b.wsShot2239 = true; b.vis2003 = Mathf.Max(1f, T2239.bp2239ShooterBulletVis); StyleWsBullet2239(b); b.bnc2239 = 0; b.wg2239 = (w.edgeU + 0.3f) / Mathf.Max(0.5f, p.speed); b.life = Mathf.Max(b.life, T2239.bp2239LifeS); ws2239Shots++; bp2239Fired++; }
+                        int n = Mathf.Max(1, p.count); Vector2 aim = w.aim == Vector2.zero ? w.dir : w.aim;
+                        for (int i = 0; i < n; i++)
+                        {
+                            float a = n > 1 ? -p.spreadDeg * 0.5f + p.spreadDeg * i / (n - 1) : 0f;
+                            if (mode == 3) { int tot = Mathf.Max(1, p.volleys), k = Mathf.Min(w.shotI, tot - 1); float u = tot > 1 ? k / (float)(tot - 1) : 0.5f; if ((w.idx & 1) == 1) u = 1f - u; if (Up2239) { float tri = tot > 1 ? k / (float)(tot - 1) : 0.5f; u = tri <= 0.5f ? tri * 2f : (1f - tri) * 2f; if ((w.idx & 1) == 1) u = 1f - u; } /* t2267 sweep reverses halfway */ a = Mathf.Lerp(-p.spreadDeg * 0.5f, p.spreadDeg * 0.5f, u); } // t2264 sweep: one cinder per volley, angle walks across the arc (odd shooters sweep the other way)
+                            var b = Fire49(w.muzzle, Rot49(aim, a) * p.speed, p.radius, BulletDmg2239(p), E32(p.colorHex), p.bullet);
+                            if (b != null) { b.boss2239 = true; b.wsShot2239 = true; b.vis2003 = Mathf.Max(0.1f, T2239.bp2239ShooterBulletVis); StyleWsBullet2239(b); b.bnc2239 = mode == 2 ? Mathf.Max(1, p.bounces) : 0; b.wg2239 = (w.edgeU + 0.3f) / Mathf.Max(0.5f, p.speed); b.life = Mathf.Max(b.life, T2239.bp2239LifeS); ws2239Shots++; bp2239Fired++; }
+                        }
+                        w.shotI++;
                     }
                     if (T2239.bp2239ShooterMuzzleFx) MuzzleFlash2239(w.muzzle + w.dir * 0.35f, w.dir); // t2255 short muzzle flash (existing TF_FlakPop pixel art, drawn directly)
                     ws2239Volleys++;
@@ -357,9 +400,17 @@ namespace Hellord
         /// <summary>t2255 shooter bullet look: existing bright-core / dark-rim bullet art, bigger (visual only), kept as its own sprite so no restyle / disc fallback replaces it.</summary>
         void StyleWsBullet2239(EB49 b)
         {
+            var strip = BossWsArt2239.BulletStrip(BossWsShotArt2239.Theme()); // t2264 per-theme hand-pixelled 16x16 bullet, native 1x
+            if (strip != null && b.sr != null) { b.own1998 = true; b.wsFr2239 = strip; b.wsAge2239 = 0f; b.sr.sprite = strip[0]; b.sr.color = Color.white; if (b.core != null) b.core.enabled = false; b.sr.transform.localScale = Vector3.one; return; }
             var sp = BossWsShotArt2239.Bullet(); if (sp == null || b.sr == null) return;
             b.own1998 = true; b.sr.sprite = sp; b.sr.color = Color.white; if (b.core != null) b.core.enabled = false;
-            b.sr.transform.localScale = Vector3.one * Mathf.Max(1f, T2239.bp2239ShooterBulletVis);
+            b.sr.transform.localScale = Vector3.one * Mathf.Max(0.1f, T2239.bp2239ShooterBulletVis); // t2264: default 1.0 (native), was forced >= 1 with 1.6
+        }
+        /// <summary>t2264: step the per-theme wall-shooter bullet strip by bullet age.</summary>
+        void AnimWsBullet2239(EB49 b, float dt)
+        {
+            var f = b.wsFr2239; if (f == null || f.Length == 0 || b.sr == null) return;
+            b.wsAge2239 += dt; b.sr.sprite = f[Mathf.FloorToInt(b.wsAge2239 / Mathf.Max(0.02f, T2239.bp2239WsBulletFrameS)) % f.Length];
         }
         class WsFlash2239 { public SpriteRenderer sr; public float t; }
         readonly List<WsFlash2239> _wsFlash2239 = new List<WsFlash2239>();
@@ -387,6 +438,119 @@ namespace Hellord
             float off = Vector2.SignedAngle(w.dir, to); off = Mathf.Clamp(off, -T.bp2239ShooterAimMaxDeg, T.bp2239ShooterAimMaxDeg);
             float r = off * Mathf.Deg2Rad, c = Mathf.Cos(r), sn = Mathf.Sin(r); return new Vector2(w.dir.x * c - w.dir.y * sn, w.dir.x * sn + w.dir.y * c).normalized;
         }
+        /// <summary>t2264 Ice Gorilla: aim locked at charge start on the hero's position, limited to +-bp2239WsIceAimMaxDeg off the straight-out wall normal.</summary>
+        Vector2 AimHeroShooter2239(WS2239 w)
+        {
+            Vector2 to = _heroPos - w.muzzle; if (to.sqrMagnitude < 0.01f) return w.dir;
+            float off = Mathf.Clamp(Vector2.SignedAngle(w.dir, to), -T2239.bp2239WsIceAimMaxDeg, T2239.bp2239WsIceAimMaxDeg);
+            return Rot49(w.dir, off).normalized;
+        }
+
+        int _oxLaneSide2239 = 1;
+        WS2239 FirstNorth2239() { foreach (var q in _ws2239) if (q.wall == 0 && q.e.alive && q.e.ws2239 > 0) return q; return null; }
+        /// <summary>t2267 Ox-Head Bull Wall: a slow wall of bullets from the north edge across the arena with one safe lane; the lane sits beside the hero (not on it) and shifts to the other side each volley.</summary>
+        void OxWall2239(WS2239 w, BossPat2239 p)
+        {
+            var T = T2239; Arena2239(out var lo, out var hi);
+            float lane = T.bp2239OxLaneU2267; _oxLaneSide2239 = -_oxLaneSide2239;
+            float laneC = Mathf.Clamp(_heroPos.x + _oxLaneSide2239 * T.bp2239OxLaneShiftU2267, lo.x + lane, hi.x - lane);
+            int n = Mathf.Max(6, T.bp2239OxWallCount2267); float y = Mathf.Max(w.muzzle.y, hi.y - 0.2f);
+            for (int i = 0; i < n; i++)
+            {
+                float x = Mathf.Lerp(lo.x + 0.4f, hi.x - 0.4f, (i + 0.5f) / n); if (Mathf.Abs(x - laneC) < lane * 0.5f) continue;
+                var b = Fire49(new Vector2(x, y), Vector2.down * T.bp2239OxWallSpeed2267, p.radius, BulletDmg2239(p), E32(p.colorHex), p.bullet);
+                if (b == null) break;
+                b.boss2239 = true; b.wsShot2239 = true; b.wsIn2239 = true; StyleWsBullet2239(b); b.life = Mathf.Max(b.life, T.bp2239LifeS); ws2239Shots++; bp2239Fired++;
+            }
+            Sign2239("lane", new Vector2(laneC, hi.y), -90f, hi.y - lo.y, 0.6f);
+            w.shotI++;
+        }
+
+        // ================= t2264 Horse-Face lobbed mortar shells =================
+        class Mort2239 { public Vector2 a, b; public float t, T, dmg, sparkDmg; public int idx; public EB49 vis; public BossPat2239 pat; }
+        readonly List<Mort2239> _mort2239 = new List<Mort2239>();
+        readonly List<Vector2> _mortTargets2239 = new List<Vector2>();
+        public int ws2239Shells, ws2239ShellLands;
+        void ClearMortars2239() { foreach (var m in _mort2239) if (m.vis != null) KillBullet49(m.vis, false); _mort2239.Clear(); _mortTargets2239.Clear(); }
+        /// <summary>Landing spot for shell k of shooter w: around the hero's spot at launch, on a ring of bp2239WsMortarSpreadU, turned per shooter and shell,
+        /// pushed outward until it keeps bp2239WsMortarSpacingU from the barrage's other spots, clamped inside the arena.</summary>
+        Vector2 MortarSpot2239(WS2239 w, int k)
+        {
+            var T = T2239; Arena2239(out var lo, out var hi);
+            float baseA = w.idx * 97f + k * 360f / 3f + 25f;
+            Vector2 hc = _heroPos;
+            if (Up2239) { hc += _heroVel37 * T.bp2239WsMortarLeadS2267; hc = new Vector2(Mathf.Clamp(hc.x, lo.x + 1.2f, hi.x - 1.2f), Mathf.Clamp(hc.y, lo.y + 1.2f, hi.y - 1.2f)); } // t2267 aimed ahead of the hero's movement
+            Vector2 best = hc;
+            for (int tries = 0; tries < 10; tries++)
+            {
+                float a = (baseA + tries * 41f) * Mathf.Deg2Rad, rr = T.bp2239WsMortarSpreadU * (tries < 6 ? 1f : 1.6f);
+                Vector2 c = hc + new Vector2(Mathf.Cos(a), Mathf.Sin(a) * 0.8f) * rr;
+                c = new Vector2(Mathf.Clamp(c.x, lo.x + 1.2f, hi.x - 1.2f), Mathf.Clamp(c.y, lo.y + 1.2f, hi.y - 1.2f)); ClampToRoom(ref c, 12);
+                best = c; bool ok = true;
+                foreach (var q in _mortTargets2239) if ((q - c).magnitude < T.bp2239WsMortarSpacingU) { ok = false; break; }
+                if (ok) break;
+            }
+            _mortTargets2239.Add(best); return best;
+        }
+        void LaunchMortar2239(WS2239 w, BossPat2239 p)
+        {
+            var T = T2239; int n = Mathf.Max(1, p.count);
+            for (int k = 0; k < n; k++)
+            {
+                Vector2 to = MortarSpot2239(w, k); float flight = Mathf.Max(T.bp2239MinTellS, T.bp2239WsMortarFlightS) + k * T.bp2239WsMortarShellGapS;
+                var m = new Mort2239 { a = w.muzzle + w.dir * 0.3f, b = to, t = 0f, T = flight, dmg = BulletDmg2239(p), sparkDmg = BulletDmg2239(p) * T.bp2239WsMortarSparkDmgMul, idx = w.idx + k, pat = p };
+                m.vis = NewBullet49(true);
+                if (m.vis != null) { StyleWsShell2239(m.vis, p); }
+                if (!Sign2239("landing", to, 0f, 0f, flight)) PWarn984(0, to, flight, 24f);
+                _mort2239.Add(m); ws2239Shells++;
+            }
+        } // launch sound = the shooter's volley sound played by UpdateWallShooter2239
+        void StyleWsShell2239(EB49 v, BossPat2239 p)
+        {
+            v.own1998 = true; if (v.core != null) v.core.enabled = false; v.sr.color = Color.white;
+            var strip = BossWsArt2239.BulletStrip(BossWsShotArt2239.Theme());
+            if (strip != null) { v.wsFr2239 = strip; v.sr.sprite = strip[0]; v.sr.transform.localScale = Vector3.one; return; }
+            var sp = BossWsShotArt2239.Bullet(); if (sp != null) v.sr.sprite = sp;
+            v.sr.transform.localScale = Vector3.one * Mathf.Max(0.1f, T2239.bp2239ShooterBulletVis);
+        }
+        void UpdateMortars2239(float dt)
+        {
+            var T = T2239;
+            for (int i = _mort2239.Count - 1; i >= 0; i--)
+            {
+                var m = _mort2239[i];
+                if (!BossAlive) { if (m.vis != null) KillBullet49(m.vis, false); _mort2239.RemoveAt(i); continue; }
+                m.t += dt; float u = Mathf.Clamp01(m.t / Mathf.Max(0.05f, m.T));
+                if (m.vis != null)
+                {
+                    if (!m.vis.alive) m.vis = null;
+                    else
+                    {
+                        Vector2 pos = Vector2.Lerp(m.a, m.b, u); float h = 4f * u * (1f - u) * T.bp2239WsMortarArcU;
+                        m.vis.sr.transform.position = new Vector3(pos.x, pos.y + 0.6f + h, 0f);
+                        var f = m.vis.wsFr2239; if (f != null && f.Length > 0) m.vis.sr.sprite = f[Mathf.FloorToInt(m.t / Mathf.Max(0.02f, T.bp2239WsBulletFrameS)) % f.Length];
+                    }
+                }
+                if (u < 1f) continue;
+                if (m.vis != null) KillBullet49(m.vis, false);
+                _mort2239.RemoveAt(i); LandMortar2239(m);
+            }
+        }
+        void LandMortar2239(Mort2239 m)
+        {
+            var T = T2239; var p = m.pat; ws2239ShellLands++;
+            HordeFX.CheapBurst(m.b + Vector2.up * 0.3f, E32(p.colorHex), 8); ScreenShake.Add(0.8f, 0.08f); HellordAudio.Play("magma_throw_land", 1f);
+            if (mode == Mode.Play && (_heroPos - m.b).magnitude < T.bp2239WsMortarHitR + 0.2f * HeroHitK47) HurtHero(m.dmg, "mortar_shell");
+            int n = Mathf.Max(0, T.bp2239WsMortarSparks); float off = (m.idx & 1) == 1 ? 45f : 0f; // alternate cardinal / diagonal bursts
+            for (int k = 0; k < n; k++)
+            {
+                Vector2 d = Rot49(Vector2.right, off + 360f * k / n);
+                var b = Fire49(m.b + d * 0.4f, d * T.bp2239WsMortarSparkSpeed, Mathf.Min(p.radius, 0.2f), m.sparkDmg, E32(p.colorHex), p.bullet);
+                if (b == null) break; // enemy bullet cap reached
+                b.boss2239 = true; b.wsShot2239 = true; b.wsIn2239 = true; b.vis2003 = Mathf.Max(0.1f, T.bp2239ShooterBulletVis); StyleWsBullet2239(b); b.life = T.bp2239WsMortarSparkLifeS; bp2239Fired++;
+            }
+        }
+
         /// <summary>KillEnemy hook: the shooter breaks (broken frame stays as a room remain for the fight), no XP, no kill count.</summary>
         void OnShooterBroken2239(Enemy e)
         {
@@ -404,6 +568,45 @@ namespace Hellord
         {
             e.alive = false; e.nest = false; e.ws2239 = 0; e.tr.localScale = Vector3.one; DetachFx(e); StopStatuses(e); e.sr.gameObject.SetActive(false);
             if (w != null && w.fr != null) { var r = FloorSR("ws2239_closed_" + w.idx, w.fr[0], new Vector2(w.art.x * HArt.PPU, -w.art.y * HArt.PPU), HellordRoom.BaseOrder + 302); r.flipX = w.flip; }
+        }
+    
+        // ================= t2267 bullet-hell upgrade: wall layer, trails =================
+        /// <summary>t2267 slow wall-shooter layer (script suffix +n, now also in phase 1): every idle shooter fires count bullets in a fan straight-ish across the arena at bp2239ComboSpeed,
+        /// with its own lane sign, every bp2239ComboEveryS. Slow zoning from the edges while the boss runs its own skill.</summary>
+        void ComboLayer2239()
+        {
+            var T = T2239; _comboT2239 = T.bp2239ComboEveryS; var set = Set2239(); BossPat2239 src = null;
+            if (set != null) foreach (var q in set) if (q != null && q.kind == 6) { src = q; break; }
+            if (src == null) return;
+            int fired = 0;
+            foreach (var w in _ws2239)
+            {
+                if (!w.e.alive || w.e.ws2239 <= 0 || w.st != 0) continue;
+                if (!T.bp2239ComboAllWalls2267 && w.wall != 0) continue;
+                var p = new BossPat2239 { name = src.name + " layer", kind = 6, bullet = src.bullet, colorHex = src.colorHex, count = Mathf.Max(1, T.bp2239ComboCount2267), speed = T.bp2239ComboSpeed, spreadDeg = T.bp2239ComboSpread2267, volleys = 1, volleyGapS = 0.2f, radius = src.radius, dmgMul = src.dmgMul, fireSfx = src.fireSfx, fireSfxPitch = src.fireSfxPitch };
+                StartShooter2239(w, p, T.bp2239ComboChargeS, true); fired++;
+            }
+            if (fired > 0) { HellordAudio.Play(T.bp2239ShooterChargeSfx, T.bp2239ShooterChargePitch * 1.2f); sc2239Combos++; }
+        }
+        float _trailT2239; int _trailN2239;
+        /// <summary>t2267 Ox-Head charge: a trail of slow embers dropped behind the charging boss that cuts the orbit path. Qilin charge: slow fire patches (near-still embers) where the chariot drove.</summary>
+        void UpdateTrail2239(float dt)
+        {
+            var T = T2239;
+            if (!BossAlive || _bs != BS.Charge || !(IsQilin || (!IsGorilla && !IsHorse))) { _trailT2239 = 0f; return; }
+            _trailT2239 -= dt; if (_trailT2239 > 0f) return;
+            _trailT2239 = T.bp2239TrailEveryS; _trailN2239++;
+            var set = Set2239(); if (set == null || set.Length == 0) return; var src = set[0];
+            Vector2 perp = new Vector2(-_chargeDir.y, _chargeDir.x);
+            int n = IsQilin ? 1 : 2;
+            for (int i = 0; i < n; i++)
+            {
+                Vector2 d = n == 1 ? Vector2.zero : perp * (i == 0 ? 1f : -1f);
+                float sp = IsQilin ? T.bp2239PatchSpeed : T.bp2239TrailSpeed;
+                var b = Fire49(_boss.pos - _chargeDir * 0.8f + d * 0.3f, d * sp, 0.24f, BulletDmg2239(src) * 0.8f, E32(src.colorHex), src.bullet);
+                if (b == null) break;
+                b.boss2239 = true; b.life = IsQilin ? T.bp2239PatchLifeS : T.bp2239TrailLifeS; bp2239Fired++;
+            }
         }
     }
 }

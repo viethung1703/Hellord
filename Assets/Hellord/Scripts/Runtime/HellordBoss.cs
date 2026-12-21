@@ -215,7 +215,7 @@ namespace Hellord
             BossKitClamp2174(ref e.pos); // t2174: walk / every move stays inside the sloped kit floor
             _bossRoot.position = new Vector3(Snap(e.pos.x), Snap(e.pos.y), 0);
             _bossBody.sortingOrder = YSort(e.pos.y);
-            AnimateBoss(dt, _bs == BS.Charge || _bs == BS.ChargeTell || _bs == BS.Lunge || _bs == BS.LungeTell ? _chargeDir.x < 0 : to.x < 0); UpdateGate(dt);
+            AnimateBoss(dt, _bs == BS.Charge || _bs == BS.ChargeTell || _bs == BS.Lunge || _bs == BS.LungeTell || OxCharging2277 ? _chargeDir.x < 0 : to.x < 0); UpdateGate(dt);
         }
 
         void AimSweep() { Vector2 to = _heroPos - _boss.pos; _sweepDeg = Mathf.Atan2(_heroPos.y + 0.5f - BossC.y, to.x) * Mathf.Rad2Deg; } // aimed from the horns
