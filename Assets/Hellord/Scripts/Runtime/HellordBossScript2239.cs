@@ -142,12 +142,13 @@ namespace Hellord
         {
             var T = T2239; _st2239 = StRest2239; _stT2239 = T != null ? T.bp2239FirstS : 2f; _stepI2239 = 0; _p2Pend2239 = false; _comboOn2239 = false; _comboI2239 = 0;
             sc2239Steps = sc2239Rests = sc2239Staggers = sc2239Melee = sc2239Pats = sc2239WallSkills = sc2239Combos = 0; sc2239RestTime = sc2239TellTime = sc2239ClearTime = 0f; sc2239Cancelled = 0; _clrT2239 = 0f; sc2239Last = "";
-            ClearSigns2239(); ClearMortars2239(); ResetOxRework2277(); SpawnShooters2239();
+            ClearSigns2239(); ClearMortars2239(); ResetOxRework2277(); ResetGorillaRework2283(); SpawnShooters2239();
         }
 
         void UpdateScript2239(float dt)
         {
             if (OxReworkActive) { UpdateOxRework2277(dt); return; }
+            if (GorillaReworkActive) { UpdateGorillaRework2283(dt); return; }
             var T = T2239; var e = _boss;
             UpdateSigns2239(dt); UpdateWsFlash2239(dt); UpdateMortars2239(dt);
             if (Up2239) { UpdatePairs2239(dt); UpdateTrail2239(dt); } // t2267 paired waves + charge ember / fire-patch trail

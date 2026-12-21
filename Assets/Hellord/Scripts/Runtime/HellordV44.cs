@@ -410,7 +410,7 @@ namespace Hellord
             if (!_enr44 && e.hp < e.maxHp * (IsGorilla ? T.gorillaEnrageAt : T.qilinEnrageAt))
             {
                 _enr44 = true; Toast(IsGorilla ? "THE GORILLA IS ENRAGED!" : "THE CHARIOT IS ENRAGED!"); HellordAudio.Play("oxhead_roar", 0.85f); ScreenShake.Add(2f, 0.25f);
-                if (IsGorilla) { var s = (T.gorillaCycleEnraged ?? "").ToUpperInvariant().Replace(" ", ""); if (s.Length > 0) { _cycle37 = s.ToCharArray(); _atk = 0; c = _cycle37[_atk++ % _cycle37.Length]; } }
+                if (IsGorilla && !GorillaReworkActive) { var s = (T.gorillaCycleEnraged ?? "").ToUpperInvariant().Replace(" ", ""); if (s.Length > 0) { _cycle37 = s.ToCharArray(); _atk = 0; c = _cycle37[_atk++ % _cycle37.Length]; } }
             }
             _atk44 = c; _ph44 = 0; _second44 = false; D2Atk1447(e); Vector2 to = _heroPos - e.pos; _dir44 = to.sqrMagnitude > 0.01f ? to.normalized : Vector2.down;
             if (IsGorilla)
@@ -452,11 +452,26 @@ namespace Hellord
             else { float lift = T44.crispTellsV46 ? 0f : 0.5f; if (T44.crispTellsV46) TimedLane46(e.pos, end, halfW * 2f * 16f, _tot44); else _lane.Begin(e.pos + Vector2.up * lift, end + Vector2.up * lift, halfW * 2f * 16f, _tot44); }
             Play(GoreSide ? "gore_windup_E" : "gore_windup_S", true); HellordAudio.Play("oxhead_horn_windup", IsGorilla ? 0.8f : 1.1f);
         }
+        Vector2 ClampGorillaLeap2290(Vector2 p)
+        {
+            BossBounds(out var lo, out var hi);
+            float pad = 1.6f;
+            p.x = Mathf.Clamp(p.x, lo.x + pad, hi.x - pad);
+            p.y = Mathf.Clamp(p.y, lo.y + pad, hi.y - pad);
+            if (BossKitClamp2174(ref p))
+            {
+                Vector2 c = (lo + hi) * 0.5f;
+                Vector2 toC = c - p;
+                if (toC.sqrMagnitude > 0.01f) p += toC.normalized * 0.45f;
+                BossKitClamp2174(ref p);
+            }
+            return p;
+        }
         void EndAtk44(float rest)
         {
             _air44 = false; if (_bossBody) _bossBody.transform.localPosition = Vector3.zero; StopH(ref _speedH); StopH(ref _dustH); EndTrail44();
             if (IsGorilla && (_atk44 == 'L' || _atk44 == 'S')) { _gTail44 = _atk44 == 'L' ? 0.4f : 0.18f; _gTailAtk44 = _atk44; }
-            _fxA44 = -1; Go(BS.Recover, rest);
+            _fxA44 = -1; Go(BS.Recover, (IsGorilla && GorillaReworkActive) ? Mathf.Min(rest, 0.25f) : rest);
         }
         int _fxA44 = -1, _fxTr44 = -1; float _gTail44; char _gTailAtk44; // v0.0.44 FX handles for the current boss attack; Gorilla landing / slide-stop tail frames
         void EndTrail44()
@@ -495,7 +510,7 @@ namespace Hellord
                             Play("stomp_strike", true); HellordAudio.Play("oxhead_stomp_strike", 0.8f); ScreenShake.Add(3f, 0.35f); _squash = 0.2f; TellFX.DustPuff(e.pos, 7, 14);
                             if (dist < T.gSlamRingU) Hit44(BossDmg44(T.gSlamRingDmgMul), "glacier_slam", true);
                             SlamSpikes46(e.pos);
-                            int n = !T.bossPatternsV46 || T.gorillaSlamIciclesV46 ? (_enr44 ? T.gIciclesEnraged : T.gIcicles) : 0; int aimed = Mathf.RoundToInt(n * T.gIcicleAimedFrac); RoomBox44(out var lo, out var hi);
+                            int n = !T.bossPatternsV46 || T.gorillaSlamIciclesV46 || GorillaReworkActive ? ((_enr44 || _p2_2239) ? T.gIciclesEnraged : T.gIcicles) : 0; if (GorillaReworkActive) n = Mathf.Min(n, _p2_2239 ? 12 : 8); int aimed = Mathf.RoundToInt(n * T.gIcicleAimedFrac); RoomBox44(out var lo, out var hi);
                             for (int k = 0; k < n; k++)
                             {
                                 Vector2 at = k == 0 ? _heroPos : k < aimed ? _heroPos + Random.insideUnitCircle * T.gIcicleAimSpreadU : new Vector2(Random.Range(lo.x, hi.x), Random.Range(lo.y, hi.y));
@@ -534,11 +549,11 @@ namespace Hellord
                     if (_ph44 == 0)
                     {
                         _squash = Mathf.MoveTowards(_squash, -0.18f, dt);
-                        if (_t44 <= 0) { _ph44 = 1; _t44 = _tot44 = T.gLeapAirS; _air44 = true; _from44 = e.pos; _tgt44 = _heroPos; if (FX44) _fxA44 = IceGorillaFX.Leap(_tgt44, T.gLeapRingU, T.gLeapAirS, T.gLeapLockS); HellordAudio.Play("oxhead_lunge_dash", 0.7f); TellFX.DustPuff(e.pos, 5, 10); }
+                        if (_t44 <= 0) { _ph44 = 1; _t44 = _tot44 = T.gLeapAirS; _air44 = true; _from44 = e.pos; _tgt44 = ClampGorillaLeap2290(_heroPos); if (FX44) _fxA44 = IceGorillaFX.Leap(_tgt44, T.gLeapRingU, T.gLeapAirS, T.gLeapLockS); HellordAudio.Play("oxhead_lunge_dash", 0.7f); TellFX.DustPuff(e.pos, 5, 10); }
                     }
                     else
                     {
-                        bool locked = _t44 <= T.gLeapLockS; if (!locked) { _tgt44 = Vector2.MoveTowards(_tgt44, _heroPos, 12f * dt); IceGorillaFX.LeapTrack(_fxA44, _tgt44); }
+                        bool locked = _t44 <= T.gLeapLockS; if (!locked) { _tgt44 = ClampGorillaLeap2290(Vector2.MoveTowards(_tgt44, _heroPos, 12f * dt)); IceGorillaFX.LeapTrack(_fxA44, _tgt44); }
                         Vector2 shadow = Vector2.Lerp(_from44, _tgt44, p); e.pos = shadow; float lift = Mathf.Sin(p * Mathf.PI);
                         if (_bossBody) _bossBody.transform.localPosition = new Vector3(0, lift * T.gLeapHeightU, 0);
                         ZDisc(shadow, T.gLeapShadowU * Mathf.Lerp(1f, T.gLeapShadowPeakMul, lift), E32(0x181425, T.gLeapShadowAlpha), 0.6f, 4);
@@ -546,7 +561,7 @@ namespace Hellord
                         else if (_fxA44 < 0) { ZRing(_tgt44, T.gLeapRingU, locked ? E32(0xffffff, 0.95f) : E32(0xc0cbdc, 0.5f), 0.6f, 5); if (locked) ZDisc(_tgt44, T.gLeapRingU, E32(0x3a4466, 0.25f), 0.6f, 4); }
                         if (_t44 <= 0)
                         {
-                            e.pos = _tgt44; _air44 = false; if (_bossBody) _bossBody.transform.localPosition = Vector3.zero; _squash = 0.2f;
+                            e.pos = ClampGorillaLeap2290(_tgt44); _air44 = false; if (_bossBody) _bossBody.transform.localPosition = Vector3.zero; _squash = 0.2f;
                             if ((_heroPos - e.pos).magnitude < T.gLeapRingU) Hit44(BossDmg44(T.gLeapDmgMul), "leap_smash", true);
                             Play("stomp_strike", true); HellordAudio.Play("oxhead_stomp_strike", 0.9f); ScreenShake.Add(2.5f, 0.25f); TellFX.DustPuff(e.pos, 7, 14);
                             EndAtk44(T.gRecoverS);
@@ -563,7 +578,7 @@ namespace Hellord
                     {
                         bool wall = MoveDash44(e, T.gSlideSpeed, dt); AddTrail44(e.pos, 1, T.gSlideTrailS, T.gSlideHalfWidthU, 0); if (_fxTr44 >= 0) IceGorillaFX.SlideAdd(_fxTr44, e.pos);
                         if (!_second44 && dist < T.gSlideHalfWidthU + 0.4f) { _second44 = true; Hit44(BossDmg44(T.gSlideDmgMul), "belly_slide", true); }
-                        if (wall || _t44 <= 0) { TellFX.DustPuff(e.pos, 5, 10); ScreenShake.Add(1.5f, 0.15f); HellordAudio.Play("oxhead_stomp_strike", 1.1f); EndAtk44(T.gRecoverS); }
+                        if (wall || _t44 <= 0) { if (wall) { e.pos -= _dir44 * 0.65f; BossKitClamp2174(ref e.pos); } TellFX.DustPuff(e.pos, 5, 10); ScreenShake.Add(1.5f, 0.15f); HellordAudio.Play("oxhead_stomp_strike", 1.1f); EndAtk44(T.gRecoverS); }
                     }
                     break;
                 default:

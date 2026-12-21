@@ -17,9 +17,11 @@ namespace Hellord
             OxStChargeTell = 2, OxStChargeRun = 3, OxStChargePause = 4,
             OxStFanTell = 5, OxStFanFire = 6,
             OxStStompTell = 7, OxStStompWait = 8, OxStStompWait2 = 9,
-            OxStOrbTell = 10, OxStOrbMarch = 11;
+            OxStOrbTell = 10, OxStOrbMarch = 11,
+            OxStMeleeWait = 12;
 
         int _oxSt, _oxChainDone, _oxChainLen, _oxLastMove = -1, _oxSubLeft, _oxSubI, _oxChargeLeft;
+        public int oxMoves2290, oxLungeSweeps2290, oxStomps2290;
         float _oxT, _oxSubT, _oxAimDeg, _oxScorchTick, _oxWakeT, _oxPunishBreathT;
         readonly List<int> _oxBag = new List<int>();
         struct OxSplitQ { public Vector2 p; public int n; public float speed, dmg; }
@@ -34,7 +36,7 @@ namespace Hellord
         // brief charge pause, and the initial 0.28 s breath of OxStPunish. Everywhere else Ox-Head stalks smoothly!
         bool OxHold2277 => OxReworkActive && (
             _oxSt == OxStChargeTell || _oxSt == OxStChargeRun || _oxSt == OxStChargePause ||
-            _oxSt == OxStFanTell || _oxSt == OxStStompTell || _oxSt == OxStOrbTell ||
+            _oxSt == OxStFanTell || _oxSt == OxStStompTell || _oxSt == OxStOrbTell || _oxSt == OxStMeleeWait ||
             (_oxSt == OxStPunish && _oxPunishBreathT > 0f));
 
         float OxWalkMul2277
@@ -67,6 +69,7 @@ namespace Hellord
             _oxBag.Clear();
             _oxSplits.Clear();
             _oxScorches.Clear();
+            oxMoves2290 = oxLungeSweeps2290 = oxStomps2290 = 0;
         }
 
         float OxBulletDmg(float mul = 1f) => BBulletDmg * T2239.bossDamageMul * (1f + T2239.floorBossDmgGrowth * FloorIdx) * mul;
@@ -172,12 +175,13 @@ namespace Hellord
         {
             if (_oxBag.Count == 0)
             {
-                for (int i = 0; i < 4; i++) _oxBag.Add(i);
-                for (int i = _oxBag.Count - 1; i > 0; i--)
-                {
-                    int j = Random.Range(0, i + 1);
-                    int tmp = _oxBag[i]; _oxBag[i] = _oxBag[j]; _oxBag[j] = tmp;
-                }
+                // 5-move bag blending classic melee/slams (4: Lunge->Horn Sweep, 2: Ground Stomp Slam, 0: Bull Charge)
+                // with shooter patterns (1: Cleaver Fans, 3: Split-Orbs), interleaved so physical & shooter alternate naturally.
+                int[] phys = { 4, 2, 0 };
+                int[] shoot = { 1, 3 };
+                for (int i = phys.Length - 1; i > 0; i--) { int j = Random.Range(0, i + 1); int t = phys[i]; phys[i] = phys[j]; phys[j] = t; }
+                for (int i = shoot.Length - 1; i > 0; i--) { int j = Random.Range(0, i + 1); int t = shoot[i]; shoot[i] = shoot[j]; shoot[j] = t; }
+                _oxBag.Add(phys[0]); _oxBag.Add(shoot[0]); _oxBag.Add(phys[1]); _oxBag.Add(shoot[1]); _oxBag.Add(phys[2]);
             }
             int pickIdx = 0;
             if (_oxBag[0] == _oxLastMove && _oxBag.Count > 1) pickIdx = 1;
@@ -193,7 +197,7 @@ namespace Hellord
             Vector2 to = _heroPos - e.pos;
             Vector2 dir = to.sqrMagnitude > 0.01f ? to.normalized : Vector2.down;
             float deg = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
-            sc2239Steps++; bp2239Patterns++;
+            sc2239Steps++; bp2239Patterns++; oxMoves2290++;
 
             switch (mv)
             {
@@ -216,14 +220,12 @@ namespace Hellord
                     Sign2239("cone", e.pos, deg, 0f, T.oxFanTellS);
                     break;
 
-                case 2: // Move 3: Hellfire Stomp (36 solid -> 16 gapped -> [P2: 36 solid])
-                    _oxSt = OxStStompTell;
-                    _oxT = T.oxStompTellS;
+                case 2: // Move 3: Ground Stomp Slam (classic Stomp984 melee shockwave + hitstop + 3 expanding wave bands + bullet rings)
+                    _oxSt = OxStMeleeWait;
+                    _oxT = 0f;
                     _oxAimDeg = deg;
-                    sc2239Last = "ox_stomp"; bp2239Last = "Hellfire Stomp"; sc2239Pats++;
-                    Play("stomp_windup", true);
-                    HellordAudio.Play("oxhead_stomp_windup");
-                    Sign2239("landing", e.pos, 0f, 0f, T.oxStompTellS);
+                    sc2239Last = "ox_stomp"; bp2239Last = "Ground Stomp Slam"; sc2239Melee++; oxStomps2290++;
+                    StartAttack(BS.Stomp);
                     break;
 
                 case 3: // Move 4: Advancing Bracketing Split-Orbs (0.88x march, 3 P1 / 4 P2 orbs -> 8-way ember rings)
@@ -235,6 +237,13 @@ namespace Hellord
                     sc2239Last = "ox_orbs"; bp2239Last = "Split-Orbs"; sc2239Pats++;
                     Play("roar", true);
                     HellordAudio.Play("oxhead_roar", 1.15f);
+                    break;
+
+                case 4: // Move 5: Lunge -> Horn Sweep (classic telegraphed dash into 130-deg melee horn cleave)
+                    _oxSt = OxStMeleeWait;
+                    _oxT = 0f;
+                    sc2239Last = "ox_lunge_sweep"; bp2239Last = "Lunge Horn Sweep"; sc2239Melee++; oxLungeSweeps2290++;
+                    StartAttack(to.magnitude > HornReach * 0.9f ? BS.LungeTell : BS.Sweep);
                     break;
             }
             if (showDebug) Debug.Log("[oxRework] start " + sc2239Last + " p2=" + _p2_2239 + " chain=" + (_oxChainDone + 1) + "/" + _oxChainLen + " t=" + runTime.ToString("0.0"));
@@ -268,6 +277,45 @@ namespace Hellord
             Sign2239("lane", e.pos, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg, Mathf.Clamp(lenU, 5f, 24f), tellS);
         }
 
+        void OxStompWave2290(int waveIdx)
+        {
+            var T = T2239; var e = _boss;
+            if (T == null || e == null) return;
+            Vector2 m = Muzzle2239;
+            if (waveIdx == 0)
+            {
+                // Close-range slam check so hugging Ox-Head during Stomp is genuinely dangerous
+                if ((_heroPos - _stompC).magnitude < 3.0f) HurtHero(e.dmg * 1.1f, "boss_stomp_slam", true);
+                int solidN = Mathf.Max(24, T.oxStompSolidCount);
+                for (int i = 0; i < solidN; i++)
+                {
+                    Vector2 rd = Rot49(Vector2.right, _oxAimDeg + 360f * i / solidN);
+                    OxFireEmber(m + rd * 1.0f, rd, T.oxStompSolidSpeed, 0.21f, "brute_arc", 0xfeae34);
+                }
+            }
+            else if (waveIdx == 1)
+            {
+                int gapN = Mathf.Max(12, T.oxStompGapCount);
+                float off = _oxAimDeg + 180f / gapN;
+                for (int i = 0; i < gapN; i++)
+                {
+                    Vector2 rd = Rot49(Vector2.right, off + 360f * i / gapN);
+                    OxFireEmber(m + rd * 1.0f, rd, T.oxStompGapSpeed, 0.20f, "brute_arc", 0xf77622);
+                }
+            }
+            else if (waveIdx == 2 && _p2_2239)
+            {
+                int solidN = Mathf.Max(24, T.oxStompSolidCount);
+                float off = _oxAimDeg + 180f / solidN;
+                for (int i = 0; i < solidN; i++)
+                {
+                    Vector2 rd = Rot49(Vector2.right, off + 360f * i / solidN);
+                    OxFireEmber(m + rd * 1.0f, rd, T.oxStompSolidSpeed * 1.04f, 0.21f, "brute_arc", 0xfeae34);
+                }
+                _oxScorches.Add(new OxScorch { c = _stompC, r = T.oxStompScorchR, t = 0f, life = T.oxStompScorchLifeS });
+            }
+        }
+
         void EndOxMove2277()
         {
             var T = T2239;
@@ -296,7 +344,16 @@ namespace Hellord
             FlushOxSplits2277();
 
             if (!_p2_2239 && !_p2Pend2239 && e.hp < e.maxHp * T.bp2239Phase2At) _p2Pend2239 = true;
-            if (_bossIntroT > 0f || _bs != BS.Walk) return;
+            if (_bossIntroT > 0f) return;
+            if (_oxSt == OxStMeleeWait)
+            {
+                _oxT += dt;
+                if (_bs != BS.Walk && _oxT < 7.5f) return;
+                if (_bs != BS.Walk) Go(BS.Walk, 0f);
+                EndOxMove2277();
+                return;
+            }
+            if (_bs != BS.Walk) return;
 
             OxWallUnstick2277(dt);
 

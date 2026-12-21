@@ -639,8 +639,8 @@ namespace Hellord
     [Header("Ox-Head Boss 1 Rework (Combo -> Punish)")]
     [Tooltip("Enable the reworked Ox-Head (Boss 1) Combo->Punish 4-move kit (no wall-shooters on Floor 1)")] public bool oxReworkOn = true;
     [Tooltip("Ox-Head moves per combo chain (Phase 1 / Phase 2), gap between moves in a chain (s), and recovery/punish window after a chain (s)")]
-    public int oxChainP1 = 3, oxChainP2 = 4;
-    public float oxChainGapP1 = 0.26f, oxChainGapP2 = 0.20f, oxPunishP1 = 0.90f, oxPunishP2 = 0.75f;
+    public int oxChainP1 = 2, oxChainP2 = 3;
+    public float oxChainGapP1 = 0.42f, oxChainGapP2 = 0.32f, oxPunishP1 = 1.30f, oxPunishP2 = 1.05f;
     [Tooltip("Move 1 Bull Charge + Ember Wake + Wall Burst: tell (s), speed (u/s), wake interval (s) & pre-0.72x speed, wall ring count & pre-0.72x speed, Phase 2 pause between chained charges (s)")]
     public float oxChargeTellS = 0.43f, oxChargeSpeed = 20.0f, oxChargeWakeEveryS = 0.11f, oxChargeWakeSpeed = 5.8f, oxChargeBurstSpeed = 8.4f, oxChargeP2PauseS = 0.18f;
     public int oxChargeBurstCount = 16;
@@ -653,6 +653,23 @@ namespace Hellord
     [Tooltip("Move 4 Advancing Bracketing Split-Orbs: tell (s), march walk multiplier, orb count P1/P2, gap P1/P2 (s), pre-0.72x orb speed, hit radius, visual scale, min/max travel range (u), split ring count & speed")]
     public float oxOrbTellS = 0.38f, oxOrbWalkMul = 0.88f, oxOrbGapP1 = 0.36f, oxOrbGapP2 = 0.28f, oxOrbSpeed = 8.4f, oxOrbRadius = 0.34f, oxOrbVisScale = 1.45f, oxOrbMinRangeU = 7.0f, oxOrbMaxRangeU = 12.0f, oxOrbSplitSpeed = 8.2f;
     public int oxOrbCountP1 = 3, oxOrbCountP2 = 4, oxOrbSplitCount = 8;
+    [Header("Ice Gorilla Boss 2 Rework v2 (Heavy Frozen Hell Brute / Terrain Shaper)")]
+    [Tooltip("Enable the reworked Ice Gorilla (Boss 2) v2 terrain-shaper kit (keeps Frost Gate wall shooters). v1 Frost Zoner kit (leap ring / frost waves / fans) replaced Dec 21 after VH feedback: shards too big, cooldowns too fast, too similar to Ox-Head")] public bool gorillaReworkOn = true;
+    [Tooltip("Cooldown / punish window after each move, seconds (random in min..max): P1 1.35-1.75, P2 1.05-1.30. First part is a breath pause (gorBreathPauseS) standing still, then slow stalking")]
+    public float gorCoolP1Min = 1.20f, gorCoolP1Max = 1.55f, gorCoolP2Min = 0.95f, gorCoolP2Max = 1.20f, gorBreathPauseS = 0.30f;
+    [Tooltip("Phase 2 occasional 2-move combo: chance per cooldown end, gap between the two moves (s)")] public float gorComboChanceP2 = 0.34f, gorComboGapS = 0.60f;
+    [Tooltip("Move 0 Ice Boulder Ricochet: tell (s), boulder count P1/P2, spread between neighbours (deg), pre-0.72x speed, hit radius, wall bounces P1/P2, boulder life (s), shatter shard count & pre-0.72x speed, boulder art key (never ice_sniper)")]
+    public float gorBoulderTellS = 0.75f, gorBoulderSpreadDeg = 18f, gorBoulderSpeed = 9.0f, gorBoulderRadius = 0.28f, gorBoulderLifeS = 8f, gorBoulderShatterSpeed = 6.8f;
+    public int gorBoulderCountP1 = 2, gorBoulderCountP2 = 3, gorBoulderBouncesP1 = 3, gorBoulderBouncesP2 = 4, gorBoulderShatterCount = 6;
+    public string gorBoulderArt = "frost_ring";
+    [Tooltip("Move 1 Permafrost Fissure Slam: tell (s), lanes P1/P2, lane spacing (deg), pulses per lane, pulse gap (s), pulse spacing (u), node & shard pre-0.72x speeds, node life (s), TP_Ice patch radius (u) & life (s)")]
+    public float gorFissureTellS = 0.78f, gorFissureSpacingDeg = 28f, gorFissurePulseGapS = 0.11f, gorFissureSpacingU = 2.0f, gorFissureNodeSpeed = 5.5f, gorFissureShardSpeed = 5.0f, gorFissureNodeLifeS = 2.2f, gorFissureIceR = 1.6f, gorFissureIceLifeS = 4.0f;
+    public int gorFissureLanesP1 = 3, gorFissureLanesP2 = 5, gorFissurePulses = 5;
+    [Tooltip("Move 2 Frost Breath Sweep: tell (s), start offset to one side of the player (deg), sweep span P1/P2 (deg), sweep duration P1/P2 (s), packet gap (s), cone width (deg), pre-0.72x speed")]
+    public float gorBreathTellS = 0.75f, gorBreathStartOffDeg = 55f, gorBreathSweepP1 = 115f, gorBreathSweepP2 = 155f, gorBreathDurP1 = 1.75f, gorBreathDurP2 = 2.10f, gorBreathPacketGapS = 0.11f, gorBreathConeDeg = 14f, gorBreathSpeed = 8.9f;
+    [Tooltip("Move 3 Frost Gate Cross-Lanes: roar tell (s), wall-shooter charge (s), pre-0.72x lance speed, volleys P1, volley gap (s), P2 gap between the N pair and the W+E pair (s), Gorilla walk multiplier while lanes run")]
+    public float gorGateTellS = 0.70f, gorGateChargeS = 0.70f, gorGateShotSpeed = 8.2f, gorGateVolleyGapS = 0.55f, gorGateP2PairGapS = 0.9f, gorGateWalkMul = 0.70f;
+    public int gorGateVolleysP1 = 2;
     [Tooltip("t2239c Ox-Head patterns. kinds: 0 aimed burst (aim line), 1 ring with gap facing you (ring sign), 2 spiral (spiral sign), 3 fan (fan sign), 5 bouncing fan, 6 WALL SHOOTERS fire (boss holds the pose, each shooter fires count bullets across spreadDeg straight out of the wall, volleys x; lane signs), 7 landing burst (landing circle at your spot, ring of count bullets from it). Sounds = existing SFX hooks")]
     public BossPat2239[] bp2239Ox = {
         new BossPat2239 { name = "Horn Fan", kind = 3, bullet = "imp_gunner", colorHex = 0xf77622, anim = "horn_windup", sfx = "oxhead_horn_windup", fireSfx = "fireball_cast", fireSfxPitch = 1.3f, tellS = 0.9f, count = 3, speed = 6.2f, spreadDeg = 22f, volleys = 3, volleyGapS = 0.45f, radius = 0.2f, aimMode = 2 }, // t2267 bracketing fans

@@ -183,8 +183,8 @@ namespace Hellord
                         if (_ringT[i] < 0) continue; _ringT[i] += dt; float r = 7f * Mathf.Clamp01(_ringT[i] / 0.55f); // v0.0.17: 112px rim in 0.55s (was 64px)
                         Vector2 d = _heroPos - _stompC; float de = new Vector2(d.x, d.y / 0.6f).magnitude;
                         if (Mathf.Abs(de - r) < 0.6f && !(HorseFace53 && HellordTuning.I.horseNoRings53)) HurtHero(12, "boss_stomp", true);
-                        if (i == 0 && !_stompWarned && OldStomp46 && _ringT[0] >= 0.55f - BBulletTell) BBStompWarn(); // v0.0.21: PatternWarnFX lead before the stomp burst
-                        if (_ringT[i] > 0.55f) { _ringT[i] = -1; if (i == 0 && OldStomp46 && !(HorseFace53 && HellordTuning.I.horseNoRings53)) BBStompBurst(); }
+                        if (i == 0 && !_stompWarned && OldStomp46 && !OxReworkActive && _ringT[0] >= 0.55f - BBulletTell) BBStompWarn(); // v0.0.21: PatternWarnFX lead before the stomp burst
+                        if (_ringT[i] > 0.55f) { _ringT[i] = -1; if (i == 0 && OldStomp46 && !OxReworkActive && !(HorseFace53 && HellordTuning.I.horseNoRings53)) BBStompBurst(); }
                     }
                     if (_bsT <= 0) Go(BS.Recover, 0.5f);
                     break;
@@ -280,7 +280,7 @@ namespace Hellord
         }
         void StompStrike(int index)
         {
-            if (index >= 0 && index < 3) { _ringT[index] = 0; _squash = 0.12f; if (index == 0) { Play("stomp_strike", true); HellordAudio.Play("oxhead_stomp_strike"); HorseThrowSack53(_bossBody && _bossBody.flipX); /* t501u */ } }
+            if (index >= 0 && index < 3) { _ringT[index] = 0; _squash = 0.12f; if (index == 0) { Play("stomp_strike", true); HellordAudio.Play("oxhead_stomp_strike"); HorseThrowSack53(_bossBody && _bossBody.flipX); /* t501u */ } if (OxReworkActive) OxStompWave2290(index); }
         }
 
         void WallStun(Enemy e, Vector2 normal)
