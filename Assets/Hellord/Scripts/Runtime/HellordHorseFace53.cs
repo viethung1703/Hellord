@@ -49,7 +49,8 @@ namespace Hellord
         }
 
         /// <summary>Throw a rice sack: spawns at the JSON hand offset (frame 3 cell centre) and arcs down onto where the hero stands now.</summary>
-        void HorseThrowSack53(bool west)
+        void HorseThrowSack53(bool west) => HorseThrowSackAt2292(west, _heroPos);
+        void HorseThrowSackAt2292(bool west, Vector2 target)
         {
             var T = HellordTuning.I; if (!HorseFace53) return;
             if (_sackF53 == null) _sackF53 = HArt.Strip("boss_horseface_rice_sack", 5, 52, 46, new Vector2(26, 23));
@@ -58,8 +59,10 @@ namespace Hellord
             var go = new GameObject("horse_sack53"); go.transform.SetParent(_room != null ? _room.Root : null, false);
             var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = _sackF53[0]; sr.flipX = west; sr.sortingOrder = 30000;
             go.transform.position = a;
-            float d = (_heroPos - a).magnitude;
-            _sacks53.Add(new Sack53 { sr = sr, a = a, b = _heroPos, dur = Mathf.Clamp(d / Mathf.Max(1f, T.horseSackSpeed53), 0.45f, 1.4f), h = T.horseSackArc53, west = west });
+            float d = (target - a).magnitude;
+            float dur = Mathf.Clamp(d / Mathf.Max(1f, T.horseSackSpeed53), 0.55f, 1.35f);
+            if (HorseReworkActive) Sign2239("landing", target, 0f, 0f, dur);
+            _sacks53.Add(new Sack53 { sr = sr, a = a, b = target, dur = dur, h = T.horseSackArc53, west = west });
         }
 
         void UpdateSacks53(float dt)
@@ -77,6 +80,7 @@ namespace Hellord
                 if (k < 1f) continue;
                 if ((_heroPos - s.b).magnitude < T.horseSackHitR53) HurtHero(T.horseSackDmg53, "boss_sack", true);
                 TellFX.DustPuff(s.b, 7, 14); ScreenShake.Add(1.5f, 0.2f); HellordAudio.Play("oxhead_stomp_strike");
+                if (HorseReworkActive) HorseSackPop2292(s.b);
                 if (s.sr) Object.Destroy(s.sr.gameObject); _sacks53.RemoveAt(i);
             }
         }

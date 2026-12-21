@@ -57,9 +57,9 @@ namespace Hellord
         static HellordTuning T2239 => HellordTuning.I;
         bool On2239 => T2239 != null && T2239.bossPatterns2239;
         /// <summary>True while the boss stands for a pattern tell (BS.Walk does not move / re-pick its walk row).</summary>
-        bool Hold2239 => On2239 && BossAlive && (_tell2239 >= 0f || OxHold2277 || GorillaHold2283);
+        bool Hold2239 => On2239 && BossAlive && (_tell2239 >= 0f || OxHold2277 || GorillaHold2283 || HorseHold2292);
         /// <summary>Walk speed multiplier while a pattern's volleys run.</summary>
-        float Walk2239 => OxReworkActive ? OxWalkMul2277 : GorillaReworkActive ? GorillaWalkMul2283 : (On2239 && _run2239 != null ? T2239.bp2239FireWalkMul : 1f);
+        float Walk2239 => OxReworkActive ? OxWalkMul2277 : GorillaReworkActive ? GorillaWalkMul2283 : HorseReworkActive ? HorseWalkMul2292 : (On2239 && _run2239 != null ? T2239.bp2239FireWalkMul : 1f);
         BossPat2239[] Set2239() { var T = T2239; return IsGorilla ? T.bp2239Gorilla : IsQilin ? T.bp2239Qilin : IsHorse ? T.bp2239Horse : T.bp2239Ox; }
         void Reset2239() { _p2_2239 = false; _cd2239 = T2239 != null ? T2239.bp2239FirstS : 2f; _tell2239 = -1f; _run2239 = null; _pat2239 = null; _cnt2239 = 0; ResetScript2239(); }
         void Arena2239(out Vector2 lo, out Vector2 hi) { if (_bossArenaOn1006) { lo = _bossArenaLo1006; hi = _bossArenaHi1006; } else RoomBox44(out lo, out hi); }

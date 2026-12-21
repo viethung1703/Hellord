@@ -670,6 +670,18 @@ namespace Hellord
     [Tooltip("Move 3 Frost Gate Cross-Lanes: roar tell (s), wall-shooter charge (s), pre-0.72x lance speed, volleys P1, volley gap (s), P2 gap between the N pair and the W+E pair (s), Gorilla walk multiplier while lanes run")]
     public float gorGateTellS = 0.70f, gorGateChargeS = 0.70f, gorGateShotSpeed = 8.2f, gorGateVolleyGapS = 0.55f, gorGateP2PairGapS = 0.9f, gorGateWalkMul = 0.70f;
     public int gorGateVolleysP1 = 2;
+
+    [Header("Horse-Face Rework (Boss 3 - Pestle Warden / Mortar Pit)")]
+    [Tooltip("Enable the reworked Horse-Face (Boss 3) 6-move interleaved physical + Mortar Pit shooter kit (1x projectiles only)")] public bool horseReworkOn = true;
+    public float horseCoolP1Min = 1.15f, horseCoolP1Max = 1.45f, horseCoolP2Min = 0.90f, horseCoolP2Max = 1.15f, horseBreathPauseS = 0.28f;
+    public float horseComboChanceP2 = 0.30f, horseComboGapS = 0.55f;
+    public float horseWakeSpeed = 6.2f, horseSweepWaveSpeed = 8.8f;
+    public float horseSpiralTellS = 0.70f, horseSpiralGapS = 0.22f, horseSpiralSpeed = 6.8f;
+    public int horseSpiralVolleysP1 = 6, horseSpiralVolleysP2 = 8;
+    public float horseCrossTellS = 0.58f, horseCrossGapS = 0.45f, horseCrossSpeed = 8.4f;
+    public float horseMortarTellS = 0.65f, horseMortarChargeS = 0.55f, horseMortarWalkMul = 0.75f;
+    public float horseSackTellS = 0.62f, horseSackGapS = 0.36f, horseSackPopSpeed = 5.6f;
+    public int horseSackPopP1 = 6, horseSackPopP2 = 8;
     [Tooltip("t2239c Ox-Head patterns. kinds: 0 aimed burst (aim line), 1 ring with gap facing you (ring sign), 2 spiral (spiral sign), 3 fan (fan sign), 5 bouncing fan, 6 WALL SHOOTERS fire (boss holds the pose, each shooter fires count bullets across spreadDeg straight out of the wall, volleys x; lane signs), 7 landing burst (landing circle at your spot, ring of count bullets from it). Sounds = existing SFX hooks")]
     public BossPat2239[] bp2239Ox = {
         new BossPat2239 { name = "Horn Fan", kind = 3, bullet = "imp_gunner", colorHex = 0xf77622, anim = "horn_windup", sfx = "oxhead_horn_windup", fireSfx = "fireball_cast", fireSfxPitch = 1.3f, tellS = 0.9f, count = 3, speed = 6.2f, spreadDeg = 22f, volleys = 3, volleyGapS = 0.45f, radius = 0.2f, aimMode = 2 }, // t2267 bracketing fans

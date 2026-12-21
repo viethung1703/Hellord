@@ -146,6 +146,8 @@ namespace Hellord
                     if (_lungeLeft <= 0.01f || wall || _bsT <= 0)
                     {
                         StopH(ref _speedH); StopH(ref _dustH); _squash = -0.1f; TellFX.DustPuff(e.pos, 5, 10, Mathf.Atan2(_chargeDir.y, _chargeDir.x) * Mathf.Rad2Deg);
+                        if (_spear && wall && HorseReworkActive) { e.pos -= _chargeDir * 0.55f; BossKitClamp2174(ref e.pos); }
+                        if (_spear && HorseReworkActive) HorseSpearWake2292(e.pos, _chargeDir);
                         if (_spear) SpearEnd37(); else BeginSweep(true, TL.bossFollowupTell); // always ends in a swing (visible tell, then the strike)
                     }
                     break;
@@ -170,6 +172,7 @@ namespace Hellord
                         Vector2 f = new Vector2(Mathf.Cos(_sweepDeg * Mathf.Deg2Rad), Mathf.Sin(_sweepDeg * Mathf.Deg2Rad));
                         if (ScreenShake.Main) ScreenShake.Main.Kick(f * 2f * ProjectileFX.ShakeScale);
                         TellFX.DustPuff(BossC + f * HornReach * 0.6f, 5, 10, _sweepDeg); _squash = 0.12f;
+                        if (HorseReworkActive) HorseSweepShock2292(BossC, _sweepDeg);
                         // v0.0.27: sidestepped it and still close = a quick second swing (one follow-up per sweep)
                         if (!inCone && !_sweepFollow && dist < TS.bossFollowupRangeU && Random.value < TS.bossFollowupChance) BeginSweep(true, TS.bossFollowupTell);
                         else Go(BS.Recover, 0.6f);

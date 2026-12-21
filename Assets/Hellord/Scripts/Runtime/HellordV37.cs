@@ -465,7 +465,7 @@ namespace Hellord
             if (_spearLeft > 0) { _spearFollow = true; StartAttack(BS.LungeTell); return; }
             _spear = false;
             if (_spearThenCharge) { _spearThenCharge = false; StartAttack(BS.ChargeTell); return; }
-            Go(BS.Recover, 0.45f);
+            Go(BS.Recover, HorseReworkActive ? 0.25f : 0.45f);
         }
 
         // ---------- boss reward ----------

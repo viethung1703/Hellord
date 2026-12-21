@@ -98,6 +98,8 @@ namespace Hellord
         }
         /// <summary>t2264 per-theme wall-shooter bullet: ws_bullet_&lt;theme&gt;.png, 4 frames x 16x16 side by side, native 1x. Null = not delivered yet (caller uses the shared t2255 bullet).</summary>
         public static Sprite[] BulletStrip(string theme) { var f = Strip("ws_bullet_" + theme, 4, new Vector2(0.5f, 0.5f)); return f; }
+        /// <summary>HM-38 v3 Horse-Face custom strips (MoneyMaker, Dec 21): horse_bullet_orb.png / horse_bullet_lance.png, 4 frames x 16x16, centre pivot, native 1x. Null = missing.</summary>
+        public static Sprite[] HorseBulletStrip2294(string key) { return Strip(key, 4, new Vector2(0.5f, 0.5f)); }
         public static Sprite Single(string key, bool leftOrigin) { var s = Strip(key, 1, leftOrigin ? new Vector2(0f, 0.5f) : new Vector2(0.5f, 0.5f)); return s != null ? s[0] : null; }
         public static void ClearCache() { _c.Clear(); }
     }
@@ -142,13 +144,14 @@ namespace Hellord
         {
             var T = T2239; _st2239 = StRest2239; _stT2239 = T != null ? T.bp2239FirstS : 2f; _stepI2239 = 0; _p2Pend2239 = false; _comboOn2239 = false; _comboI2239 = 0;
             sc2239Steps = sc2239Rests = sc2239Staggers = sc2239Melee = sc2239Pats = sc2239WallSkills = sc2239Combos = 0; sc2239RestTime = sc2239TellTime = sc2239ClearTime = 0f; sc2239Cancelled = 0; _clrT2239 = 0f; sc2239Last = "";
-            ClearSigns2239(); ClearMortars2239(); ResetOxRework2277(); ResetGorillaRework2283(); SpawnShooters2239();
+            ClearSigns2239(); ClearMortars2239(); ResetOxRework2277(); ResetGorillaRework2283(); ResetHorseRework2292(); SpawnShooters2239();
         }
 
         void UpdateScript2239(float dt)
         {
             if (OxReworkActive) { UpdateOxRework2277(dt); return; }
             if (GorillaReworkActive) { UpdateGorillaRework2283(dt); return; }
+            if (HorseReworkActive) { UpdateHorseRework2292(dt); return; }
             var T = T2239; var e = _boss;
             UpdateSigns2239(dt); UpdateWsFlash2239(dt); UpdateMortars2239(dt);
             if (Up2239) { UpdatePairs2239(dt); UpdateTrail2239(dt); } // t2267 paired waves + charge ember / fire-patch trail

@@ -58,7 +58,7 @@ namespace Hellord
             m.SetFloat("_Shape", shape); m.SetVector("_A", a); m.SetVector("_B", b); m.SetVector("_Ctr", a);
             m.SetFloat("_R", R); m.SetFloat("_HW", HW); m.SetFloat("_Deg", deg); m.SetFloat("_Half", half); m.SetFloat("_Gap", gap); m.SetFloat("_Sq", 1); m.SetFloat("_Ym", ym);
             m.SetFloat("_P", Mathf.Clamp01(t.p)); m.SetFloat("_Seed", (t.GetHashCode() & 15) * 0.37f);
-            if (horse) { m.SetFloat("_Mode", 3); m.SetFloat("_Row", 6); m.SetFloat("_RampN", 4); m.SetFloat("_Depth", 10); m.SetFloat("_WindAng", shape == 1 || shape == 2 ? 1 : 0); m.SetFloat("_WindDeg", deg); }
+            /* HM-38 v4 (VH Dec 21: "i dont like the white thing effect"): Horse-Face tells no longer use the pale wind-grain streaks (mode 3, row 6); they use the same depth-grain warning as Ox-Head (mode 2) in Horse-Face purple (row 5). */ if (horse) { m.SetFloat("_Mode", 2); m.SetFloat("_Row", 5); m.SetFloat("_RampN", 6); m.SetFloat("_Depth", 10); m.SetFloat("_WindAng", shape == 1 || shape == 2 ? 1 : 0); m.SetFloat("_WindDeg", deg); }
             else { m.SetFloat("_Mode", 2); m.SetFloat("_Row", t.pal == 1 ? 3 : t.pal == 2 ? 4 : 2); m.SetFloat("_RampN", 6); m.SetFloat("_Depth", 10); m.SetFloat("_WindAng", 0); }
             t.sr.SetPropertyBlock(m);
             t.sr.transform.position = pos; t.sr.enabled = true; bossShaderTellFrames950++;

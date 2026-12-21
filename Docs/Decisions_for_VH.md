@@ -1973,7 +1973,7 @@ The 3 bolts spread across fcFanDeg49 = 50 deg (-25, 0, +25). Player-side Intensi
 - **Autotest god mode** is now its own flag (`HeroInvuln969`). It no longer forces `_iframe` every frame.
 - **Boss shader FX** (fx_audit/boss_shader/wire), behind `bossShaderTells950` (ON):
   - Tells46 ground tells (circle, drop, lane, cone and ring) now run on PixelBossWarn, drawn on the same quads with the same sorting under the boss. Hitboxes and timings are unchanged.
-  - Horse-Face tells use the wind grain.
+  - Horse-Face tells use the wind grain. *(Superseded Dec 21, 2026: VH disliked the pale white streaked wind grain on Pestle Overhead Slam, so all Horse-Face tells now use the Ox-Head depth-grain warning in Horse-Face purple.)*
   - Ox/Gorilla/Qilin/Horse `FireBB` bullets are drawn as PixelBossOrb quads (Horse uses the vortex). Their motion is the same linear velocity as before.
   - The Horse rice sack gets the slate tint plus the wind-wrap quads.
   - Skipped as asked: Frost Ox, the Gorilla Shard Fan and the Flame Breath v2 numbers. The vertical mirroring is left as authored.
