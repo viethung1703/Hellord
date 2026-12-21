@@ -682,6 +682,17 @@ namespace Hellord
     public float horseMortarTellS = 0.65f, horseMortarChargeS = 0.55f, horseMortarWalkMul = 0.75f;
     public float horseSackTellS = 0.62f, horseSackGapS = 0.36f, horseSackPopSpeed = 5.6f;
     public int horseSackPopP1 = 6, horseSackPopP2 = 8;
+
+    [Header("Qilin Chariot Rework (Boss 4 - Burning Hell)")]
+    [Tooltip("Enable the reworked Qilin Chariot (Boss 4) 6-move interleaved physical + Burning Hell shooter kit (1x projectiles only)")] public bool qilinReworkOn = true;
+    public float qilinCoolP1Min = 1.20f, qilinCoolP1Max = 1.50f, qilinCoolP2Min = 0.95f, qilinCoolP2Max = 1.20f, qilinBreathPauseS = 0.30f;
+    public float qilinComboChanceP2 = 0.28f, qilinComboGapS = 0.55f;
+    public float qilinWakeSpeed = 3.6f;
+    public float qilinSpiralTellS = 0.72f, qilinSpiralGapS = 0.22f, qilinSpiralSpeed = 6.2f;
+    public int qilinSpiralVolleysP1 = 6, qilinSpiralVolleysP2 = 8;
+    public float qilinFanTellS = 0.65f, qilinFanGapS = 0.36f, qilinFanSpeed = 7.6f;
+    public float qilinStompTellS = 0.75f, qilinStompSpeed = 5.8f, qilinStompGapDeg = 60f;
+    public float qilinWallTellS = 0.65f, qilinWallChargeS = 0.60f, qilinWallSpeed = 6.0f, qilinWallWalkMul = 0.58f;
     [Tooltip("t2239c Ox-Head patterns. kinds: 0 aimed burst (aim line), 1 ring with gap facing you (ring sign), 2 spiral (spiral sign), 3 fan (fan sign), 5 bouncing fan, 6 WALL SHOOTERS fire (boss holds the pose, each shooter fires count bullets across spreadDeg straight out of the wall, volleys x; lane signs), 7 landing burst (landing circle at your spot, ring of count bullets from it). Sounds = existing SFX hooks")]
     public BossPat2239[] bp2239Ox = {
         new BossPat2239 { name = "Horn Fan", kind = 3, bullet = "imp_gunner", colorHex = 0xf77622, anim = "horn_windup", sfx = "oxhead_horn_windup", fireSfx = "fireball_cast", fireSfxPitch = 1.3f, tellS = 0.9f, count = 3, speed = 6.2f, spreadDeg = 22f, volleys = 3, volleyGapS = 0.45f, radius = 0.2f, aimMode = 2 }, // t2267 bracketing fans

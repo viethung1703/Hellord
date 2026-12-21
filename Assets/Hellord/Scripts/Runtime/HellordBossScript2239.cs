@@ -144,7 +144,7 @@ namespace Hellord
         {
             var T = T2239; _st2239 = StRest2239; _stT2239 = T != null ? T.bp2239FirstS : 2f; _stepI2239 = 0; _p2Pend2239 = false; _comboOn2239 = false; _comboI2239 = 0;
             sc2239Steps = sc2239Rests = sc2239Staggers = sc2239Melee = sc2239Pats = sc2239WallSkills = sc2239Combos = 0; sc2239RestTime = sc2239TellTime = sc2239ClearTime = 0f; sc2239Cancelled = 0; _clrT2239 = 0f; sc2239Last = "";
-            ClearSigns2239(); ClearMortars2239(); ResetOxRework2277(); ResetGorillaRework2283(); ResetHorseRework2292(); SpawnShooters2239();
+            ClearSigns2239(); ClearMortars2239(); ResetOxRework2277(); ResetGorillaRework2283(); ResetHorseRework2292(); ResetQilinRework2295(); SpawnShooters2239();
         }
 
         void UpdateScript2239(float dt)
@@ -152,6 +152,7 @@ namespace Hellord
             if (OxReworkActive) { UpdateOxRework2277(dt); return; }
             if (GorillaReworkActive) { UpdateGorillaRework2283(dt); return; }
             if (HorseReworkActive) { UpdateHorseRework2292(dt); return; }
+            if (QilinReworkActive) { UpdateQilinRework2295(dt); return; }
             var T = T2239; var e = _boss;
             UpdateSigns2239(dt); UpdateWsFlash2239(dt); UpdateMortars2239(dt);
             if (Up2239) { UpdatePairs2239(dt); UpdateTrail2239(dt); } // t2267 paired waves + charge ember / fire-patch trail
@@ -327,6 +328,7 @@ namespace Hellord
                 else if (m == 2 && Up2239) delay = order * T2239.bp2239WsIceSeqS2267; // t2267 Ice Gorilla: lances fire in sequence around the room
                 else if (m == 3) delay = order * T2239.bp2239WsSweepStaggerS; // Qilin: hoses staggered
                 else if (m == 4) delay = order * T2239.bp2239WsMortarShellGapS * 0.5f; // Horse-Face: mortars staggered
+                else if (m == 5 && w.wall != 0) delay = 0.85f; // Qilin v2: alternating N/S then W/E checkerboard crossing gates
                 order++;
                 if (delay > 0.01f) { w.pat = p; w.st = 3; w.t = delay; w.delay = delay; w.charge = charge; w.combo = combo; w.volLeft = 0; w.shotI = 0; }
                 else StartShooter2239(w, p, charge, combo);
@@ -339,7 +341,7 @@ namespace Hellord
             var T = T2239; w.pat = p; w.st = 1; w.t = Mathf.Max(T.bp2239MinTellS, charge); w.volLeft = Mathf.Max(1, p.volleys); w.combo = combo; w.shotI = 0;
             int mode = combo ? 0 : p.wsMode;
             Vector2 st = w.muzzle + w.dir * w.edgeU; float deg = Mathf.Atan2(w.dir.y, w.dir.x) * Mathf.Rad2Deg, len = RayToWall(st + w.dir * 0.05f, w.dir);
-            w.aim = mode == 2 ? AimHeroShooter2239(w) : mode == 1 ? w.dir : AimShooter2239(w); // t2264: ice = locked on the hero, ox sweep = straight out of the wall
+            w.aim = mode == 2 ? AimHeroShooter2239(w) : (mode == 1 || mode == 5) ? w.dir : AimShooter2239(w); // t2264: ice = locked on the hero, ox sweep = straight out of the wall
             if (w.aim != w.dir) { deg = Mathf.Atan2(w.aim.y, w.aim.x) * Mathf.Rad2Deg; len = RayToWall(st + w.aim * 0.05f, w.aim); }
             if (mode == 4) return; // t2264 mortar: no lane; each shell gets its own warn_landing ring
             if (mode == 2) { if (!Sign2239("aim", st, deg, len, w.t) && !Sign2239("lane", st, deg, len, w.t)) PWarn984(1, st, w.t, Mathf.Min(len, 12f) * HArt.PPU, deg, 8f); return; }
@@ -380,6 +382,7 @@ namespace Hellord
                     if (mode == 4) LaunchMortar2239(w, p);
                     else if (mode == 1 && Up2239 && w.wall == 0 && w == FirstNorth2239()) OxWall2239(w, p); // t2267 Ox-Head: N shooters lay a slow wall with one safe lane that shifts each volley
                     else if (mode == 1 && Up2239 && w.wall == 0) { }
+                    else if (mode == 5) { QilinCheckerWallShot2301(w, p); }
                     else
                     {
                         int n = Mathf.Max(1, p.count); Vector2 aim = w.aim == Vector2.zero ? w.dir : w.aim;

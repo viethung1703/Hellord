@@ -429,7 +429,7 @@ namespace Hellord
                 switch (c)
                 {
                     case 'W': _t44 = _tot44 = T.qWheelTellS / Rage; if (FXT44) _fxA44 = QilinChariotFX.WheelTell(e.pos, Mathf.Atan2(_dir44.y, _dir44.x) * Mathf.Rad2Deg, Mathf.Max(1, T.qWheels), T.qWheelSpreadDeg, Mathf.Min(T.qWheelTellLenU, RayToBox44(e.pos, _dir44)), T.qWheelRadiusU, _tot44); Play("horn_windup", true); HellordAudio.Play("oxhead_horn_windup", 1.2f); break;
-                    case 'F': _t44 = _tot44 = T.qBreathTellS / Rage; _deg44 = Mathf.Atan2(_dir44.y, _dir44.x) * Mathf.Rad2Deg; if (FX44) _fxA44 = QilinChariotFX.Breath(QMouth44(e.pos, _dir44), _deg44, T.qBreathSweepDeg, T.qBreathHalfDeg, T.qBreathReachU * QS46, _tot44, T.qBreathS); Play("horn_windup", true); HellordAudio.Play("oxhead_horn_windup", 0.9f); break;
+                    case 'F': _t44 = _tot44 = T.qBreathTellS / Rage; _deg44 = Mathf.Atan2(_dir44.y, _dir44.x) * Mathf.Rad2Deg; if (FX44 && !QilinReworkActive) _fxA44 = QilinChariotFX.Breath(QMouth44(e.pos, _dir44), _deg44, T.qBreathSweepDeg, T.qBreathHalfDeg, T.qBreathReachU * QS46, _tot44, T.qBreathS); Play("horn_windup", true); HellordAudio.Play("oxhead_horn_windup", 0.9f); break;
                     case 'D':
                     {
                         _tgt44 = ClampBox44(_heroPos); _deg44 = Random.value * 360f; _t44 = _tot44 = T.qDriftTellS / Rage;
@@ -437,7 +437,7 @@ namespace Hellord
                         if (FXT44) _fxA44 = QilinChariotFX.DriftRing(_tgt44, _deg44 + 180f, T.qDriftRadiusU, T.qDriftGapDeg, T.qDriftWidthU, _tot44, T.qDriftDriveS, T.qDriftCollapseS);
                         Play("roar", true); HellordAudio.Play("oxhead_roar", 1.3f); break;
                     }
-                    case 'M' when T.bossPatternsV46 && !T.qilinOldMeteorsV46: _atk44 = 'F'; _t44 = _tot44 = T.qBreathTellS / Rage; _deg44 = Mathf.Atan2(_dir44.y, _dir44.x) * Mathf.Rad2Deg; if (FX44) _fxA44 = QilinChariotFX.Breath(QMouth44(e.pos, _dir44), _deg44, T.qBreathSweepDeg, T.qBreathHalfDeg, T.qBreathReachU * QS46, _tot44, T.qBreathS); Play("horn_windup", true); break;
+                    case 'M' when T.bossPatternsV46 && !T.qilinOldMeteorsV46: _atk44 = 'F'; _t44 = _tot44 = T.qBreathTellS / Rage; _deg44 = Mathf.Atan2(_dir44.y, _dir44.x) * Mathf.Rad2Deg; if (FX44 && !QilinReworkActive) _fxA44 = QilinChariotFX.Breath(QMouth44(e.pos, _dir44), _deg44, T.qBreathSweepDeg, T.qBreathHalfDeg, T.qBreathReachU * QS46, _tot44, T.qBreathS); Play("horn_windup", true); break;
                     case 'M': _t44 = _tot44 = T.qMeteorTellS / Rage; _squash = -0.15f; Play("stomp_windup", true); HellordAudio.Play("oxhead_stomp_windup", 1.2f); break;
                     default: _atk44 = 'C'; SlideTell44(T.qChargeTellS, QContact46); break;
                 }
@@ -448,7 +448,8 @@ namespace Hellord
         {
             var e = _boss; _dir44 = (_heroPos - e.pos).sqrMagnitude > 0.01f ? (_heroPos - e.pos).normalized : Vector2.down; _chargeDir = _dir44;
             _t44 = _tot44 = Mathf.Max(0.3f, tell / Rage); Vector2 end = e.pos + _dir44 * RayToWall(e.pos, _dir44);
-            if (IsQilin && FXT44) _fxA44 = QilinChariotFX.ChargeTell(e.pos, _dir44, RayToWall(e.pos, _dir44), halfW, _tot44);
+            if (IsQilin && QilinReworkActive) { if (!Sign2239("lane", e.pos, Mathf.Atan2(_dir44.y, _dir44.x) * Mathf.Rad2Deg, RayToWall(e.pos, _dir44), _tot44)) TimedLane46(e.pos, end, halfW * 2f * 16f, _tot44); }
+            else if (IsQilin && FXT44) _fxA44 = QilinChariotFX.ChargeTell(e.pos, _dir44, RayToWall(e.pos, _dir44), halfW, _tot44);
             else { float lift = T44.crispTellsV46 ? 0f : 0.5f; if (T44.crispTellsV46) TimedLane46(e.pos, end, halfW * 2f * 16f, _tot44); else _lane.Begin(e.pos + Vector2.up * lift, end + Vector2.up * lift, halfW * 2f * 16f, _tot44); }
             Play(GoreSide ? "gore_windup_E" : "gore_windup_S", true); HellordAudio.Play("oxhead_horn_windup", IsGorilla ? 0.8f : 1.1f);
         }
@@ -471,7 +472,7 @@ namespace Hellord
         {
             _air44 = false; if (_bossBody) _bossBody.transform.localPosition = Vector3.zero; StopH(ref _speedH); StopH(ref _dustH); EndTrail44();
             if (IsGorilla && (_atk44 == 'L' || _atk44 == 'S')) { _gTail44 = _atk44 == 'L' ? 0.4f : 0.18f; _gTailAtk44 = _atk44; }
-            _fxA44 = -1; Go(BS.Recover, (IsGorilla && GorillaReworkActive) ? Mathf.Min(rest, 0.25f) : rest);
+            _fxA44 = -1; Go(BS.Recover, ((IsGorilla && GorillaReworkActive) || (IsQilin && QilinReworkActive)) ? Mathf.Min(rest, 0.25f) : rest);
         }
         int _fxA44 = -1, _fxTr44 = -1; float _gTail44; char _gTailAtk44; // v0.0.44 FX handles for the current boss attack; Gorilla landing / slide-stop tail frames
         void EndTrail44()
@@ -605,16 +606,16 @@ namespace Hellord
                     if (_ph44 == 0)
                     {
                         _squash = Mathf.MoveTowards(_squash, -0.12f, dt);
-                        if (_t44 <= 0) { _ph44 = 1; _t44 = 3f; _tick44 = 0; Play(GoreSide ? "gore_loop_E" : "gore_loop_S"); HellordAudio.Play("oxhead_lunge_dash", 1.1f); _speedH = TellFX.SpeedLines(_bossRoot, 0f, 24, LanePx); _dustH = TellFX.DustTrail(_bossRoot, 0f, 5, 0); _fxA44 = -1; if (FX44) _fxTr44 = QilinChariotFX.TrailBegin(T.fireTrailRadiusU * 1.5f * QS46, T.fireTrailS * 1.5f); }
+                        if (_t44 <= 0) { _ph44 = 1; _t44 = 3f; _tick44 = 0; Play(GoreSide ? "gore_loop_E" : "gore_loop_S"); HellordAudio.Play("oxhead_lunge_dash", 1.1f); _speedH = TellFX.SpeedLines(_bossRoot, 0f, 24, LanePx); _dustH = TellFX.DustTrail(_bossRoot, 0f, 5, 0); _fxA44 = -1; if (FX44 && !QilinReworkActive) _fxTr44 = QilinChariotFX.TrailBegin(T.fireTrailRadiusU * 1.5f * QS46, T.fireTrailS * 1.5f); }
                     }
                     else if (_ph44 == 1)
                     {
-                        bool wall = MoveDash44(e, T.qChargeSpeed, dt); AddTrail44(e.pos, 0, T.fireTrailS * 1.5f, T.fireTrailRadiusU * 1.5f * QS46, T.fireTrailDmg * 1.5f); if (_fxTr44 >= 0) QilinChariotFX.TrailAdd(_fxTr44, e.pos);
+                        bool wall = MoveDash44(e, T.qChargeSpeed, dt); if (!QilinReworkActive) { AddTrail44(e.pos, 0, T.fireTrailS * 1.5f, T.fireTrailRadiusU * 1.5f * QS46, T.fireTrailDmg * 1.5f); if (_fxTr44 >= 0) QilinChariotFX.TrailAdd(_fxTr44, e.pos); } else QilinChargeWakeTick2295(e.pos, _dir44, dt);
                         if (_tick44 == 0 && dist < QContact46) { _tick44 = 1; Hit44(BossDmg44(T.qChargeDmgMul), "blazing_charge", true); }
                         if (wall || _t44 <= 0)
                         {
-                            StopH(ref _speedH); StopH(ref _dustH); EndTrail44(); TellFX.WallImpact(e.pos + Vector2.up * BossHurtY, -_dir44, _bossRoot, 1f); e.pos -= _dir44 * 0.8f; ScreenShake.Add(2f, 0.2f); HellordAudio.Play("oxhead_stomp_strike", 1.2f);
-                            if (_enr44 && !_second44) { _second44 = true; SlideTell44(T.qChargeRetellS, QContact46); _ph44 = 0; }
+                            StopH(ref _speedH); StopH(ref _dustH); EndTrail44(); TellFX.WallImpact(e.pos + Vector2.up * BossHurtY, -_dir44, _bossRoot, 1f); e.pos -= _dir44 * 0.8f; if (QilinReworkActive) { BossKitClamp2174(ref e.pos); QilinChargeWallBurst2295(e.pos, _dir44); } ScreenShake.Add(2f, 0.2f); HellordAudio.Play("oxhead_stomp_strike", 1.2f);
+                            if ((_enr44 || (QilinReworkActive && _p2_2239)) && !_second44) { _second44 = true; SlideTell44(T.qChargeRetellS, QContact46); _ph44 = 0; }
                             else { _ph44 = 2; _t44 = T.qChargeStaggerS; Play("stun_loop", true); }
                         }
                     }
@@ -660,11 +661,11 @@ namespace Hellord
                     else
                     {
                         float cur = _deg44 - T.qBreathSweepDeg * 0.5f + T.qBreathSweepDeg * p;
-                        if (_fxA44 < 0) { ZWedge(o, _deg44, T.qBreathSweepDeg * 0.5f + T.qBreathHalfDeg, reach, E32(0xa22633, 0.1f), 0); ZWedge(o, cur, T.qBreathHalfDeg, reach, E32(0xe43b44, 0.55f), 2); }
-                        Bs950Breath(true, o, cur, reach, T.qBreathHalfDeg); // t986u PixelBossGround mode 3
+                        if (_fxA44 < 0 && !QilinReworkActive) { ZWedge(o, _deg44, T.qBreathSweepDeg * 0.5f + T.qBreathHalfDeg, reach, E32(0xa22633, 0.1f), 0); ZWedge(o, cur, T.qBreathHalfDeg, reach, E32(0xe43b44, 0.55f), 2); }
+                        if (!QilinReworkActive) Bs950Breath(true, o, cur, reach, T.qBreathHalfDeg); // t986u PixelBossGround mode 3
                         _tick44 -= dt; Vector2 d = T.crispTellsV46 ? _heroPos - o : _heroPos + Vector2.up * 0.5f - o;
                         if (_tick44 <= 0 && d.magnitude < reach && Vector2.Angle(new Vector2(Mathf.Cos(cur * Mathf.Deg2Rad), Mathf.Sin(cur * Mathf.Deg2Rad)), d) < T.qBreathHalfDeg) { _tick44 = 0.25f; Hit44(BossDmg44(T.qBreathDmgMul), "flame_breath", true); }
-                        if (_t44 <= 0) { Bs950Breath(false, o, cur, reach, T.qBreathHalfDeg); EndAtk44(T.qRecoverS); }
+                        if (_t44 <= 0) { if (!QilinReworkActive) Bs950Breath(false, o, cur, reach, T.qBreathHalfDeg); EndAtk44(T.qRecoverS); }
                     }
                     break;
                 }
