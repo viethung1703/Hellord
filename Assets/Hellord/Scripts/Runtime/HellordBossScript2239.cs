@@ -144,7 +144,7 @@ namespace Hellord
         {
             var T = T2239; _st2239 = StRest2239; _stT2239 = T != null ? T.bp2239FirstS : 2f; _stepI2239 = 0; _p2Pend2239 = false; _comboOn2239 = false; _comboI2239 = 0;
             sc2239Steps = sc2239Rests = sc2239Staggers = sc2239Melee = sc2239Pats = sc2239WallSkills = sc2239Combos = 0; sc2239RestTime = sc2239TellTime = sc2239ClearTime = 0f; sc2239Cancelled = 0; _clrT2239 = 0f; sc2239Last = "";
-            ClearSigns2239(); ClearMortars2239(); ResetOxRework2277(); ResetGorillaRework2283(); ResetHorseRework2292(); ResetQilinRework2295(); ResetCentipede5(); ResetMirrorJudge6(); SpawnShooters2239();
+            ClearSigns2239(); ClearMortars2239(); ResetOxRework2277(); ResetGorillaRework2283(); ResetHorseRework2292(); ResetQilinRework2295(); ResetCentipede5(); ResetMirrorJudge6(); ResetCauldronWarden7(); SpawnShooters2239();
         }
 
         void UpdateScript2239(float dt)
@@ -155,6 +155,7 @@ namespace Hellord
             if (QilinReworkActive) { UpdateQilinRework2295(dt); return; }
             if (CentipedeReworkActive) { UpdateCentipede5(dt); return; }
             if (MirrorJudgeReworkActive) { UpdateMirrorJudge6(dt); return; }
+            if (CauldronWardenReworkActive) { UpdateCauldronWarden7(dt); return; }
             var T = T2239; var e = _boss;
             UpdateSigns2239(dt); UpdateWsFlash2239(dt); UpdateMortars2239(dt);
             if (Up2239) { UpdatePairs2239(dt); UpdateTrail2239(dt); } // t2267 paired waves + charge ember / fire-patch trail
@@ -293,7 +294,7 @@ namespace Hellord
         void SpawnShooters2239()
         {
             _ws2239.Clear(); ws2239Spawned = ws2239Broken = ws2239Shots = ws2239Volleys = 0;
-            var T = T2239; if (!Script2239 || !T.bp2239Shooters || OxReworkActive) return;
+            var T = T2239; if (!Script2239 || !T.bp2239Shooters || OxReworkActive || IsCauldronWarden) return;
             var K = OxPitKit2155.Current; var L = OxPitKit2155.CurrentBossLayout; if (K == null || L == null || T.bp2239ShooterPx == null) return;
             string theme = (K.prefix ?? "").Split('_')[0];
             for (int i = 0; i < T.bp2239ShooterPx.Length; i++)
@@ -423,7 +424,7 @@ namespace Hellord
         void AnimWsBullet2239(EB49 b, float dt)
         {
             var f = b.wsFr2239; if (f == null || f.Length == 0 || b.sr == null) return;
-            b.wsAge2239 += dt; b.sr.sprite = f[Mathf.FloorToInt(b.wsAge2239 / Mathf.Max(0.02f, T2239.bp2239WsBulletFrameS)) % f.Length];
+            b.wsAge2239 += dt; float fs2239 = b.src == "oil_drop" ? 1f / 12f : T2239.bp2239WsBulletFrameS; /* HM-42 Floor 7: bespoke oil_drop_proj_6f plays at 12 fps */ b.sr.sprite = f[Mathf.FloorToInt(b.wsAge2239 / Mathf.Max(0.02f, fs2239)) % f.Length];
         }
         class WsFlash2239 { public SpriteRenderer sr; public float t; }
         readonly List<WsFlash2239> _wsFlash2239 = new List<WsFlash2239>();

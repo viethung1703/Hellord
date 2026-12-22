@@ -22,9 +22,9 @@ namespace Hellord
         /// so 'Theme' (the gameplay hell) reads Mortar as 0; ThemeSlot53 / Mortar52 tell the look, name, music, boss and Mortar enemies apart.
         public int Theme => floorMode ? ThemeOf53(ThemeAt(_floorIdx)) : 0;
         public int ThemeSlot53 => floorMode ? ThemeAt(_floorIdx) : 0;
-        static int ThemeOf53(int slot) => (slot == 3 || slot == 4 || slot == 5) ? 0 : slot;
+        static int ThemeOf53(int slot) => (slot == 3 || slot == 4 || slot == 5 || slot == 6) ? 0 : slot;
         int ThemeAt(int depth) { if (_themeOrder42 == null) PlanRun42(); return _themeOrder42[Mathf.Abs(depth) % ThemeSlots42]; }
-        string FloorLabel53(int slot, bool longName) => slot == 5 ? (longName ? "MIRROR HELL" : "MIRROR COURT") : slot == 4 ? (longName ? "POOL OF BLOOD" : "BLOOD POOL") : slot == 3 ? (longName ? "MORTAR HELL" : "MORTAR") : longName ? new[] { "OX PIT", "FROZEN HELL", "BURNING HELL" }[Mathf.Clamp(slot, 0, 2)] : ThemeNames42[Mathf.Clamp(slot, 0, 2)];
+        string FloorLabel53(int slot, bool longName) => slot == 6 ? (longName ? "BOILING OIL HELL" : "BOILING OIL") : slot == 5 ? (longName ? "MIRROR HELL" : "MIRROR COURT") : slot == 4 ? (longName ? "POOL OF BLOOD" : "BLOOD POOL") : slot == 3 ? (longName ? "MORTAR HELL" : "MORTAR") : longName ? new[] { "OX PIT", "FROZEN HELL", "BURNING HELL" }[Mathf.Clamp(slot, 0, 2)] : ThemeNames42[Mathf.Clamp(slot, 0, 2)];
         static readonly string[] ThemeNames42 = { "OX PIT", "FROZEN", "BURNING" };
 
         /// <summary>v0.0.42: new run: pick the run seed and the theme of every depth.</summary>
@@ -38,6 +38,7 @@ namespace Hellord
             if (T.mortarFloor52 && MortarTiles52.Available) pool.Add(3);
             if (T.bloodPoolFloor2307) pool.Add(4);
             if (T.mirrorCourtFloor2313) pool.Add(5);
+            if (T.boilingOilFloor2392) pool.Add(6);
             int nt = pool.Count;
             for (int b = 0; b < ThemeSlots42 / nt; b++)
             {

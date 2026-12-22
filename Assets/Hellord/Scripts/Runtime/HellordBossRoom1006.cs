@@ -237,6 +237,41 @@ namespace Hellord
                 if (BossAlive && (p - _boss.pos).sqrMagnitude < 6.25f) continue;
                 if (d > bd) { bd = d; best = p; }
             }
+            if (IsCauldronWarden && BossAlive)
+            {
+                // Floor 7: oil-demon adds must not appear stacked on the Yaksha. Keep every add >= 4 u from the boss,
+                // inside the walkable arena; if the random picks all failed, use the arena spot farthest from the boss.
+                const float minD = 4f;
+                if ((best - _boss.pos).sqrMagnitude < minD * minD || bd < 0f)
+                {
+                    Vector2 far = best; float fd = -1f;
+                    for (int k = 0; k < 24; k++)
+                    {
+                        float ang = k * (360f / 24f) * Mathf.Deg2Rad;
+                        for (int rr = 0; rr < 3; rr++)
+                        {
+                            float rad = minD + 0.6f + rr * 1.4f;
+                            Vector2 c = _boss.pos + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * rad;
+                            c.x = Mathf.Clamp(c.x, lo.x + 0.4f, hi.x - 0.4f);
+                            c.y = Mathf.Clamp(c.y, lo.y + 0.4f, hi.y - 0.4f);
+                            KitClamp2155(ref c, 8);
+                            float db = (c - _boss.pos).sqrMagnitude;
+                            if (db < minD * minD) continue;
+                            float score = db + (c - _heroPos).sqrMagnitude * 0.35f;
+                            if (score > fd) { fd = score; far = c; }
+                        }
+                    }
+                    if (fd >= 0f) best = far;
+                    else
+                    {
+                        Vector2 away = best - _boss.pos;
+                        if (away.sqrMagnitude < 0.01f) away = Vector2.right;
+                        best = _boss.pos + away.normalized * minD;
+                        best.x = Mathf.Clamp(best.x, lo.x + 0.4f, hi.x - 0.4f);
+                        best.y = Mathf.Clamp(best.y, lo.y + 0.4f, hi.y - 0.4f);
+                    }
+                }
+            }
             return best;
         }
 

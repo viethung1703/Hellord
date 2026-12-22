@@ -14,7 +14,23 @@ namespace Hellord
         public static bool ModularDoors2246 = true; // false = old per-theme kit doors
         static readonly string[] ModSide2246 = { "n", "e", "s", "w" };
         // theme slot 0..5 -> crest name
-        static readonly string[] ModCrest2246 = { "f1", "f2", "f3", "f4", "f5", "mirror" };
+        static readonly string[] ModCrest2246 = { "f1", "f2", "f3", "f4", "f5", "mirror", "oil" };
+
+        /// <summary>True when all 4 sides of shared modular door frame/gate + this floor slot's crest exist.</summary>
+        public static bool HasModularDoorsForSlot2246(int slot)
+        {
+            if (!ModularDoors2246 || slot < 0 || slot >= ModCrest2246.Length) return false;
+            string crestKey = ModCrest2246[slot];
+            for (int i = 0; i < 4; i++)
+            {
+                string s = ModSide2246[i];
+                if (!HellordRoom.HasArt2173(ModDir2246 + "door_frame_" + s)) return false;
+                if (!HellordRoom.HasArt2173(ModDir2246 + "door_gate_" + s + "_closed")) return false;
+                if (!HellordRoom.HasArt2173(ModDir2246 + "door_gate_" + s + "_open")) return false;
+                if (!HellordRoom.HasArt2173(ModDir2246 + "door_crest_" + crestKey + "_" + s)) return false;
+            }
+            return true;
+        }
         const string ModDir2246 = "ModularDoors/";
 
         static Sprite ModSprite2246(string n) => HellordRoom.HasArt2173(ModDir2246 + n) ? HellordRoom.Single(ModDir2246 + n) : null;

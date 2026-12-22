@@ -63,6 +63,7 @@ namespace Hellord
             new RoomKit2173 { slot = 3, folder = "MortarKit", prefix = "mortar", layoutName = "mortar_kit_layout", roomName = "mortar_kit_720x376" },
             new RoomKit2173 { slot = 4, folder = "Floor5BloodPool", prefix = "blood", layoutName = "blood_kit_layout", roomName = "blood_kit_720x376" },
             new RoomKit2173 { slot = 5, folder = "Floor6MirrorCourt", prefix = "mirror", layoutName = "mirror_kit_layout", roomName = "mirror_kit_720x376" },
+            new RoomKit2173 { slot = 6, folder = "Floor7BoilingOil", prefix = "oil", layoutName = "oil_kit_layout", roomName = "oil_kit_720x376" },
         };
         // ---- t2174 boss-arena kits (one per theme slot): Resources/HellordArt/<Folder>/boss/<prefix>_bossroom_kit_layout.json ----
         static readonly RoomKit2173[] BossKits =
@@ -73,6 +74,7 @@ namespace Hellord
             new RoomKit2173 { slot = 3, isBoss = true, folder = "MortarKit/boss", prefix = "mortar_bossroom", layoutName = "mortar_bossroom_kit_layout", roomName = "mortar_bossroom_kit_776x408" },
             new RoomKit2173 { slot = 4, isBoss = true, folder = "Floor5BloodPool/boss", prefix = "blood_bossroom", layoutName = "blood_bossroom_kit_layout", roomName = "blood_bossroom_kit_776x408" },
             new RoomKit2173 { slot = 5, isBoss = true, folder = "Floor6MirrorCourt/boss", prefix = "mirror_bossroom", layoutName = "mirror_bossroom_kit_layout", roomName = "mirror_bossroom_kit_776x408" },
+            new RoomKit2173 { slot = 6, isBoss = true, folder = "Floor7BoilingOil/boss", prefix = "oil_bossroom", layoutName = "oil_bossroom_kit_layout", roomName = "oil_bossroom_kit_776x408" },
         };
         static readonly string[] Sides = { "n", "e", "s", "w" };
         /// <summary>The kit a loaded room name belongs to (normal or t2174 boss kit), or null for a normal room.</summary>
@@ -93,7 +95,7 @@ namespace Hellord
         static bool SwitchOn(int slot)
         {
             var T = HellordTuning.I;
-            switch (slot) { case 0: return T.oxPitRoomKit2155; case 1: return T.frozenRoomKit2173; case 2: return T.burningRoomKit2173; case 3: return T.mortarRoomKit2173; case 4: return T.bloodPoolRoomKit2307; case 5: return T.mirrorCourtRoomKit2313; }
+            switch (slot) { case 0: return T.oxPitRoomKit2155; case 1: return T.frozenRoomKit2173; case 2: return T.burningRoomKit2173; case 3: return T.mortarRoomKit2173; case 4: return T.bloodPoolRoomKit2307; case 5: return T.mirrorCourtRoomKit2313; case 6: return T.boilingOilRoomKit2392; }
             return false;
         }
         /// <summary>The kit this theme slot plays with, or null (switch off or kit art missing) = today's rooms.</summary>
@@ -126,12 +128,16 @@ namespace Hellord
             if (k == null) return false; LoadKit(k); if (k.avail) return true;
             var l = k.layout; if (l == null || l.room == null || l.room.w <= 0 || l.room.h <= 0 || l.floorPoly == null || l.floorPoly.Length < 8) return false;
             if (string.IsNullOrEmpty(l.floor) || string.IsNullOrEmpty(l.wall) || !HellordRoom.HasArt2173(l.floor) || !HellordRoom.HasArt2173(l.wall)) return false;
-            if (k.isBoss) // t2174: a boss kit needs the boss door (closed + open) of every side its layout lists
+            bool hasModDoors = HellordGame.HasModularDoorsForSlot2246(k.slot);
+            if (!hasModDoors)
             {
-                if (l.doors == null || l.doors.Length == 0) return false;
-                foreach (var d in l.doors) { if (d == null) return false; bool own = HellordRoom.HasArt2173(k.Prefix + "door_boss_" + d.side + "_closed") && HellordRoom.HasArt2173(k.Prefix + "door_boss_" + d.side + "_open"); bool par = k.Parent != null && HellordRoom.HasArt2173(k.Parent.Prefix + "door_" + d.side + "_closed") && HellordRoom.HasArt2173(k.Parent.Prefix + "door_" + d.side + "_open"); if (!own && !par) return false; }
+                if (k.isBoss) // t2174: a boss kit needs the boss door (closed + open) of every side its layout lists
+                {
+                    if (l.doors == null || l.doors.Length == 0) return false;
+                    foreach (var d in l.doors) { if (d == null) return false; bool own = HellordRoom.HasArt2173(k.Prefix + "door_boss_" + d.side + "_closed") && HellordRoom.HasArt2173(k.Prefix + "door_boss_" + d.side + "_open"); bool par = k.Parent != null && HellordRoom.HasArt2173(k.Parent.Prefix + "door_" + d.side + "_closed") && HellordRoom.HasArt2173(k.Parent.Prefix + "door_" + d.side + "_open"); if (!own && !par) return false; }
+                }
+                else foreach (var s in Sides) if (!HellordRoom.HasArt2173(k.Prefix + "door_" + s + "_closed") || !HellordRoom.HasArt2173(k.Prefix + "door_" + s + "_open")) return false;
             }
-            else foreach (var s in Sides) if (!HellordRoom.HasArt2173(k.Prefix + "door_" + s + "_closed") || !HellordRoom.HasArt2173(k.Prefix + "door_" + s + "_open")) return false;
             if (!string.IsNullOrEmpty(l.bg) && ColorUtility.TryParseHtmlString(l.bg.StartsWith("#") ? l.bg : "#" + l.bg, out var c)) k.bg = c;
             return k.avail = true;
         }
@@ -233,7 +239,7 @@ namespace Hellord
     public partial class HellordGame
     {
         /// <summary>t2173: theme slot whose look this floor uses: 0 Ox Pit, 1 Frozen, 2 Burning, 3 Mortar.</summary>
-        int KitSlot2173 => !floorMode ? 0 : Mortar52 ? 3 : Mathf.Clamp(ThemeSlot53, 0, 5);
+        int KitSlot2173 => !floorMode ? 0 : Mortar52 ? 3 : Mathf.Clamp(ThemeSlot53, 0, 6);
         /// <summary>t2155/t2173: this floor's theme has its room kit switched on and its kit art complete.</summary>
         bool KitOn2155 => floorMode && OxPitKit2155.ActiveFor(KitSlot2173) != null;
         bool KitRoom2155 => _room != null && OxPitKit2155.IsKit(_room.Name);
