@@ -393,9 +393,9 @@ namespace Hellord
         // ================= bosses =================
         // kind: 0 Ox-Head, 1 Frost Ox-Head (legacy), 2 Horse-Face (future floor), 3 Ice Gorilla, 4 Qilin Chariot
         int _bossKind44 = -1;
-        int BossKind44 => _bossKind44 >= 0 ? _bossKind44 : BoilingOil7 ? 7 : MirrorCourt6 ? 6 : BloodPool5 ? 5 : MortarBoss53 ? 2 : Theme == 1 ? 3 : Theme == 2 ? 4 : 0;
+        int BossKind44 => _bossKind44 >= 0 ? _bossKind44 : NaiheBridge8 ? 8 : BoilingOil7 ? 7 : MirrorCourt6 ? 6 : BloodPool5 ? 5 : MortarBoss53 ? 2 : Theme == 1 ? 3 : Theme == 2 ? 4 : 0;
         bool IsGorilla => BossKind44 == 3; bool IsQilin => BossKind44 == 4;
-        string BossSub44() => BossKind44 switch { 1 => "THE FROZEN JAILER - WATCH THE ICE BREATH", 2 => MortarBoss53 ? "HORSE-FACE, THE PESTLE WARDEN - FAST THRUSTS AND CHARGES" : "THE SPEAR WARDEN - FAST THRUSTS AND CHARGES", 3 => "KING OF THE GLACIER - WATCH THE SKY", 4 => "THE BURNING WAR CART - MIND THE FIRE", 5 => "THE CRIMSON MIRE WYRM - WATCH THE SEGMENTS AND SACS", 6 => "THE KARMA MIRROR JUDGE - READ THE REFLECTIONS", 7 => "THE OIL-CAULDRON YAKSHA - MIND THE LADLE AND GEYSERS", _ => "THE CLUB JAILER" };
+        string BossSub44() => BossKind44 switch { 1 => "THE FROZEN JAILER - WATCH THE ICE BREATH", 2 => MortarBoss53 ? "HORSE-FACE, THE PESTLE WARDEN - FAST THRUSTS AND CHARGES" : "THE SPEAR WARDEN - FAST THRUSTS AND CHARGES", 3 => "KING OF THE GLACIER - WATCH THE SKY", 4 => "THE BURNING WAR CART - MIND THE FIRE", 5 => "THE CRIMSON MIRE WYRM - WATCH THE SEGMENTS AND SACS", 6 => "THE KARMA MIRROR JUDGE - READ THE REFLECTIONS", 7 => "THE OIL-CAULDRON YAKSHA - MIND THE LADLE AND GEYSERS", 8 => "BRIDGE ENVOY OF GHOST-WINDS", _ => "THE CLUB JAILER" };
 
         char _atk44; int _ph44; float _t44, _tot44, _tick44, _deg44; bool _enr44, _air44, _second44; Vector2 _tgt44, _dir44, _from44; float _len44;
         float BossDmg44(float mul) => _boss.dmg * mul;

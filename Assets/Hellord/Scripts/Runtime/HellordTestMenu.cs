@@ -189,12 +189,13 @@ namespace Hellord
             TmLabel("JUMP TO A DEPTH (new random rooms; keeps skills / level)");
             for (int f = 0; f < Mathf.Max(3, FloorCount); f++) if (TmBtn("Depth " + (f + 1) + " - " + FloorLabel53(ThemeAt(f), false), f < FloorCount, FloorIdx == f)) { int ff = f; TmAction(() => TmJumpFloor(ff)); }
             TmLabel("JUMP TO A THEME (its depth in this run; if it is not in this run, the current depth is re-themed)");
-            for (int th = 0; th < 7; th++)
+            for (int th = 0; th < 8; th++)
             {
                 if (th == 3 && !(HellordTuning.I.mortarFloor52 && MortarTiles52.Available)) continue;
                 if (th == 4 && !HellordTuning.I.bloodPoolFloor2307) continue;
                 if (th == 5 && !HellordTuning.I.mirrorCourtFloor2313) continue;
                 if (th == 6 && !HellordTuning.I.boilingOilFloor2392) continue;
+                if (th == 7 && !HellordTuning.I.naiheBridgeFloor) continue;
                 bool on = ThemeSlot53 == th;
                 if (TmBtn(FloorLabel53(th, true), true, on))
                 {
@@ -207,6 +208,8 @@ namespace Hellord
             if (TmBtn("Boss room (fight starts)")) TmAction(TmJumpBoss);
             if (TmBtn("Quick: Floor 7 Normal (Boiling Oil)")) TmAction(() => { _bossKind44 = -1; int dd = DepthForTheme42(6); TmJumpFloor(dd); });
             if (TmBtn("Quick: Floor 7 Boss (Oil-Cauldron Yaksha)")) TmAction(() => { _bossKind44 = -1; TmSpawnBoss(6); });
+            if (TmBtn("Quick: Floor 8 Normal (Naihe Bridge)")) TmAction(() => { _bossKind44 = -1; int dd = DepthForTheme42(7); TmJumpFloor(dd); });
+            if (TmBtn("Quick: Floor 8 Boss (White Impermanence)")) TmAction(() => { _bossKind44 = -1; TmSpawnBoss(7); });
             if (TmBtn("Start room")) TmAction(() => TmJumpRoom(RoomType.Start));
             if (TmBtn(_mapRevealed ? "Reveal secret rooms: ON" : "Reveal secret rooms: OFF", true, _mapRevealed)) FloorRevealMap();
             TmLabel("JUMP TO A ROOM TYPE (if this floor has none, a fight room is converted)");
@@ -416,6 +419,7 @@ namespace Hellord
             if (TmBtn("Blood-Pool Centipede")) TmAction(() => { TmDespawnBoss(); _bossKind44 = 5; TmJumpBoss(); });
             if (TmBtn("Karma Mirror Judge")) TmAction(() => { TmDespawnBoss(); _bossKind44 = 6; TmJumpBoss(); });
             if (TmBtn("Oil-Cauldron Yaksha (Boiling Oil Hell)")) TmAction(() => { _bossKind44 = -1; TmSpawnBoss(6); });
+            if (TmBtn("White Impermanence (Naihe Bridge)")) TmAction(() => { _bossKind44 = -1; TmSpawnBoss(7); });
             if (TmBtn("Frost Ox-Head (old)")) TmAction(() => { TmDespawnBoss(); _bossKind44 = 1; TmJumpBoss(); });
             TmLabel("BOSS TOOLS");
             if (TmBtn("Kill the boss", BossAlive)) TmAction(() => { TmClose(); if (BossAlive) Damage(_boss, _boss.hp + 1, false, true); });
