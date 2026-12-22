@@ -62,6 +62,7 @@ namespace Hellord
             new RoomKit2173 { slot = 2, folder = "BurningKit", prefix = "burning", layoutName = "burning_kit_layout", roomName = "burning_kit_720x376" },
             new RoomKit2173 { slot = 3, folder = "MortarKit", prefix = "mortar", layoutName = "mortar_kit_layout", roomName = "mortar_kit_720x376" },
             new RoomKit2173 { slot = 4, folder = "Floor5BloodPool", prefix = "blood", layoutName = "blood_kit_layout", roomName = "blood_kit_720x376" },
+            new RoomKit2173 { slot = 5, folder = "Floor6MirrorCourt", prefix = "mirror", layoutName = "mirror_kit_layout", roomName = "mirror_kit_720x376" },
         };
         // ---- t2174 boss-arena kits (one per theme slot): Resources/HellordArt/<Folder>/boss/<prefix>_bossroom_kit_layout.json ----
         static readonly RoomKit2173[] BossKits =
@@ -71,6 +72,7 @@ namespace Hellord
             new RoomKit2173 { slot = 2, isBoss = true, folder = "BurningKit/boss", prefix = "burning_bossroom", layoutName = "burning_bossroom_kit_layout", roomName = "burning_bossroom_kit_776x408" },
             new RoomKit2173 { slot = 3, isBoss = true, folder = "MortarKit/boss", prefix = "mortar_bossroom", layoutName = "mortar_bossroom_kit_layout", roomName = "mortar_bossroom_kit_776x408" },
             new RoomKit2173 { slot = 4, isBoss = true, folder = "Floor5BloodPool/boss", prefix = "blood_bossroom", layoutName = "blood_bossroom_kit_layout", roomName = "blood_bossroom_kit_776x408" },
+            new RoomKit2173 { slot = 5, isBoss = true, folder = "Floor6MirrorCourt/boss", prefix = "mirror_bossroom", layoutName = "mirror_bossroom_kit_layout", roomName = "mirror_bossroom_kit_776x408" },
         };
         static readonly string[] Sides = { "n", "e", "s", "w" };
         /// <summary>The kit a loaded room name belongs to (normal or t2174 boss kit), or null for a normal room.</summary>
@@ -91,7 +93,7 @@ namespace Hellord
         static bool SwitchOn(int slot)
         {
             var T = HellordTuning.I;
-            switch (slot) { case 0: return T.oxPitRoomKit2155; case 1: return T.frozenRoomKit2173; case 2: return T.burningRoomKit2173; case 3: return T.mortarRoomKit2173; case 4: return T.bloodPoolRoomKit2307; }
+            switch (slot) { case 0: return T.oxPitRoomKit2155; case 1: return T.frozenRoomKit2173; case 2: return T.burningRoomKit2173; case 3: return T.mortarRoomKit2173; case 4: return T.bloodPoolRoomKit2307; case 5: return T.mirrorCourtRoomKit2313; }
             return false;
         }
         /// <summary>The kit this theme slot plays with, or null (switch off or kit art missing) = today's rooms.</summary>
@@ -231,7 +233,7 @@ namespace Hellord
     public partial class HellordGame
     {
         /// <summary>t2173: theme slot whose look this floor uses: 0 Ox Pit, 1 Frozen, 2 Burning, 3 Mortar.</summary>
-        int KitSlot2173 => !floorMode ? 0 : Mortar52 ? 3 : Mathf.Clamp(ThemeSlot53, 0, 4);
+        int KitSlot2173 => !floorMode ? 0 : Mortar52 ? 3 : Mathf.Clamp(ThemeSlot53, 0, 5);
         /// <summary>t2155/t2173: this floor's theme has its room kit switched on and its kit art complete.</summary>
         bool KitOn2155 => floorMode && OxPitKit2155.ActiveFor(KitSlot2173) != null;
         bool KitRoom2155 => _room != null && OxPitKit2155.IsKit(_room.Name);
@@ -291,6 +293,7 @@ namespace Hellord
             var cl = HellordRoom.HasArt2173(pre + "_closed") ? HellordRoom.Single(pre + "_closed") : null; var op = HellordRoom.HasArt2173(pre + "_open") ? HellordRoom.Single(pre + "_open") : null;
             if (!cl || !op) { pre = K.Prefix + "door_" + KitSide2155[fd.dir]; cl = HellordRoom.HasArt2173(pre + "_closed") ? HellordRoom.Single(pre + "_closed") : null; op = HellordRoom.HasArt2173(pre + "_open") ? HellordRoom.Single(pre + "_open") : null; } // t2173: a missing type door uses the plain kit door of that side
             if ((!cl || !op) && K.Parent != null) { pre = K.Parent.Prefix + "door_" + KitSide2155[fd.dir]; cl = HellordRoom.HasArt2173(pre + "_closed") ? HellordRoom.Single(pre + "_closed") : null; op = HellordRoom.HasArt2173(pre + "_open") ? HellordRoom.Single(pre + "_open") : null; }
+            if (ModularDoor2246(fd, kd, K.slot)) return true; // t2346u: approved Pass 24 modular 3-layer door (gate + frame + floor crest)
             if (!cl || !op) return false;
             fd.kitClosed = cl; fd.kitOpen = op;
             fd.sr = FloorSR("kitdoor_" + KitSide2155[fd.dir], cl, new Vector2(kd.x, kd.y), HellordRoom.BaseOrder + 300);

@@ -1,6 +1,6 @@
 {
- "wall": "Floor5BloodPool/blood_wall_border_720x376",
- "floor": "Floor5BloodPool/blood_floor_720x376",
+ "wall": "Floor5BloodPool/blood_wall_border_720x383",
+ "floor": "Floor5BloodPool/blood_floor_720x383",
  "floorPoly": [
   148,
   90,
@@ -24,8 +24,8 @@
   },
   {
    "side": "s",
-   "x": 325,
-   "y": 340
+   "x": 320,
+   "y": 337
   },
   {
    "side": "w",
@@ -43,9 +43,9 @@
  "grade": "1.0,1.0,1.0",
  "room": {
   "w": 720,
-  "h": 376,
+  "h": 383,
   "wallN": 90,
-  "wallS": 37,
+  "wallS": 44,
   "wallSide": 91,
   "doorX": 360,
   "doorY": 196,

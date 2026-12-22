@@ -1,7 +1,7 @@
 {
  "note": "t2229 Mortar boss arena (Dec 15 2026), built with Hellord Art boss_v2 method (scripts copied to /workspace/Hellord/Art/room_kit_mortar/boss_v2/work/, wall seed 7, floor seed 9, stray pad pixels filled). Layout = the committed Ox Pit / Burning boss v2 layout (gateX 470, herdLaneX 493, fills, lights) with Mortar art names; doors, torches, room and floorPoly checked identical to the generated ones. bg / torchFx / grade empty = inherited from the Mortar normal kit.",
- "wall": "MortarKit/boss/mortar_bossroom_wall_border_776x408",
- "floor": "MortarKit/boss/mortar_bossroom_floor_776x408",
+ "wall": "MortarKit/boss/mortar_bossroom_wall_border_776x415",
+ "floor": "MortarKit/boss/mortar_bossroom_floor_776x415",
  "floorPoly": [
   155,
   90,
@@ -25,8 +25,8 @@
   },
   {
    "side": "s",
-   "x": 353,
-   "y": 372
+   "x": 348,
+   "y": 369
   },
   {
    "side": "w",
@@ -273,14 +273,14 @@
   388,
   170
  ],
- "gateX": 470,
- "gateY": 40,
- "herdLaneX": 493,
+ "gateX": -1,
+ "gateY": -1,
+ "herdLaneX": -1,
  "room": {
   "w": 776,
-  "h": 408,
+  "h": 415,
   "wallN": 90,
-  "wallS": 37,
+  "wallS": 44,
   "wallSide": 91,
   "doorX": 388,
   "doorY": 210,

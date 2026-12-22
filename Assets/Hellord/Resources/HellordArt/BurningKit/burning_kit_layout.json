@@ -1,7 +1,7 @@
 {
  "note": "t2218 (VH approved Dec 15 2026): Burning room kit = Hellord Art 'oxedit2' art, run 7 floor + wall border + torches and run 8 doors (/workspace/Hellord/Art/room_kit_burning/oxedit2/), code-made from the approved Ox Pit kit (STEP 24). Same 720x376 canvas, floorPoly, wall shapes, door openings, door/torch positions, sizes, flame anchors, lights and room data as Ox Pit; only palette/material, cracks and scorch details changed. grade 1.0,0.95,0.88 (linear r,g,b) replaces the old 1.15,0.88,0.74. Earlier note: Burning Hell room kit, remade from the VH-approved Ox Pit kit (repo OxPitKit, STEP 24, commit c1a2748). Same 720x376 canvas, floorPoly, wall shapes, door openings, door/torch positions, sizes, flame anchors, lights and room data as Ox Pit; only palette/material and scorch details changed. Ox Pit note: t2155 Ox Pit room kit (VH approved STEP 20 art, wall md5 b541ec45). Canvas 720x376 = old 640x368 room + (40,8) offset; all numbers are room px in the 720x376 frame, y down. Source: /workspace/Hellord/Art/room_kit_oxpit/v1/oxpit_room_kit_layout.json (floor_polygon, doors_topleft_px, torches_all_room_pos_step18 + torches_s). Torch flame anchors and game-light offsets from the t2106/t2152 in-game tests. t2159: torches updated to STEP 22/22-B (W/E on the side wall face, S 12x14 bowl + arm at the band north edge); each torch has size w,h and flame anchor ax,ay in the sprite, and the game reads them from here. 'room' = the room data (w,h,wallN,wallS,wallSide,doorX,doorY,spawn) used by HellordRoom.Load for the kit room. t2162: S torches replaced (STEP 23): bracket torches fixed to the S door jambs, 14x14 at (318,344)/(388,344), flame anchor (5,1); STEP 22-B positions superseded. t2164 (STEP 24): ALL torches redrawn in top-down 3/4 view (rim ellipse + coal bed + short body + bracket); flame anchor = bowl centre row, flame drawn at flameScale 0.7 (shorter); STEP 23 values superseded. Pass 7: walls at Ox Pit STEP 24 value levels (dull #613736 rail edge, no #be4a2f); floor darkened to warm ash for the Ox Pit room grade 1.15,0.88,0.74. Pass 8: floor restored to pass 6 (darker ash); pass 7 walls kept; N/E/S door baked wall pixels re-baked to the pass 7 wall (no #262b44 in door wall parts).",
- "wall": "BurningKit/burning_wall_border_720x376",
- "floor": "BurningKit/burning_floor_v7_720x376",
+ "wall": "BurningKit/burning_wall_border_720x383",
+ "floor": "BurningKit/burning_floor_v7_720x383",
  "floorPoly": [
   148,
   90,
@@ -25,8 +25,8 @@
   },
   {
    "side": "s",
-   "x": 325,
-   "y": 340
+   "x": 320,
+   "y": 337
   },
   {
    "side": "w",
@@ -195,9 +195,9 @@
  "glowUpPx": 5,
  "room": {
   "w": 720,
-  "h": 376,
+  "h": 383,
   "wallN": 90,
-  "wallS": 37,
+  "wallS": 44,
   "wallSide": 91,
   "doorX": 360,
   "doorY": 196,

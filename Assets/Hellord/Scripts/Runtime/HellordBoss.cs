@@ -318,6 +318,7 @@ namespace Hellord
         void SetWalls(bool on)
         {
             if (!_gate) return;
+            if (on && BossKind44 != 0) on = false; /* t2357u: the Ox-Head bone drop-gate (and its glow) belongs to Ox-Head only; every other boss kit had gateX/gateY copied from Ox-Pit and showed the ox-skull gate */
             if (!on) { if (_boss == null || !_boss.dying) _gate.gameObject.SetActive(false); if (_gateGlow) _gateGlow.enabled = false; return; }
             _gate.gameObject.SetActive(true); _gate.sprite = _gateF[0];
             _gate.transform.position = HellordRoom.Px(BoneGateX + 24, BoneGateY + 47); /* t2174: kit boss gate y from the layout */ // pivot (24,47) -> top-left lands on (960,0)
@@ -343,7 +344,7 @@ namespace Hellord
 
         void OnBossKilled(Enemy e)
         {
-            Debug.Log($"[HB] boss killed {runTime - _bossSpawnT:0.0}s after spawn"); StopBossFx(); CleanupCentipede5(); ClearBossArena1006(); _arenaOn = false; SetWalls(false); FloorBossKilled();
+            Debug.Log($"[HB] boss killed {runTime - _bossSpawnT:0.0}s after spawn"); StopBossFx(); CleanupCentipede5(); CleanupMirrorJudge6(); ClearBossArena1006(); _arenaOn = false; SetWalls(false); FloorBossKilled();
             if (HellordTuning.I.d2feel1434 && HellordTuning.I.d2NoHitShake1434 && HellordTuning.I.d2BossKillStopS1434 > 0) HitStop.Play(HellordTuning.I.d2BossKillStopS1434); // t1434 small boss-kill hitstop
             _bplSt = 0; D2BossDeathVoice1457(e); e.dying = true; e.deathT = 0; Play("death", true); // plays the sheet death (10 frames), then hides the root
         }
@@ -353,7 +354,7 @@ namespace Hellord
         static void StopH(ref int h) { if (h >= 0) TellFX.Stop(h); h = -1; }
         void ResetBoss()
         {
-            StopBossFx(); CleanupCentipede5(); ClearBossArena1006(); ClearSacks53(); _bossSpawned = false; _raging = false; _arenaOn = false; SetWalls(false);
+            StopBossFx(); CleanupCentipede5(); CleanupMirrorJudge6(); ClearBossArena1006(); ClearSacks53(); _bossSpawned = false; _raging = false; _arenaOn = false; SetWalls(false);
             if (_bossRoot) { _bossRoot.gameObject.SetActive(false); _bossRoot.localScale = Vector3.one; }
             if (_boss != null) { _boss.dying = false; _boss.frames = _bossF; } _phase2 = false;
         }
@@ -374,7 +375,7 @@ namespace Hellord
             _animT += dt; var a = HArt.BossAnims[_anim]; int f = HArt.BossFrame(a, _animT, out _animDone);
             var frames = _raging ? _bossRageF : _bossF; _bossBody.sprite = frames[f];
             _bossBody.flipX = faceWest && (_anim.EndsWith("_E") || _anim.StartsWith("horn") || _anim.StartsWith("stomp") || _anim == "idle" || _anim == "roar" || _anim == "hurt" || _anim == "stun_loop" || _anim == "phase_change" || _anim == "death");
-            AnimateGorilla44(dt, faceWest); AnimateQilin44(dt, faceWest); AnimateHorse53(dt, faceWest); AnimateCentipede5(dt, faceWest); /* t502u */ // v0.0.44: PixelLab Gorilla / Qilin sheets override the recoloured Ox-Head frame
+            AnimateGorilla44(dt, faceWest); AnimateQilin44(dt, faceWest); AnimateHorse53(dt, faceWest); AnimateCentipede5(dt, faceWest); AnimateMirrorJudge6(dt, faceWest); /* t502u */ // v0.0.44: PixelLab Gorilla / Qilin sheets override the recoloured Ox-Head frame
             if (_hpFlashT > 0) _hpFlashT -= dt;
         }
         void UpdateBossDeath(Enemy e, float dt)

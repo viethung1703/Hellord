@@ -1,7 +1,7 @@
 {
  "note": "MOCKUP (Hellord Art, Dec 15 2026, not approved by VH yet): Mortar Hell room kit from VH-picked option A2, code-made from the approved Ox Pit kit (STEP 24). Same 720x376 canvas, floorPoly, wall shapes, door openings, door/torch positions, sizes, flame anchors, lights and room data as Ox Pit; Mortar bran floor, small brown brick walls, quoin corner posts, Mortar S strip, Mortar arches + bronze grate doors, stone-bowl torches. Palette E32 + 7 Mortar kit extras (#1e1816 #2e2619 #433626 #4e4032 #5c4c32 #685844 #847258). grade 1.06,0.96,0.82 (linear r,g,b).",
- "wall": "MortarKit/mortar_wall_border_720x376",
- "floor": "MortarKit/mortar_floor_v7_720x376",
+ "wall": "MortarKit/mortar_wall_border_720x383",
+ "floor": "MortarKit/mortar_floor_v7_720x383",
  "floorPoly": [
   148,
   90,
@@ -25,8 +25,8 @@
   },
   {
    "side": "s",
-   "x": 325,
-   "y": 340
+   "x": 320,
+   "y": 337
   },
   {
    "side": "w",
@@ -195,9 +195,9 @@
  "glowUpPx": 5,
  "room": {
   "w": 720,
-  "h": 376,
+  "h": 383,
   "wallN": 90,
-  "wallS": 37,
+  "wallS": 44,
   "wallSide": 91,
   "doorX": 360,
   "doorY": 196,

@@ -1,7 +1,7 @@
 {
  "note": "Hellord Art boss_v2 (Dec 14 2026): \"big normal room\" boss arena, canvas 776x408. Same wall band thickness and side-wall slope as the normal kit (57 px over 249 rows); only the floor is bigger (floorPoly area 1.243x the normal room). Hole edge per row: left x = round(155 - 57/249*(y-90)), right x = 778 - left, rows 90..371. Doors = boss doors in this folder, wall pixels re-baked for this canvas. Torches: first 8 flank doors (drawn only when that side has a door), the 4 with always=true are wall torches drawn in every boss room. bg / torchFx / grade empty = inherited from the theme normal kit. gateX/herdLaneX moved with the room centre (same offsets as v1), checked against the 48x48 gate sprite in the repo (t2174): gate x470..518 y40..88 sits on the N wall face between the N door torch (x420..436) and the always torch (x550), herd lane x493 is the gate centre. t2174 light: optional 'fills' (invisible floor fill lights {x,y,k,r}; k = weight, 1 = one wall torch, r = radius multiplier) and 'lightW'/'lightR' (scale of the torch lights) feed only the V2 light mask; absent = unchanged.",
- "wall": "OxPitKit/boss/oxpit_bossroom_wall_border_776x408",
- "floor": "OxPitKit/boss/oxpit_bossroom_floor_776x408",
+ "wall": "OxPitKit/boss/oxpit_bossroom_wall_border_776x415",
+ "floor": "OxPitKit/boss/oxpit_bossroom_floor_776x415",
  "floorPoly": [
   155,
   90,
@@ -25,8 +25,8 @@
   },
   {
    "side": "s",
-   "x": 353,
-   "y": 372
+   "x": 348,
+   "y": 369
   },
   {
    "side": "w",
@@ -278,9 +278,9 @@
  "herdLaneX": 493,
  "room": {
   "w": 776,
-  "h": 408,
+  "h": 415,
   "wallN": 90,
-  "wallS": 37,
+  "wallS": 44,
   "wallSide": 91,
   "doorX": 388,
   "doorY": 210,

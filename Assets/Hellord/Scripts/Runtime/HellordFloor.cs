@@ -199,12 +199,12 @@ namespace Hellord
             _iframe = Mathf.Max(_iframe, RoomEnterGrace); // v0.0.16: entry grace - nothing can hit the hero in the first 1.5 s of a room
             HellordAudio.RoomEnterScream(r.type == RoomType.Boss || BossAlive); // v0.0.50 ambient screams
             bool firstVisit = !r.visited; r.visited = true; _roomT = 0; _floorSpawnAcc = 0; UpdateRoomGrade();
-            BuildRoomObjects(r); BuildBlocks42(r); BuildHazards37(r); BuildTorture52(r); OnBloodPoolRoomEnter5(r); // v0.0.52 torture floors; v0.0.42 room shape pits; Floor 5 Pool of Blood
+            BuildRoomObjects(r); BuildBlocks42(r); BuildHazards37(r); BuildTorture52(r); OnBloodPoolRoomEnter5(r); OnMirrorCourtRoomEnter6(r); // v0.0.52 torture floors; v0.0.42 room shape pits; Floor 5 Pool of Blood
             ClearTongueTraps(); if ((HellordTuning.I.tongueTrapsInRooms || ArgTraps) && r.IsFight && r.type != RoomType.Boss) SpawnTongueTraps(); // v0.0.21 Level 1 hazard (off by default)
             if (r.chestPending) { r.chestPending = false; _chestAlive = true; _chestPos = r.chestPos; _chestSr.transform.position = _chestPos; _chestSr.sortingOrder = YSort(_chestPos.y); _chestSr.gameObject.SetActive(true); }
             if (!r.cleared && r.type != RoomType.Curse) StartGoal(r);
             if (r.cleared && r.IsFight) Toast("CLEARED");
-            else if (r.type == RoomType.Start) { if (firstVisit) PostBanner("FLOOR " + (FloorIdx + 1) + " OF " + FloorCount + " - " + FloorName37(), ThemeSlot53 == 4 ? "MIRE DRAGS YOUR FEET. BURROWERS EMERGE BELOW, SIPHONS SPLIT CLOTS" : Theme == 0 ? "LEVEL 10" : Theme == 1 ? "ICE SLIDES YOU. FROST CASTERS CHILL, 3 STACKS FREEZE" : "LAVA CRACKS BURN. FIRE WHEELS ROLL, SOME DEMONS EXPLODE", BannerKind.Floor); }
+            else if (r.type == RoomType.Start) { if (firstVisit) PostBanner("FLOOR " + (FloorIdx + 1) + " OF " + FloorCount + " - " + FloorName37(), ThemeSlot53 == 5 ? "KARMA MIRRORS REFLECT SHOTS. WRAITHS BLINK, CENSORS REFRACT" : ThemeSlot53 == 4 ? "MIRE DRAGS YOUR FEET. BURROWERS EMERGE BELOW, SIPHONS SPLIT CLOTS" : Theme == 0 ? "LEVEL 10" : Theme == 1 ? "ICE SLIDES YOU. FROST CASTERS CHILL, 3 STACKS FREEZE" : "LAVA CRACKS BURN. FIRE WHEELS ROLL, SOME DEMONS EXPLODE", BannerKind.Floor); }
             else if (r.type == RoomType.Boss) { /* the boss banner comes from SpawnBoss */ }
             else if (HellordTuning.I.roomStartBanner2037)
             {
@@ -373,7 +373,7 @@ namespace Hellord
         void UpdateFloor(float dt)
         {
             var r = Cur; if (r == null) return;
-            _roomT += dt; UpdateHazards37(dt); UpdateTorture52(dt); UpdateBloodPoolRoom5(dt, r); // v0.0.52 + Floor 5
+            _roomT += dt; UpdateHazards37(dt); UpdateTorture52(dt); UpdateBloodPoolRoom5(dt, r); UpdateMirrorCourtRoom6(dt, r); // v0.0.52 + Floor 5
             UpdateDoorsVisual(dt, r);
             var hp = HeroPx; var mv = HInput.Move(); var D = _room.D;
             // doors
@@ -531,7 +531,7 @@ namespace Hellord
         {
             if (r.cleared) return;
             var T = HellordTuning.I;
-            r.active = false; r.locked = false; r.cleared = true; r.goalMet = true; if (r.type != RoomType.Boss) _fightsCleared++; RoomCleared2036(r); ClearBloodPoolGeysers5(); // t2036 run fight count
+            r.active = false; r.locked = false; r.cleared = true; r.goalMet = true; if (r.type != RoomType.Boss) _fightsCleared++; RoomCleared2036(r); ClearBloodPoolGeysers5(); ClearMirrorOrbsAndFx6(); // t2036 run fight count
             FX26Unlock(); // v0.0.26 DoorFX
             if (r.type != RoomType.Boss) { HellordAudio.Play("room_cleared_sting"); HellordAudio.PlayDelayed("door_unlock", 0.2f); } // v0.0.34
             foreach (var e in _en) { if (e.boss) continue; if (e.alive) { KillEnemy(e); e.splitDone = true; } else if (e.dying) e.splitDone = true; } // v0.0.9: no splitter children after the room is clear

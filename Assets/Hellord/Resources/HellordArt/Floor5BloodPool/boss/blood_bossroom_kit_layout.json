@@ -1,6 +1,6 @@
 {
- "wall": "Floor5BloodPool/blood_bossroom_wall_border_776x408",
- "floor": "Floor5BloodPool/blood_bossroom_floor_776x408",
+ "wall": "Floor5BloodPool/blood_bossroom_wall_border_776x415",
+ "floor": "Floor5BloodPool/blood_bossroom_floor_776x415",
  "floorPoly": [
   155,
   90,
@@ -24,8 +24,8 @@
   },
   {
    "side": "s",
-   "x": 353,
-   "y": 372
+   "x": 348,
+   "y": 369
   },
   {
    "side": "w",
@@ -49,14 +49,14 @@
   388,
   170
  ],
- "gateX": 470,
- "gateY": 40,
- "herdLaneX": 493,
+ "gateX": -1,
+ "gateY": -1,
+ "herdLaneX": -1,
  "room": {
   "w": 776,
-  "h": 408,
+  "h": 415,
   "wallN": 90,
-  "wallS": 37,
+  "wallS": 44,
   "wallSide": 91,
   "doorX": 388,
   "doorY": 210,
