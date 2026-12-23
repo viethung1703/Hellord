@@ -17,18 +17,18 @@ namespace Hellord
             if (move.sqrMagnitude > 1e-6f) e.walkRow = HArt.WalkRow(move);
             else if (face.sqrMagnitude > 1e-6f) e.walkRow = HArt.WalkRow(face); // standing still: face the hero
             int row = e.walkRow; if (row != 0 && row != 4 && row != 8 && row != 12) row = 0;
-            int k = Mathf.FloorToInt(animFrames); k = ((k % HArt.EnemyWalkN) + HArt.EnemyWalkN) % HArt.EnemyWalkN;
+            int k = move.sqrMagnitude > 1e-6f ? ((Mathf.FloorToInt(animFrames) % HArt.EnemyWalkN) + HArt.EnemyWalkN) % HArt.EnemyWalkN : 0; // HM-51: standing still holds frame 0
             e.sr.sprite = fr[row + k];
             e.sr.flipX = false;
         }
 
         /// <summary>Like Bz4Walk46 but always faces the given direction (attack tells face their aim).</summary>
-        void Bz4Face46(Enemy e, Sprite[] fr, Vector2 face, float animFrames)
+        void Bz4Face46(Enemy e, Sprite[] fr, Vector2 face, float animFrames, Vector2 move)
         {
             if (!Bz4Strip46(fr)) return;
             if (face.sqrMagnitude > 1e-6f) e.walkRow = HArt.WalkRow(face);
             int row = e.walkRow; if (row != 0 && row != 4 && row != 8 && row != 12) row = 0;
-            int k = Mathf.FloorToInt(animFrames); k = ((k % HArt.EnemyWalkN) + HArt.EnemyWalkN) % HArt.EnemyWalkN;
+            int k = move.sqrMagnitude > 1e-6f ? ((Mathf.FloorToInt(animFrames) % HArt.EnemyWalkN) + HArt.EnemyWalkN) % HArt.EnemyWalkN : 0; // HM-51: standing tell / wind-up holds frame 0, a moving lunge still cycles
             e.sr.sprite = fr[row + k];
             e.sr.flipX = false;
         }

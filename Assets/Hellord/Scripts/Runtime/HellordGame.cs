@@ -749,10 +749,14 @@ namespace Hellord
                 // far away -> respawn closer (keeps density around the player)
                 if (dist > (floorMode ? 60 : 30) && !e.elite) { StopStatuses(e); DetachFx(e); e.alive = false; e.sr.gameObject.SetActive(false); SpawnEnemy(e.type); continue; }
                 if (e.stun53 <= 0 && e.stag1434 <= 0 && dist < e.radius + 0.4f * HeroHitK47) { int hh37 = heroHits; _hurtBy53 = e; HurtHero(e.dmg, e.type.ToString(), false, true); if (heroHits != hh37) D2Atk1447(e); if (e.variant == 1 && heroHits != hh37) ApplyFrostSlow37(HellordTuning.I.frostSlowS); } // v0.0.37 frost demon
-                if (e.freezeT <= 0) e.animT += dt * (HArt.EnemyWalkFps * sp / Mathf.Max(0.5f, e.speed));
+                // HM-51 stand fix: walk cycle only while the demon really moves this frame (v = wanted velocity, e.pos - gg0 = real displacement).
+                // Standing still (stun / stagger / committed tell / wind-up / pinned on a wall or another demon) holds frame 0 of the facing row.
+                bool walkMv51 = e.freezeT <= 0 && v.sqrMagnitude > 0.01f && (e.pos - gg0).sqrMagnitude > 1e-6f;
+                if (walkMv51) e.animT += dt * (HArt.EnemyWalkFps * sp / Mathf.Max(0.5f, e.speed)); else e.animT = 0f; // reset so Animate44 / Animate53 (they read animT) also show frame 0
                 e.hitT -= dt;
                 if (v.sqrMagnitude > 0.01f) e.walkRow = HArt.WalkRow(v); // 4-direction walk rows (west is its own row, no flip)
-                e.sr.sprite = e.frames[e.walkRow + (int)e.animT % HArt.EnemyWalkN]; e.sr.flipX = false; if (e.variant >= 3) Animate44(e, v, to, dt); if (e.m53 > 0) Animate53(e, v, dt); if (e.stag1434 > 0) D2StagVisual1434(e); // hit flash = HordeFX material swap (no hit frame)
+                int walkF51 = walkMv51 ? ((int)e.animT % HArt.EnemyWalkN + HArt.EnemyWalkN) % HArt.EnemyWalkN : 0;
+                e.sr.sprite = e.frames[e.walkRow + walkF51]; e.sr.flipX = false; if (e.variant >= 3) Animate44(e, v, to, dt); if (e.m53 > 0) Animate53(e, v, dt); if (e.stag1434 > 0) D2StagVisual1434(e); // hit flash = HordeFX material swap (no hit frame)
                 AtkAnim1971(e, dt, e.freezeT <= 0 && (!(e.stun53 > 0 || e.stag1434 > 0) || cm1967)); // t1971 art attack row (wind-up / strike / recover) over the walk frame
                 Pose1967(e, dt); // t1967 code squash / stretch tell pose
                 var tint = EnemyArtMap.Map[e.type].tint * v37t * ModTint1967(e); // t1967 Cursed / Final Gasp tint

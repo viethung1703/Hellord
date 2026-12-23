@@ -415,7 +415,7 @@ namespace Hellord
                 }
             }
 
-            if (Bz4Strip46(fr)) { if (e.bo7St == 0) Bz4Walk46(e, fr, e.pos - bz4P0, dirH, e.animT * 10f); else Bz4Face46(e, fr, dirH, e.animT * 10f); } // HM-46 Berserk Batch 4 directional walk
+            if (Bz4Strip46(fr)) { if (e.bo7St == 0) Bz4Walk46(e, fr, e.pos - bz4P0, dirH, e.animT * 10f); else Bz4Face46(e, fr, dirH, e.animT * 10f, e.pos - bz4P0); } // HM-46 Berserk Batch 4 directional walk; HM-51 standing throw / recover holds frame 0
             e.tr.position = e.pos;
             e.tr.localScale = new Vector3(sx, sy, 1f);
             e.tr.rotation = Quaternion.Euler(0f, 0f, rotZ);
@@ -514,7 +514,7 @@ namespace Hellord
                 }
             }
 
-            if (Bz4Strip46(fr)) { if (e.bo7St == 2) Bz4Face46(e, fr, e.bo7P, e.animT * 12f); else Bz4Walk46(e, fr, e.pos - bz4P0, e.bo7St == 1 ? e.bo7P : dirH, e.animT * 8f); } // HM-46 Berserk Batch 4 directional walk
+            if (Bz4Strip46(fr)) { if (e.bo7St == 2) Bz4Face46(e, fr, e.bo7P, e.animT * 12f, e.pos - bz4P0); else Bz4Walk46(e, fr, e.pos - bz4P0, e.bo7St == 1 ? e.bo7P : dirH, e.animT * 8f); } // HM-46 Berserk Batch 4 directional walk
             e.tr.position = e.pos;
             e.tr.localScale = new Vector3(sx, sy, 1f);
             e.tr.rotation = Quaternion.Euler(0f, 0f, rotZ);

@@ -53,7 +53,7 @@ namespace Hellord
         {
             int f = Mathf.FloorToInt(t * fps);
             if (a == MortarAnim49e.Death) return HArt.EnemyDeath0 + Mathf.Clamp(f, 0, HArt.EnemyDeathN - 1);
-            int d = dir & 3; int fw = Mathf.FloorToInt(t * HArt.EnemyWalkFps); int w = a == MortarAnim49e.Hurt ? 0 : ((fw % HArt.EnemyWalkN) + HArt.EnemyWalkN) % HArt.EnemyWalkN;
+            int d = dir & 3; int fw = Mathf.FloorToInt(t * HArt.EnemyWalkFps); int w = a == MortarAnim49e.Walk ? ((fw % HArt.EnemyWalkN) + HArt.EnemyWalkN) % HArt.EnemyWalkN : 0; // HM-51: Idle / Cast / Hurt hold standing frame 0 (only Walk cycles)
             return d * HArt.EnemyWalkN + w;
         }
         public static bool BloaterBerserk46 => Berserk46(MortarKind49e.Bloater);

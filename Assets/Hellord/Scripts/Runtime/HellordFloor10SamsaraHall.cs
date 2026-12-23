@@ -390,7 +390,7 @@ namespace Hellord
                 }
             }
 
-            if (Bz5Strip46(fr)) { if (e.sh10St == 2) Bz5Face46(e, fr, e.sh10P, e.animT * 9f); else Bz5Walk46(e, fr, e.pos - bz5P0, dirH, e.animT * 9f); } // HM-46 Berserk Batch 5 directional walk
+            if (Bz5Strip46(fr)) { if (e.sh10St == 2) Bz5Face46(e, fr, e.sh10P, e.animT * 9f, e.pos - bz5P0); else Bz5Walk46(e, fr, e.pos - bz5P0, dirH, e.animT * 9f); } // HM-46 Berserk Batch 5 directional walk
             e.tr.position = new Vector3(e.pos.x, e.pos.y, 0f);
             e.tr.localScale = new Vector3(sx, sy, 1f);
             e.tr.rotation = Quaternion.Euler(0f, 0f, rotZ);

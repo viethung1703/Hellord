@@ -56,6 +56,18 @@ namespace Hellord
             }
         }
 
+        // HM-51: multi-floor showcase - each Batch 3 demon on its own real floor map (Floor 1 Ox-Pit: Calf + Herder; Floor 3 Burning Hell: Hellcat; Floor 4 Mortar Hell: Grinder Monk + Rice Ghost).
+        System.Collections.IEnumerator Bz3GoFloor51(int theme)
+        {
+            int dd = DepthForTheme42(theme);
+            _bossKind44 = -1;
+            if (FloorIdx != dd) { TmJumpFloor(dd); for (int w = 0; w < 120 && FloorIdx != dd; w++) yield return null; }
+            for (int w = 0; w < 18; w++) yield return null;
+            TmJumpRoom(RoomType.Survive);
+            for (int w = 0; w < 90 && (Cur == null || Cur.type != RoomType.Survive); w++) yield return null;
+            for (int w = 0; w < 18; w++) yield return null;
+        }
+
         System.Collections.IEnumerator BerserkBatch3PlaytestCo46(string outDir)
         {
             string fdir = System.IO.Path.Combine(outDir, "frames");
@@ -68,6 +80,7 @@ namespace Hellord
             T.kit1618 = true;
             T.kitBar1641 = true;
             T.kitSlotOverride1639 = false;
+            T.nameBanner2036 = false; // HM-51: hide 'NEW DEMON GHOUL/BRUTE/IMP' plates (they name the plain carrier body, not the Batch 3 demon)
 
             yield return null;
             yield return null;
@@ -83,13 +96,7 @@ namespace Hellord
             SetHeroLayers();
             hp = maxHp;
 
-            int dd = DepthForTheme42(3); // Floor 4 Mortar Hell (Grinder Monk / Rice Ghost theme): no floor 5-10 demon conversions
-            _bossKind44 = -1;
-            if (FloorIdx != dd) { TmJumpFloor(dd); for (int w = 0; w < 120 && FloorIdx != dd; w++) yield return null; }
-            for (int w = 0; w < 18; w++) yield return null;
-            TmJumpRoom(RoomType.Survive);
-            for (int w = 0; w < 90 && (Cur == null || Cur.type != RoomType.Survive); w++) yield return null;
-            for (int w = 0; w < 18; w++) yield return null;
+            yield return Bz3GoFloor51(0); // HM-51 segment 0: Floor 1 Ox-Pit (Hell-Calf + Hell Herder)
 
             // FULL 4-slot kit: real run picks (as if picked on level-up), after every reset above
             ChooseKit1639(new Card { kind = CardKind.NewSkill, kit = 1, kitPick = 1 });
@@ -98,7 +105,7 @@ namespace Hellord
             skills.Clear();
             skills.Add(new SkillInst { def = HData.Skill(SkillId.Fireball), level = 2 });
             SetHeroLayers();
-            Debug.Log("[BZ3] kit move=" + ZhRunMove1639 + " spec=" + ZhRunSpec1639 + " ult=" + ZhRunUlt1639 + " ZhMove=" + ZhMove1618 + " ZhSpec=" + ZhSpec1618 + " ZhUlt=" + ZhUlt1618 + " room " + (Cur != null ? Cur.type.ToString() : "null") + " floor " + FloorIdx);
+            Debug.Log("[BZ3] kit move=" + ZhRunMove1639 + " spec=" + ZhRunSpec1639 + " ult=" + ZhRunUlt1639 + " ZhMove=" + ZhMove1618 + " ZhSpec=" + ZhSpec1618 + " ZhUlt=" + ZhUlt1618 + " room " + (Cur != null ? Cur.type.ToString() : "null") + " floor " + FloorIdx + " theme " + ThemeSlot53);
             Bz3ClearForeign();
 
             // sheet sprite sets (+ old art from the backups, to detect any old cartoon frame)
@@ -130,14 +137,43 @@ namespace Hellord
             var alivePrev = new Dictionary<Enemy, bool>();
             var hpMul = new Dictionary<Enemy, bool>();
 
-            const int Total = 570; // 19 s
+            const int Seg = 210;        // HM-51: 7 s per floor
+            const int Total = Seg * 3;  // 21 s
+            int seg = 0;
             float phaseT = 0f;
             int rollCd = 0;
-            int[] waveAt = { 2, 160, 320, 450 };
-            int[][] waveKinds = { new[] { 0, 1, 2, 3, 4 }, new[] { 4, 3, 2, 1, 0, 2 }, new[] { 1, 0, 3, 4, 2, 1 }, new[] { 0, 4, 3, 1, 2 } };
+            int[] waveAt = { 2, 105 };
+            // kind: 0 Grinder Monk, 1 Rice Ghost, 2 Hellcat, 3 Calf, 4 Herder
+            int[][][] segWaves = {
+                new[] { new[] { 3, 4, 3, 4, 3, 4 }, new[] { 4, 3, 4, 3 } },          // Ox-Pit: Calf + Herder
+                new[] { new[] { 2, 2, 2, 2, 2 }, new[] { 2, 2, 2, 2 } },             // Burning Hell: Hellcat
+                new[] { new[] { 0, 1, 0, 1, 0, 1 }, new[] { 1, 0, 1, 0 } },          // Mortar Hell: Grinder Monk + Rice Ghost
+            };
             int[] kitUse = new int[3];
             for (int k = 0; k < Total; k++)
             {
+                int newSeg = k / Seg;
+                if (newSeg != seg)
+                {
+                    seg = newSeg;
+                    foreach (var e in _bz3Mine) { e.alive = false; e.dying = false; e.sr.gameObject.SetActive(false); }
+                    _bz3Mine.Clear();
+                    // kill leftover enemy bullets between segments
+                    if (_eb49 != null) for (int i = 0; i < _eb49.Count; i++) { var b = _eb49[i]; if (b != null) b.alive = false; }
+                    yield return Bz3GoFloor51(seg == 1 ? 2 : 3); // HM-51: Floor 3 Burning Hell (Hellcat), Floor 4 Mortar Hell (Grinder Monk + Rice Ghost)
+                    ChooseKit1639(new Card { kind = CardKind.NewSkill, kit = 1, kitPick = 1 });
+                    ChooseKit1639(new Card { kind = CardKind.NewSkill, kit = 2, kitPick = 1 });
+                    ChooseKit1639(new Card { kind = CardKind.NewSkill, kit = 3, kitPick = 1 });
+                    skills.Clear();
+                    skills.Add(new SkillInst { def = HData.Skill(SkillId.Fireball), level = 2 });
+                    SetHeroLayers();
+                    Arena2239(out lo, out hi);
+                    center = (lo + hi) * 0.5f;
+                    _heroPos = center; _hero.position = new Vector3(center.x, center.y, 0);
+                    hp = maxHp;
+                    Debug.Log("[BZ3] segment " + seg + " floor " + FloorIdx + " theme " + ThemeSlot53 + " room " + (Cur != null ? Cur.type.ToString() : "null"));
+                }
+                int ks = k - seg * Seg;
                 pendingLevels = 0;
                 if (mode != Mode.Play) mode = Mode.Play;
                 if (hp < maxHp * 0.45f) hp = maxHp * 0.85f;
@@ -145,8 +181,8 @@ namespace Hellord
 
                 for (int w = 0; w < waveAt.Length; w++)
                 {
-                    if (k != waveAt[w]) continue;
-                    var kinds = waveKinds[w];
+                    if (ks != waveAt[w]) continue;
+                    var kinds = segWaves[seg][w];
                     float baseAng = w * 90f + 25f;
                     for (int j = 0; j < kinds.Length; j++)
                     {
@@ -158,7 +194,11 @@ namespace Hellord
                     }
                 }
                 // showcase only: soften Batch 3 HP inside the playtest so all 5 die on camera
-                foreach (var e in _bz3Mine) if (e.alive && !hpMul.ContainsKey(e)) { hpMul[e] = true; float m = 0.34f; e.maxHp *= m; e.hp = e.maxHp; }
+                foreach (var e in _bz3Mine) if (e.alive && !hpMul.ContainsKey(e)) { hpMul[e] = true; float m = _bz3Kind.TryGetValue(e, out int mk) && mk == 0 ? 0.12f : 0.34f; e.maxHp *= m; e.hp = e.maxHp; } // HM-51: Grinder Monk is tanky, soften more so it dies on camera
+                // HM-51: make sure each segment's demons die on camera before the floor change
+                // HM-51: stagger-finish any survivors late in each segment through the normal KillEnemy path (real gore death anim plays)
+                if (ks >= 160 && ks <= 196 && ks % 6 == 0) { foreach (var e in _bz3Mine) if (e.alive) { KillEnemy(e); break; } }
+                if (ks == 150 || ks == 175 || ks == 190) foreach (var e in _bz3Mine) if (e.alive) { e.hp = Mathf.Min(e.hp, Mathf.Max(1f, e.maxHp * (ks == 150 ? 0.3f : ks == 175 ? 0.12f : 0.03f))); }
 
                 // telemetry
                 foreach (var e in _bz3Mine)
@@ -217,8 +257,8 @@ namespace Hellord
 
                 atMouse986 = tgt;
                 HInput.AtLmb = true;
-                HInput.AtRmb = (k % 70 == 35);
-                HInput.AtUlt = (k == 230 || k == 450);
+                HInput.AtRmb = (ks % 70 == 35);
+                HInput.AtUlt = (ks == 120);
                 bool danger = bulletClose || (nearest != null && dT < 1.6f);
                 HInput.AtDash = danger && rollCd <= 0;
                 if (HInput.AtDash) { rollCd = 40; kitUse[0]++; } else if (rollCd > 0) rollCd--;

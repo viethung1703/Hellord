@@ -452,7 +452,7 @@ namespace Hellord
                     if (dist > 0.1f) vel = to / dist * sp;
                     e.animT += dt * 8f;
                     e.bp5T -= dt;
-                    if (fr != null && !Bz4Strip46(fr)) { e.sr.sprite = fr[Mathf.FloorToInt(e.animT) % 4]; e.sr.flipX = to.x < 0f; }
+                    if (fr != null && !Bz4Strip46(fr)) { e.sr.sprite = fr[vel.sqrMagnitude > 0.01f && e.freezeT <= 0 ? Mathf.FloorToInt(e.animT) % 4 : 0]; e.sr.flipX = to.x < 0f; } // HM-51: stand = frame 0
                     else bz4Move = vel; // HM-46 Berserk Batch 4: directional walk applied after movement
                     if (e.bp5T <= 0f && sp > 0.01f)
                     {
@@ -488,7 +488,7 @@ namespace Hellord
                     e.animT += dt * 10f;
                     e.bp5T -= dt;
                     int fIdx = 4 + Mathf.Clamp(Mathf.FloorToInt(e.animT), 0, 3);
-                    if (Bz4Strip46(fr)) Bz4Face46(e, fr, to, e.animT * 0.6f); // HM-46 Berserk Batch 4: no attack frames on the strip, face the hero on its walk cycle
+                    if (Bz4Strip46(fr)) Bz4Face46(e, fr, to, e.animT * 0.6f, vel); // HM-46 Berserk Batch 4: no attack frames on the strip, face the hero on its walk cycle; HM-51 vel = 0 here so it holds frame 0
                     else { if (fr != null && fIdx < fr.Length) e.sr.sprite = fr[fIdx]; e.sr.flipX = to.x < 0f; }
                     if (e.v44St == 0 && e.bp5T <= 0.42f)
                     {
@@ -522,7 +522,7 @@ namespace Hellord
                     }
                     e.animT += dt * 6f;
                     e.bp5T -= dt;
-                    if (fr != null && !Bz4Strip46(fr)) { e.sr.sprite = fr[Mathf.FloorToInt(e.animT) % 4]; e.sr.flipX = to.x < 0f; }
+                    if (fr != null && !Bz4Strip46(fr)) { e.sr.sprite = fr[vel.sqrMagnitude > 0.01f && e.freezeT <= 0 ? Mathf.FloorToInt(e.animT) % 4 : 0]; e.sr.flipX = to.x < 0f; } // HM-51: stand = frame 0
                     else bz4Move = vel; // HM-46 Berserk Batch 4
                     if (e.bp5T <= 0f && sp > 0.01f && dist < 12f)
                     {
@@ -534,7 +534,7 @@ namespace Hellord
                     e.animT += dt * 10f;
                     e.bp5T -= dt;
                     int fIdx = 4 + Mathf.Clamp(Mathf.FloorToInt(e.animT), 0, 3);
-                    if (Bz4Strip46(fr)) Bz4Face46(e, fr, to, e.animT * 0.6f); // HM-46 Berserk Batch 4
+                    if (Bz4Strip46(fr)) Bz4Face46(e, fr, to, e.animT * 0.6f, vel); // HM-46 Berserk Batch 4; HM-51 standing cast holds frame 0
                     else { if (fr != null && fIdx < fr.Length) e.sr.sprite = fr[fIdx]; e.sr.flipX = to.x < 0f; }
                     if (e.v44St == 0 && e.bp5T <= 0.34f)
                     {

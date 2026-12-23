@@ -449,6 +449,7 @@ namespace Hellord
             Vector2 toH = _heroPos - e.pos;
             float dH = toH.magnitude;
             Vector2 dirH = dH > 0.05f ? toH / dH : Vector2.right;
+            Vector2 mc6P0 = e.pos; // HM-51: real displacement this frame (walk cycle only while actually moving)
 
             if (e.mc6St == 0)
             {
@@ -469,15 +470,15 @@ namespace Hellord
                     e.animT = 0f;
                     e.mc6P = dirH;
                 }
-                if (Bz4Strip46(fr)) Bz4Walk46(e, fr, move, dirH, e.animT * 8f); // HM-46 Berserk Batch 4 directional walk
-                else { e.sr.sprite = fr[Mathf.FloorToInt(e.animT * 6f) % 4]; e.sr.flipX = dirH.x < -0.05f; }
+                if (Bz4Strip46(fr)) Bz4Walk46(e, fr, e.pos - mc6P0, dirH, e.animT * 8f); // HM-46 Berserk Batch 4 directional walk; HM-51 real displacement
+                else { e.sr.sprite = fr[(e.pos - mc6P0).sqrMagnitude > 1e-6f ? Mathf.FloorToInt(e.animT * 6f) % 4 : 0]; e.sr.flipX = dirH.x < -0.05f; } // HM-51: stand = frame 0
             }
             else if (e.mc6St == 1)
             {
                 // Flash hand-mirror (frames 4-7) -> fire bouncing Karma Shard -> sideways reflection blink
                 e.mc6T -= dt;
                 int f = 4 + Mathf.Clamp(Mathf.FloorToInt((1f - e.mc6T / 0.48f) * 4f), 0, 3);
-                if (Bz4Strip46(fr)) Bz4Face46(e, fr, e.mc6P, e.animT * 8f); // HM-46 Berserk Batch 4
+                if (Bz4Strip46(fr)) Bz4Face46(e, fr, e.mc6P, e.animT * 8f, e.pos - mc6P0); // HM-46 Berserk Batch 4; HM-51 standing telegraph holds frame 0
                 else { e.sr.sprite = fr[f]; e.sr.flipX = e.mc6P.x < -0.05f; }
                 if (e.mc6T <= 0f)
                 {
@@ -525,7 +526,7 @@ namespace Hellord
                 // Brief post-blink settle
                 e.mc6T -= dt;
                 if (Bz4Strip46(fr)) Bz4Walk46(e, fr, Vector2.zero, dirH, e.animT * 8f); // HM-46 Berserk Batch 4
-                else e.sr.sprite = fr[Mathf.FloorToInt(e.animT * 8f) % 4];
+                else e.sr.sprite = fr[0]; // HM-51: post-blink settle stands still, hold frame 0
                 if (e.mc6T <= 0f)
                 {
                     e.mc6St = 0;
@@ -547,6 +548,7 @@ namespace Hellord
             Vector2 dirH = dH > 0.05f ? toH / dH : Vector2.right;
             float sp = e.freezeT > 0 || e.stun53 > 0 || e.stag1434 > 0 ? 0f : e.speed * (e.chillT > 0 ? EnemyChillMul1825 : 1f) * (e.slowT > 0 ? 1f - e.slowAmt : 1f);
             float dashBase = e.freezeT > 0 || e.stun53 > 0 ? 0f : e.speed * (e.chillT > 0 ? EnemyChillMul1825 : 1f) * (e.slowT > 0 ? 1f - e.slowAmt : 1f);
+            Vector2 mc6P0 = e.pos; // HM-51: real displacement this frame
 
             if (e.mc6St == 0)
             {
@@ -563,14 +565,14 @@ namespace Hellord
                     e.mc6P = dirH;
                     SpawnMirrorSigilFx6(e.pos, 0.38f);
                 }
-                if (Bz4Strip46(fr)) Bz4Walk46(e, fr, dirH, dirH, e.animT * 8f);
-                else { e.sr.sprite = fr[Mathf.FloorToInt(e.animT * 6f) % 4]; e.sr.flipX = dirH.x < -0.05f; }
+                if (Bz4Strip46(fr)) Bz4Walk46(e, fr, e.pos - mc6P0, dirH, e.animT * 8f); // HM-51 real displacement (dirH is nonzero even when frozen / stunned)
+                else { e.sr.sprite = fr[(e.pos - mc6P0).sqrMagnitude > 1e-6f ? Mathf.FloorToInt(e.animT * 6f) % 4 : 0]; e.sr.flipX = dirH.x < -0.05f; } // HM-51: stand = frame 0
             }
             else if (e.mc6St == 1)
             {
                 e.mc6T -= dt;
                 int f = 4 + Mathf.Clamp(Mathf.FloorToInt((1f - e.mc6T / 0.40f) * 4f), 0, 3);
-                if (Bz4Strip46(fr)) Bz4Face46(e, fr, e.mc6P, e.animT * 8f);
+                if (Bz4Strip46(fr)) Bz4Face46(e, fr, e.mc6P, e.animT * 8f, e.pos - mc6P0); // HM-51 standing wind-up holds frame 0
                 else { e.sr.sprite = fr[f]; e.sr.flipX = e.mc6P.x < -0.05f; }
                 if (e.mc6T <= 0f)
                 {
@@ -584,7 +586,7 @@ namespace Hellord
                 e.pos += e.mc6P * (dashBase * 3.05f * dt);
                 ClampToRoom(ref e.pos, 12);
                 KitClamp2155(ref e.pos, 14);
-                if (Bz4Strip46(fr)) Bz4Face46(e, fr, e.mc6P, e.animT * 10f);
+                if (Bz4Strip46(fr)) Bz4Face46(e, fr, e.mc6P, e.animT * 10f, e.pos - mc6P0); // HM-51 lunge cycles only while it moves
                 else { e.sr.sprite = fr[7]; e.sr.flipX = e.mc6P.x < -0.05f; }
                 e.mc6T -= dt;
                 if (e.mc6T <= 0f)
