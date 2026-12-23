@@ -162,7 +162,8 @@ namespace Hellord
             else if (thinking) e.atkT1971 += dt;
             int f = Mathf.FloorToInt(AtkShowT1971(e, r) * r.fps + 1e-3f);
             if (f >= r.frames) { if (r.loop) { e.atkT1971 = 0; e.atkHold1971 = 0; f = 0; } else { e.atk1971 = null; AtkTrace1971?.Invoke(e, "end"); return; } } // last frame = walk pose -> walk row
-            int d = e.atkDir1971; e.sr.sprite = r.sp[r.start[d] + f]; e.sr.flipX = r.flip[d];
+            int d = e.atkDir1971; if (BerserkCore46(e)) { e.walkRow = d * 4; return; } // HM-46: keep the Berserk body (the row still drives tell / strike timing, muzzle and FX anchors)
+            e.sr.sprite = r.sp[r.start[d] + f]; e.sr.flipX = r.flip[d];
         }
     }
 }

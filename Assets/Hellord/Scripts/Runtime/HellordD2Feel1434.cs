@@ -347,9 +347,9 @@ namespace Hellord
         void D2StagVisual1434(Enemy e)
         {
             var T = HellordTuning.I; float prog = 1f - e.stag1434 / Mathf.Max(0.01f, e.stagDur1434);
-            var hpl = T.d2anim1446 && T.d2Hooks1434 ? D2Feel1434.HitPl(D2Sheet(e)) : null;
+            var hpl = T.d2anim1446 && T.d2Hooks1434 && !BerserkCore46(e) ? D2Feel1434.HitPl(D2Sheet(e)) : null; // HM-46: no old cartoon get-hit strip on the Berserk core bodies (squash + flash instead)
             if (hpl != null) { var ha = hpl[D2Dir4(e)]; e.sr.flipX = false; e.sr.sprite = ha[Mathf.Min(ha.Length - 1, (int)((e.stagDur1434 - e.stag1434) * T.d2HitFps1446))]; return; } // t1446 PixelLab get-hit, 15 fps
-            var st = T.d2Hooks1434 ? D2Feel1434.Stagger(D2SheetHA(e)) : null; var arr = st != null ? st[D2Dir4(e)] : null;
+            var st = T.d2Hooks1434 && !BerserkCore46(e) ? D2Feel1434.Stagger(D2SheetHA(e)) : null; var arr = st != null ? st[D2Dir4(e)] : null;
             if (arr != null && arr.Length > 0) { e.sr.sprite = arr[Mathf.Min(arr.Length - 1, (int)(prog * arr.Length))]; return; }
             float k = (1f - prog); k *= k; float a = T.d2StaggerRecoil1434.y * k; e.tr.localScale = Vector3.one * BodyScale2003(e) * 1f; e.tr.localScale = new Vector3(BodyScale2003(e) * (1f + a), BodyScale2003(e) * (1f - a), 1f); e.d2scaled1434 = true;
         }
@@ -370,7 +370,7 @@ namespace Hellord
         /// <summary>t1446: PixelLab death art for this enemy (imp_v2, brute) = the POP sequence replaces the HA collapse.</summary>
         bool D2Pl1446(Enemy e)
         {
-            var T = HellordTuning.I; return T.d2feel1434 && T.d2anim1446 && T.d2Death1434 && T.d2Hooks1434 && !e.frozenDeath1434 && !e.boss && !e.nest && D2Feel1434.DeathPl(D2Sheet(e)) != null; // t1454: also the own-sheet demons / Frost Brute (art key from D2Sheet)
+            var T = HellordTuning.I; return T.d2feel1434 && T.d2anim1446 && T.d2Death1434 && T.d2Hooks1434 && !e.frozenDeath1434 && !e.boss && !e.nest && !BerserkCore46(e) && D2Feel1434.DeathPl(D2Sheet(e)) != null; // HM-46 Berserk core bodies keep their own gore death 16-23 // t1454: also the own-sheet demons / Frost Brute (art key from D2Sheet)
         }
         // ================= t1447 D2 per-family voices (toggle d2sfx1447) =================
         /// <summary>Voice family of an enemy / boss (death_/attack_/aggro_ hook suffix).</summary>
@@ -462,7 +462,7 @@ namespace Hellord
             if (e.gib1434) { e.dying = false; e.sr.enabled = false; e.sr.gameObject.SetActive(false); if (e.type == EType.Splitter && !e.splitDone) D2Split1434(e); D2SpawnCorpse1434(e, -2, 0); return true; } // gib: body hidden at frame 0, decal only
             e.deathT += dt;
             if (e.kbDist1434 > 0) { D2Knock1434(e, dt); ClampToRoom(ref e.pos, 6); e.tr.position = new Vector3(Snap(e.pos.x), Snap(e.pos.y), 0); e.sr.sortingOrder = YSort(e.pos.y); }
-            string sheet = D2SheetHA(e); var dart = T.d2Hooks1434 ? D2Feel1434.Death(sheet) : null; int dir = (e.walkRow >> 2) & 3;
+            string sheet = D2SheetHA(e); bool bz46 = BerserkCore46(e); var dart = T.d2Hooks1434 && !bz46 ? D2Feel1434.Death(sheet) : null; int dir = (e.walkRow >> 2) & 3; // HM-46: Berserk core bodies play their own 8-frame gore death
             if (dart != null)
             {   // art: collapse frames at d2DeathFps, last frame = corpse pose; the corpse sprite takes over seamlessly
                 var fr = dart[dir]; int k = (int)(e.deathT * T.d2DeathFps1434);
@@ -470,7 +470,7 @@ namespace Hellord
                 if (k >= fr.Length || e.deathT > 2f) { e.dying = false; e.sr.enabled = false; e.sr.gameObject.SetActive(false); D2SpawnCorpse1434(e, -1, dir); return true; }
                 e.sr.sprite = fr[k]; e.sr.flipX = false; return true;
             }
-            int ci = D2CorpseFrame1434(e); int n = ci < 0 ? HArt.EnemyDeathN : ci + 1; float dS94 = DvKey1994(e) != null ? HArt.EnemyDeathN / HArt.EnemyDeathFps : T.d2DeathS1434; int k2 = (int)(e.deathT / Mathf.Max(0.05f, dS94) * n); // t1994 v2 death row at its own 12 fps (0.67 s, assumed for now)
+            int ci = bz46 ? HArt.EnemyDeathN - 1 : D2CorpseFrame1434(e); int n = ci < 0 ? HArt.EnemyDeathN : ci + 1; float dS94 = bz46 || DvKey1994(e) != null ? HArt.EnemyDeathN / HArt.EnemyDeathFps : T.d2DeathS1434; int k2 = (int)(e.deathT / Mathf.Max(0.05f, dS94) * n); // t1994 v2 death row at its own 12 fps (0.67 s, assumed for now)
             if (e.type == EType.Splitter && !e.splitDone && k2 >= HArt.SplitFrame) D2Split1434(e);
             if (k2 >= n || e.deathT > 2f) { e.dying = false; e.sr.enabled = false; e.sr.gameObject.SetActive(false); if (ci >= 0) D2SpawnCorpse1434(e, ci, dir); return true; }
             e.sr.sprite = e.frames[HArt.EnemyDeath0 + k2]; return true;
@@ -485,9 +485,9 @@ namespace Hellord
             var T = HellordTuning.I; string sheet = D2SheetHA(e); art = false; if (ci == -2 || ci == -3) { art = true; return null; }
             Sprite sp = null;
             if (T.d2Hooks1434 && D2Pl1446(e)) { var cp = D2Feel1434.CorpsePl(D2Sheet(e)); if (cp != null) sp = cp[dir][0]; }
-            if (sp == null && T.d2Hooks1434) { var ca = D2Feel1434.Corpse(sheet); if (ca != null) sp = ca[dir]; }
+            if (sp == null && T.d2Hooks1434 && !BerserkCore46(e)) { var ca = D2Feel1434.Corpse(sheet); if (ca != null) sp = ca[dir]; } // HM-46: Berserk corpse = its gore death's last frame
             art = sp != null;
-            if (sp == null && ci < 0) { var da = D2Feel1434.Death(sheet); if (da != null) { sp = da[dir][da[dir].Length - 1]; art = true; } }
+            if (sp == null && ci < 0 && !BerserkCore46(e)) { var da = D2Feel1434.Death(sheet); if (da != null) { sp = da[dir][da[dir].Length - 1]; art = true; } }
             if (sp == null) sp = e.frames[HArt.EnemyDeath0 + Mathf.Max(0, ci)];
             return sp;
         }
