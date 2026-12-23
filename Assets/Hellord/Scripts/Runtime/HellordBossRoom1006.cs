@@ -237,7 +237,7 @@ namespace Hellord
                 if (BossAlive && (p - _boss.pos).sqrMagnitude < 6.25f) continue;
                 if (d > bd) { bd = d; best = p; }
             }
-            if ((IsCauldronWarden || IsWhiteImpermanence) && BossAlive)
+            if ((IsCauldronWarden || IsWhiteImpermanence || IsJudgeCui) && BossAlive)
             {
                 // Floor 7: oil-demon adds must not appear stacked on the Yaksha. Keep every add >= 4 u from the boss,
                 // inside the walkable arena; if the random picks all failed, use the arena spot farthest from the boss.

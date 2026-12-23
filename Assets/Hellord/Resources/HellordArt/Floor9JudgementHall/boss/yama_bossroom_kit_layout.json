@@ -1,0 +1,104 @@
+{
+ "wall": "Floor9JudgementHall/boss/yama_bossroom_wall_border_776x415",
+ "floor": "Floor9JudgementHall/boss/yama_bossroom_floor_776x415",
+ "floorPoly": [
+  155,
+  90,
+  623,
+  90,
+  687,
+  371,
+  91,
+  371
+ ],
+ "doors": [
+  {
+   "side": "n",
+   "x": 360,
+   "y": 29
+  },
+  {
+   "side": "e",
+   "x": 648,
+   "y": 171
+  },
+  {
+   "side": "s",
+   "x": 348,
+   "y": 369
+  },
+  {
+   "side": "w",
+   "x": 60,
+   "y": 171
+  }
+ ],
+ "torches": [],
+ "lights": [],
+ "flameUpPx": 4,
+ "glowUpPx": 5,
+ "flameScale": 0.7,
+ "bg": "#16111a",
+ "torchFx": "warm",
+ "grade": "1.0,1.0,1.0",
+ "heroStart": [
+  388,
+  322
+ ],
+ "bossStart": [
+  388,
+  170
+ ],
+ "gateX": -1,
+ "gateY": -1,
+ "herdLaneX": -1,
+ "room": {
+  "w": 776,
+  "h": 415,
+  "wallN": 90,
+  "wallS": 44,
+  "wallSide": 91,
+  "doorX": 388,
+  "doorY": 210,
+  "spawnX": 388,
+  "spawnY": 322,
+  "props": [],
+  "braziers": [],
+  "lights": [],
+  "gates": []
+ },
+ "lightW": 1,
+ "lightR": 1,
+ "fills": [
+  {
+   "x": 388,
+   "y": 204,
+   "k": 0.95,
+   "r": 2.2
+  },
+  {
+   "x": 200,
+   "y": 140,
+   "k": 0.55,
+   "r": 1.8
+  },
+  {
+   "x": 576,
+   "y": 140,
+   "k": 0.55,
+   "r": 1.8
+  },
+  {
+   "x": 200,
+   "y": 290,
+   "k": 0.55,
+   "r": 1.8
+  },
+  {
+   "x": 576,
+   "y": 290,
+   "k": 0.55,
+   "r": 1.8
+  }
+ ]
+}
