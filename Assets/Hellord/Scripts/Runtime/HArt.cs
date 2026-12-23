@@ -52,8 +52,8 @@ namespace Hellord
             { "boss_ice_gorilla",  new SheetDef("boss_ice_gorilla",  80, 80, 128, 40f, 74) }, // v0.0.44 PixelLab sheet, 8 cols x 16 rows, feet 6px above the cell bottom
             { "enemy_frost_caster", new SheetDef("enemy_frost_caster", 38, 40, 24, 19f, 37) }, // HM-46 Berserk Batch 2: 24-frame horizontal strip (walk S/E/N/W 0-15, gore death 16-23), was 8x12 grid
             { "enemy_bloater", new SheetDef("enemy_bloater", 44, 42, 24, 22f, 39) }, // HM-46 Berserk Batch 2: 24-frame horizontal strip, was 8x12 grid // v0.0.49e PixelLab v14 Mortar, Frost Caster layout
-            { "enemy_rice_ghost", new SheetDef("enemy_rice_ghost", 38, 32, 96, 19f, 27) }, // v0.0.49e PixelLab v14 Mortar, Frost Caster layout
-            { "enemy_grinder_monk", new SheetDef("enemy_grinder_monk", 38, 32, 96, 19f, 27) }, // v0.0.49e PixelLab v14 Mortar, Frost Caster layout // v0.0.44 PixelLab Frost Caster, 8 cols x 12 rows, feet 5px above the cell bottom
+            { "enemy_rice_ghost", new SheetDef("enemy_rice_ghost", 36, 38, 24, 18f, 36) }, // HM-46 Berserk Batch 3: 24-frame horizontal strip (walk S/E/N/W 0-15, gore death 16-23), was 8x12 grid
+            { "enemy_grinder_monk", new SheetDef("enemy_grinder_monk", 40, 40, 24, 20f, 38) }, // HM-46 Berserk Batch 3: 24-frame horizontal strip, was 8x12 grid // v0.0.44 PixelLab Frost Caster, 8 cols x 12 rows, feet 5px above the cell bottom
             { "enemy_fire_wheel",   new SheetDef("enemy_fire_wheel",   42, 40, 24, 21f, 37) }, // HM-46 Berserk Batch 2: 24-frame horizontal strip, was 8x5 grid // v0.0.44 Fire Wheel, 8 cols x 5 rows, side view, ground 4px above the cell bottom
             { "boss_qilin_chariot", new SheetDef("boss_qilin_chariot", 160, 144, 171, 80f, 136) }, // v0.0.44 VH PixelLab object 27bb782f, 9 cols x 19 rows (13-18 hurt/stun/death S/E), wheel line 8px above the cell bottom
             { "enemy_shambler_v2", new SheetDef("enemy_shambler_v2", 38, 39, 24, 19f, 37) },
@@ -63,9 +63,9 @@ namespace Hellord
             { "enemy_split_child", new SheetDef("enemy_split_child", 28, 26, 24, 14f, 23) }, // HM-46 Berserk Batch 2
             // exported but no matching gameplay yet (kept for later): archer, hellcat, calf, herder, ox north/south
             { "enemy_archer",      new SheetDef("enemy_archer",      38, 38, 24, 19f, 36) },
-            { "enemy_hellcat",     new SheetDef("enemy_hellcat",     46, 30, 24, 23f, 29) },
-            { "enemy_calf",        new SheetDef("enemy_calf",        34, 34, 54, 17f, 33) },
-            { "enemy_herder",      new SheetDef("enemy_herder",      38, 35, 41, 19f, 34) },
+            { "enemy_hellcat",     new SheetDef("enemy_hellcat",     44, 30, 24, 22f, 28) }, // HM-46 Berserk Batch 3
+            { "enemy_calf",        new SheetDef("enemy_calf",        34, 34, 24, 17f, 32) }, // HM-46 Berserk Batch 3: 24-frame horizontal strip (was 54 frames)
+            { "enemy_herder",      new SheetDef("enemy_herder",      38, 38, 24, 19f, 36) }, // HM-46 Berserk Batch 3: 24-frame horizontal strip (was 41 frames)
             { "hazard_ox_run_east",  new SheetDef("hazard_ox_run_east",  40, 30, 6, 20f, 29) },
             { "hazard_ox_run_north", new SheetDef("hazard_ox_run_north", 30, 40, 6, 15f, 39) },
             { "hazard_ox_run_south", new SheetDef("hazard_ox_run_south", 30, 40, 6, 15f, 39) },

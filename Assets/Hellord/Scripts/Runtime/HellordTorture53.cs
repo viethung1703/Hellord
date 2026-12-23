@@ -155,15 +155,15 @@ namespace Hellord
             if (k == 1) { e.speed *= T.riceGhostSpeed53; e.maxHp *= T.riceGhostHp53; }
             else if (k == 0) { e.variant = 2; e.fuseT = -1; e.maxHp *= T.bloaterHp53; e.speed *= T.bloaterSpeed53; }
             else { e.maxHp *= T.grinderHp53; e.speed *= T.grinderSpeed53; e.dmg *= T.grinderDmg53; }
-            e.hp = e.maxHp; var f = MortarArt49e.Frames((MortarKind49e)k); if (k == 0 && MortarArt49e.BloaterBerserk46) e.frames = f; /* HM-46 Berserk Batch 2 */ e.sr.sprite = f[MortarArt49e.Index((MortarKind49e)k, MortarAnim49e.Idle, 0, 0)]; return true;
+            e.hp = e.maxHp; var f = MortarArt49e.Frames((MortarKind49e)k); if (MortarArt49e.Berserk46((MortarKind49e)k)) e.frames = f; /* HM-46 Berserk Batch 2/3: body frames ARE the Berserk sheet */ e.sr.sprite = f[MortarArt49e.Index((MortarKind49e)k, MortarAnim49e.Idle, 0, 0)]; return true;
         }
         void Animate53(Enemy e, Vector2 v, float dt)
         {
             var k = (MortarKind49e)(e.m53 - 1); var f = MortarArt49e.Frames(k); if (f == null) return;
             int dir = Mathf.Abs(v.x) > Mathf.Abs(v.y) ? (v.x > 0 ? 1 : 3) : (v.y > 0 ? 2 : 0);
             var a = e.hitT > 0 ? MortarAnim49e.Hurt : v.sqrMagnitude > 0.01f ? MortarAnim49e.Walk : MortarAnim49e.Idle;
-            if (k == MortarKind49e.Bloater && MortarArt49e.BloaterBerserk46) { if (v.sqrMagnitude > 0.01f) e.walkRow = HArt.WalkRow(v); dir = (e.walkRow >> 2) & 3; } // HM-46: keep last facing when idle
-            e.sr.sprite = f[Mathf.Clamp(MortarArt49e.Index(k, a, dir, a == MortarAnim49e.Hurt ? 0.3f - e.hitT : e.animT / HArt.EnemyWalkFps), 0, f.Length - 1)]; e.sr.flipX = MortarArt49e.FlipX(dir) && !(k == MortarKind49e.Bloater && MortarArt49e.BloaterBerserk46);
+            if (MortarArt49e.Berserk46(k)) { if (v.sqrMagnitude > 0.01f) e.walkRow = HArt.WalkRow(v); dir = (e.walkRow >> 2) & 3; } // HM-46: keep last facing when idle
+            e.sr.sprite = f[Mathf.Clamp(MortarArt49e.Index(k, a, dir, a == MortarAnim49e.Hurt ? 0.3f - e.hitT : e.animT / HArt.EnemyWalkFps), 0, f.Length - 1)]; e.sr.flipX = MortarArt49e.FlipX(dir) && !MortarArt49e.Berserk46(k);
         }
         bool Death53(Enemy e, float dt)
         {

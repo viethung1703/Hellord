@@ -16,6 +16,7 @@ namespace Hellord
         {
             if (e == null || e.boss || e.nest || e.frames == null) return false;
             if (BerserkBatch2_46(e)) return true; // HM-46 Batch 2: Splitter, Split Child, Mortar Bloater, Frost Caster, Fire Wheel
+            if (BerserkBatch3_46(e)) return true; // HM-46 Batch 3: Mortar Grinder Monk, Rice Ghost, and any body wearing the Hellcat / Calf / Herder Berserk sheets
             if (e.variant >= 3 || e.m53 > 0) return false;
             if (e.bp5 != 0 || e.mc6 != 0 || e.bo7 != 0 || e.nb8 != 0 || e.jh9 != 0 || e.sh10 != 0) return false; // floor-specific demons
             if (DvKey1994(e) != null) return false; // t1994 own-body demon variants
@@ -35,10 +36,34 @@ namespace Hellord
             if (e == null || e.boss || e.nest) return false;
             if (e.bp5 != 0 || e.mc6 != 0 || e.bo7 != 0 || e.nb8 != 0 || e.jh9 != 0 || e.sh10 != 0) return false; // floor-specific demons
             if (e.m53 == 1) return true;                       // Mortar Bloater (enemy_bloater)
-            if (e.m53 > 0) return false;                       // Rice Ghost / Grinder Monk keep their own sheets
+            if (e.m53 > 0) return false;                       // Rice Ghost / Grinder Monk: see BerserkBatch3_46
             if (e.variant == 3 || e.variant == 4) return true; // Frost Caster / Fire Wheel
             if (DvKey1994(e) != null) return false;            // t1994 own-body demon variants
             return e.type == EType.Splitter || e.type == EType.SplitChild;
+        }
+    }
+
+    // HM-46: Berserk Batch 3 (Grinder Monk, Rice Ghost, Hellcat, Calf, Herder) - same rule as Batches 1/2:
+    // the 5 sheets are 24-frame Berserk strips (walk S/E/N/W 0-15, gore death 16-23), so they stay on their own sheet from spawn to gore death.
+    public partial class HellordGame
+    {
+        static Sprite[] _bz3Hellcat46, _bz3Calf46, _bz3Herder46;
+        /// <summary>HM-46 Batch 3: Hellcat / Calf / Herder have no gameplay type yet; any enemy whose body frames ARE one of their Berserk sheets counts.</summary>
+        static bool Bz3SheetBody46(Sprite[] fr)
+        {
+            if (fr == null || fr.Length < 24 || fr[0] == null) return false;
+            if (_bz3Hellcat46 == null && !HArt.Missing("enemy_hellcat")) _bz3Hellcat46 = HArt.Sheet("enemy_hellcat");
+            if (_bz3Calf46 == null && !HArt.Missing("enemy_calf")) _bz3Calf46 = HArt.Sheet("enemy_calf");
+            if (_bz3Herder46 == null && !HArt.Missing("enemy_herder")) _bz3Herder46 = HArt.Sheet("enemy_herder");
+            return fr == _bz3Hellcat46 || fr == _bz3Calf46 || fr == _bz3Herder46;
+        }
+        /// <summary>True when this enemy wears one of the Berserk Batch 3 bodies.</summary>
+        bool BerserkBatch3_46(Enemy e)
+        {
+            if (e == null || e.boss || e.nest) return false;
+            if (e.m53 == 2 || e.m53 == 3) return MortarArt49e.Berserk46((MortarKind49e)(e.m53 - 1)); // Rice Ghost / Grinder Monk
+            if (e.bp5 != 0 || e.mc6 != 0 || e.bo7 != 0 || e.nb8 != 0 || e.jh9 != 0 || e.sh10 != 0) return false; // floor-specific demons
+            return Bz3SheetBody46(e.frames);
         }
     }
 }

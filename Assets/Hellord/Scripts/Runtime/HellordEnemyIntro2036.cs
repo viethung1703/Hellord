@@ -158,7 +158,7 @@ namespace Hellord
             if (k == 1) { e.speed *= T.riceGhostSpeed53; e.maxHp *= T.riceGhostHp53; }
             else if (k == 0) { e.variant = 2; e.fuseT = -1; e.maxHp *= T.bloaterHp53; e.speed *= T.bloaterSpeed53; }
             else { e.maxHp *= T.grinderHp53; e.speed *= T.grinderSpeed53; e.dmg *= T.grinderDmg53; }
-            e.hp = e.maxHp; if (k == 0 && MortarArt49e.BloaterBerserk46) e.frames = f; /* HM-46 Berserk Batch 2 */ e.sr.sprite = f[MortarArt49e.Index((MortarKind49e)k, MortarAnim49e.Idle, 0, 0)];
+            e.hp = e.maxHp; if (MortarArt49e.Berserk46((MortarKind49e)k)) e.frames = f; /* HM-46 Berserk Batch 2/3 */ e.sr.sprite = f[MortarArt49e.Index((MortarKind49e)k, MortarAnim49e.Idle, 0, 0)];
         }
 
         /// <summary>Per frame while a room is active: first sight of each kind -> name banner (+ short spawn pause).</summary>
