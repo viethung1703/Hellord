@@ -514,7 +514,7 @@ namespace Hellord
         /// <summary>Called once per boss-death frame BEFORE AnimateBoss. True = the PixelLab death (7 f @ d2DeathFps1446, POP f2, pool f4, permanent corpse) drives the body sprite.</summary>
         bool D2BossPlBegin1457()
         {
-            if (_bplSt != 0) return _bplSt == 1; if (IsCauldronWarden || IsWhiteImpermanence || IsJudgeCui) { _bplSt = 2; return false; } // Floor 7 Oil-Cauldron Yaksha plays its own PixelLab death strip, never the ox-head fallback death
+            if (_bplSt != 0) return _bplSt == 1; if (IsCauldronWarden || IsWhiteImpermanence || IsJudgeCui || IsKingWheelTurner) { _bplSt = 2; return false; } // Floor 7 Oil-Cauldron Yaksha plays its own PixelLab death strip, never the ox-head fallback death
             var T = HellordTuning.I; _bplSt = 2; _bplCp = null; _bplPop = _bplSlam = false; _bplT = 0;
             if (!(T.d2feel1434 && T.d2anim1446 && T.d2Death1434 && T.d2Hooks1434) || _bossBody == null) return false;
             _bplKey = BossPlKey1457(); _bplD = D2Feel1434.BossDeathPl(_bplKey); _bplC = D2Feel1434.BossCorpsePl(_bplKey); if (_bplD == null || _bplC == null) return false;

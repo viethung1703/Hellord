@@ -1,0 +1,1205 @@
+fileFormatVersion: 2
+guid: 7495fdb9f95ee035ab58df39ad630342
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -3531214764669551904
+    second: zhuanlun_karma_ring_4f_0
+  - first:
+      213: -5739226688822001334
+    second: zhuanlun_karma_ring_4f_1
+  - first:
+      213: 1453583822539011764
+    second: zhuanlun_karma_ring_4f_2
+  - first:
+      213: 6453258262557111171
+    second: zhuanlun_karma_ring_4f_3
+  - first:
+      213: 8482239594835864953
+    second: zhuanlun_karma_ring_4f_4
+  - first:
+      213: -1437736667325909705
+    second: zhuanlun_karma_ring_4f_5
+  - first:
+      213: 8055157779204757386
+    second: zhuanlun_karma_ring_4f_6
+  - first:
+      213: 5027917960460481446
+    second: zhuanlun_karma_ring_4f_7
+  - first:
+      213: -7521536926684268151
+    second: zhuanlun_karma_ring_4f_8
+  - first:
+      213: -5148577165606209131
+    second: zhuanlun_karma_ring_4f_9
+  - first:
+      213: -1364477821086507371
+    second: zhuanlun_karma_ring_4f_10
+  - first:
+      213: -4778270246470007841
+    second: zhuanlun_karma_ring_4f_11
+  - first:
+      213: 8692836195657128198
+    second: zhuanlun_karma_ring_4f_12
+  - first:
+      213: -8991225294490706836
+    second: zhuanlun_karma_ring_4f_13
+  - first:
+      213: 4344037698446023213
+    second: zhuanlun_karma_ring_4f_14
+  - first:
+      213: 7846885342397521972
+    second: zhuanlun_karma_ring_4f_15
+  - first:
+      213: 3125813955470005026
+    second: zhuanlun_karma_ring_4f_16
+  - first:
+      213: -8831579055358837308
+    second: zhuanlun_karma_ring_4f_17
+  - first:
+      213: -7499919409652124034
+    second: zhuanlun_karma_ring_4f_18
+  - first:
+      213: 97292579538019870
+    second: zhuanlun_karma_ring_4f_19
+  - first:
+      213: -2119526578146435634
+    second: zhuanlun_karma_ring_4f_20
+  - first:
+      213: 7615357854370553874
+    second: zhuanlun_karma_ring_4f_21
+  - first:
+      213: 3645057026238592518
+    second: zhuanlun_karma_ring_4f_22
+  - first:
+      213: -5724905677040739797
+    second: zhuanlun_karma_ring_4f_23
+  - first:
+      213: -1013196455691745949
+    second: zhuanlun_karma_ring_4f_24
+  - first:
+      213: -1867890503529775246
+    second: zhuanlun_karma_ring_4f_25
+  - first:
+      213: -4899808194720527857
+    second: zhuanlun_karma_ring_4f_26
+  - first:
+      213: -1781866451844792779
+    second: zhuanlun_karma_ring_4f_27
+  - first:
+      213: -5232941272861383556
+    second: zhuanlun_karma_ring_4f_28
+  - first:
+      213: 2453929707971285727
+    second: zhuanlun_karma_ring_4f_29
+  - first:
+      213: -4798067834209441751
+    second: zhuanlun_karma_ring_4f_30
+  - first:
+      213: 2130511421419623554
+    second: zhuanlun_karma_ring_4f_31
+  - first:
+      213: 3467016020886056915
+    second: zhuanlun_karma_ring_4f_32
+  - first:
+      213: 375131150725595547
+    second: zhuanlun_karma_ring_4f_33
+  - first:
+      213: 5957341809502129627
+    second: zhuanlun_karma_ring_4f_34
+  - first:
+      213: 8091217164761990723
+    second: zhuanlun_karma_ring_4f_35
+  - first:
+      213: -1606911081631646223
+    second: zhuanlun_karma_ring_4f_36
+  - first:
+      213: -8972867518678786313
+    second: zhuanlun_karma_ring_4f_37
+  - first:
+      213: 4819924862783166122
+    second: zhuanlun_karma_ring_4f_38
+  - first:
+      213: 1670731878777912883
+    second: zhuanlun_karma_ring_4f_39
+  - first:
+      213: -525780466869630563
+    second: zhuanlun_karma_ring_4f_40
+  - first:
+      213: -7242434464847211616
+    second: zhuanlun_karma_ring_4f_41
+  - first:
+      213: -5878892452149349652
+    second: zhuanlun_karma_ring_4f_42
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 16
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_0
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 35
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0eab14671ea9efec0800000000000000
+      internalID: -3531214764669551904
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_1
+      rect:
+        serializedVersion: 2
+        x: 21
+        y: 36
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a41c257fbbb2a50b0800000000000000
+      internalID: -5739226688822001334
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_2
+      rect:
+        serializedVersion: 2
+        x: 39
+        y: 30
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b631b109ca2c2410800000000000000
+      internalID: 1453583822539011764
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_3
+      rect:
+        serializedVersion: 2
+        x: 70
+        y: 31
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 383329fe2349e8950800000000000000
+      internalID: 6453258262557111171
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_4
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 11
+        width: 34
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97de1fd78f7f6b570800000000000000
+      internalID: 8482239594835864953
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_5
+      rect:
+        serializedVersion: 2
+        x: 81
+        y: 39
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7353c775e122c0ce0800000000000000
+      internalID: -1437736667325909705
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_6
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 29
+        width: 12
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a875937725ba9cf60800000000000000
+      internalID: 8055157779204757386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_7
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 32
+        width: 15
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6a3bd09feb0c6c540800000000000000
+      internalID: 5027917960460481446
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_8
+      rect:
+        serializedVersion: 2
+        x: 142
+        y: 34
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 989300814022e9790800000000000000
+      internalID: -7521536926684268151
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_9
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 38
+        width: 13
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 599ba51a8549c88b0800000000000000
+      internalID: -5148577165606209131
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_10
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 29
+        width: 24
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 59e5d3aa6a6601de0800000000000000
+      internalID: -1364477821086507371
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_11
+      rect:
+        serializedVersion: 2
+        x: 172
+        y: 22
+        width: 12
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd34656f68c20bdb0800000000000000
+      internalID: -4778270246470007841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_12
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 33
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6091dcc967823a870800000000000000
+      internalID: 8692836195657128198
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_13
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 35
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6cdf527b30c83380800000000000000
+      internalID: -8991225294490706836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_14
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 45
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2ad7c2654f194c30800000000000000
+      internalID: 4344037698446023213
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_15
+      rect:
+        serializedVersion: 2
+        x: 217
+        y: 37
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 430e2d2f4acb5ec60800000000000000
+      internalID: 7846885342397521972
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_16
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 25
+        width: 27
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2239fb13b3f116b20800000000000000
+      internalID: 3125813955470005026
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_17
+      rect:
+        serializedVersion: 2
+        x: 240
+        y: 29
+        width: 8
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4cd7e8f04adef6580800000000000000
+      internalID: -8831579055358837308
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_18
+      rect:
+        serializedVersion: 2
+        x: 17
+        y: 27
+        width: 12
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e76b0af780feae790800000000000000
+      internalID: -7499919409652124034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_19
+      rect:
+        serializedVersion: 2
+        x: 34
+        y: 30
+        width: 6
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1625aae517a95100800000000000000
+      internalID: 97292579538019870
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_20
+      rect:
+        serializedVersion: 2
+        x: 90
+        y: 35
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecd15919ecde592e0800000000000000
+      internalID: -2119526578146435634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_21
+      rect:
+        serializedVersion: 2
+        x: 97
+        y: 32
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 210ec33ee9f2fa960800000000000000
+      internalID: 7615357854370553874
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_22
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 11
+        width: 31
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6063ef29d08d59230800000000000000
+      internalID: 3645057026238592518
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_23
+      rect:
+        serializedVersion: 2
+        x: 203
+        y: 15
+        width: 26
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2a9e5b5e9c0d80b0800000000000000
+      internalID: -5724905677040739797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_24
+      rect:
+        serializedVersion: 2
+        x: 8
+        y: 17
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3650fc2113760f1f0800000000000000
+      internalID: -1013196455691745949
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_25
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 12
+        width: 16
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 27f38c9cb7be316e0800000000000000
+      internalID: -1867890503529775246
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_26
+      rect:
+        serializedVersion: 2
+        x: 24
+        y: 21
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f0a822e3862600cb0800000000000000
+      internalID: -4899808194720527857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_27
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 17
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53efa9c17e98547e0800000000000000
+      internalID: -1781866451844792779
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_28
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 16
+        width: 10
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c74ed9c33abd067b0800000000000000
+      internalID: -5232941272861383556
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_29
+      rect:
+        serializedVersion: 2
+        x: 77
+        y: 20
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd21863611c1e0220800000000000000
+      internalID: 2453929707971285727
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_30
+      rect:
+        serializedVersion: 2
+        x: 88
+        y: 26
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 928e7bdd9b6d96db0800000000000000
+      internalID: -4798067834209441751
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_31
+      rect:
+        serializedVersion: 2
+        x: 109
+        y: 23
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28411af89d8119d10800000000000000
+      internalID: 2130511421419623554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_32
+      rect:
+        serializedVersion: 2
+        x: 110
+        y: 16
+        width: 10
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3df6083b3b05d1030800000000000000
+      internalID: 3467016020886056915
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_33
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 15
+        width: 12
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b91ce274bcbb43500800000000000000
+      internalID: 375131150725595547
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_34
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 19
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bdd05f8ffcabca250800000000000000
+      internalID: 5957341809502129627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_35
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 18
+        width: 8
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3468e2a6427c94070800000000000000
+      internalID: 8091217164761990723
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_36
+      rect:
+        serializedVersion: 2
+        x: 225
+        y: 18
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1fdf4b192ea13b9e0800000000000000
+      internalID: -1606911081631646223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_37
+      rect:
+        serializedVersion: 2
+        x: 231
+        y: 18
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fe92843888f97380800000000000000
+      internalID: -8972867518678786313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_38
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 14
+        width: 17
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aa6934a2020d3e240800000000000000
+      internalID: 4819924862783166122
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_39
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 11
+        width: 11
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 33e7a75bac1af2710800000000000000
+      internalID: 1670731878777912883
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_40
+      rect:
+        serializedVersion: 2
+        x: 167
+        y: 12
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d99856a737d04b8f0800000000000000
+      internalID: -525780466869630563
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_41
+      rect:
+        serializedVersion: 2
+        x: 210
+        y: 11
+        width: 20
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a35cbde934bd7b90800000000000000
+      internalID: -7242434464847211616
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zhuanlun_karma_ring_4f_42
+      rect:
+        serializedVersion: 2
+        x: 229
+        y: 11
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce2b9e4667af96ea0800000000000000
+      internalID: -5878892452149349652
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable: {}
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

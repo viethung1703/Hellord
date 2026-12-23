@@ -66,6 +66,7 @@ namespace Hellord
             new RoomKit2173 { slot = 6, folder = "Floor7BoilingOil", prefix = "oil", layoutName = "oil_kit_layout", roomName = "oil_kit_720x376" },
             new RoomKit2173 { slot = 7, folder = "Floor8NaiheBridge", prefix = "naihe", layoutName = "naihe_kit_layout", roomName = "naihe_kit_720x376" },
             new RoomKit2173 { slot = 8, folder = "Floor9JudgementHall", prefix = "yama", layoutName = "yama_kit_layout", roomName = "yama_kit_720x376" },
+            new RoomKit2173 { slot = 9, folder = "Floor10SamsaraHall", prefix = "samsara", layoutName = "samsara_kit_layout", roomName = "samsara_kit_720x376" },
         };
         // ---- t2174 boss-arena kits (one per theme slot): Resources/HellordArt/<Folder>/boss/<prefix>_bossroom_kit_layout.json ----
         static readonly RoomKit2173[] BossKits =
@@ -79,6 +80,7 @@ namespace Hellord
             new RoomKit2173 { slot = 6, isBoss = true, folder = "Floor7BoilingOil/boss", prefix = "oil_bossroom", layoutName = "oil_bossroom_kit_layout", roomName = "oil_bossroom_kit_776x408" },
             new RoomKit2173 { slot = 7, isBoss = true, folder = "Floor8NaiheBridge/boss", prefix = "naihe_bossroom", layoutName = "naihe_bossroom_kit_layout", roomName = "naihe_bossroom_kit_776x408" },
             new RoomKit2173 { slot = 8, isBoss = true, folder = "Floor9JudgementHall/boss", prefix = "yama_bossroom", layoutName = "yama_bossroom_kit_layout", roomName = "yama_bossroom_kit_776x408" },
+            new RoomKit2173 { slot = 9, isBoss = true, folder = "Floor10SamsaraHall/boss", prefix = "samsara_bossroom", layoutName = "samsara_bossroom_kit_layout", roomName = "samsara_bossroom_kit_776x408" },
         };
         static readonly string[] Sides = { "n", "e", "s", "w" };
         /// <summary>The kit a loaded room name belongs to (normal or t2174 boss kit), or null for a normal room.</summary>
@@ -99,7 +101,7 @@ namespace Hellord
         static bool SwitchOn(int slot)
         {
             var T = HellordTuning.I;
-            switch (slot) { case 0: return T.oxPitRoomKit2155; case 1: return T.frozenRoomKit2173; case 2: return T.burningRoomKit2173; case 3: return T.mortarRoomKit2173; case 4: return T.bloodPoolRoomKit2307; case 5: return T.mirrorCourtRoomKit2313; case 6: return T.boilingOilRoomKit2392; case 7: return T.naiheBridgeRoomKit; case 8: return T.judgementHallRoomKit; }
+            switch (slot) { case 0: return T.oxPitRoomKit2155; case 1: return T.frozenRoomKit2173; case 2: return T.burningRoomKit2173; case 3: return T.mortarRoomKit2173; case 4: return T.bloodPoolRoomKit2307; case 5: return T.mirrorCourtRoomKit2313; case 6: return T.boilingOilRoomKit2392; case 7: return T.naiheBridgeRoomKit; case 8: return T.judgementHallRoomKit; case 9: return T.samsaraHallRoomKit; }
             return false;
         }
         /// <summary>The kit this theme slot plays with, or null (switch off or kit art missing) = today's rooms.</summary>
@@ -243,7 +245,7 @@ namespace Hellord
     public partial class HellordGame
     {
         /// <summary>t2173: theme slot whose look this floor uses: 0 Ox Pit, 1 Frozen, 2 Burning, 3 Mortar.</summary>
-        int KitSlot2173 => !floorMode ? 0 : Mortar52 ? 3 : Mathf.Clamp(ThemeSlot53, 0, 8);
+        int KitSlot2173 => !floorMode ? 0 : Mortar52 ? 3 : Mathf.Clamp(ThemeSlot53, 0, 9);
         /// <summary>t2155/t2173: this floor's theme has its room kit switched on and its kit art complete.</summary>
         bool KitOn2155 => floorMode && OxPitKit2155.ActiveFor(KitSlot2173) != null;
         bool KitRoom2155 => _room != null && OxPitKit2155.IsKit(_room.Name);

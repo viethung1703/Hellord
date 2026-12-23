@@ -14,7 +14,7 @@ namespace Hellord
         public static bool ModularDoors2246 = true; // false = old per-theme kit doors
         static readonly string[] ModSide2246 = { "n", "e", "s", "w" };
         // theme slot 0..5 -> crest name
-        static readonly string[] ModCrest2246 = { "f1", "f2", "f3", "f4", "f5", "mirror", "oil", "naihe", "yama" };
+        static readonly string[] ModCrest2246 = { "f1", "f2", "f3", "f4", "f5", "mirror", "oil", "naihe", "yama", "samsara" };
 
         /// <summary>True when all 4 sides of shared modular door frame/gate + this floor slot's crest exist.</summary>
         public static bool HasModularDoorsForSlot2246(int slot)

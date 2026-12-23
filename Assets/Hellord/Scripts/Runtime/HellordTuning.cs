@@ -159,7 +159,7 @@ namespace Hellord
 
         [Header("Floors v0.0.26")]
         [Tooltip("Per floor after the first: hunt/treasure kill goals grow by this fraction; boss attack cadence speeds up by floorBossPatternRate")] public float floorGoalGrowth = 0.2f, floorBossPatternRate = 0.10f; // v0.0.41 VH (was 0.12)
-        [Tooltip("Floors per run; each is a set of rooms ending in the boss + stairs. 7 = every theme (Ox Pit / Frozen / Burning / Mortar / Pool of Blood / Mirror Hell / Boiling Oil Hell) once per run, shuffled")] [Range(1, 10)] public int floorCount = 9;
+        [Tooltip("Floors per run; each is a set of rooms ending in the boss + stairs. 7 = every theme (Ox Pit / Frozen / Burning / Mortar / Pool of Blood / Mirror Hell / Boiling Oil Hell) once per run, shuffled")] [Range(1, 10)] public int floorCount = 10;
         [Tooltip("Per floor after the first: enemy HP / contact damage / density / speed grow by this fraction; boss HP / damage by their own")] public float floorEnemyHpGrowth = 0.25f, floorEnemyDmgGrowth = 0.15f, floorDensityGrowth = 0.25f, floorSpeedGrowth = 0.02f, floorBossHpGrowth = 0.2f, floorBossDmgGrowth = 0.15f; // v0.0.41 VH (was 0.35,0.25,0.25,0.04,0.3,0.2)
         [Tooltip("Floor palette: multiplies the room art + props (<= 1). Index = floor. Floor 1 is the untouched art. These reuse the existing room art, no new art")] public Color[] floorTints = { new Color(1f, 1f, 1f, 1f), new Color(0.92f, 0.97f, 1f, 1f), new Color(1f, 0.93f, 0.88f, 1f) }; // v0.0.37: near white - the room art is recoloured to a floor palette (Endesga 32 ramps) in code instead
         [Tooltip("Multiplies the hell-atmosphere grade per floor (so the palette also reads under the grade quad)")] public Color[] floorGradeMul = { new Color(1f, 1f, 1f, 1f), new Color(0.85f, 1.0f, 1.2f, 1f), new Color(1.12f, 0.85f, 0.7f, 1f) };
@@ -571,6 +571,7 @@ namespace Hellord
         [Tooltip("Floor 7 Boiling Oil Cauldron Hell room kit (Resources/HellordArt/Floor7BoilingOil, oil_kit_layout.json)")] public bool boilingOilRoomKit2392 = true;
         [Tooltip("Floor 8 Naihe Bridge / Ghost-Wind Hell room kit (Resources/HellordArt/Floor8NaiheBridge, naihe_kit_layout.json)")] public bool naiheBridgeRoomKit = true;
         [Tooltip("Floor 9 Ten-Kings Judgement Hall room kit (Resources/HellordArt/Floor9JudgementHall, yama_kit_layout.json)")] public bool judgementHallRoomKit = true;
+        [Tooltip("Floor 10 Samsara Hall room kit (Resources/HellordArt/Floor10SamsaraHall, samsara_kit_layout.json)")] public bool samsaraHallRoomKit = true;
         [Tooltip("t2174 (VH Dec 14 2026: boss arenas in the room-kit style): the boss room of a theme uses its boss-arena kit (Resources/HellordArt/<Theme>Kit/boss/<prefix>_bossroom_kit_layout.json: 776x408 canvas, own floor + wall border + boss doors, the theme's torch sprites, hero/boss start, bone gate and herd lane) when that theme's room-kit switch is on AND the boss art is complete. Off or art missing = today's v26_boss room (old art, props, floor braziers).")] public bool bossRoomKit2174 = true;
         [Tooltip("Side wall thickness in room px when low walls are on (art is 32 wide).")] public int lowWallSidePx = 32; // v0.0.44
         [Tooltip("Bottom wall thickness in room px when low walls are on (art is 24 tall).")] public int lowWallBottomPx = 24; // v0.0.44
@@ -695,6 +696,7 @@ namespace Hellord
         [Tooltip("Enable Boss 7 Cauldron Warden (Boiling Oil Cauldron Hell) 3-move ladle cleave / geyser / oil-drop ring kit")] public bool cauldronWardenReworkOn = true;
         [Tooltip("Enable Boss 8 White Impermanence (Naihe Bridge / Ghost-Wind Hell) 3-move chain-whip / ghost-wind cyclone / spirit-lantern spiral kit")] public bool whiteImpermanenceReworkOn = true;
         [Tooltip("Enable Boss 9 Judge Cui (Ten-Kings Judgement Hall) 3-move vermilion brush sweep / calligraphy ink-seal lines / book-of-death talisman decree kit")] public bool judgeCuiReworkOn = true;
+        [Tooltip("Enable Boss 10 King Wheel-Turner (Samsara Hall) 3-move relic staff cleave / boomerang blood-dharma wheel / six-paths gore eruption kit")] public bool zhuanlunReworkOn = true;
     public float qilinCoolP1Min = 1.20f, qilinCoolP1Max = 1.50f, qilinCoolP2Min = 0.95f, qilinCoolP2Max = 1.20f, qilinBreathPauseS = 0.30f;
     public float qilinComboChanceP2 = 0.28f, qilinComboGapS = 0.55f;
     public float qilinWakeSpeed = 3.6f;
@@ -1258,6 +1260,7 @@ namespace Hellord
         [Tooltip("Floor 7: Boiling Oil Cauldron Hell (ThemeSlot 6) in the run shuffle (room kit, Oil-Ladle Imp, Scalding Vat-Hulk, Cauldron Warden boss)")] public bool boilingOilFloor2392 = true;
         [Tooltip("Floor 8: Naihe Bridge / Ghost-Wind Hell (ThemeSlot 7) in the run shuffle (room kit, Lantern-Wisp Ferryman, Hanged-Soul Specter, White Impermanence boss)")] public bool naiheBridgeFloor = true;
         [Tooltip("Floor 9: Ten-Kings Judgement Hall (ThemeSlot 8) in the run shuffle (room kit, Underworld Talisman-Scribe, Yama Iron-Mask Bailiff, Judge Cui boss)")] public bool judgementHallFloor = true;
+        [Tooltip("Floor 10: Wheel of Reincarnation / Samsara Hall (ThemeSlot 9) in the run shuffle (room kit, Samsara Bell-Monk, Dharma-Wheel Warden, King Wheel-Turner boss)")] public bool samsaraHallFloor = true;
     [Tooltip("t494u: Ox Pit rooms get the torture decor (set pieces, mortar pit, sacks, rice, damned souls, watchers, breakables + loot) on the old Ox Pit look")] public bool oxTortureDecor53 = true; // v0.0.52 torture floors
     [Tooltip("Chance an eligible Ox depth uses the Mortar B skin.")] public float mortarChance52 = 0.5f; // v0.0.52 torture floors
     [Tooltip("Tint on the composed Mortar B base.")] public Color mortarTint52 = Color.white; // v0.0.52 torture floors

@@ -10,7 +10,7 @@ namespace Hellord
     public enum EType { Imp, Ghoul, Brute, Elite, Splitter, SplitChild, HookThrower, GossipImp } // v0.0.24: HookThrower, v0.0.25: GossipImp (Level 1, placeholder art)
     public class Enemy
     {
-        public int v44Fx = -1, v44Tr = -1; public byte m53; public byte bp5, bp5St; public int bp5Idx; public float bp5T; public Vector2 bp5P; public byte mc6, mc6St; public float mc6T; public Vector2 mc6P; public byte bo7, bo7St; public float bo7T; public Vector2 bo7P; public byte nb8, nb8St; public float nb8T; public Vector2 nb8P; public byte jh9, jh9St; public float jh9T; public Vector2 jh9P; public int calc53, eqEl53 = -1, bst53; public bool calcB53; public float eqT53, bstore53, stun53, brit536; // t536u Brittle Mark expiry (runTime) // v0.0.53 pact node state (Calcify, Equilibrium, Hemorrhage). public byte m53: mortar demon kind+1 (0 = none) // v0.0.44 MinionFX handles (tell / fire trail), -1 = none
+        public int v44Fx = -1, v44Tr = -1; public byte m53; public byte bp5, bp5St; public int bp5Idx; public float bp5T; public Vector2 bp5P; public byte mc6, mc6St; public float mc6T; public Vector2 mc6P; public byte bo7, bo7St; public float bo7T; public Vector2 bo7P; public byte nb8, nb8St; public float nb8T; public Vector2 nb8P; public byte jh9, jh9St; public float jh9T; public Vector2 jh9P; public byte sh10, sh10St; public float sh10T; public Vector2 sh10P; public int calc53, eqEl53 = -1, bst53; public bool calcB53; public float eqT53, bstore53, stun53, brit536; // t536u Brittle Mark expiry (runTime) // v0.0.53 pact node state (Calcify, Equilibrium, Hemorrhage). public byte m53: mortar demon kind+1 (0 = none) // v0.0.44 MinionFX handles (tell / fire trail), -1 = none
         public int id; public EType type; public bool alive, elite; public Vector2 pos, push; public float hp, maxHp, speed, radius, dmg, animT;
         public SpriteRenderer sr; public Transform tr; public Sprite[] frames; public int xp, cx, cy; public float hitT; public PixelFX fx; public int shockH = -1, bleedH = -1, burnH = -1, chillH = -1; public bool boss;
         public float stag1434, stagDur1434, stagCd1434, kbT1434, kbDur1434, kbDist1434, kbDone1434; public Vector2 kbDir1434; public bool fbKill1481; public int ws2239; /* t2239c: boss wall shooter slot (index+1), 0 = not a shooter */ public bool over1434, frozenDeath1434, d2scaled1434, gib1434, burn1434, fx1434, fxFrozen1434; public float corpseLife1434; public bool pop1434, slam1434; public D2Corpse1434 cp1434; public float agT1447, atkV1457; public Sprite[] fxFr1434; public Vector2 deathDir1434; public bool fxHold1434, fxFlip1434; /* t1446 PixelLab death events */ /* t1434 D2 feel */ public float hitY, deathT; public bool dying, splitDone, nest; public int walkRow; // v0.6: hurt-circle height (units above feet), death anim, facing row
@@ -92,6 +92,7 @@ namespace Hellord
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-xtTotemPlaytest") >= 0) StartCoroutine(XtTotemPlaytestCo1853()); // t1853 Xingtian totem basics
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-supportPlaytest1868") >= 0) StartCoroutine(SupportPlaytestCo1868()); // t1868 PoE 2 support batch
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-testMenuShot") >= 0) StartCoroutine(TestMenuShotCo1850()); // t1850 TEST MENU badge + open-menu shots
+            { var a10 = System.Environment.GetCommandLineArgs(); int i10 = System.Array.IndexOf(a10, "-floor10Playtest"); if (i10 >= 0) StartCoroutine(Floor10PlaytestCo(i10 + 1 < a10.Length && !a10[i10 + 1].StartsWith("-") ? a10[i10 + 1] : "/workspace/hm45_floor10")); }
         }
 
         static void EnsureGlobalLight()
@@ -418,6 +419,7 @@ namespace Hellord
 #if HELLORD_AUTOTEST
             if (AtMove1396.sqrMagnitude > 0.0001f) mv = AtMove1396; // autotest: scripted walk (t1396; t1618 moved into the repo)
 #endif
+            if (_f10PlayMove.sqrMagnitude > 0.0001f) mv = _f10PlayMove;
             Vector2 heroP0 = _heroPos; Dash49(mv, dt); _heroPos += HeroVel37(mv, baseSpeed * speedMul * GfHeroSpeedMul1972 * RollWalkMul1972 /* t1972 preset walk speed; no walking mid-roll */ * LzMoveMul1666() /* t1666 Live Wire / Storm Stride */ * GgMoveMul1682() /* t1682 Breath / Frozen River */ * (ZhNoSlow1618 ? 1f : HookMoveMul() * HeroSlowMul37() * HeroChillMul44() * HoldMul49() * MireSlowMul5()), dt) * dt; /* t1618 Molten Heart / Hearth Blessing: can't be slowed */ // v0.0.24: slowed while a hook drags you; v0.0.37: ice + frost slow
             if (mv.sqrMagnitude > 0.01f) _lastDir = mv.normalized;
             ClampToRoom(ref _heroPos, HeroMarginPx); ClampToArena(ref _heroPos); BlockShrineStatue(ref _heroPos); BlockSpikes46(ref _heroPos); HeroVelClamp37(heroP0, dt);
@@ -644,7 +646,7 @@ namespace Hellord
                 default: e.maxHp = TT.eliteHp; /* v0.0.28: was 600 */ e.speed = 1.7f; e.radius = 0.7f; e.hitY = 1.3f; e.dmg = 12; /* v0.0.16: was 20 */ e.xp = 25; break;
             }
             e.dmg *= TT.contactDamageMul * (1 + (TT.soften679 ? TT.enemyDmgGrowth679 : TT.floorEnemyDmgGrowth) * fl); e.speed *= TT.enemySpeedMul * (1 + TT.floorSpeedGrowth * fl); // v0.0.26 pressure
-            e.maxHp *= hpMul; e.hp = e.maxHp; e.alive = true; e.agT1447 = 0f; e.animT = Random.value * 4; e.dying = false; e.splitDone = false; e.nest = false; e.deathT = 0; e.walkRow = 0; e.variant = 0; e.m53 = 0; e.bp5 = 0; e.bp5St = 0; e.bp5Idx = 0; e.bp5T = 0f; e.bp5P = Vector2.zero; e.mc6 = 0; e.mc6St = 0; e.mc6T = 0f; e.mc6P = Vector2.zero; e.bo7 = 0; e.bo7St = 0; e.bo7T = 0f; e.bo7P = Vector2.zero; e.nb8 = 0; e.nb8St = 0; e.nb8T = 0f; e.nb8P = Vector2.zero; e.jh9 = 0; e.jh9St = 0; e.jh9T = 0f; e.jh9P = Vector2.zero; e.k49 = 0; e.s49 = 0; e.n49 = 0; e.t49 = 0; e.cd49 = 0.8f + Random.value * 1.5f; e.fuseT = -1; e.v44St = 0; e.v44T = 0; e.tr.rotation = Quaternion.identity;
+            e.maxHp *= hpMul; e.hp = e.maxHp; e.alive = true; e.agT1447 = 0f; e.animT = Random.value * 4; e.dying = false; e.splitDone = false; e.nest = false; e.deathT = 0; e.walkRow = 0; e.variant = 0; e.m53 = 0; e.bp5 = 0; e.bp5St = 0; e.bp5Idx = 0; e.bp5T = 0f; e.bp5P = Vector2.zero; e.mc6 = 0; e.mc6St = 0; e.mc6T = 0f; e.mc6P = Vector2.zero; e.bo7 = 0; e.bo7St = 0; e.bo7T = 0f; e.bo7P = Vector2.zero; e.nb8 = 0; e.nb8St = 0; e.nb8T = 0f; e.nb8P = Vector2.zero; e.jh9 = 0; e.jh9St = 0; e.jh9T = 0f; e.jh9P = Vector2.zero; e.sh10 = 0; e.sh10St = 0; e.sh10T = 0f; e.sh10P = Vector2.zero; e.k49 = 0; e.s49 = 0; e.n49 = 0; e.t49 = 0; e.cd49 = 0.8f + Random.value * 1.5f; e.fuseT = -1; e.v44St = 0; e.v44T = 0; e.tr.rotation = Quaternion.identity;
             e.lured1651 = false; e.burnSrc1651 = e.bleedSrc1651 = null; /* t1651 */
             e.burnT = e.chillT = e.shockT = e.bleedT = e.curseT = e.freezeT = e.orbitCd = e.auraCd = e.slowT = e.stun53 = e.brit536 = e.zFlam1618 = e.zCry1625 = e.ggHypo1682 = e.lzCond1666 = e.lzShockDur1669 = e.lzDazzT1669 = e.nkDecr1713 = e.nkDecrFrom1713 = e.nkPlague1713 = e.nkPlagueDps1713 = e.xtBrk1838 = e.xtBrkAmp1838 = e.xtRite1838 = 0; e.lzShockAt1669 = -9f; /* t1618, t1625, t1713 */ e.lured1651 = false; e.chillHits = 0; e.iceBuild = 0; e.push = Vector2.zero; D2Reset1434(e);
             e.sr.sprite = e.frames[0]; e.sr.color = Color.white; e.xtTint1838 = false; e.sr.flipX = false; e.sr.enabled = true; e.sr.gameObject.SetActive(true); HordeFX.Prepare(e.sr);
@@ -655,6 +657,7 @@ namespace Hellord
             MaybeConvertToBoilingOilDemon7(e); // Floor 7 Boiling Oil Hell demons
             MaybeConvertToNaiheDemon8(e); // Floor 8 Naihe Bridge Hell demons
             MaybeConvertToJudgementDemon9(e); // Floor 9 Ten-Kings Judgement Hall demons
+            MaybeConvertToSamsaraDemon10(e); // Floor 10 Samsara Hall demons
             return e;
         }
 
@@ -718,6 +721,7 @@ namespace Hellord
                 if (e.bo7 == 1 || e.bo7 == 2) { UpdateBoilingOilDemon7(e, dt); continue; } // Floor 7 Oil-Ladle Imp / Scalding Vat-Hulk
                 if (e.nb8 == 1 || e.nb8 == 2) { UpdateNaiheDemon8(e, dt); continue; } // Floor 8 Lantern-Wisp Ferryman / Hanged-Soul Specter
                 if (e.jh9 == 1 || e.jh9 == 2) { UpdateJudgementDemon9(e, dt); continue; } // Floor 9 Talisman-Scribe / Iron-Mask Bailiff
+                if (e.sh10 == 1 || e.sh10 == 2) { UpdateSamsaraDemon10(e, dt); continue; } // Floor 10 Samsara Bell-Monk / Dharma-Wheel Warden
                 if (e.nest) { UpdateNest(e, dt); continue; }
                 Vector2 to = _heroPos - e.pos; float dist = to.magnitude; D2Aggro1447(e, dist, dt);
                 float sp = e.freezeT > 0 || e.stun53 > 0 || e.stag1434 > 0 ? 0 : e.speed * (e.chillT > 0 ? EnemyChillMul1825 : 1f) * (e.slowT > 0 ? 1f - e.slowAmt : 1f);
@@ -884,7 +888,7 @@ namespace Hellord
             // v0.6: play the sheet's 8-frame death (12fps), then hide (last frame is empty). Same burst + number obstacle as HordeFX.Kill.
             if (e.fx1434) { } else if (HellordTuning.I.fxDeathBurst934) DeathBurst934(e.pos + Vector2.up * e.hitY); else HordeFX.CheapBurst(e.pos + Vector2.up * e.hitY, new Color(0.55f, 0.06f, 0.08f), 5); HordeFX.AddNumberObstacle(e.pos, 4f);
             HordeFX.Prepare(e.sr); e.sr.color = EnemyArtMap.Map[e.type].tint; e.dying = true; e.deathT = 0; e.splitDone = false;
-            e.sr.sprite = e.frames[HArt.EnemyDeath0];
+            if (e.frames != null && e.frames.Length > HArt.EnemyDeath0) e.sr.sprite = e.frames[HArt.EnemyDeath0];
         }
         void UpdateDeath(Enemy e, float dt)
         {
@@ -894,6 +898,7 @@ namespace Hellord
             if (DeathBoilingOilDemon7(e, dt)) return;
             if (DeathNaiheDemon8(e, dt)) return;
             if (DeathJudgementDemon9(e, dt)) return;
+            if (DeathSamsaraDemon10(e, dt)) return;
             bool plv1454 = (e.variant >= 3 || e.m53 > 0) && D2Pl1446(e); // t1454: PixelLab death (POP, pool, permanent corpse) replaces the own-sheet death when the art exists
             if (!plv1454 && e.variant >= 3 && Death44(e, dt)) return;
             if (!plv1454 && e.m53 > 0 && Death53(e, dt)) return; // v0.0.53

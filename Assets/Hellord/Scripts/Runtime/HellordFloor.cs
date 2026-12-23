@@ -199,12 +199,12 @@ namespace Hellord
             _iframe = Mathf.Max(_iframe, RoomEnterGrace); // v0.0.16: entry grace - nothing can hit the hero in the first 1.5 s of a room
             HellordAudio.RoomEnterScream(r.type == RoomType.Boss || BossAlive); // v0.0.50 ambient screams
             bool firstVisit = !r.visited; r.visited = true; _roomT = 0; _floorSpawnAcc = 0; UpdateRoomGrade();
-            BuildRoomObjects(r); BuildBlocks42(r); BuildHazards37(r); BuildTorture52(r); OnBloodPoolRoomEnter5(r); OnMirrorCourtRoomEnter6(r); OnBoilingOilRoomEnter7(r); OnNaiheBridgeRoomEnter8(r); OnJudgementHallRoomEnter9(r); // v0.0.52 torture floors; v0.0.42 room shape pits; Floor 5 Pool of Blood
+            BuildRoomObjects(r); BuildBlocks42(r); BuildHazards37(r); BuildTorture52(r); OnBloodPoolRoomEnter5(r); OnMirrorCourtRoomEnter6(r); OnBoilingOilRoomEnter7(r); OnNaiheBridgeRoomEnter8(r); OnJudgementHallRoomEnter9(r); OnSamsaraHallRoomEnter10(r); // v0.0.52 torture floors; v0.0.42 room shape pits; Floor 5 Pool of Blood
             ClearTongueTraps(); if ((HellordTuning.I.tongueTrapsInRooms || ArgTraps) && r.IsFight && r.type != RoomType.Boss) SpawnTongueTraps(); // v0.0.21 Level 1 hazard (off by default)
             if (r.chestPending) { r.chestPending = false; _chestAlive = true; _chestPos = r.chestPos; _chestSr.transform.position = _chestPos; _chestSr.sortingOrder = YSort(_chestPos.y); _chestSr.gameObject.SetActive(true); }
             if (!r.cleared && r.type != RoomType.Curse) StartGoal(r);
             if (r.cleared && r.IsFight) Toast("CLEARED");
-            else if (r.type == RoomType.Start) { if (firstVisit) PostBanner("FLOOR " + (FloorIdx + 1) + " OF " + FloorCount + " - " + FloorName37(), ThemeSlot53 == 8 ? "THE TEN-KINGS COURT CONVENES. DODGE TALISMAN-SCRIBES AND IRON-MASK BAILIFFS" : ThemeSlot53 == 7 ? "GHOST-WINDS HOWL OVER NAIHE BRIDGE. DODGE FERRYMAN WISPS AND SPECTER LUNGES" : ThemeSlot53 == 6 ? "BOILING OIL VATS SIZZLE. DODGE LADLE IMPS AND VAT-HULK CHARGES" : ThemeSlot53 == 5 ? "KARMA MIRRORS REFLECT SHOTS. WRAITHS BLINK, CENSORS REFRACT" : ThemeSlot53 == 4 ? "MIRE DRAGS YOUR FEET. BURROWERS EMERGE BELOW, SIPHONS SPLIT CLOTS" : Theme == 0 ? "LEVEL 10" : Theme == 1 ? "ICE SLIDES YOU. FROST CASTERS CHILL, 3 STACKS FREEZE" : "LAVA CRACKS BURN. FIRE WHEELS ROLL, SOME DEMONS EXPLODE", BannerKind.Floor); }
+            else if (r.type == RoomType.Start) { if (firstVisit) PostBanner("FLOOR " + (FloorIdx + 1) + " OF " + FloorCount + " - " + FloorName37(), ThemeSlot53 == 9 ? "THE SIX-PATHS WHEEL TURNS. DODGE BELL-MONK KARMA ORBS AND WHEEL-WARDEN SLAMS" : ThemeSlot53 == 8 ? "THE TEN-KINGS COURT CONVENES. DODGE TALISMAN-SCRIBES AND IRON-MASK BAILIFFS" : ThemeSlot53 == 7 ? "GHOST-WINDS HOWL OVER NAIHE BRIDGE. DODGE FERRYMAN WISPS AND SPECTER LUNGES" : ThemeSlot53 == 6 ? "BOILING OIL VATS SIZZLE. DODGE LADLE IMPS AND VAT-HULK CHARGES" : ThemeSlot53 == 5 ? "KARMA MIRRORS REFLECT SHOTS. WRAITHS BLINK, CENSORS REFRACT" : ThemeSlot53 == 4 ? "MIRE DRAGS YOUR FEET. BURROWERS EMERGE BELOW, SIPHONS SPLIT CLOTS" : Theme == 0 ? "LEVEL 10" : Theme == 1 ? "ICE SLIDES YOU. FROST CASTERS CHILL, 3 STACKS FREEZE" : "LAVA CRACKS BURN. FIRE WHEELS ROLL, SOME DEMONS EXPLODE", BannerKind.Floor); }
             else if (r.type == RoomType.Boss) { /* the boss banner comes from SpawnBoss */ }
             else if (HellordTuning.I.roomStartBanner2037)
             {
@@ -373,7 +373,7 @@ namespace Hellord
         void UpdateFloor(float dt)
         {
             var r = Cur; if (r == null) return;
-            _roomT += dt; UpdateHazards37(dt); UpdateTorture52(dt); UpdateBloodPoolRoom5(dt, r); UpdateMirrorCourtRoom6(dt, r); UpdateBoilingOilRoom7(dt, r); UpdateNaiheBridgeRoom8(dt, r); UpdateJudgementHallRoom9(dt, r); // v0.0.52 + Floor 5
+            _roomT += dt; UpdateHazards37(dt); UpdateTorture52(dt); UpdateBloodPoolRoom5(dt, r); UpdateMirrorCourtRoom6(dt, r); UpdateBoilingOilRoom7(dt, r); UpdateNaiheBridgeRoom8(dt, r); UpdateJudgementHallRoom9(dt, r); UpdateSamsaraHallRoom10(dt, r); // v0.0.52 + Floor 5
             UpdateDoorsVisual(dt, r);
             var hp = HeroPx; var mv = HInput.Move(); var D = _room.D;
             // doors

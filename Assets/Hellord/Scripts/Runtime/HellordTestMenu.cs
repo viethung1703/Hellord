@@ -189,7 +189,7 @@ namespace Hellord
             TmLabel("JUMP TO A DEPTH (new random rooms; keeps skills / level)");
             for (int f = 0; f < Mathf.Max(3, FloorCount); f++) if (TmBtn("Depth " + (f + 1) + " - " + FloorLabel53(ThemeAt(f), false), f < FloorCount, FloorIdx == f)) { int ff = f; TmAction(() => TmJumpFloor(ff)); }
             TmLabel("JUMP TO A THEME (its depth in this run; if it is not in this run, the current depth is re-themed)");
-            for (int th = 0; th < 9; th++)
+            for (int th = 0; th < 10; th++)
             {
                 if (th == 3 && !(HellordTuning.I.mortarFloor52 && MortarTiles52.Available)) continue;
                 if (th == 4 && !HellordTuning.I.bloodPoolFloor2307) continue;
@@ -197,6 +197,7 @@ namespace Hellord
                 if (th == 6 && !HellordTuning.I.boilingOilFloor2392) continue;
                 if (th == 7 && !HellordTuning.I.naiheBridgeFloor) continue;
                 if (th == 8 && !HellordTuning.I.judgementHallFloor) continue;
+                if (th == 9 && !HellordTuning.I.samsaraHallFloor) continue;
                 bool on = ThemeSlot53 == th;
                 if (TmBtn(FloorLabel53(th, true), true, on))
                 {
@@ -213,6 +214,8 @@ namespace Hellord
             if (TmBtn("Quick: Floor 8 Boss (White Impermanence)")) TmAction(() => { _bossKind44 = -1; TmSpawnBoss(7); });
             if (TmBtn("Quick: Floor 9 Normal (Judgement Hall)")) TmAction(() => { _bossKind44 = -1; int dd = DepthForTheme42(8); TmJumpFloor(dd); });
             if (TmBtn("Quick: Floor 9 Boss (Judge Cui)")) TmAction(() => { _bossKind44 = -1; TmSpawnBoss(8); });
+            if (TmBtn("Quick: Floor 10 Normal (Samsara Hall)")) TmAction(() => { _bossKind44 = -1; int dd = DepthForTheme42(9); TmJumpFloor(dd); });
+            if (TmBtn("Quick: Floor 10 Boss (King Wheel-Turner)")) TmAction(() => { _bossKind44 = -1; TmSpawnBoss(9); });
             if (TmBtn("Start room")) TmAction(() => TmJumpRoom(RoomType.Start));
             if (TmBtn(_mapRevealed ? "Reveal secret rooms: ON" : "Reveal secret rooms: OFF", true, _mapRevealed)) FloorRevealMap();
             TmLabel("JUMP TO A ROOM TYPE (if this floor has none, a fight room is converted)");
@@ -424,6 +427,7 @@ namespace Hellord
             if (TmBtn("Oil-Cauldron Yaksha (Boiling Oil Hell)")) TmAction(() => { _bossKind44 = -1; TmSpawnBoss(6); });
             if (TmBtn("White Impermanence (Naihe Bridge)")) TmAction(() => { _bossKind44 = -1; TmSpawnBoss(7); });
             if (TmBtn("Judge Cui (Judgement Hall)")) TmAction(() => { _bossKind44 = -1; TmSpawnBoss(8); });
+            if (TmBtn("King Wheel-Turner (Samsara Hall)")) TmAction(() => { _bossKind44 = -1; TmSpawnBoss(9); });
             if (TmBtn("Frost Ox-Head (old)")) TmAction(() => { TmDespawnBoss(); _bossKind44 = 1; TmJumpBoss(); });
             TmLabel("BOSS TOOLS");
             if (TmBtn("Kill the boss", BossAlive)) TmAction(() => { TmClose(); if (BossAlive) Damage(_boss, _boss.hp + 1, false, true); });

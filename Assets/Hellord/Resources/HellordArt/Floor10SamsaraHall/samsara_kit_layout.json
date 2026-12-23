@@ -1,0 +1,93 @@
+{
+ "wall": "Floor10SamsaraHall/samsara_wall_border_720x383",
+ "floor": "Floor10SamsaraHall/samsara_floor_720x383",
+ "floorPoly": [
+  148,
+  90,
+  574,
+  90,
+  631,
+  339,
+  91,
+  339
+ ],
+ "doors": [
+  {
+   "side": "n",
+   "x": 332,
+   "y": 29
+  },
+  {
+   "side": "e",
+   "x": 596,
+   "y": 157
+  },
+  {
+   "side": "s",
+   "x": 320,
+   "y": 337
+  },
+  {
+   "side": "w",
+   "x": 56,
+   "y": 157
+  }
+ ],
+ "torches": [],
+ "lights": [],
+ "flameUpPx": 4,
+ "glowUpPx": 5,
+ "flameScale": 0.7,
+ "bg": "#16111a",
+ "torchFx": "warm",
+ "grade": "1.0,1.0,1.0",
+ "room": {
+  "w": 720,
+  "h": 383,
+  "wallN": 90,
+  "wallS": 44,
+  "wallSide": 91,
+  "doorX": 360,
+  "doorY": 196,
+  "spawnX": 360,
+  "spawnY": 228,
+  "props": [],
+  "braziers": [],
+  "lights": [],
+  "gates": []
+ },
+ "lightW": 1,
+ "lightR": 1,
+ "fills": [
+  {
+   "x": 360,
+   "y": 190,
+   "k": 0.95,
+   "r": 2.1
+  },
+  {
+   "x": 190,
+   "y": 130,
+   "k": 0.55,
+   "r": 1.7
+  },
+  {
+   "x": 530,
+   "y": 130,
+   "k": 0.55,
+   "r": 1.7
+  },
+  {
+   "x": 190,
+   "y": 270,
+   "k": 0.5,
+   "r": 1.7
+  },
+  {
+   "x": 530,
+   "y": 270,
+   "k": 0.5,
+   "r": 1.7
+  }
+ ]
+}
