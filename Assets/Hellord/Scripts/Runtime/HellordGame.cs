@@ -92,6 +92,7 @@ namespace Hellord
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-xtTotemPlaytest") >= 0) StartCoroutine(XtTotemPlaytestCo1853()); // t1853 Xingtian totem basics
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-supportPlaytest1868") >= 0) StartCoroutine(SupportPlaytestCo1868()); // t1868 PoE 2 support batch
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-testMenuShot") >= 0) StartCoroutine(TestMenuShotCo1850()); // t1850 TEST MENU badge + open-menu shots
+            { var a462 = System.Environment.GetCommandLineArgs(); int i462 = System.Array.IndexOf(a462, "-berserkBatch2Playtest"); if (i462 >= 0) StartCoroutine(BerserkBatch2PlaytestCo46(i462 + 1 < a462.Length && !a462[i462 + 1].StartsWith("-") ? a462[i462 + 1] : "/workspace/hm46_berserk_batch2")); } // HM-46 Batch 2
             { var a46 = System.Environment.GetCommandLineArgs(); int i46 = System.Array.IndexOf(a46, "-berserkBatch1Playtest"); if (i46 >= 0) StartCoroutine(BerserkBatch1PlaytestCo46(i46 + 1 < a46.Length && !a46[i46 + 1].StartsWith("-") ? a46[i46 + 1] : "/workspace/hm46_berserk_batch1")); } // HM-46
             { var a10 = System.Environment.GetCommandLineArgs(); int i10 = System.Array.IndexOf(a10, "-floor10Playtest"); if (i10 >= 0) StartCoroutine(Floor10PlaytestCo(i10 + 1 < a10.Length && !a10[i10 + 1].StartsWith("-") ? a10[i10 + 1] : "/workspace/hm45_floor10")); }
         }

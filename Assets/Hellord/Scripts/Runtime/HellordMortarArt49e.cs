@@ -26,7 +26,9 @@ namespace Hellord
         {
             if (!HellordTuning.I.mortarSheets49e) return null;
             if (_cache.TryGetValue((int)k, out var f)) return f;
-            f = HArt.Missing(Names[(int)k]) ? null : HArt.Sheet(Names[(int)k]); _cache[(int)k] = f; return f;
+            f = HArt.Missing(Names[(int)k]) ? null : HArt.Sheet(Names[(int)k]);
+            if (f != null && k == MortarKind49e.Bloater && f.Length < 96) f = f.Length >= 24 ? f : null; // HM-46 Berserk Batch 2: Bloater = 24-frame strip
+            _cache[(int)k] = f; return f;
         }
         /// <summary>dir: 0 S, 1 E, 2 N, 3 W (flipX). Hurt has no N (uses S); death is S only.</summary>
         public static int Row(MortarAnim49e a, int dir)
@@ -40,10 +42,20 @@ namespace Hellord
         /// <summary>Sprite index for anim time t (seconds) at fps; loops unless Death.</summary>
         public static int Index(MortarKind49e k, MortarAnim49e a, int dir, float t, float fps = 8f)
         {
+            if (k == MortarKind49e.Bloater) return IndexBerserk46(a, dir, t, fps); // HM-46 Berserk Batch 2
             int row = Row(a, dir), n = FrameCount(k, row), f = Mathf.FloorToInt(t * fps);
             f = a == MortarAnim49e.Death || a == MortarAnim49e.Hurt ? Mathf.Min(f, n - 1) : ((f % n) + n) % n;
             return row * 8 + f;
         }
         public static bool FlipX(int dir) => dir == 3;
+        /// <summary>HM-46 Berserk Batch 2 Bloater strip: walk S/E/N/W 0-3/4-7/8-11/12-15 (west is its own row), gore death 16-23.</summary>
+        static int IndexBerserk46(MortarAnim49e a, int dir, float t, float fps)
+        {
+            int f = Mathf.FloorToInt(t * fps);
+            if (a == MortarAnim49e.Death) return HArt.EnemyDeath0 + Mathf.Clamp(f, 0, HArt.EnemyDeathN - 1);
+            int d = dir & 3; int fw = Mathf.FloorToInt(t * HArt.EnemyWalkFps); int w = a == MortarAnim49e.Hurt ? 0 : ((fw % HArt.EnemyWalkN) + HArt.EnemyWalkN) % HArt.EnemyWalkN;
+            return d * HArt.EnemyWalkN + w;
+        }
+        public static bool BloaterBerserk46 => Frames(MortarKind49e.Bloater) != null && Frames(MortarKind49e.Bloater).Length < 96;
     }
 }

@@ -235,7 +235,9 @@ namespace Hellord
             var T = T44; e.variant = (byte)variant; e.v44St = 0; e.v44T = Random.value * (variant == 3 ? T.frostCasterCooldownS : T.fireWheelCooldownS);
             if (variant == 3) { e.maxHp *= T.frostCasterHpMul; e.speed *= T.frostCasterSpeedMul; }
             else { e.maxHp *= T.fireWheelHpMul; e.speed *= T.fireWheelSpeedMul; }
-            e.hp = e.maxHp; e.frames = Frames44(e.type, variant); e.sr.sprite = e.frames[0]; e.v44HurtT = 0; e.v44CastT = -1; e.v44AnimT = 0; e.v44Face = 0; e.v44West = false;
+            e.hp = e.maxHp; e.frames = Frames44(e.type, variant);
+            { var bz = variant == 3 ? CasterFrames44() : WheelFrames44(); if (bz != null && bz.Length >= 24 && (variant == 3 ? T.frostCasterSheet : T.fireWheelSheet)) e.frames = bz; } // HM-46 Berserk Batch 2: the body frames ARE the Berserk sheet
+            e.sr.sprite = e.frames[0]; e.v44HurtT = 0; e.v44CastT = -1; e.v44AnimT = 0; e.v44Face = 0; e.v44West = false;
         }
         /// <summary>Rolled on spawn before the v0.0.37 variants. True = it became a v0.0.44 demon.</summary>
         bool ApplyVariant44(Enemy e)
@@ -332,54 +334,45 @@ namespace Hellord
         Sprite[] _fcF44, _fwF44; bool _fcTried44, _fwTried44;
         Sprite[] CasterFrames44() { if (!_fcTried44) { _fcTried44 = true; if (!HArt.Missing("enemy_frost_caster")) _fcF44 = HArt.Sheet("enemy_frost_caster"); } return _fcF44; }
         Sprite[] WheelFrames44() { if (!_fwTried44) { _fwTried44 = true; if (!HArt.Missing("enemy_fire_wheel")) _fwF44 = HArt.Sheet("enemy_fire_wheel"); } return _fwF44; }
-        bool CasterSheetOn44 => T44.frostCasterSheet && CasterFrames44() != null && CasterFrames44().Length >= 96;
-        bool FireWheelSheetOn44 => T44.fireWheelSheet && WheelFrames44() != null && WheelFrames44().Length >= 40;
+        bool CasterSheetOn44 => T44.frostCasterSheet && CasterFrames44() != null && CasterFrames44().Length >= 24; // HM-46 Berserk Batch 2: 24-frame strip (was 96-frame grid)
+        bool FireWheelSheetOn44 => T44.fireWheelSheet && WheelFrames44() != null && WheelFrames44().Length >= 24; // HM-46 Berserk Batch 2: 24-frame strip (was 40-frame grid)
         void WheelRot44(Enemy e, float z) { e.tr.rotation = FireWheelSheetOn44 ? Quaternion.identity : Quaternion.Euler(0, 0, z); }
+        /// <summary>HM-46 Berserk Batch 2: Frost Caster / Fire Wheel on the 24-frame strip. Walk S/E/N/W = 0-3/4-7/8-11/12-15 (west is its own row, no flip), gore death 16-23.
+        /// Updates the facing state (v44Face / v44West) the old grid used, then shows the walk frame for the current facing (cast / wind-up / roll keep the walk, the tell FX carry the attack).</summary>
+        void AnimateBerserk44(Enemy e, Vector2 v, Vector2 to)
+        {
+            Vector2 d;
+            if (e.variant == 3)
+            {
+                d = e.v44St == 1 ? e.v44Dir : v.sqrMagnitude > 0.01f ? v : to;
+                if (d.sqrMagnitude > 0.0001f) { e.v44Face = Mathf.Abs(d.x) >= Mathf.Abs(d.y) * 0.7f ? 1 : d.y > 0 ? 2 : 0; if (e.v44Face == 1) e.v44West = d.x < 0; }
+                int dir = e.v44Face == 1 ? (e.v44West ? 3 : 1) : e.v44Face;
+                e.walkRow = dir * 4;
+            }
+            else
+            {
+                d = e.v44St == 1 || e.v44St == 2 || e.v44St == 3 ? e.v44Dir : v.sqrMagnitude > 0.01f ? v : to;
+                if (d.sqrMagnitude > 0.0001f) e.walkRow = HArt.WalkRow(d);
+                e.v44West = ((e.walkRow >> 2) & 3) == 3;
+            }
+            e.sr.sprite = e.frames[e.walkRow + (int)e.animT % HArt.EnemyWalkN]; e.sr.flipX = false;
+        }
         /// <summary>v0.0.44: overrides the recoloured walk frame with the Frost Caster / Fire Wheel sheet. Runs after Think44 in UpdateEnemies.</summary>
         void Animate44(Enemy e, Vector2 v, Vector2 to, float dt)
         {
             var T = T44; bool frozen = e.freezeT > 0; if (!frozen) e.v44AnimT += dt;
             if (e.v44HurtT > 0) e.v44HurtT -= dt; if (e.v44CastT >= 0) e.v44CastT += dt;
-            bool newHit = e.hitT > 0.08f - dt - 1e-4f && e.hitT > 0;
-            if (e.variant == 3)
-            {
-                var F = CasterFrames44(); if (!CasterSheetOn44) return;
-                Vector2 d = e.v44St == 1 ? e.v44Dir : v.sqrMagnitude > 0.01f ? v : to;
-                if (d.sqrMagnitude > 0.0001f) { e.v44Face = Mathf.Abs(d.x) >= Mathf.Abs(d.y) * 0.7f ? 1 : d.y > 0 ? 2 : 0; if (e.v44Face == 1) e.v44West = d.x < 0; }
-                if (newHit && e.v44St != 1 && e.v44HurtT <= 0) e.v44HurtT = FcMsHurt.Sum44() / 1000f;
-                int row, col;
-                if (e.v44St == 1) { row = 6 + e.v44Face; col = MsSpan44(FcMsCast, 0, 3, 1f - Mathf.Clamp01(e.v44T / Mathf.Max(0.1f, T.frostCasterTellS))); }
-                else if (e.v44CastT >= 0 && e.v44CastT < FcMsCast.Sum44() / 1000f - 0.6f) { row = 6 + e.v44Face; col = 4 + MsCol44(new[] { 70, 90, 110, 130 }, e.v44CastT, false); }
-                else if (e.v44HurtT > 0) { row = e.v44Face == 1 ? 10 : 9; col = MsCol44(FcMsHurt, FcMsHurt.Sum44() / 1000f - e.v44HurtT, false); }
-                else if (v.sqrMagnitude > 0.01f) { row = 3 + e.v44Face; col = MsCol44(FcMsWalk, e.v44AnimT, true); }
-                else { row = e.v44Face; col = MsCol44(FcMsIdle, e.v44AnimT, true); }
-                if (e.v44CastT >= FcMsCast.Sum44() / 1000f) e.v44CastT = -1;
-                bool flip = (row == 1 || row == 4 || row == 7 || row == 10) && e.v44West;
-                e.sr.sprite = F[row * 8 + Mathf.Clamp(col, 0, 7)]; e.sr.flipX = flip;
-            }
-            else
-            {
-                var F = WheelFrames44(); if (!FireWheelSheetOn44) return;
-                Vector2 d = e.v44St == 1 || e.v44St == 2 || e.v44St == 3 ? e.v44Dir : v.sqrMagnitude > 0.01f ? v : to;
-                if (Mathf.Abs(d.x) > 0.05f) e.v44West = d.x < 0;
-                if (newHit && (e.v44St == 0) && e.v44HurtT <= 0) e.v44HurtT = FwMsHurt.Sum44() / 1000f;
-                int row, col;
-                if (e.v44St == 1) { row = 1; col = MsSpan44(FwMsSpin, 0, 7, 1f - Mathf.Clamp01(e.v44T / Mathf.Max(0.1f, T.fireWheelWindS))); }
-                else if (e.v44St == 2) { row = 0; col = MsCol44(FwMsRoll, e.v44AnimT, true); }
-                else if (e.v44St == 3) { row = 2; col = MsCol44(FwMsDizzy, T.fireWheelRecoverS - e.v44T, true); }
-                else if (e.v44HurtT > 0) { row = 3; col = MsCol44(FwMsHurt, FwMsHurt.Sum44() / 1000f - e.v44HurtT, false); }
-                else { row = 0; col = v.sqrMagnitude > 0.01f ? MsCol44(FwMsRoll, e.v44AnimT * T.fireWheelWanderAnimMul, true) : 0; }
-                e.sr.sprite = F[row * 8 + Mathf.Clamp(col, 0, 7)]; e.sr.flipX = e.v44West;
-            }
+            if (e.variant == 3 ? CasterSheetOn44 : FireWheelSheetOn44) { AnimateBerserk44(e, v, to); return; } // HM-46 Berserk Batch 2
         }
-        /// <summary>v0.0.44: sheet death for the Frost Caster (row 11, ice shatter, last frame held) / Fire Wheel (row 4). False = use the normal death strip.</summary>
+        /// <summary>HM-46 Berserk Batch 2: sheet death = the 8-frame gore death 16-23 at 12 fps, last frame left as the corpse. False = use the normal death strip.</summary>
         bool Death44(Enemy e, float dt)
         {
             bool caster = e.variant == 3; if (caster ? !CasterSheetOn44 : !FireWheelSheetOn44) return false;
-            var F = caster ? CasterFrames44() : WheelFrames44(); var ms = caster ? FcMsDeath : FwMsDeath;
+            var F = caster ? CasterFrames44() : WheelFrames44();
             e.tr.rotation = Quaternion.identity; e.deathT += dt;
-            if (e.deathT >= ms.Sum44() / 1000f) { D2CorpseFromSprite1457(e, e.sr.sprite, e.sr.flipX); e.dying = false; e.sr.enabled = false; e.sr.gameObject.SetActive(false); return true; }
-            e.sr.sprite = F[(caster ? 11 : 4) * 8 + MsCol44(ms, e.deathT, false)]; e.sr.flipX = caster ? false : e.v44West;
+            int k = (int)(e.deathT * HArt.EnemyDeathFps);
+            if (k >= HArt.EnemyDeathN || e.deathT > 2f) { D2CorpseFromSprite1457(e, F[HArt.EnemyDeath0 + HArt.EnemyDeathN - 1], false); e.dying = false; e.sr.enabled = false; e.sr.gameObject.SetActive(false); return true; }
+            e.sr.sprite = F[HArt.EnemyDeath0 + k]; e.sr.flipX = false;
             return true;
         }
         float RayToBox44(Vector2 p, Vector2 d)

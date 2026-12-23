@@ -50,17 +50,17 @@ namespace Hellord
             // v0.6 export (frame w/h, frames, pivot px from top-left = json "pivot", real feet)
             { "enemy_imp_v2",      new SheetDef("enemy_imp_v2",      36, 38, 24, 18f, 36) },
             { "boss_ice_gorilla",  new SheetDef("boss_ice_gorilla",  80, 80, 128, 40f, 74) }, // v0.0.44 PixelLab sheet, 8 cols x 16 rows, feet 6px above the cell bottom
-            { "enemy_frost_caster", new SheetDef("enemy_frost_caster", 38, 32, 96, 19f, 27) },
-            { "enemy_bloater", new SheetDef("enemy_bloater", 38, 32, 96, 19f, 27) }, // v0.0.49e PixelLab v14 Mortar, Frost Caster layout
+            { "enemy_frost_caster", new SheetDef("enemy_frost_caster", 38, 40, 24, 19f, 37) }, // HM-46 Berserk Batch 2: 24-frame horizontal strip (walk S/E/N/W 0-15, gore death 16-23), was 8x12 grid
+            { "enemy_bloater", new SheetDef("enemy_bloater", 44, 42, 24, 22f, 39) }, // HM-46 Berserk Batch 2: 24-frame horizontal strip, was 8x12 grid // v0.0.49e PixelLab v14 Mortar, Frost Caster layout
             { "enemy_rice_ghost", new SheetDef("enemy_rice_ghost", 38, 32, 96, 19f, 27) }, // v0.0.49e PixelLab v14 Mortar, Frost Caster layout
             { "enemy_grinder_monk", new SheetDef("enemy_grinder_monk", 38, 32, 96, 19f, 27) }, // v0.0.49e PixelLab v14 Mortar, Frost Caster layout // v0.0.44 PixelLab Frost Caster, 8 cols x 12 rows, feet 5px above the cell bottom
-            { "enemy_fire_wheel",   new SheetDef("enemy_fire_wheel",   40, 40, 40, 20f, 36) }, // v0.0.44 Fire Wheel, 8 cols x 5 rows, side view, ground 4px above the cell bottom
+            { "enemy_fire_wheel",   new SheetDef("enemy_fire_wheel",   42, 40, 24, 21f, 37) }, // HM-46 Berserk Batch 2: 24-frame horizontal strip, was 8x5 grid // v0.0.44 Fire Wheel, 8 cols x 5 rows, side view, ground 4px above the cell bottom
             { "boss_qilin_chariot", new SheetDef("boss_qilin_chariot", 160, 144, 171, 80f, 136) }, // v0.0.44 VH PixelLab object 27bb782f, 9 cols x 19 rows (13-18 hurt/stun/death S/E), wheel line 8px above the cell bottom
             { "enemy_shambler_v2", new SheetDef("enemy_shambler_v2", 38, 39, 24, 19f, 37) },
             { "enemy_wraith_v2",   new SheetDef("enemy_wraith_v2",   36, 41, 24, 18f, 40) },
             { "enemy_brute",       new SheetDef("enemy_brute",       48, 50, 24, 24f, 48) },
-            { "enemy_splitter",    new SheetDef("enemy_splitter",    60, 40, 24, 30f, 39) },
-            { "enemy_split_child", new SheetDef("enemy_split_child", 27, 25, 24, 13.5f, 24) },
+            { "enemy_splitter",    new SheetDef("enemy_splitter",    46, 42, 24, 23f, 40) }, // HM-46 Berserk Batch 2
+            { "enemy_split_child", new SheetDef("enemy_split_child", 28, 26, 24, 14f, 23) }, // HM-46 Berserk Batch 2
             // exported but no matching gameplay yet (kept for later): archer, hellcat, calf, herder, ox north/south
             { "enemy_archer",      new SheetDef("enemy_archer",      38, 38, 24, 19f, 36) },
             { "enemy_hellcat",     new SheetDef("enemy_hellcat",     46, 30, 24, 23f, 29) },

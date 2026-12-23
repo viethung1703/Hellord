@@ -15,12 +15,30 @@ namespace Hellord
         bool BerserkCore46(Enemy e)
         {
             if (e == null || e.boss || e.nest || e.frames == null) return false;
+            if (BerserkBatch2_46(e)) return true; // HM-46 Batch 2: Splitter, Split Child, Mortar Bloater, Frost Caster, Fire Wheel
             if (e.variant >= 3 || e.m53 > 0) return false;
             if (e.bp5 != 0 || e.mc6 != 0 || e.bo7 != 0 || e.nb8 != 0 || e.jh9 != 0 || e.sh10 != 0) return false; // floor-specific demons
             if (DvKey1994(e) != null) return false; // t1994 own-body demon variants
             if (e.k49 == 8) return true; // Archer
             if (e.k49 >= 1 && e.k49 <= 7) return true; // range-kit recolours of the core sheets (only reached when the v2 bodies are off)
             return e.type == EType.Imp || e.type == EType.Ghoul || e.type == EType.Brute || e.type == EType.Elite;
+        }
+    }
+
+    // HM-46: Berserk Batch 2 (Splitter, Split Child, Bloater, Frost Caster, Fire Wheel) - same rule as the Batch 1 core bodies:
+    // the 5 sheets carry the Berserk art (24 frames: walk S/E/N/W 0-15, gore death 16-23), so they stay on their own sheet from spawn to gore death.
+    public partial class HellordGame
+    {
+        /// <summary>True when this enemy wears one of the 5 Berserk Batch 2 bodies.</summary>
+        bool BerserkBatch2_46(Enemy e)
+        {
+            if (e == null || e.boss || e.nest) return false;
+            if (e.bp5 != 0 || e.mc6 != 0 || e.bo7 != 0 || e.nb8 != 0 || e.jh9 != 0 || e.sh10 != 0) return false; // floor-specific demons
+            if (e.m53 == 1) return true;                       // Mortar Bloater (enemy_bloater)
+            if (e.m53 > 0) return false;                       // Rice Ghost / Grinder Monk keep their own sheets
+            if (e.variant == 3 || e.variant == 4) return true; // Frost Caster / Fire Wheel
+            if (DvKey1994(e) != null) return false;            // t1994 own-body demon variants
+            return e.type == EType.Splitter || e.type == EType.SplitChild;
         }
     }
 }
