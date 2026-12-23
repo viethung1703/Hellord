@@ -37,8 +37,8 @@ namespace Hellord
             return arr;
         }
 
-        public static Sprite[] MirrorWraith() => Slice("enemy_mirror_wraith", 8, new Vector2(0.5f, 0.12f));
-        public static Sprite[] BronzeCensor() => Slice("enemy_bronze_censor", 8, new Vector2(0.5f, 0.11f));
+        public static Sprite[] MirrorWraith() => Slice("enemy_mirror_wraith", 24, new Vector2(18f / 36f, (38f - 36f) / 38f)); // HM-46 Berserk Batch 4: 24-frame strip (walk S/E/N/W 0-15, gore death 16-23), feet pivot (18, 36)
+        public static Sprite[] BronzeCensor() => Slice("enemy_bronze_censor", 24, new Vector2(20f / 40f, (42f - 40f) / 42f)); // HM-46 Berserk Batch 4: 24-frame strip, feet pivot (20, 40)
         public static Sprite[] Judge() => Slice("boss_mirror_judge", 8, new Vector2(0.47f, 0.45f));
         public static Sprite[] Clone() => Slice("boss_mirror_clone", 4, new Vector2(0.47f, 0.45f));
         public static Sprite[] Totem() => Slice("mirror_totem", 4, new Vector2(0.5f, 0.14f));
@@ -469,16 +469,16 @@ namespace Hellord
                     e.animT = 0f;
                     e.mc6P = dirH;
                 }
-                e.sr.sprite = fr[Mathf.FloorToInt(e.animT * 6f) % 4];
-                e.sr.flipX = dirH.x < -0.05f;
+                if (Bz4Strip46(fr)) Bz4Walk46(e, fr, move, dirH, e.animT * 8f); // HM-46 Berserk Batch 4 directional walk
+                else { e.sr.sprite = fr[Mathf.FloorToInt(e.animT * 6f) % 4]; e.sr.flipX = dirH.x < -0.05f; }
             }
             else if (e.mc6St == 1)
             {
                 // Flash hand-mirror (frames 4-7) -> fire bouncing Karma Shard -> sideways reflection blink
                 e.mc6T -= dt;
                 int f = 4 + Mathf.Clamp(Mathf.FloorToInt((1f - e.mc6T / 0.48f) * 4f), 0, 3);
-                e.sr.sprite = fr[f];
-                e.sr.flipX = e.mc6P.x < -0.05f;
+                if (Bz4Strip46(fr)) Bz4Face46(e, fr, e.mc6P, e.animT * 8f); // HM-46 Berserk Batch 4
+                else { e.sr.sprite = fr[f]; e.sr.flipX = e.mc6P.x < -0.05f; }
                 if (e.mc6T <= 0f)
                 {
                     // Aim toward hero (or slightly toward a nearby totem if aligned)
@@ -520,7 +520,8 @@ namespace Hellord
             {
                 // Brief post-blink settle
                 e.mc6T -= dt;
-                e.sr.sprite = fr[Mathf.FloorToInt(e.animT * 8f) % 4];
+                if (Bz4Strip46(fr)) Bz4Walk46(e, fr, Vector2.zero, dirH, e.animT * 8f); // HM-46 Berserk Batch 4
+                else e.sr.sprite = fr[Mathf.FloorToInt(e.animT * 8f) % 4];
                 if (e.mc6T <= 0f)
                 {
                     e.mc6St = 0;
@@ -559,15 +560,15 @@ namespace Hellord
                     e.animT = 0f;
                     e.mc6P = dirH;
                 }
-                e.sr.sprite = fr[Mathf.FloorToInt(e.animT * 6f) % 4];
-                e.sr.flipX = dirH.x < -0.05f;
+                if (Bz4Strip46(fr)) Bz4Walk46(e, fr, move, dirH, e.animT * 8f); // HM-46 Berserk Batch 4 directional walk
+                else { e.sr.sprite = fr[Mathf.FloorToInt(e.animT * 6f) % 4]; e.sr.flipX = dirH.x < -0.05f; }
             }
             else
             {
                 e.mc6T -= dt;
                 int f = 4 + Mathf.Clamp(Mathf.FloorToInt((1f - e.mc6T / 0.58f) * 4f), 0, 3);
-                e.sr.sprite = fr[f];
-                e.sr.flipX = e.mc6P.x < -0.05f;
+                if (Bz4Strip46(fr)) Bz4Face46(e, fr, e.mc6P, e.animT * 8f); // HM-46 Berserk Batch 4
+                else { e.sr.sprite = fr[f]; e.sr.flipX = e.mc6P.x < -0.05f; }
                 if (e.mc6T <= 0f)
                 {
                     Vector2 aim = (_heroPos - e.pos).sqrMagnitude > 0.05f ? (_heroPos - e.pos).normalized : e.mc6P;
@@ -588,6 +589,7 @@ namespace Hellord
         bool DeathMirrorCourtDemon6(Enemy e, float dt)
         {
             if (e.mc6 != 1 && e.mc6 != 2 && e.mc6 != 3) return false;
+            if ((e.mc6 == 1 || e.mc6 == 2) && Bz4Death46(e, dt)) return true; // HM-46 Berserk Batch 4: 8-frame gore death 16-23 (clones keep the old fade)
             e.deathT += dt;
             float p = Mathf.Clamp01(e.deathT / 0.28f);
             e.sr.color = new Color(0.75f, 0.95f, 1f, 1f - p);

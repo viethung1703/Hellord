@@ -42,8 +42,8 @@ namespace Hellord
             return a != null && a.Length > 0 ? a[0] : null;
         }
 
-        public static Sprite[] MireLeech() => Slice("enemy_mire_leech", 8, new Vector2(0.5f, 0.14f));
-        public static Sprite[] LanternSiphon() => Slice("enemy_lantern_siphon", 8, new Vector2(0.5f, 0.11f));
+        public static Sprite[] MireLeech() => Slice("enemy_mire_leech", 24, new Vector2(14f / 28f, (28f - 26f) / 28f)); // HM-46 Berserk Batch 4: 24-frame strip (walk S/E/N/W 0-15, gore death 16-23), feet pivot (14, 26)
+        public static Sprite[] LanternSiphon() => Slice("enemy_lantern_siphon", 24, new Vector2(16f / 32f, (36f - 34f) / 36f)); // HM-46 Berserk Batch 4: 24-frame strip, feet pivot (16, 34)
         public static Sprite[] CentipedeHead() => Slice("boss_centipede_head", 4, new Vector2(0.45f, 0.5f));
         public static Sprite[] CentipedeSeg() => Slice("boss_centipede_seg", 4, new Vector2(0.5f, 0.5f));
         public static Sprite[] CentipedeTail() => Slice("boss_centipede_tail", 4, new Vector2(0.58f, 0.5f));
@@ -441,6 +441,7 @@ namespace Hellord
             float sp = e.freezeT > 0 || e.stun53 > 0 || e.stag1434 > 0 ? 0f : e.speed * (e.chillT > 0 ? EnemyChillMul1825 : 1f) * (e.slowT > 0 ? 1f - e.slowAmt : 1f);
             Vector2 vel = Vector2.zero;
             bool submerged = false;
+            Vector2 bz4Move = Vector2.zero; bool bz4Walk = false; Vector2 bz4P0 = e.pos; // HM-46 Berserk Batch 4
 
             if (e.bp5 == 1) // Mire Burrower
             {
@@ -451,8 +452,8 @@ namespace Hellord
                     if (dist > 0.1f) vel = to / dist * sp;
                     e.animT += dt * 8f;
                     e.bp5T -= dt;
-                    if (fr != null) e.sr.sprite = fr[Mathf.FloorToInt(e.animT) % 4];
-                    e.sr.flipX = to.x < 0f;
+                    if (fr != null && !Bz4Strip46(fr)) { e.sr.sprite = fr[Mathf.FloorToInt(e.animT) % 4]; e.sr.flipX = to.x < 0f; }
+                    else bz4Move = vel; // HM-46 Berserk Batch 4: directional walk applied after movement
                     if (e.bp5T <= 0f && sp > 0.01f)
                     {
                         // Submerge & pick a flanking spot ~3.5-4.5 u from hero
@@ -487,8 +488,8 @@ namespace Hellord
                     e.animT += dt * 10f;
                     e.bp5T -= dt;
                     int fIdx = 4 + Mathf.Clamp(Mathf.FloorToInt(e.animT), 0, 3);
-                    if (fr != null && fIdx < fr.Length) e.sr.sprite = fr[fIdx];
-                    e.sr.flipX = to.x < 0f;
+                    if (Bz4Strip46(fr)) Bz4Face46(e, fr, to, e.animT * 0.6f); // HM-46 Berserk Batch 4: no attack frames on the strip, face the hero on its walk cycle
+                    else { if (fr != null && fIdx < fr.Length) e.sr.sprite = fr[fIdx]; e.sr.flipX = to.x < 0f; }
                     if (e.v44St == 0 && e.bp5T <= 0.42f)
                     {
                         e.v44St = 1;
@@ -520,8 +521,8 @@ namespace Hellord
                     }
                     e.animT += dt * 6f;
                     e.bp5T -= dt;
-                    if (fr != null) e.sr.sprite = fr[Mathf.FloorToInt(e.animT) % 4];
-                    e.sr.flipX = to.x < 0f;
+                    if (fr != null && !Bz4Strip46(fr)) { e.sr.sprite = fr[Mathf.FloorToInt(e.animT) % 4]; e.sr.flipX = to.x < 0f; }
+                    else bz4Move = vel; // HM-46 Berserk Batch 4
                     if (e.bp5T <= 0f && sp > 0.01f && dist < 12f)
                     {
                         e.bp5St = 1; e.bp5T = 0.80f; e.animT = 0f; e.v44St = 0;
@@ -532,8 +533,8 @@ namespace Hellord
                     e.animT += dt * 10f;
                     e.bp5T -= dt;
                     int fIdx = 4 + Mathf.Clamp(Mathf.FloorToInt(e.animT), 0, 3);
-                    if (fr != null && fIdx < fr.Length) e.sr.sprite = fr[fIdx];
-                    e.sr.flipX = to.x < 0f;
+                    if (Bz4Strip46(fr)) Bz4Face46(e, fr, to, e.animT * 0.6f); // HM-46 Berserk Batch 4
+                    else { if (fr != null && fIdx < fr.Length) e.sr.sprite = fr[fIdx]; e.sr.flipX = to.x < 0f; }
                     if (e.v44St == 0 && e.bp5T <= 0.34f)
                     {
                         e.v44St = 1;
@@ -547,6 +548,7 @@ namespace Hellord
             }
 
             // Apply movement + push + room clamp
+            bz4Walk = bz4Move != Vector2.zero || (e.bp5 == 1 && e.bp5St == 0) || (e.bp5 == 2 && e.bp5St == 0);
             e.pos += (vel + (submerged ? Vector2.zero : e.push)) * dt;
             e.push = Vector2.Lerp(e.push, Vector2.zero, 1f - Mathf.Exp(-8f * dt));
             if (e.kbDist1434 > 0f && !submerged) D2Knock1434(e, dt);
@@ -565,6 +567,7 @@ namespace Hellord
             SetCol(e.sr, col);
             UpdateStatusFx(e);
             UpdateStatusHandles(e);
+            if (bz4Walk && !submerged) Bz4Walk46(e, e.bp5 == 1 ? BloodPoolArt5.MireLeech() : BloodPoolArt5.LanternSiphon(), e.pos - bz4P0, to, e.animT); // HM-46 Berserk Batch 4 directional walk
             e.tr.position = new Vector3(Snap(e.pos.x), Snap(e.pos.y), 0f);
             e.tr.rotation = Quaternion.identity;
             e.sr.sortingOrder = submerged ? HellordRoom.BaseOrder + 40 : YSort(e.pos.y);
@@ -574,6 +577,7 @@ namespace Hellord
         {
             if (e.bp5 != 1 && e.bp5 != 2) return false;
             if (e.deathT <= 0.001f) SpawnBloodSplash5(e.pos, 0.35f);
+            if (Bz4Death46(e, dt)) return true; // HM-46 Berserk Batch 4: 8-frame gore death 16-23
             e.deathT += dt;
             float a = Mathf.Clamp01(1f - e.deathT / 0.25f);
             e.sr.color = new Color(1f, 1f, 1f, a);

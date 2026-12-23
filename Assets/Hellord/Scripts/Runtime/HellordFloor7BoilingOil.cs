@@ -37,8 +37,8 @@ namespace Hellord
             return arr;
         }
 
-        public static Sprite[] OilImp() => SlicePath(Dir + "enemy_oil_imp", 1, new Vector2(0.5f, 0.12f));
-        public static Sprite[] VatHulk() => SlicePath(Dir + "enemy_vat_brute", 1, new Vector2(0.5f, 0.12f));
+        public static Sprite[] OilImp() => SlicePath(Dir + "enemy_oil_imp", 24, new Vector2(18f / 36f, (36f - 34f) / 36f)); // HM-46 Berserk Batch 4: 24-frame strip (walk S/E/N/W 0-15, gore death 16-23), feet pivot (18, 34)
+        public static Sprite[] VatHulk() => SlicePath(Dir + "enemy_vat_brute", 24, new Vector2(23f / 46f, (48f - 46f) / 48f)); // HM-46 Berserk Batch 4: 24-frame strip, feet pivot (23, 46)
         public static Sprite[] Warden() => SlicePath(Dir + "boss_cauldron_warden", 1, new Vector2(0.5f, 0.40f));
 
         // Oil-Cauldron Yaksha (option 2, VH pick Dec 23 2026): PixelLab 64x64 strips, feet baseline y=62 from the top
@@ -338,6 +338,7 @@ namespace Hellord
             var fr = BoilingOilArt7.OilImp();
             if (fr == null || fr.Length == 0) return;
             e.sr.sprite = fr[0];
+            Vector2 bz4P0 = e.pos; // HM-46 Berserk Batch 4
 
             Vector2 toH = _heroPos - e.pos;
             float dH = toH.magnitude;
@@ -399,6 +400,7 @@ namespace Hellord
                 }
             }
 
+            if (Bz4Strip46(fr)) { if (e.bo7St == 0) Bz4Walk46(e, fr, e.pos - bz4P0, dirH, e.animT * 10f); else Bz4Face46(e, fr, dirH, e.animT * 10f); } // HM-46 Berserk Batch 4 directional walk
             e.tr.position = e.pos;
             e.tr.localScale = new Vector3(sx, sy, 1f);
             e.tr.rotation = Quaternion.Euler(0f, 0f, rotZ);
@@ -411,6 +413,7 @@ namespace Hellord
             var fr = BoilingOilArt7.VatHulk();
             if (fr == null || fr.Length == 0) return;
             e.sr.sprite = fr[0];
+            Vector2 bz4P0 = e.pos; // HM-46 Berserk Batch 4
 
             Vector2 toH = _heroPos - e.pos;
             float dH = toH.magnitude;
@@ -496,6 +499,7 @@ namespace Hellord
                 }
             }
 
+            if (Bz4Strip46(fr)) { if (e.bo7St == 2) Bz4Face46(e, fr, e.bo7P, e.animT * 12f); else Bz4Walk46(e, fr, e.pos - bz4P0, e.bo7St == 1 ? e.bo7P : dirH, e.animT * 8f); } // HM-46 Berserk Batch 4 directional walk
             e.tr.position = e.pos;
             e.tr.localScale = new Vector3(sx, sy, 1f);
             e.tr.rotation = Quaternion.Euler(0f, 0f, rotZ);
@@ -506,6 +510,7 @@ namespace Hellord
         bool DeathBoilingOilDemon7(Enemy e, float dt)
         {
             if (e.bo7 != 1 && e.bo7 != 2) return false;
+            if (Bz4Death46(e, dt)) return true; // HM-46 Berserk Batch 4: 8-frame gore death 16-23
             e.deathT += dt;
             float p = Mathf.Clamp01(e.deathT / 0.28f);
             e.sr.color = new Color(1f, 0.75f, 0.32f, 1f - p);
