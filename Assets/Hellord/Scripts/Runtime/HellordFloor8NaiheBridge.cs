@@ -190,7 +190,7 @@ namespace Hellord
 
             e.nb8 = (byte)(makeSpecter ? 2 : 1);
             e.nb8St = 0;
-            e.nb8T = Random.Range(0.65f, 1.25f);
+            e.nb8T = Random.Range(0.40f, 0.85f);
             e.nb8P = e.pos;
             e.frames = fr;
             e.sr.sprite = fr[0];
@@ -277,15 +277,16 @@ namespace Hellord
                 e.nb8T -= dt;
                 if (e.nb8T <= 0f)
                 {
-                    float curveSign = ((e.id + nb8FerrymanShots) & 1) == 0 ? 1f : -1f;
-                    // Aim slightly off-axis so the curving soul wisp arcs cleanly through the player's lane
-                    Vector2 launchDir = Rot49(dirH, -curveSign * 16f).normalized;
-                    FireSoulWisp8(e.pos + launchDir * 0.45f, launchDir, 3.9f, curveSign * 22f, 0.20f, e.dmg * 0.85f, false, 4.2f);
-                    SpawnWispBurst8(e.pos + launchDir * 0.45f, 0.42f, 0.65f);
+                    // HM-48: double-wisp pincer (-20 deg curving right, +20 deg curving left)
+                    Vector2 dL = Rot49(dirH, -20f).normalized;
+                    Vector2 dR = Rot49(dirH, 20f).normalized;
+                    FireSoulWisp8(e.pos + dL * 0.45f, dL, 3.95f, 26f, 0.20f, e.dmg * 0.82f, false, 4.2f);
+                    FireSoulWisp8(e.pos + dR * 0.45f, dR, 3.95f, -26f, 0.20f, e.dmg * 0.82f, false, 4.2f);
+                    SpawnWispBurst8(e.pos + dirH * 0.45f, 0.42f, 0.72f);
                     nb8FerrymanShots++;
                     HellordAudio.Play("enemy_hit", 1.12f);
                     e.nb8St = 2;
-                    e.nb8T = 0.35f;
+                    e.nb8T = 0.32f;
                 }
             }
             else
@@ -294,7 +295,7 @@ namespace Hellord
                 if (e.nb8T <= 0f)
                 {
                     e.nb8St = 0;
-                    e.nb8T = Random.Range(1.85f, 2.55f);
+                    e.nb8T = Random.Range(1.35f, 1.90f);
                 }
             }
 
@@ -333,18 +334,18 @@ namespace Hellord
                 rotZ = Mathf.Sin(e.animT * 5.5f) * 4f;
 
                 e.nb8T -= dt;
-                if (e.nb8T <= 0f && dH < 5.6f && dH > 1.4f && sp > 0f)
+                if (e.nb8T <= 0f && dH < 6.2f && dH > 1.2f && sp > 0f)
                 {
                     e.nb8St = 1;
-                    e.nb8T = 0.48f; // telegraphed crouch/coil before ghost-dash lunge
+                    e.nb8T = 0.38f; // HM-48: crisp ghost-dash coil telegraph
                     e.nb8P = dirH;
-                    SpawnWispBurst8(e.pos, 0.30f, 0.72f);
+                    SpawnWispBurst8(e.pos, 0.30f, 0.74f);
                 }
             }
             else if (e.nb8St == 1)
             {
                 // Brief telegraph
-                float p = 1f - Mathf.Clamp01(e.nb8T / 0.48f);
+                float p = 1f - Mathf.Clamp01(e.nb8T / 0.38f);
                 sx = 1f + p * 0.12f;
                 sy = 1f - p * 0.10f;
                 e.nb8T -= dt;
@@ -359,8 +360,9 @@ namespace Hellord
             }
             else if (e.nb8St == 2)
             {
-                // Fast ghost-dash lunge
-                float dashSp = sp * 3.15f;
+                // Fast ghost-dash lunge (light stagger does not stall active dash)
+                float dashBase = (e.freezeT > 0 || e.stun53 > 0) ? 0f : e.speed * (e.chillT > 0 ? EnemyChillMul1825 : 1f) * (e.slowT > 0 ? 1f - e.slowAmt : 1f);
+                float dashSp = dashBase * 3.25f;
                 e.pos += e.nb8P * (dashSp * dt);
                 ClampToRoom(ref e.pos, 12);
                 KitClamp2155(ref e.pos, 14);
@@ -370,9 +372,13 @@ namespace Hellord
                 e.nb8T -= dt;
                 if (e.nb8T <= 0f)
                 {
-                    SpawnWispBurst8(e.pos, 0.35f, 0.78f);
+                    // HM-48: trailing soul-wisp burst at lunge peak
+                    Vector2 aimPk = e.nb8P.sqrMagnitude > 0.01f ? e.nb8P.normalized : dirH;
+                    FireSoulWisp8(e.pos + aimPk * 0.30f, Rot49(aimPk, -28f), 3.35f, 18f, 0.19f, e.dmg * 0.72f, false, 2.4f);
+                    FireSoulWisp8(e.pos + aimPk * 0.30f, Rot49(aimPk, 28f), 3.35f, -18f, 0.19f, e.dmg * 0.72f, false, 2.4f);
+                    SpawnWispBurst8(e.pos, 0.35f, 0.88f);
                     e.nb8St = 3;
-                    e.nb8T = 0.55f; // recovery pause
+                    e.nb8T = 0.46f; // recovery pause
                 }
             }
             else
@@ -381,7 +387,7 @@ namespace Hellord
                 if (e.nb8T <= 0f)
                 {
                     e.nb8St = 0;
-                    e.nb8T = Random.Range(1.60f, 2.30f);
+                    e.nb8T = Random.Range(1.20f, 1.75f);
                 }
             }
 

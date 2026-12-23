@@ -263,6 +263,10 @@ namespace Hellord
             for (int i = 0; i < n; i++) { if (step > 0 && i % step < gw) continue; Vector2 d = Rot49(Vector2.right, rotDeg + 360f * i / n); Fire49(c, d * speed, 0.2f, dmg, col, src); }
         }
 
+        // HM-48: Floor 1-10 core melee/ranged skill telemetry counters (reset by playtest)
+        internal int hm48ImpLunges, hm48GhoulGrabs, hm48BruteCharges, hm48EliteSkills, hm48ImpShots, hm48GhoulSpits;
+        bool InLunge48(Enemy e) => e != null && e.k49 == 0 && e.variant < 3 && (e.s49 == 2 && (e.type == EType.Imp || e.type == EType.SplitChild || e.type == EType.Brute));
+
         // ---------------- per-demon patterns ----------------
         // k49: 0 base demon, 1 Imp Gunner, 2 Snowball Imp, 3 Ember Spitter, 4 Flame Wraith, 5 Ice Sniper Wraith, 6 Frost Brute, 7 Sack Lobber, 8 Archer
         void Think49(Enemy e, ref Vector2 v, Vector2 to, float dist, float sp, float dt, ref Color tint)
@@ -275,7 +279,7 @@ namespace Hellord
             e.cd49 -= dt * ECdDiv49 * RateMul1967(e); // t1967 Cursed fires faster
             if (e.k49 >= 1 && e.k49 != 6) { ThinkRange49(e, ref v, dir, dist, sp, dt, ref tint); return; }
             if (e.k49 == 6) { ThinkFrostBrute49(e, ref v, dir, dist, sp, dt, ref tint); return; }
-            if (!Complex49) return; // v0.0.49d floor 1: plain chase melee
+            // HM-48: melee demons (Imp, SplitChild, Ghoul, Brute, Elite) actively use their attacks from Floor 1 (slightly gentler cooldowns via !Complex49)
             switch (e.type)
             {
                 case EType.Imp: case EType.SplitChild: if (!NoLunge1998(e)) ThinkLunge49(e, ref v, dir, dist, dt, ref tint); break; // t1998 3A: Frost Imp / Bomber keep only their burst / fuse
@@ -299,10 +303,10 @@ namespace Hellord
                     v = Vector2.zero; e.t49 -= dt; float p = 1f - Mathf.Clamp01(e.t49 / Mathf.Max(0.05f, L));
                     if (Deco1971(e)) { ZSeg(e.pos, e.pos + e.a49 * T.impLungeDistU49, 0.5f, E32(0xe43b44, 0.15f + 0.35f * p), 1); tint = Color.Lerp(Color.white, new Color(1f, 0.5f, 0.45f), p); }
                     EtfLunge1975(e, L - e.t49, L, e.a49); // t1975 HFX lunge lane (live distance + radius)
-                    if (e.t49 <= 0) { e.s49 = 2; e.t49 = T.impLungeTimeS49; if (e.atk1971 == null || e.atk1971.attack == "lunge") AtkStrike1971(e); /* t1994: a Bomber / Frost Imp lunge has no row; never snap or count their fuse / burst row */ } // t1971 travel = strike frames f5-6 (impLungeTimeS49 0.2 s); the hit is body contact during the travel
+                    if (e.t49 <= 0) { e.s49 = 2; e.t49 = T.impLungeTimeS49; hm48ImpLunges++; if (e.atk1971 == null || e.atk1971.attack == "lunge") AtkStrike1971(e); /* t1994: a Bomber / Frost Imp lunge has no row; never snap or count their fuse / burst row */ } // t1971 travel = strike frames f5-6 (impLungeTimeS49 0.2 s); the hit is body contact during the travel
                     break;
                 }
-                case 2: v = e.a49 * spd; e.t49 -= dt; if (e.t49 <= 0) { e.s49 = 0; e.cd49 = T.impLungeCdS49; e.n49 = 2; } break;
+                case 2: v = e.a49 * spd; e.t49 -= dt; if (e.t49 <= 0) { e.s49 = 0; e.cd49 = T.impLungeCdS49 * (!Complex49 ? 1.25f : 1f); e.n49 = 2; } break;
             }
         }
 
@@ -321,8 +325,9 @@ namespace Hellord
             EtfGrab1975(e, L - e.t49, L, reach); // t1975 HFX grab reach disc (live reach)
             if (e.t49 > 0) return;
             AtkStrike1971(e); // t1971 the reach hit test runs on the strike frame f5
+            hm48GhoulGrabs++;
             if (mode == Mode.Play && dist < reach + 0.3f * HeroHitK47) { int h0 = heroHits; HurtHero(e.dmg * T.ghoulGrabDmgMul49 * EDmgI49, "ghoul_grab"); if (heroHits > h0) _holdT49 = T.ghoulHoldS49; }
-            e.s49 = 0; e.cd49 = T.ghoulGrabCdS49;
+            e.s49 = 0; e.cd49 = T.ghoulGrabCdS49 * (!Complex49 ? 1.25f : 1f);
         }
 
         void ThinkBrute49(Enemy e, ref Vector2 v, Vector2 dir, float dist, float dt, ref Color tint)
@@ -336,7 +341,7 @@ namespace Hellord
                     v = Vector2.zero; e.t49 -= dt; float p = 1f - Mathf.Clamp01(e.t49 / Mathf.Max(0.05f, BruteTell1_1967));
                     if (HellordTuning.I.attackRowDecals1971) { ZSeg(e.pos, e.b49, e.radius * 1.6f, E32(0xa22633, 0.15f + 0.3f * p), 1); ZWedge(e.b49, Deg49(e.a49), (T.bruteCleaveHalfDeg49 * EArea49), (T.bruteCleaveU49 * EArea49), E32(0xe43b44, 0.08f + 0.1f * p), 0); tint = Color.Lerp(Color.white, new Color(1f, 0.6f, 0.4f), p); } // t1971: the pre-step stop has no art row; its old red line / wedge sits on the same decal toggle (off)
                     EtfBruteLane1975(e, BruteTell1_1967 - e.t49, BruteTell1_1967); // t1975 HFX step lane
-                    if (e.t49 <= 0) { e.s49 = 2; e.t49 = T.bruteStepS49; HellordAudio.Play("oxhead_lunge_dash", 1.2f); }
+                    if (e.t49 <= 0) { e.s49 = 2; e.t49 = T.bruteStepS49; hm48BruteCharges++; HellordAudio.Play("oxhead_lunge_dash", 1.2f); }
                     break;
                 }
                 case 2: v = e.a49 * stepSpd; e.t49 -= dt; if (e.t49 <= 0) { e.s49 = 3; e.a49 = Redo1967 ? Snap1967(dir, T67.bruteArcSnapDeg1967) : dir; e.t49 = AtkBegin1971(e, "slam", dir, BruteTell3_1967); /* row from the raw hero direction: the 8-way snapped aim sits exactly on the S/E/N/W boundary at 45 deg */ e.n1967 = Redo1967 && CanStart1967(e) ? 1 : 0; } break; // t1971 plant tell = the art wind-up frames (f0-6) // t1967 plant: aim snapped to 8 directions, arc decided at the tell start
@@ -357,7 +362,7 @@ namespace Hellord
                     }
                     break;
                 }
-                case 4: v = Vector2.zero; e.t49 -= dt; tint = new Color(0.75f, 0.75f, 0.75f); if (e.t49 <= 0) { e.s49 = 0; e.cd49 = T.bruteCdS49; } break;
+                case 4: v = Vector2.zero; e.t49 -= dt; tint = new Color(0.75f, 0.75f, 0.75f); if (e.t49 <= 0) { e.s49 = 0; e.cd49 = T.bruteCdS49 * (!Complex49 ? 1.25f : 1f); } break;
             }
         }
 
@@ -373,7 +378,7 @@ namespace Hellord
                 {
                     v = Vector2.zero; e.t49 -= dt; float p = 1f - Mathf.Clamp01(e.t49 / Mathf.Max(0.05f, T.eliteBlinkTellS49));
                     if (Etf1975) EtfBlink1975(e, T.eliteBlinkTellS49 - e.t49, T.eliteBlinkTellS49); else { ZDisc(e.b49, 0.9f * p, E32(0x68386c, 0.45f), 0.7f, 0); ZRing(e.b49, 0.9f, E32(0xb55088, 0.9f), 0.7f, 1); } tint = new Color(1f, 1f, 1f, 1f - 0.6f * p); // t1975 HFX disc + sigil
-                    if (e.t49 <= 0) { HordeFX.CheapBurst(e.pos + Vector2.up * 0.8f, E32(0xb55088), 8); e.pos = e.b49; HordeFX.CheapBurst(e.pos + Vector2.up * 0.8f, E32(0xb55088), 8); e.s49 = 2; e.t49 = SlashTell1967; e.b49 = _heroPos; e.a49 = ((_heroPos - e.pos).sqrMagnitude > 0.01f ? (_heroPos - e.pos).normalized : Vector2.right); }
+                    if (e.t49 <= 0) { hm48EliteSkills++; HordeFX.CheapBurst(e.pos + Vector2.up * 0.8f, E32(0xb55088), 8); e.pos = e.b49; HordeFX.CheapBurst(e.pos + Vector2.up * 0.8f, E32(0xb55088), 8); e.s49 = 2; e.t49 = SlashTell1967; e.b49 = _heroPos; e.a49 = ((_heroPos - e.pos).sqrMagnitude > 0.01f ? (_heroPos - e.pos).normalized : Vector2.right); }
                     break;
                 }
                 case 2:

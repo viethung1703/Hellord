@@ -183,7 +183,7 @@ namespace Hellord
 
             e.jh9 = (byte)(makeBailiff ? 2 : 1);
             e.jh9St = 0;
-            e.jh9T = Random.Range(0.65f, 1.25f);
+            e.jh9T = Random.Range(0.40f, 0.85f);
             e.jh9P = e.pos;
             e.frames = fr;
             e.sr.sprite = fr[0];
@@ -269,13 +269,18 @@ namespace Hellord
                 e.jh9T -= dt;
                 if (e.jh9T <= 0f)
                 {
+                    // HM-48: 3-talisman fan decree (-18, 0, +18 deg)
                     Vector2 aim = dH > 0.05f ? toH / dH : e.jh9P;
-                    FireTalisman9(e.pos + aim * 0.48f, aim, 4.35f, 0.21f, e.dmg * 0.85f, false, 4.2f);
-                    SpawnInkBurst9(e.pos + aim * 0.48f, 0.45f, 0.65f);
+                    for (int k = -1; k <= 1; k++)
+                    {
+                        Vector2 td = Rot49(aim, k * 18f).normalized;
+                        FireTalisman9(e.pos + td * 0.48f, td, 4.45f, 0.20f, e.dmg * 0.80f, false, 4.0f);
+                    }
+                    SpawnInkBurst9(e.pos + aim * 0.48f, 0.45f, 0.78f);
                     jh9ScribeShots++;
                     HellordAudio.Play("enemy_hit", 1.12f);
                     e.jh9St = 2;
-                    e.jh9T = 0.36f;
+                    e.jh9T = 0.34f;
                 }
             }
             else
@@ -284,7 +289,7 @@ namespace Hellord
                 if (e.jh9T <= 0f)
                 {
                     e.jh9St = 0;
-                    e.jh9T = Random.Range(1.85f, 2.55f);
+                    e.jh9T = Random.Range(1.35f, 1.90f);
                 }
             }
 
@@ -326,17 +331,17 @@ namespace Hellord
                 rotZ = march * 2.8f;
 
                 e.jh9T -= dt;
-                if (e.jh9T <= 0f && dH < 5.2f && dH > 1.3f && sp > 0f)
+                if (e.jh9T <= 0f && dH < 6.0f && dH > 1.2f && sp > 0f)
                 {
                     e.jh9St = 1;
-                    e.jh9T = 0.46f; // brief halberd coil telegraph
+                    e.jh9T = 0.40f; // HM-48: crisp armored halberd charge telegraph
                     e.jh9P = dirH;
-                    SpawnInkBurst9(e.pos, 0.32f, 0.68f);
+                    SpawnInkBurst9(e.pos, 0.32f, 0.72f);
                 }
             }
             else if (e.jh9St == 1)
             {
-                float p = 1f - Mathf.Clamp01(e.jh9T / 0.46f);
+                float p = 1f - Mathf.Clamp01(e.jh9T / 0.40f);
                 sx = 1f + p * 0.14f;
                 sy = 1f - p * 0.10f;
                 e.jh9T -= dt;
@@ -351,7 +356,8 @@ namespace Hellord
             }
             else if (e.jh9St == 2)
             {
-                float dashSp = sp * 3.10f;
+                float dashBase = (e.freezeT > 0 || e.stun53 > 0) ? 0f : e.speed * (e.chillT > 0 ? EnemyChillMul1825 : 1f) * (e.slowT > 0 ? 1f - e.slowAmt : 1f);
+                float dashSp = dashBase * 3.15f;
                 e.pos += e.jh9P * (dashSp * dt);
                 ClampToRoom(ref e.pos, 12);
                 KitClamp2155(ref e.pos, 14);
@@ -361,9 +367,16 @@ namespace Hellord
                 e.jh9T -= dt;
                 if (e.jh9T <= 0f)
                 {
-                    SpawnInkBurst9(e.pos + e.jh9P * 0.40f, 0.36f, 0.80f);
+                    // HM-48: wide 3-bolt crimson sweep (-25, 0, +25 deg) at lunge end
+                    Vector2 aimSw = e.jh9P.sqrMagnitude > 0.01f ? e.jh9P.normalized : dirH;
+                    for (int k = -1; k <= 1; k++)
+                    {
+                        Vector2 sd = Rot49(aimSw, k * 25f).normalized;
+                        FireTalisman9(e.pos + sd * 0.45f, sd, 4.55f, 0.21f, e.dmg * 0.82f, false, 2.6f);
+                    }
+                    SpawnInkBurst9(e.pos + aimSw * 0.40f, 0.38f, 0.88f);
                     e.jh9St = 3;
-                    e.jh9T = 0.56f; // recovery pause
+                    e.jh9T = 0.48f; // recovery pause
                 }
             }
             else
@@ -372,7 +385,7 @@ namespace Hellord
                 if (e.jh9T <= 0f)
                 {
                     e.jh9St = 0;
-                    e.jh9T = Random.Range(1.65f, 2.35f);
+                    e.jh9T = Random.Range(1.25f, 1.80f);
                 }
             }
 

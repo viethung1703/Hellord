@@ -77,11 +77,14 @@ namespace Hellord
             public float t, fps, alpha;
         }
         readonly List<SamsaraFx10> _sh10Fx = new List<SamsaraFx10>();
+        class CurvingKarmaOrb10 { public EB49 b; public float degPerSec, speed; }
+        readonly List<CurvingKarmaOrb10> _sh10CurvingOrbs = new List<CurvingKarmaOrb10>();
 
         void ClearSamsaraHallRoom10()
         {
             foreach (var f in _sh10Fx) if (f.sr != null) Destroy(f.sr.gameObject);
             _sh10Fx.Clear();
+            _sh10CurvingOrbs.Clear();
         }
 
         void OnSamsaraHallRoomEnter10(FloorRoom r)
@@ -142,6 +145,16 @@ namespace Hellord
 
         void UpdateSamsaraHallRoom10(float dt, FloorRoom r)
         {
+            for (int i = _sh10CurvingOrbs.Count - 1; i >= 0; i--)
+            {
+                var c = _sh10CurvingOrbs[i];
+                if (c.b == null || !c.b.alive) { _sh10CurvingOrbs.RemoveAt(i); continue; }
+                if (Mathf.Abs(c.degPerSec) > 0.01f && c.b.v.sqrMagnitude > 1e-4f)
+                {
+                    c.b.v = Rot49(c.b.v.normalized, c.degPerSec * dt).normalized * c.speed;
+                    c.b.drag1998 = 0f;
+                }
+            }
             for (int i = _sh10Fx.Count - 1; i >= 0; i--)
             {
                 var s = _sh10Fx[i];
@@ -172,7 +185,7 @@ namespace Hellord
 
             e.sh10 = (byte)(makeWarden ? 2 : 1);
             e.sh10St = 0;
-            e.sh10T = Random.Range(0.65f, 1.25f);
+            e.sh10T = Random.Range(0.40f, 0.85f);
             e.sh10P = e.pos;
             e.frames = fr;
             e.sr.sprite = fr[0];
@@ -259,12 +272,17 @@ namespace Hellord
                 e.sh10T -= dt;
                 if (e.sh10T <= 0f)
                 {
+                    // HM-48: 3-orb karma volley (-20, 0, +20 deg) with subtle inward curve pressure
                     Vector2 aim = dH > 0.05f ? toH / dH : e.sh10P;
-                    FireKarmaOrb10(e.pos + aim * 0.48f, aim, 3.85f, 0.24f, e.dmg * 0.85f, false, 4.5f);
+                    FireKarmaOrb10(e.pos + aim * 0.48f, aim, 3.95f, 0.23f, e.dmg * 0.82f, false, 4.2f);
+                    var bL = FireKarmaOrb10(e.pos + Rot49(aim, -20f) * 0.48f, Rot49(aim, -20f), 3.85f, 0.22f, e.dmg * 0.78f, false, 4.2f);
+                    if (bL != null) _sh10CurvingOrbs.Add(new CurvingKarmaOrb10 { b = bL, degPerSec = 13f, speed = 3.85f });
+                    var bR = FireKarmaOrb10(e.pos + Rot49(aim, 20f) * 0.48f, Rot49(aim, 20f), 3.85f, 0.22f, e.dmg * 0.78f, false, 4.2f);
+                    if (bR != null) _sh10CurvingOrbs.Add(new CurvingKarmaOrb10 { b = bR, degPerSec = -13f, speed = 3.85f });
                     sh10MonkShots++;
                     HellordAudio.Play("enemy_hit", 1.08f);
                     e.sh10St = 2;
-                    e.sh10T = 0.38f;
+                    e.sh10T = 0.34f;
                 }
             }
             else
@@ -273,7 +291,7 @@ namespace Hellord
                 if (e.sh10T <= 0f)
                 {
                     e.sh10St = 0;
-                    e.sh10T = Random.Range(1.90f, 2.65f);
+                    e.sh10T = Random.Range(1.40f, 1.95f);
                 }
             }
 
@@ -314,31 +332,32 @@ namespace Hellord
                 rotZ = march * 2.5f;
 
                 e.sh10T -= dt;
-                if (e.sh10T <= 0f && dH < 5.0f && dH > 1.3f && sp > 0f)
+                if (e.sh10T <= 0f && dH < 6.0f && dH > 1.2f && sp > 0f)
                 {
                     e.sh10St = 1;
-                    e.sh10T = 0.45f; // wheel-brace telegraph
+                    e.sh10T = 0.40f; // HM-48: crisp wheel-slam telegraph
                     e.sh10P = dirH;
                     SpawnKarmaRingPulse10(e.pos, 0.68f, 9f, 0.84f);
                 }
             }
             else if (e.sh10St == 1)
             {
-                float p = 1f - Mathf.Clamp01(e.sh10T / 0.45f);
+                float p = 1f - Mathf.Clamp01(e.sh10T / 0.40f);
                 sx = 1f + p * 0.14f;
                 sy = 1f - p * 0.10f;
                 e.sh10T -= dt;
                 if (e.sh10T <= 0f)
                 {
                     e.sh10St = 2;
-                    e.sh10T = 0.30f; // armored wheel-slam lunge
+                    e.sh10T = 0.32f; // armored wheel-slam lunge
                     sh10WardenSlams++;
                     HellordAudio.Play("enemy_hit", 0.88f);
                 }
             }
             else if (e.sh10St == 2)
             {
-                float dashSp = sp * 3.05f;
+                float dashBase = (e.freezeT > 0 || e.stun53 > 0) ? 0f : e.speed * (e.chillT > 0 ? EnemyChillMul1825 : 1f) * (e.slowT > 0 ? 1f - e.slowAmt : 1f);
+                float dashSp = dashBase * 3.15f;
                 e.pos += e.sh10P * (dashSp * dt);
                 ClampToRoom(ref e.pos, 12);
                 KitClamp2155(ref e.pos, 14);
@@ -348,9 +367,17 @@ namespace Hellord
                 e.sh10T -= dt;
                 if (e.sh10T <= 0f)
                 {
-                    SpawnMiniGorePop10(e.pos + e.sh10P * 0.35f, 0.56f, 15f);
+                    // HM-48: 6-spoke radial karma-orb ring on slam impact
+                    float baseDeg = Mathf.Atan2(e.sh10P.y, e.sh10P.x) * Mathf.Rad2Deg;
+                    for (int k = 0; k < 6; k++)
+                    {
+                        Vector2 rd = Rot49(Vector2.right, baseDeg + k * 60f).normalized;
+                        FireKarmaOrb10(e.pos + rd * 0.42f, rd, 3.55f, 0.22f, e.dmg * 0.80f, false, 3.2f);
+                    }
+                    SpawnKarmaRingPulse10(e.pos, 0.88f, 11f, 0.90f);
+                    SpawnMiniGorePop10(e.pos + e.sh10P * 0.35f, 0.62f, 15f);
                     e.sh10St = 3;
-                    e.sh10T = 0.58f; // recovery pause
+                    e.sh10T = 0.50f; // recovery pause
                 }
             }
             else
@@ -359,7 +386,7 @@ namespace Hellord
                 if (e.sh10T <= 0f)
                 {
                     e.sh10St = 0;
-                    e.sh10T = Random.Range(1.70f, 2.40f);
+                    e.sh10T = Random.Range(1.30f, 1.85f);
                 }
             }
 

@@ -293,7 +293,7 @@ namespace Hellord
 
             e.bo7 = (byte)(makeHulk ? 2 : 1);
             e.bo7St = 0;
-            e.bo7T = Random.Range(0.55f, 1.15f);
+            e.bo7T = Random.Range(0.40f, 0.85f);
             e.bo7P = e.pos;
             e.frames = fr;
             e.sr.sprite = fr[0];
@@ -366,9 +366,9 @@ namespace Hellord
                 e.bo7T -= dt;
                 if (e.bo7T <= 0f && dH < 9.5f && sp > 0.01f)
                 {
-                    e.bo7St = 1; // Wind-up lob tell
-                    e.bo7T = 0.42f;
-                    e.bo7P = _heroPos + new Vector2(Random.Range(-0.45f, 0.45f), Random.Range(-0.45f, 0.45f));
+                    e.bo7St = 1; // HM-48: 2-shot staggered boiling-oil volley with slight lead
+                    e.bo7T = 0.38f;
+                    e.bo7P = _heroPos + _lastDir * 0.80f + new Vector2(Random.Range(-0.35f, 0.35f), Random.Range(-0.35f, 0.35f));
                 }
                 e.sr.flipX = dirH.x < -0.05f;
             }
@@ -382,21 +382,36 @@ namespace Hellord
                 rotZ = (e.sr.flipX ? 1f : -1f) * u * 14f;
                 if (e.bo7T <= 0f)
                 {
-                    LaunchOilGlob7(e.pos, e.bo7P, 0.62f, 1.35f, e.dmg, 0.76f, 2.5f, false);
+                    LaunchOilGlob7(e.pos, e.bo7P, 0.58f, 1.30f, e.dmg * 0.85f, 0.74f, 2.4f, false);
                     bo7ImpLobs++;
                     HellordAudio.Play("enemy_hit", 1.18f);
-                    e.bo7St = 2; // Brief hop recoil
+                    e.bo7St = 2; // Staggered 2nd shot wind-up
+                    e.bo7T = 0.24f;
+                }
+            }
+            else if (e.bo7St == 2)
+            {
+                e.bo7T -= dt;
+                sx = 0.92f; sy = 1.10f;
+                if (e.bo7T <= 0f)
+                {
+                    Vector2 lead2 = _heroPos + _lastDir * 1.45f + new Vector2(Random.Range(-0.35f, 0.35f), Random.Range(-0.35f, 0.35f));
+                    ClampToRoom(ref lead2, 12);
+                    LaunchOilGlob7(e.pos, lead2, 0.58f, 1.30f, e.dmg * 0.85f, 0.74f, 2.4f, false);
+                    bo7ImpLobs++;
+                    HellordAudio.Play("enemy_hit", 1.24f);
+                    e.bo7St = 3;
                     e.bo7T = 0.22f;
                 }
             }
             else
             {
                 e.bo7T -= dt;
-                sx = 0.92f; sy = 1.10f;
+                sx = 0.94f; sy = 1.06f;
                 if (e.bo7T <= 0f)
                 {
                     e.bo7St = 0;
-                    e.bo7T = Random.Range(1.85f, 2.55f);
+                    e.bo7T = Random.Range(1.45f, 2.00f);
                 }
             }
 
@@ -437,8 +452,8 @@ namespace Hellord
                 e.bo7T -= dt;
                 if (e.bo7T <= 0f && dH < 6.4f && dH > 1.4f && sp > 0.01f)
                 {
-                    e.bo7St = 1; // Telegraph burst charge
-                    e.bo7T = 0.56f;
+                    e.bo7St = 1; // HM-48: brisker cauldron-slam charge telegraph
+                    e.bo7T = 0.44f;
                     e.bo7P = dirH;
                 }
             }
@@ -446,7 +461,7 @@ namespace Hellord
             {
                 // Telegraph crouch + amber vat glow
                 e.bo7T -= dt;
-                float u = 1f - Mathf.Clamp01(e.bo7T / 0.56f);
+                float u = 1f - Mathf.Clamp01(e.bo7T / 0.44f);
                 sx = 1f + u * 0.16f;
                 sy = 1f - u * 0.16f;
                 e.sr.flipX = e.bo7P.x < -0.05f;

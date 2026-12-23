@@ -403,7 +403,7 @@ namespace Hellord
             {
                 var fr = BloodPoolArt5.MireLeech();
                 if (fr == null || fr.Length < 8) return;
-                e.bp5 = 1; e.bp5St = 0; e.bp5T = Random.Range(0.55f, 0.95f); e.bp5P = e.pos;
+                e.bp5 = 1; e.bp5St = 0; e.bp5T = Random.Range(0.40f, 0.80f); e.bp5P = e.pos;
                 e.frames = fr;
                 e.maxHp = e.hp = 54f * hpMul;
                 e.speed = 2.15f * TT.enemySpeedMul * (1f + TT.floorSpeedGrowth * fl);
@@ -456,8 +456,8 @@ namespace Hellord
                     else bz4Move = vel; // HM-46 Berserk Batch 4: directional walk applied after movement
                     if (e.bp5T <= 0f && sp > 0.01f)
                     {
-                        // Submerge & pick a flanking spot ~3.5-4.5 u from hero
-                        e.bp5St = 1; e.bp5T = 1.25f;
+                        // HM-48: brisker burrow/flank cadence
+                        e.bp5St = 1; e.bp5T = 0.95f;
                         SpawnBloodSplash5(e.pos, 0.15f);
                         float ang = Mathf.Atan2(-to.y, -to.x) + (Random.value < 0.5f ? 1.15f : -1.15f) + Random.Range(-0.35f, 0.35f);
                         float flDist = Random.Range(3.5f, 4.5f);
@@ -471,7 +471,7 @@ namespace Hellord
                     submerged = true;
                     Vector2 dTgt = e.bp5P - e.pos;
                     float dd = dTgt.magnitude;
-                    if (dd > 0.25f) vel = dTgt / dd * 4.6f;
+                    if (dd > 0.25f) vel = dTgt / dd * 5.4f;
                     e.animT += dt * 8f;
                     e.bp5T -= dt;
                     if (rip != null && rip.Length > 0) e.sr.sprite = rip[Mathf.FloorToInt(e.animT) % rip.Length];
@@ -501,10 +501,11 @@ namespace Hellord
                             Vector2 d = new Vector2(aim.x * cs - aim.y * sn, aim.x * sn + aim.y * cs);
                             FireBloodDroplet5(e.pos + Vector2.up * 0.45f, d, 4.2f, 0.22f, e.dmg, false, 3.6f);
                         }
+                        SpawnBloodSplash5(e.pos + aim * 0.35f, 0.25f);
                         bp5BurrowerSpits++;
                         HellordAudio.Play("enemy_hit", 1.15f);
                     }
-                    if (e.bp5T <= 0f) { e.bp5St = 0; e.bp5T = Random.Range(1.6f, 2.3f); }
+                    if (e.bp5T <= 0f) { e.bp5St = 0; e.bp5T = Random.Range(1.15f, 1.65f); }
                 }
             }
             else if (e.bp5 == 2) // Lantern Siphon
@@ -539,11 +540,15 @@ namespace Hellord
                     {
                         e.v44St = 1;
                         Vector2 aim = dist > 0.05f ? to / dist : Vector2.right;
-                        LaunchClotOrb5(e.pos + Vector2.up * 0.65f, aim, 3.55f, 3.5f, 0.24f, e.dmg, 3.9f, false, false);
+                        // HM-48: 3-orb crimson spread (-16, 0, +16 deg)
+                        LaunchClotOrb5(e.pos + Vector2.up * 0.65f, aim, 3.65f, 3.5f, 0.24f, e.dmg, 3.9f, false, false);
+                        FireBloodDroplet5(e.pos + Vector2.up * 0.65f, Rot49(aim, -16f), 4.15f, 0.20f, e.dmg * 0.85f, false, 3.6f);
+                        FireBloodDroplet5(e.pos + Vector2.up * 0.65f, Rot49(aim, 16f), 4.15f, 0.20f, e.dmg * 0.85f, false, 3.6f);
+                        SpawnBloodSplash5(e.pos + aim * 0.35f, 0.45f);
                         bp5SiphonCasts++;
                         HellordAudio.Play("enemy_hit", 0.95f);
                     }
-                    if (e.bp5T <= 0f) { e.bp5St = 0; e.bp5T = Random.Range(2.1f, 2.8f); }
+                    if (e.bp5T <= 0f) { e.bp5St = 0; e.bp5T = Random.Range(1.55f, 2.10f); }
                 }
             }
 

@@ -497,7 +497,11 @@ namespace Hellord
                             }
                         }
                     }
-                    FireKarmaShard6(e.pos + aim * 0.35f, aim, 5.2f, 0.22f, e.dmg, false, 1, 4.4f, false);
+                    // HM-48: twin pincer mirror-shard bolts (+/-18 deg)
+                    Vector2 dL6 = Rot49(aim, -18f).normalized;
+                    Vector2 dR6 = Rot49(aim, 18f).normalized;
+                    FireKarmaShard6(e.pos + dL6 * 0.35f, dL6, 5.25f, 0.21f, e.dmg * 0.90f, false, 1, 4.2f, false);
+                    FireKarmaShard6(e.pos + dR6 * 0.35f, dR6, 5.25f, 0.21f, e.dmg * 0.90f, false, 1, 4.2f, false);
                     mc6WraithShots++;
                     HellordAudio.Play("enemy_hit", 1.15f);
 
@@ -525,7 +529,7 @@ namespace Hellord
                 if (e.mc6T <= 0f)
                 {
                     e.mc6St = 0;
-                    e.mc6T = Random.Range(1.75f, 2.35f);
+                    e.mc6T = Random.Range(1.35f, 1.85f);
                 }
             }
 
@@ -541,49 +545,78 @@ namespace Hellord
             Vector2 toH = _heroPos - e.pos;
             float dH = toH.magnitude;
             Vector2 dirH = dH > 0.05f ? toH / dH : Vector2.right;
+            float sp = e.freezeT > 0 || e.stun53 > 0 || e.stag1434 > 0 ? 0f : e.speed * (e.chillT > 0 ? EnemyChillMul1825 : 1f) * (e.slowT > 0 ? 1f - e.slowAmt : 1f);
+            float dashBase = e.freezeT > 0 || e.stun53 > 0 ? 0f : e.speed * (e.chillT > 0 ? EnemyChillMul1825 : 1f) * (e.slowT > 0 ? 1f - e.slowAmt : 1f);
 
             if (e.mc6St == 0)
             {
-                // Hover steadily at 4.5..7.0 u
-                Vector2 move = Vector2.zero;
-                if (dH > 7.0f) move = dirH;
-                else if (dH < 4.2f) move = -dirH * 0.75f;
-                else move = new Vector2(-dirH.y, dirH.x) * 0.45f;
-                float sp = e.freezeT > 0 || e.stun53 > 0 || e.stag1434 > 0 ? 0f : e.speed * (e.chillT > 0 ? EnemyChillMul1825 : 1f) * (e.slowT > 0 ? 1f - e.slowAmt : 1f);
-                e.pos += move * (sp * dt);
+                // HM-48: aggressive advance into cleaver lunge range
+                e.pos += dirH * (sp * dt);
                 ClampToRoom(ref e.pos, 12);
+                KitClamp2155(ref e.pos, 14);
                 e.mc6T -= dt;
-                if (e.mc6T <= 0f && dH < 10.5f)
+                if (e.mc6T <= 0f && dH < 6.0f && dH > 1.2f && sp > 0f)
                 {
-                    e.mc6St = 1; // Raise bronze Karma Mirror tablet
-                    e.mc6T = 0.58f;
+                    e.mc6St = 1; // Fast cleaver wind-up
+                    e.mc6T = 0.40f;
                     e.animT = 0f;
                     e.mc6P = dirH;
+                    SpawnMirrorSigilFx6(e.pos, 0.38f);
                 }
-                if (Bz4Strip46(fr)) Bz4Walk46(e, fr, move, dirH, e.animT * 8f); // HM-46 Berserk Batch 4 directional walk
+                if (Bz4Strip46(fr)) Bz4Walk46(e, fr, dirH, dirH, e.animT * 8f);
                 else { e.sr.sprite = fr[Mathf.FloorToInt(e.animT * 6f) % 4]; e.sr.flipX = dirH.x < -0.05f; }
+            }
+            else if (e.mc6St == 1)
+            {
+                e.mc6T -= dt;
+                int f = 4 + Mathf.Clamp(Mathf.FloorToInt((1f - e.mc6T / 0.40f) * 4f), 0, 3);
+                if (Bz4Strip46(fr)) Bz4Face46(e, fr, e.mc6P, e.animT * 8f);
+                else { e.sr.sprite = fr[f]; e.sr.flipX = e.mc6P.x < -0.05f; }
+                if (e.mc6T <= 0f)
+                {
+                    e.mc6St = 2; // Cleaver lunge
+                    e.mc6T = 0.30f;
+                    HellordAudio.Play("enemy_hit", 0.92f);
+                }
+            }
+            else if (e.mc6St == 2)
+            {
+                e.pos += e.mc6P * (dashBase * 3.05f * dt);
+                ClampToRoom(ref e.pos, 12);
+                KitClamp2155(ref e.pos, 14);
+                if (Bz4Strip46(fr)) Bz4Face46(e, fr, e.mc6P, e.animT * 10f);
+                else { e.sr.sprite = fr[7]; e.sr.flipX = e.mc6P.x < -0.05f; }
+                e.mc6T -= dt;
+                if (e.mc6T <= 0f)
+                {
+                    // HM-48: finish cleaver lunge with short-range 3-shard arc cleave (-22, 0, +22 deg)
+                    Vector2 aim = e.mc6P.sqrMagnitude > 0.01f ? e.mc6P.normalized : dirH;
+                    for (int k = -1; k <= 1; k++)
+                    {
+                        Vector2 sd = Rot49(aim, k * 22f).normalized;
+                        FireKarmaShard6(e.pos + sd * 0.42f, sd, 5.4f, 0.21f, e.dmg * 0.85f, false, 0, 1.35f, false);
+                    }
+                    SpawnMirrorSigilFx6(e.pos + aim * 0.4f, 0.44f);
+                    mc6CensorCasts++;
+                    e.mc6St = 3;
+                    e.mc6T = 0.45f;
+                }
             }
             else
             {
                 e.mc6T -= dt;
-                int f = 4 + Mathf.Clamp(Mathf.FloorToInt((1f - e.mc6T / 0.58f) * 4f), 0, 3);
-                if (Bz4Strip46(fr)) Bz4Face46(e, fr, e.mc6P, e.animT * 8f); // HM-46 Berserk Batch 4
-                else { e.sr.sprite = fr[f]; e.sr.flipX = e.mc6P.x < -0.05f; }
+                if (Bz4Strip46(fr)) Bz4Walk46(e, fr, Vector2.zero, dirH, e.animT * 8f);
                 if (e.mc6T <= 0f)
                 {
-                    Vector2 aim = (_heroPos - e.pos).sqrMagnitude > 0.05f ? (_heroPos - e.pos).normalized : e.mc6P;
-                    float travel = Mathf.Clamp(dH * 0.72f, 2.8f, 3.8f);
-                    LaunchMirrorPrismOrb6(e.pos + aim * 0.4f, aim, 3.95f, travel, e.dmg, 4.9f, false, false);
-                    mc6CensorCasts++;
-                    HellordAudio.Play("enemy_hit", 0.92f);
                     e.mc6St = 0;
-                    e.mc6T = Random.Range(2.1f, 2.8f);
+                    e.mc6T = Random.Range(1.35f, 1.90f);
                 }
             }
 
             e.tr.position = e.pos;
-            e.sr.color = e.hitT > 0 ? Color.white : Color.white;
-            if (dH < e.radius + 0.35f) HurtHero(e.dmg * 0.65f, "bronze_censor");
+            e.sr.color = Color.white;
+            float hitRad = e.mc6St == 2 ? e.radius + 0.50f : e.radius + 0.35f;
+            if (dH < hitRad) HurtHero(e.mc6St == 2 ? e.dmg * 1.05f : e.dmg * 0.65f, "bronze_censor");
         }
 
         bool DeathMirrorCourtDemon6(Enemy e, float dt)

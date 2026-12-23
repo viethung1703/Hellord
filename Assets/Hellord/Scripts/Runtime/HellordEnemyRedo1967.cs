@@ -92,7 +92,7 @@ namespace Hellord
         /// <summary>Called at the end of SpawnEnemyAt: reset the t1967 state (also when the redo is off, so a toggle mid-run starts clean).</summary>
         void Spawned1967(Enemy e)
         {
-            e.s1967 = 0; e.n1967 = 0; e.gen1967 = ++_gen1967; e.mod1967 = 0; e.t1967 = 0; e.cd1967 = Random.value * 1.5f; e.cd2_1967 = 0f; e.born1967 = runTime;
+            e.s1967 = 0; e.n1967 = 0; e.gen1967 = ++_gen1967; e.mod1967 = 0; e.t1967 = 0; e.cd1967 = 0.30f + Random.value * 0.55f; e.cd2_1967 = 0f; e.born1967 = runTime;
             e.tellT1967 = 0; e.relT1967 = 0; e.inflate1967 = 0; e.fx1967 = 0; e.a1967 = Vector2.zero; e.roll1967 = false; e.tell1967 = false; e.atk1971 = null; // t1971 pooled enemies never resume an old attack row
         }
 
@@ -300,7 +300,7 @@ namespace Hellord
             {
                 if (e.atk1971 != null && (e.atk1971.attack == "shoot" || e.atk1971.attack == "spit")) { v = Vector2.zero; return true; } // t1971 recover frames: stand still until the row ends on the walk pose
                 if (e.s49 != 0 || e.cd1967 > 0) return false;
-                if (ghoul && e.cd49 <= 0 && Complex49) return false; // the grab is ready: grab first (t1969: floor 1 has no grab, so spit on the spit cooldown alone)
+                if (ghoul && e.cd49 <= 0) return false; // HM-48: Floor 1 Ghouls grab when ready, then spit while grab cools down
                 float lo = ghoul ? T.ghoulSpitMinU1967 : T.impShotMinU1967, hi = ghoul ? T.ghoulSpitMaxU1967 : T.impShotMaxU1967;
                 if (dist < lo || dist > hi || !CanStart1967(e)) return false;
                 e.s1967 = 1; e.t1967 = L = AtkBegin1971(e, ghoul ? "spit" : "shoot", dir, L); D2Atk1447(e); // t1971 tell = the art wind-up frames
@@ -314,6 +314,7 @@ namespace Hellord
             float spd = ghoul ? T.ghoulSpitSpeed1967 : T.impShotSpeed1967;
             AtkStrike1971(e); Vector2 mz = AtkMuzzle1971(e); // t1971 the bullet leaves the hand / mouth on the strike frame
             Fire49(mz, LeadDir1967(mz, spd, ghoul ? 0f : T.impShotLead1967) * spd, r, (ghoul ? T.ghoulSpitDmg1967 : T.impShotDmg1967) * EDmg49, E32(col), ghoul ? "ghoul_bile" : "imp_shot");
+            if (ghoul) hm48GhoulSpits++; else hm48ImpShots++;
             HellordAudio.Play(ghoul ? "bone_orbit_hit" : "fireball_cast", ghoul ? 0.6f : 1.8f);
             e.s1967 = 0; e.cd1967 = ghoul ? T.ghoulSpitCdS1967 : T.impShotCdS1967; return true;
         }
