@@ -38,8 +38,8 @@ namespace Hellord
             return arr;
         }
 
-        public static Sprite[] Ferryman() => SlicePath(Dir + "enemy_lantern_ferryman", 1, new Vector2(0.5f, 0.12f));
-        public static Sprite[] Specter() => SlicePath(Dir + "enemy_hanged_specter", 1, new Vector2(0.5f, 0.12f));
+        public static Sprite[] Ferryman() => SlicePath(Dir + "enemy_lantern_ferryman", 24, new Vector2(18f / 36f, (42f - 40f) / 42f)); // HM-46 Berserk Batch 5: 24-frame strip (walk S/E/N/W 0-15, gore death 16-23), feet pivot (18, 40)
+        public static Sprite[] Specter() => SlicePath(Dir + "enemy_hanged_specter", 24, new Vector2(18f / 36f, (40f - 38f) / 40f)); // HM-46 Berserk Batch 5: 24-frame strip, feet pivot (18, 38)
 
         // White Impermanence (Option 4C, VH pick Dec 23 2026): PixelLab 64x64 strips, feet baseline y=62 from top
         // (= 1 px above cell bottom). Pivot sits on that baseline so every frame shares one ground line with 0 jitter.
@@ -235,6 +235,7 @@ namespace Hellord
             var fr = NaiheArt8.Ferryman();
             if (fr == null || fr.Length == 0) return;
             e.sr.sprite = fr[0];
+            Vector2 bz5P0 = e.pos; // HM-46 Berserk Batch 5
 
             Vector2 toH = _heroPos - e.pos;
             float dH = toH.magnitude;
@@ -297,10 +298,11 @@ namespace Hellord
                 }
             }
 
+            if (Bz5Strip46(fr)) Bz5Walk46(e, fr, e.pos - bz5P0, dirH, e.animT * 9f); // HM-46 Berserk Batch 5 directional walk
             e.tr.position = new Vector3(e.pos.x, e.pos.y, 0f);
             e.tr.localScale = new Vector3(sx, sy, 1f);
             e.tr.rotation = Quaternion.Euler(0f, 0f, rotZ);
-            e.sr.flipX = toH.x < 0f;
+            e.sr.flipX = toH.x < 0f && !Bz5Strip46(fr); // HM-46 Berserk Batch 5: west is its own row, no flip
             e.sr.sortingOrder = YSort(e.pos.y);
             e.sr.color = e.hitT > 0 ? Color.white : (e.nb8St == 1 ? new Color(0.88f, 1f, 1f, 1f) : Color.white);
 
@@ -313,6 +315,7 @@ namespace Hellord
             var fr = NaiheArt8.Specter();
             if (fr == null || fr.Length == 0) return;
             e.sr.sprite = fr[0];
+            Vector2 bz5P0 = e.pos; // HM-46 Berserk Batch 5
 
             Vector2 toH = _heroPos - e.pos;
             float dH = toH.magnitude;
@@ -382,10 +385,11 @@ namespace Hellord
                 }
             }
 
+            if (Bz5Strip46(fr)) { if (e.nb8St == 2) Bz5Face46(e, fr, e.nb8P, e.animT * 9f); else Bz5Walk46(e, fr, e.pos - bz5P0, dirH, e.animT * 9f); } // HM-46 Berserk Batch 5 directional walk
             e.tr.position = new Vector3(e.pos.x, e.pos.y + hoverY, 0f);
             e.tr.localScale = new Vector3(sx, sy, 1f);
             e.tr.rotation = Quaternion.Euler(0f, 0f, rotZ);
-            e.sr.flipX = (e.nb8St == 2 ? e.nb8P.x : toH.x) < 0f;
+            e.sr.flipX = (e.nb8St == 2 ? e.nb8P.x : toH.x) < 0f && !Bz5Strip46(fr); // HM-46 Berserk Batch 5: west is its own row, no flip
             e.sr.sortingOrder = YSort(e.pos.y);
             e.sr.color = e.hitT > 0 ? Color.white : (e.nb8St == 1 ? new Color(0.85f, 1f, 1f, 1f) : Color.white);
 
@@ -397,6 +401,7 @@ namespace Hellord
         bool DeathNaiheDemon8(Enemy e, float dt)
         {
             if (e.nb8 != 1 && e.nb8 != 2) return false;
+            if (Bz5Death46(e, dt)) return true; // HM-46 Berserk Batch 5: 8-frame gore death 16-23
             e.deathT += dt;
             float u = Mathf.Clamp01(e.deathT / 0.28f);
             e.sr.color = new Color(0.75f, 1f, 1f, 1f - u);
