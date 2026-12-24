@@ -313,7 +313,7 @@ namespace Hellord
             HellordAudio.Play("boss_roar", 1.16f);
 
             // Bespoke vermilion brush slash arc at Color.white (14 fps, YSort(_boss.pos.y) + 4)
-            SpawnBrushSlashArc9(_boss.pos + _jc9AimDir * 0.45f, _jc9AimDir);
+            SpawnBrushSlashArc9(DiyuBossB3Active55() ? DiyuBossB3CuiBrushTip55() + _jc9AimDir * 0.15f : _boss.pos + _jc9AimDir * 0.45f, _jc9AimDir); // HM-55: from the vermilion brush tip
 
             // Ink splatters at arc tips + forward center
             Vector2 leftTip = _boss.pos + Rot49(_jc9AimDir, halfArcDeg * 0.76f) * (brushRange * 0.78f);
@@ -568,7 +568,7 @@ namespace Hellord
 
                 Vector2 toH = _heroPos - _boss.pos;
                 Vector2 aim = toH.sqrMagnitude > 0.0025f ? toH.normalized : Vector2.down;
-                float spd = _phase2 ? 4.65f : 4.15f;
+                float spd = _phase2 ? 8.6f : 7.8f; // HM-55 timing pass (VH Dec 24: boss skill look too slow and weak): talisman fans were 4.65 / 4.15
 
                 // Staggered sweeping talisman fan with generous weave gaps between bolts
                 int count = _phase2 ? 7 : 6;
@@ -581,10 +581,10 @@ namespace Hellord
                 {
                     float deg = -half + k * step + offset;
                     Vector2 dir = Rot49(aim, deg).normalized;
-                    FireTalisman9(_boss.pos + dir * 0.65f, dir, spd, 0.21f, CuiDmg9(0.85f), true, 4.8f);
+                    FireTalisman9(DiyuBossB3Active55() ? DiyuBossB3CuiBook55(true) + dir * 0.15f : _boss.pos + dir * 0.65f, dir, spd, 0.21f, CuiDmg9(0.85f), true, 4.8f); // HM-55: from the raised open book
                 }
 
-                SpawnInkBurst9(_boss.pos + aim * 0.55f, 0.52f, 0.96f);
+                SpawnInkBurst9(DiyuBossB3Active55() ? DiyuBossB3CuiBook55(false) : _boss.pos + aim * 0.55f, DiyuBossB3Active55() ? 0f : 0.52f, 0.96f); // HM-55: burst at the raised book
                 _jc9FanParity = -_jc9FanParity;
                 HellordAudio.Play("enemy_hit", 1.12f);
                 _jc9SubT = _phase2 ? 0.58f : 0.72f;

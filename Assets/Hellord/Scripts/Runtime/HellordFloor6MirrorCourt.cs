@@ -81,7 +81,7 @@ namespace Hellord
         readonly List<MirrorPrismOrb6> _mc6PrismOrbs = new List<MirrorPrismOrb6>();
 
         // ---------------- One-shot Glass Shatter Bursts ----------------
-        class MirrorShatter6 { public SpriteRenderer sr; public float t; }
+        class MirrorShatter6 { public SpriteRenderer sr; public float t; public Sprite[] fr; }
         readonly List<MirrorShatter6> _mc6Shatters = new List<MirrorShatter6>();
 
         // ---------------- Quiet Temporary Floor Sigils (Wraith blink puffs) ----------------
@@ -165,6 +165,8 @@ namespace Hellord
             b.life = Mathf.Max(b.life, life);
             b.tag1967 = reflected ? Mc6ReflectedTag : 0;
             var strip = MirrorCourtArt6.KarmaShard();
+            var b2fx = fromBoss && Db2FxOn54() && BossKind44 == 6 ? Db2FxMirrorShard54() : null; // HM-54: stronger Mirror Judge karma shards
+            if (b2fx != null && b2fx.Length > 0) strip = b2fx;
             if (strip != null && strip.Length > 0 && b.sr != null)
             {
                 b.own1998 = true;
@@ -176,6 +178,7 @@ namespace Hellord
                 if (b.core != null) b.core.enabled = false;
                 b.sr.transform.localScale = Vector3.one;
                 AimLance2294(b);
+                if (strip == b2fx) Db2FxShade54(b.sr, 6, 0.05f);
             }
             return b;
         }
@@ -203,15 +206,18 @@ namespace Hellord
             });
         }
 
-        void SpawnMirrorShatter6(Vector2 pos, float yOff = 0.55f)
+        void SpawnMirrorShatter6(Vector2 pos, float yOff = 0.55f, bool bossFx = false)
         {
             var fr = MirrorCourtArt6.ShatterBurst();
+            var b2fx = bossFx && Db2FxOn54() ? Db2FxMirrorShatter54() : null; // HM-54: stronger Mirror Judge shatter burst
+            if (b2fx != null && b2fx.Length > 0) fr = b2fx;
             if (fr == null || fr.Length == 0) return;
             var sr = NewSR("mc6_shatter", transform, fr[0], T2239.bulletSort49 + 4);
             sr.transform.position = new Vector3(pos.x, pos.y + yOff, 0f);
             sr.transform.localScale = Vector3.one;
             sr.color = Color.white;
-            _mc6Shatters.Add(new MirrorShatter6 { sr = sr, t = 0f });
+            if (fr == b2fx) Db2FxShade54(sr, 6, 0.05f);
+            _mc6Shatters.Add(new MirrorShatter6 { sr = sr, t = 0f, fr = fr });
         }
 
         void SpawnMirrorSigilFx6(Vector2 pos, float dur = 0.55f)
@@ -291,13 +297,14 @@ namespace Hellord
             }
 
             // 2. Update one-shot shatter bursts
-            var shFr = MirrorCourtArt6.ShatterBurst();
+            var shFrDefault = MirrorCourtArt6.ShatterBurst();
             for (int i = _mc6Shatters.Count - 1; i >= 0; i--)
             {
                 var s = _mc6Shatters[i];
+                var shFr = s.fr ?? shFrDefault;
                 s.t += dt;
                 if (s.sr == null || shFr == null || shFr.Length == 0) { _mc6Shatters.RemoveAt(i); continue; }
-                int f = Mathf.FloorToInt(s.t * 15f);
+                int f = Mathf.FloorToInt(s.t * (s.fr != null ? 18f : 15f));
                 if (f >= shFr.Length) { Destroy(s.sr.gameObject); _mc6Shatters.RemoveAt(i); continue; }
                 s.sr.sprite = shFr[f];
             }

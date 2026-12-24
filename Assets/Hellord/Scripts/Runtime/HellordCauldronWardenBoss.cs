@@ -347,7 +347,7 @@ namespace Hellord
             cw7LastMove = "oil_drop_rings";
             _cw7St = CwStRings;
             _cw7WavesLeft = _phase2 ? 3 : 2;
-            _cw7SubT = 0.48f; // Spin-up tell
+            _cw7SubT = 0.42f; // Spin-up tell
             Vector2 toH = _heroPos - _boss.pos;
             _cw7RingBaseDeg = Mathf.Atan2(toH.y, toH.x) * Mathf.Rad2Deg;
         }
@@ -396,7 +396,7 @@ namespace Hellord
                     }
 
                     // Molten-oil crescent slash wave right on the strike
-                    SpawnOilCleaveArc7(_boss.pos + _cw7AimDir * 0.45f, _cw7AimDir);
+                    SpawnOilCleaveArc7((DiyuBossB2Active54() ? DiyuBossB2YakshaLadleSlam54() : _boss.pos) + _cw7AimDir * 0.35f, _cw7AimDir); // HM-54: slammed ladle bowl
 
                     // Sizzling 3-puddle oil trench + splashes along the cleave arc
                     for (int k = -1; k <= 1; k++)
@@ -431,7 +431,7 @@ namespace Hellord
                     HellordAudio.Play("enemy_hit", 0.72f);
                     SpawnOilSplash7(_boss.pos, 0.2f, 0.95f);
                     int count = _phase2 ? 6 : 4;
-                    float tellDur = _phase2 ? 0.92f : 1.05f;
+                    float tellDur = _phase2 ? 0.80f : 0.90f; // HM-54 timing pass: was 0.92 / 1.05 s, still a readable tell
                     var spots = new List<Vector2>(count);
 
                     // Spot 0: near/leading the hero
@@ -495,6 +495,8 @@ namespace Hellord
         {
             var tellFr = BoilingOilArt7.GeyserTell();
             var eruptFr = BoilingOilArt7.GeyserErupt();
+            var eruptFx = Db2FxOn54() ? Db2FxGeyserErupt54() : null; // HM-54: stronger Yaksha geyser eruption
+            if (eruptFx != null && eruptFx.Length > 0) eruptFr = eruptFx;
 
             for (int i = _cw7Geysers.Count - 1; i >= 0; i--)
             {
@@ -518,6 +520,7 @@ namespace Hellord
                         if (eruptFr != null && eruptFr.Length > 0)
                         {
                             g.eruptSr = NewSR("cw7_geyser_erupt", transform, eruptFr[0], YSort(g.pos.y) + 2);
+                            if (eruptFr == eruptFx) Db2FxShade54(g.eruptSr, 7, 0.05f, 0.8f, 18f);
                             g.eruptSr.transform.position = new Vector3(g.pos.x, g.pos.y, 0f);
                             g.eruptSr.transform.localScale = Vector3.one * 1.15f;
                             g.eruptSr.color = Color.white;
@@ -575,21 +578,22 @@ namespace Hellord
                     Vector2 dir = Rot49(Vector2.right, ang).normalized;
                     // HM-42 fix: Fire49 applies the Gungeon-feel slow (x0.72) and the old ramp only overwrote velocity for 0.85 s,
                     // after which drops crawled at ~1.8 u/s and looked stalled. Now the ramp owns the speed for the drop's whole life.
-                    float startSpd = 3.3f;
-                    float endSpd = _phase2 ? 6.0f : 5.5f;
-                    var b = FireOilDrop7(_boss.pos + dir * 0.65f, dir, startSpd, 0.22f, WardenDmg7(0.85f), true, 4.8f);
+                    float startSpd = 5.4f; // HM-54 timing pass (VH Dec 24: boss skill look too slow and weak): was 3.3
+                    float endSpd = _phase2 ? 8.6f : 8.0f; // was 6.0 / 5.5
+                    Vector2 ringOrigin = DiyuBossB2Active54() ? DiyuBossB2YakshaLadleCast54(true) : _boss.pos; // HM-54: forward ladle bowl
+                    var b = FireOilDrop7(ringOrigin + dir * 0.40f, dir, startSpd, 0.22f, WardenDmg7(0.85f), true, 4.8f);
                     if (b != null)
                     {
                         _cw7AccelDrops.Add(new AccelOilDrop7
                         {
-                            b = b, dir = dir, age = 0f, startSpd = startSpd, endSpd = endSpd, rampDur = 0.9f
+                            b = b, dir = dir, age = 0f, startSpd = startSpd, endSpd = endSpd, rampDur = 0.45f
                         });
                         b.v = dir * startSpd; b.drag1998 = 0f;
                     }
                 }
                 _cw7RingBaseDeg += 48f; // Rotate weave lanes cleanly for next staggered ring
                 HellordAudio.Play("enemy_hit", 1.06f);
-                _cw7SubT = _phase2 ? 0.56f : 0.68f;
+                _cw7SubT = _phase2 ? 0.40f : 0.46f;
             }
             else
             {
@@ -599,12 +603,14 @@ namespace Hellord
         }
 
         // ---------------- Bespoke molten-oil cleave arc (one-shot, 6f @ 14 fps) ----------------
-        class OilCleaveArc7 { public SpriteRenderer sr; public float t; }
+        class OilCleaveArc7 { public SpriteRenderer sr; public float t; public Sprite[] fr; }
         readonly List<OilCleaveArc7> _cw7Arcs = new List<OilCleaveArc7>();
 
         void SpawnOilCleaveArc7(Vector2 pos, Vector2 dir)
         {
             var fr = BoilingOilArt7.CleaveArc();
+            var arcFx = Db2FxOn54() ? Db2FxCleaveArc54() : null; // HM-54: stronger Yaksha ladle cleave arc
+            if (arcFx != null && arcFx.Length > 0) fr = arcFx;
             if (fr == null || fr.Length == 0) return;
             if (dir.sqrMagnitude < 1e-5f) dir = Vector2.down;
             dir.Normalize();
@@ -613,18 +619,20 @@ namespace Hellord
             sr.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
             sr.transform.localScale = Vector3.one * 0.95f;
             sr.color = Color.white;
-            _cw7Arcs.Add(new OilCleaveArc7 { sr = sr, t = 0f });
+            if (fr == arcFx) Db2FxShade54(sr, 7, 0.05f);
+            _cw7Arcs.Add(new OilCleaveArc7 { sr = sr, t = 0f, fr = fr });
             cw7CleaveArcs++;
         }
 
         void UpdateOilCleaveArcs7(float dt)
         {
-            var fr = BoilingOilArt7.CleaveArc();
+            var frDefault = BoilingOilArt7.CleaveArc();
             for (int i = _cw7Arcs.Count - 1; i >= 0; i--)
             {
                 var a = _cw7Arcs[i];
+                var fr = a.fr ?? frDefault;
                 a.t += dt;
-                int f = Mathf.FloorToInt(a.t * 14f);
+                int f = Mathf.FloorToInt(a.t * (a.fr != null ? 18f : 14f));
                 if (a.sr == null || fr == null || f >= fr.Length)
                 {
                     if (a.sr != null) Destroy(a.sr.gameObject);

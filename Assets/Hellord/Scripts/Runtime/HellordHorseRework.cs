@@ -388,7 +388,7 @@ namespace Hellord
                     _hfSubT -= dt;
                     if (_hfSubT > 0f) return;
                     {
-                        Vector2 m = Muzzle2239;
+                        Vector2 m = DiyuBossB1CastFix53(2) ? DiyuBossB1Mouth53() : Muzzle2239; // HM-53 cast fix
                         int arms = _p2_2239 ? 4 : 3;
                         float stepDeg = (_p2_2239 ? 16f : 19f) * ((horseSpirals2292 & 1) == 0 ? 1f : -1f);
                         float ang = _hfSpinDeg + _hfSubI * stepDeg;
@@ -419,7 +419,7 @@ namespace Hellord
                     _hfSubT -= dt;
                     if (_hfSubT > 0f) return;
                     {
-                        Vector2 m = Muzzle2239;
+                        Vector2 m = DiyuBossB1CastFix53(2) ? DiyuBossB1Mouth53() : Muzzle2239; // HM-53 cast fix
                         float baseDeg = (_hfSubI & 1) == 0 ? 0f : 22.5f;
                         int rays = 8;
                         for (int i = 0; i < rays; i++)

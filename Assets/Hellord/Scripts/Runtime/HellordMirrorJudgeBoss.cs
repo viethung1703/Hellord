@@ -154,7 +154,7 @@ namespace Hellord
         void UpdateMirrorCloneProxy6(Enemy e, float dt)
         {
             e.hitT -= dt; e.animT += dt;
-            var fr = MirrorCourtArt6.Clone();
+            var fr = MirrorCCloneFrames56() ?? MirrorCourtArt6.Clone(); // HM-56: clones mirror the living karma mirror
             if (fr != null && fr.Length > 0)
                 e.sr.sprite = fr[Mathf.FloorToInt(e.animT * 7f) % fr.Length];
             e.sr.flipX = (_heroPos.x < e.pos.x);
@@ -164,7 +164,7 @@ namespace Hellord
 
         void OnMirrorCloneKilled6(Enemy e)
         {
-            SpawnMirrorShatter6(e.pos, 0.65f);
+            SpawnMirrorShatter6(e.pos, 0.65f, true);
             mj6ClonesShattered++;
             HellordAudio.Play("enemy_hit", 1.32f);
             for (int i = _mj6Clones.Count - 1; i >= 0; i--)
@@ -254,7 +254,7 @@ namespace Hellord
             {
                 _phase2 = true;
                 mj6Phase2T = Mathf.Max(0.01f, runTime - _bossSpawnT);
-                SpawnMirrorShatter6(_boss.pos, 0.7f);
+                SpawnMirrorShatter6(_boss.pos, 0.7f, true);
                 HellordAudio.Play("oxhead_phase_change");
             }
 
@@ -333,7 +333,7 @@ namespace Hellord
 
                 var totFr = MirrorCourtArt6.Totem();
                 var sigFr = MirrorCourtArt6.SigilGround();
-                _mj6RelayOrigin = _boss.pos;
+                _mj6RelayOrigin = MirrorCActive56() ? (MirrorCMouth56(false) - Vector2.up * 0.55f) : DiyuBossB2Active54() ? (DiyuBossB2JudgeBrush54(false) - Vector2.up * 0.55f) : _boss.pos; // HM-54: brush tip on open book; HM-56: open fanged mouth of the living karma mirror
                 for (int i = 0; i < pts.Length; i++)
                 {
                     var p = pts[i];
@@ -363,7 +363,7 @@ namespace Hellord
                 }
                 AddRelayLine6(prev, prev + _mj6RelayExitDir * 9.5f);
 
-                _mj6T = 0.72f; // crisp telegraph before firing the train
+                _mj6T = 0.46f; // HM-54 timing pass: telegraph before firing the train (was 0.72 s), still readable from the bounce-path lines
                 _mj6ShotsLeft = _phase2 ? 9 : 6;
                 HellordAudio.Play("enemy_hit", 1.15f);
             }
@@ -410,11 +410,11 @@ namespace Hellord
                         sig = NewSR("mj6_clone_sig", transform, sigFr[0], HellordRoom.BaseOrder + 42);
                         sig.transform.position = new Vector3(p.x, p.y - 0.1f, 0f);
                     }
-                    SpawnMirrorShatter6(p, 0.65f);
+                    SpawnMirrorShatter6(p, 0.65f, true);
                     _mj6Clones.Add(new MirrorCloneRef6 { e = ce, sigil = sig, life = 5.5f });
                     mj6ClonesSpawned++;
                 }
-                _mj6T = 0.55f;
+                _mj6T = 0.46f;
                 _mj6ShotsLeft = _phase2 ? 3 : 2;
                 HellordAudio.Play("enemy_hit", 1.25f);
             }
@@ -435,8 +435,8 @@ namespace Hellord
                 }
                 _mj6PrismSr = NewSR("mj6_prism_core", transform, pFr != null ? pFr[0] : HArt.Pixel(), HellordRoom.BaseOrder + 220);
                 _mj6PrismSr.transform.position = new Vector3(mid.x, mid.y + 0.55f, 0f);
-                SpawnMirrorShatter6(mid, 0.55f);
-                _mj6T = 0.55f;
+                SpawnMirrorShatter6(mid, 0.55f, true);
+                _mj6T = 0.46f;
                 _mj6ShotsLeft = _phase2 ? 3 : 2;
                 HellordAudio.Play("enemy_hit", 1.05f);
             }
@@ -473,7 +473,7 @@ namespace Hellord
                     sr.transform.position = new Vector3(p.x, p.y + 0.55f, 0f);
                     _mj6Panes.Add(new MirrorPane6 { sr = sr, pos = p, fireDir = fdir, age = 0f, shattered = false });
                 }
-                _mj6T = 0.85f; // crack telegraph
+                _mj6T = 0.64f; // crack telegraph (HM-54 timing pass: was 0.85 s)
                 _mj6Sub = 0;   // next pane index to shatter
                 HellordAudio.Play("enemy_hit", 1.22f);
             }
@@ -491,10 +491,10 @@ namespace Hellord
                     bullet = "ws_bullet_mirror",
                     colorHex = 0xc0cbdc,
                     count = 1,
-                    speed = _phase2 ? 5.6f : 4.9f,
+                    speed = _phase2 ? 8.6f : 7.8f,
                     spreadDeg = 0f,
                     volleys = _phase2 ? 4 : 3,
-                    volleyGapS = _phase2 ? 0.42f : 0.52f,
+                    volleyGapS = _phase2 ? 0.32f : 0.38f,
                     radius = 0.23f,
                     dmgMul = 0.95f,
                     bounces = 1,
@@ -503,7 +503,7 @@ namespace Hellord
                 };
                 ShootersFire2239(pat, 0.72f, false);
                 sc2239WallSkills++;
-                _mj6T = _phase2 ? 2.55f : 2.35f;
+                _mj6T = _phase2 ? 2.05f : 1.95f;
             }
         }
 
@@ -525,14 +525,17 @@ namespace Hellord
                 if (_mj6SubT <= 0f && _mj6ShotsLeft > 0)
                 {
                     _mj6ShotsLeft--;
-                    _mj6SubT = _phase2 ? 0.13f : 0.16f;
+                    _mj6SubT = _phase2 ? 0.07f : 0.08f; // HM-54 timing pass: faster bolt train (was 0.13 / 0.16 s)
                     var shFr = MirrorCourtArt6.KarmaShard();
+                    var relFx = Db2FxOn54() ? Db2FxRelayBolt54() : null; // HM-54: stronger Mirror Judge relay bolt
+                    if (relFx != null && relFx.Length > 0) shFr = relFx;
                     var sr = NewSR("mj6_rel_bolt", transform, shFr != null ? shFr[0] : HArt.Pixel(), T2239.bulletSort49 + 3);
+                    if (shFr == relFx && relFx != null) Db2FxShade54(sr, 6, 0.05f);
                     sr.transform.position = new Vector3(_mj6RelayOrigin.x, _mj6RelayOrigin.y + 0.55f, 0f);
                     _mj6RelayBolts.Add(new RelayBolt6
                     {
                         sr = sr, pos = _mj6RelayOrigin, segIdx = 0,
-                        speed = _phase2 ? 8.2f : 7.0f, dmg = JudgeBulletDmg6(0.95f), age = 0f
+                        speed = _phase2 ? 18.5f : 17.0f, dmg = JudgeBulletDmg6(0.95f), age = 0f // HM-54 timing pass: relay bolts 7.0 -> 17.0 u/s (the ~40 u mirror-to-mirror path made the relay last ~4.5 s even at 11.5)
                     });
                     HellordAudio.Play("enemy_hit", 1.32f);
                 }
@@ -559,7 +562,9 @@ namespace Hellord
                     n.sigil.sprite = sigFr[Mathf.FloorToInt(n.age * 7f) % sigFr.Length];
             }
 
-            var shFr = MirrorCourtArt6.KarmaShard();
+            var shFrDefault6 = MirrorCourtArt6.KarmaShard();
+            var relFxU = Db2FxOn54() ? Db2FxRelayBolt54() : null;
+            var shFr = relFxU != null && relFxU.Length > 0 ? relFxU : shFrDefault6;
             for (int i = _mj6RelayBolts.Count - 1; i >= 0; i--)
             {
                 var b = _mj6RelayBolts[i];
@@ -581,7 +586,7 @@ namespace Hellord
                     {
                         b.pos = target.pos;
                         target.flashT = 0.28f;
-                        SpawnMirrorShatter6(target.pos, 0.55f);
+                        SpawnMirrorShatter6(target.pos, 0.55f, true);
                         mj6RelayBounces++;
                         b.segIdx++;
                         if (b.segIdx >= _mj6RelayNodes.Count)
@@ -602,7 +607,7 @@ namespace Hellord
                     if (mode == Mode.Play && (_heroPos - b.pos).sqrMagnitude < 0.48f * 0.48f)
                     {
                         HurtHero(b.dmg, "mirror_relay");
-                        SpawnMirrorShatter6(b.pos, 0.55f);
+                        SpawnMirrorShatter6(b.pos, 0.55f, true);
                         Destroy(b.sr.gameObject);
                         _mj6RelayBolts.RemoveAt(i);
                     }
@@ -624,10 +629,10 @@ namespace Hellord
             if (_mj6ShotsLeft > 0)
             {
                 _mj6ShotsLeft--;
-                float spd = _phase2 ? 5.6f : 4.9f;
+                float spd = _phase2 ? 8.8f : 8.0f; // HM-54 timing pass (Fire49 x0.72 -> ~5.8 / 6.3 u/s actual)
                 float dmg = JudgeBulletDmg6(0.9f);
                 // Real Judge fires a paired parallel cross-line with a clean weave gap
-                FireSymmetryPair6(_boss.pos, _heroPos, spd, dmg);
+                FireSymmetryPair6(MirrorCActive56() ? MirrorCMouth56(true) : DiyuBossB2Active54() ? DiyuBossB2JudgeBrush54(true) : _boss.pos, _heroPos, spd, dmg); // HM-54: brush tip on open book; HM-56: open fanged mouth
                 // Every surviving Mirror Clone fires its synchronized mirrored cross-line
                 for (int i = 0; i < _mj6Clones.Count; i++)
                 {
@@ -636,7 +641,7 @@ namespace Hellord
                         FireSymmetryPair6(ce.pos, _heroPos, spd, dmg * 0.85f);
                 }
                 HellordAudio.Play("enemy_hit", 1.24f);
-                _mj6T = _phase2 ? 0.62f : 0.74f;
+                _mj6T = _phase2 ? 0.42f : 0.50f;
             }
             else
             {
@@ -668,7 +673,7 @@ namespace Hellord
                 {
                     if (c.e != null && c.e.alive && c.e.mc6 == 3)
                     {
-                        SpawnMirrorShatter6(c.e.pos, 0.65f);
+                        SpawnMirrorShatter6(c.e.pos, 0.65f, true);
                         c.e.alive = false; c.e.dying = false; c.e.mc6 = 0;
                         if (c.e.sr != null) { c.e.sr.enabled = false; c.e.sr.gameObject.SetActive(false); }
                     }
@@ -689,8 +694,8 @@ namespace Hellord
                 _mj6ShotsLeft--;
                 // Alternating cardinal (+) and diagonal (x) paired opposite-wall prism orbs
                 float baseDeg = (_mj6Sub++ & 1) == 0 ? 18f : 63f;
-                float orbSpd = _phase2 ? 5.1f : 4.4f;
-                float splitSpd = _phase2 ? 5.4f : 4.7f;
+                float orbSpd = _phase2 ? 7.6f : 6.8f;
+                float splitSpd = _phase2 ? 8.4f : 7.6f;
                 float dmg = JudgeBulletDmg6(0.95f);
                 for (int k = 0; k < 4; k++)
                 {
@@ -699,11 +704,11 @@ namespace Hellord
                     LaunchMirrorPrismOrb6(_mj6PrismPos + d * 0.35f, d, orbSpd, 20f, dmg, splitSpd, true, true);
                 }
                 HellordAudio.Play("enemy_hit", 1.08f);
-                _mj6T = _phase2 ? 0.72f : 0.85f;
+                _mj6T = _phase2 ? 0.50f : 0.58f;
             }
             else
             {
-                SpawnMirrorShatter6(_mj6PrismPos, 0.55f);
+                SpawnMirrorShatter6(_mj6PrismPos, 0.55f, true);
                 ClearPrismCore6();
                 FinishJudgeMove6(_phase2 ? 0.85f : 1.08f);
             }
@@ -742,18 +747,18 @@ namespace Hellord
                 var pane = _mj6Panes[_mj6Sub++];
                 pane.shattered = true;
                 if (pane.sr != null) { Destroy(pane.sr.gameObject); pane.sr = null; }
-                SpawnMirrorShatter6(pane.pos, 0.55f);
+                SpawnMirrorShatter6(pane.pos, 0.55f, true);
                 mj6PaneShatters++;
 
                 // Launch a crisp 3-shard staggered sweeping ribbon with safe gaps between panes
                 Vector2 perp = new Vector2(-pane.fireDir.y, pane.fireDir.x);
-                float spd = _phase2 ? 5.5f : 4.8f;
+                float spd = _phase2 ? 8.6f : 7.8f;
                 float dmg = JudgeBulletDmg6(0.9f);
                 FireKarmaShard6(pane.pos, pane.fireDir, spd, 0.22f, dmg, true, 0, 4.4f, true);
                 FireKarmaShard6(pane.pos + perp * 0.42f, pane.fireDir, spd * 0.88f, 0.22f, dmg, true, 0, 4.4f, true);
                 FireKarmaShard6(pane.pos - perp * 0.42f, pane.fireDir, spd * 0.88f, 0.22f, dmg, true, 0, 4.4f, true);
                 HellordAudio.Play("enemy_hit", 1.35f);
-                _mj6T = _phase2 ? 0.19f : 0.23f;
+                _mj6T = _phase2 ? 0.13f : 0.15f;
             }
             else
             {

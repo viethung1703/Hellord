@@ -732,17 +732,18 @@ namespace Hellord
             var bombFr = QilinFxArt2301.Bomb();
             Sprite bombSp = (bombFr != null && bombFr.Length > 0) ? bombFr[0] : null;
             Sprite shadSp = Disc49();
+            bool cf53 = DiyuBossB1CastFix53(4); Vector2 hand53 = cf53 ? DiyuBossB1Hand53() : e.pos; // HM-53 cast fix: bombs lobbed from the rider's raised hand
             for (int i = 0; i < spots.Count; i++)
             {
                 float flightS = 1.05f + i * 0.14f;
                 Sign2239("landing", spots[i], 0f, 0f, flightS);
                 SpriteRenderer sr = bombSp != null ? NewSR("qilin_bomb", transform, bombSp, T2239.bulletSort49 + 2) : null;
-                if (sr != null) { sr.color = Color.white; sr.transform.localScale = Vector3.one; sr.transform.position = new Vector3(e.pos.x, e.pos.y + 0.7f, 0f); }
+                if (sr != null) { sr.color = Color.white; sr.transform.localScale = Vector3.one; sr.transform.position = cf53 ? new Vector3(hand53.x, hand53.y, 0f) : new Vector3(e.pos.x, e.pos.y + 0.7f, 0f); }
                 SpriteRenderer sh = shadSp != null ? NewSR("qilin_bomb_sh", transform, shadSp, T2239.bossWarnOrder948 - 2) : null;
                 if (sh != null) { sh.color = new Color(0.09f, 0.08f, 0.14f, 0.42f); sh.transform.position = new Vector3(e.pos.x, e.pos.y, 0f); }
                 _qBombs.Add(new QilinBomb2301
                 {
-                    start = e.pos,
+                    start = cf53 ? hand53 - Vector2.up * 0.55f : e.pos, // flight adds +0.55 visual lift
                     target = spots[i],
                     age = 0f,
                     flightS = flightS,
@@ -765,6 +766,7 @@ namespace Hellord
             float spread = _p2_2239 ? 64f : 48f;
             float spd = _p2_2239 ? 6.4f : 5.7f;
             var wheelFr = QilinFxArt2301.Wheel();
+            bool cfw53 = DiyuBossB1CastFix53(4); Vector2 worg53 = cfw53 ? DiyuBossB1QilinWheel53() : e.pos; // HM-53 cast fix: wheels leave the chariot front
             Sprite wSp = (wheelFr != null && wheelFr.Length > 0) ? wheelFr[0] : null;
             for (int k = 0; k < n; k++)
             {
@@ -776,11 +778,11 @@ namespace Hellord
                     sr.color = Color.white;
                     sr.transform.localScale = Vector3.one;
                     sr.transform.localRotation = Quaternion.identity; // pre-spun 6-spoke frames, do NOT spin Transform
-                    sr.transform.position = new Vector3(e.pos.x, e.pos.y + 0.55f, 0f);
+                    sr.transform.position = cfw53 ? new Vector3(worg53.x, worg53.y + 0.55f, 0f) : new Vector3(e.pos.x, e.pos.y + 0.55f, 0f);
                 }
                 _qWheels.Add(new QilinWheel2301
                 {
-                    pos = e.pos,
+                    pos = worg53,
                     vel = dir * spd,
                     age = 0f,
                     life = 7.5f,
@@ -950,7 +952,7 @@ namespace Hellord
                     float curDeg = _qBreathStartDeg + _qBreathSweepDeg * u;
                     Vector2 dir = new Vector2(Mathf.Cos(curDeg * Mathf.Deg2Rad), Mathf.Sin(curDeg * Mathf.Deg2Rad));
                     if (_bossBody != null) _bossBody.flipX = dir.x < 0f;
-                    Vector2 mouth = QMouth44(e.pos, dir);
+                    Vector2 mouth = DiyuBossB1CastFix53(4) ? DiyuBossB1Mouth53() : QMouth44(e.pos, dir); // HM-53 cast fix
 
                     if (_qBreathSr != null)
                     {

@@ -98,6 +98,10 @@ namespace Hellord
             { var a463 = System.Environment.GetCommandLineArgs(); int i463 = System.Array.IndexOf(a463, "-berserkBatch3Playtest"); if (i463 >= 0) StartCoroutine(BerserkBatch3PlaytestCo46(i463 + 1 < a463.Length && !a463[i463 + 1].StartsWith("-") ? a463[i463 + 1] : "/workspace/hm46_berserk_batch3")); } // HM-46 Batch 3
             { var a462 = System.Environment.GetCommandLineArgs(); int i462 = System.Array.IndexOf(a462, "-berserkBatch2Playtest"); if (i462 >= 0) StartCoroutine(BerserkBatch2PlaytestCo46(i462 + 1 < a462.Length && !a462[i462 + 1].StartsWith("-") ? a462[i462 + 1] : "/workspace/hm46_berserk_batch2")); } // HM-46 Batch 2
             { var a46 = System.Environment.GetCommandLineArgs(); int i46 = System.Array.IndexOf(a46, "-berserkBatch1Playtest"); if (i46 >= 0) StartCoroutine(BerserkBatch1PlaytestCo46(i46 + 1 < a46.Length && !a46[i46 + 1].StartsWith("-") ? a46[i46 + 1] : "/workspace/hm46_berserk_batch1")); } // HM-46
+            { var a53 = System.Environment.GetCommandLineArgs(); int i53 = System.Array.IndexOf(a53, "-diyuBossB1Playtest"); if (i53 >= 0) StartCoroutine(DiyuBossB1PlaytestCo53(i53 + 1 < a53.Length && !a53[i53 + 1].StartsWith("-") ? a53[i53 + 1] : "/workspace/hm53_diyu_boss_b1")); } // HM-53 Diyu Boss Batch 1
+            { var a54 = System.Environment.GetCommandLineArgs(); int i54 = System.Array.IndexOf(a54, "-diyuBossB2Playtest"); if (i54 >= 0) StartCoroutine(DiyuBossB2PlaytestCo54(i54 + 1 < a54.Length && !a54[i54 + 1].StartsWith("-") ? a54[i54 + 1] : "/workspace/hm54_diyu_boss_b2")); } // HM-54 Diyu Boss Batch 2
+            { var a55 = System.Environment.GetCommandLineArgs(); int i55 = System.Array.IndexOf(a55, "-diyuBossB3Playtest"); if (i55 >= 0) StartCoroutine(DiyuBossB3PlaytestCo55(i55 + 1 < a55.Length && !a55[i55 + 1].StartsWith("-") ? a55[i55 + 1] : "/workspace/hm55_diyu_boss_b3")); } // HM-55 Diyu Boss Batch 3
+            { var a56 = System.Environment.GetCommandLineArgs(); int i56 = System.Array.IndexOf(a56, "-mirrorCPlaytest"); if (i56 >= 0) StartCoroutine(MirrorCPlaytestCo56(i56 + 1 < a56.Length && !a56[i56 + 1].StartsWith("-") ? a56[i56 + 1] : "/workspace/hm56_mirror_c")); } // HM-56 Floor 6 living karma mirror
             { var a10 = System.Environment.GetCommandLineArgs(); int i10 = System.Array.IndexOf(a10, "-floor10Playtest"); if (i10 >= 0) StartCoroutine(Floor10PlaytestCo(i10 + 1 < a10.Length && !a10[i10 + 1].StartsWith("-") ? a10[i10 + 1] : "/workspace/hm45_floor10")); }
         }
 
@@ -220,7 +224,7 @@ namespace Hellord
         /// <summary>v0.0.23 debug/clip only: '-starthp 0.12' starts each run at that HP fraction (to film the low-HP edge pulse). Off unless passed.</summary>
         static readonly float ArgStartHp = ParseStartHp();
         static float ParseStartHp() { var a = System.Environment.GetCommandLineArgs(); int i = System.Array.IndexOf(a, "-starthp"); return i >= 0 && i + 1 < a.Length && float.TryParse(a[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var f) ? Mathf.Clamp01(f) : 0f; }
-        void LateUpdate() { UpdateAtmos(); } // v0.0.22 hell atmosphere (HellordAtmos.cs), after the camera moved
+        void LateUpdate() { UpdateAtmos(); UpdateDb2FxFlash54(); } // HM-54: Boss Batch 2 skill FX spawn flashes // v0.0.22 hell atmosphere (HellordAtmos.cs), after the camera moved
         void Update()
         {
             if (toastT > 0) toastT -= Time.unscaledDeltaTime;

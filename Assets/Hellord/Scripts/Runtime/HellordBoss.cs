@@ -375,7 +375,7 @@ namespace Hellord
             _animT += dt; var a = HArt.BossAnims[_anim]; int f = HArt.BossFrame(a, _animT, out _animDone);
             var frames = _raging ? _bossRageF : _bossF; _bossBody.sprite = frames[f];
             _bossBody.flipX = faceWest && (_anim.EndsWith("_E") || _anim.StartsWith("horn") || _anim.StartsWith("stomp") || _anim == "idle" || _anim == "roar" || _anim == "hurt" || _anim == "stun_loop" || _anim == "phase_change" || _anim == "death");
-            AnimateGorilla44(dt, faceWest); AnimateQilin44(dt, faceWest); AnimateHorse53(dt, faceWest); AnimateCentipede5(dt, faceWest); AnimateMirrorJudge6(dt, faceWest); AnimateCauldronWarden7(dt, faceWest); AnimateWhiteImpermanence8(dt, faceWest); AnimateJudgeCui9(dt, faceWest); AnimateZhuanlun10(dt, faceWest); /* t502u */ // v0.0.44: PixelLab Gorilla / Qilin sheets override the recoloured Ox-Head frame
+            AnimateGorilla44(dt, faceWest); AnimateQilin44(dt, faceWest); AnimateHorse53(dt, faceWest); AnimateCentipede5(dt, faceWest); AnimateMirrorJudge6(dt, faceWest); AnimateCauldronWarden7(dt, faceWest); AnimateWhiteImpermanence8(dt, faceWest); AnimateJudgeCui9(dt, faceWest); AnimateZhuanlun10(dt, faceWest); /* t502u */ AnimateDiyuBossB1_53(dt, faceWest); AnimateDiyuBossB2_54(dt, faceWest); AnimateDiyuBossB3_55(dt, faceWest); AnimateMirrorC56(dt, faceWest); /* HM-53/HM-54/HM-55 Diyu Boss Batch 1, 2 & 3 strips draw last; HM-56 Floor 6 living karma mirror draws after Batch 2 */ // v0.0.44: PixelLab Gorilla / Qilin sheets override the recoloured Ox-Head frame
             if (_hpFlashT > 0) _hpFlashT -= dt;
         }
         void UpdateBossDeath(Enemy e, float dt)

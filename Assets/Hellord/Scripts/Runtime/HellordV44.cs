@@ -733,7 +733,7 @@ namespace Hellord
             return to;
         }
         /// <summary>v0.0.44: the boss root stays up until the PixelLab death row has played and held (Gorilla). Other bosses: true.</summary>
-        bool Death44Done() => QilinSheetOn44 ? (!QilinHsd44 || _animT >= QMsDeath.Sum44() / 1000f + T44.qDeathHoldS) : (!GorillaSheetOn44 || _animT >= GMsDeath.Sum44() / 1000f + T44.gDeathHoldS);
+        bool Death44Done() => (DiyuBossB1Active53() || DiyuBossB2Active54() || DiyuBossB3Active55() || MirrorCActive56()) ? _animT >= 6f / 7f + 0.7f : QilinSheetOn44 ? (!QilinHsd44 || _animT >= QMsDeath.Sum44() / 1000f + T44.qDeathHoldS) : (!GorillaSheetOn44 || _animT >= GMsDeath.Sum44() / 1000f + T44.gDeathHoldS);
         /// <summary>Picks the Gorilla sheet frame from the attack state (tell frames during tells, hit frame on impact, airborne frames in the leap). No-op when not the Gorilla, toggle off or sheet missing (recolour stays).</summary>
         void AnimateGorilla44(float dt, bool faceWest)
         {

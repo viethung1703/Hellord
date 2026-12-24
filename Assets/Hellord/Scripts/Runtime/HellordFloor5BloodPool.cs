@@ -82,11 +82,12 @@ namespace Hellord
             public Vector2 pos, dir;
             public float speed, travelled, maxDist, pauseT, pauseDur, age, dmg, splitSpeed;
             public bool paused, twinWave, fromBoss;
+            public Sprite[] fr; // HM-54: Boss Batch 2 stronger clot strip for boss clots (null = default)
         }
         readonly List<ClotOrb5> _bp5Clots = new List<ClotOrb5>();
 
         // ---------------- One-shot Blood Splash Bursts ----------------
-        class BloodSplash5 { public SpriteRenderer sr; public float age, dur; }
+        class BloodSplash5 { public SpriteRenderer sr; public float age, dur; public Sprite[] fr; }
         readonly List<BloodSplash5> _bp5Splashes = new List<BloodSplash5>();
 
         // ---------------- Shared Blood Droplet & Splash Helpers ----------------
@@ -98,6 +99,8 @@ namespace Hellord
                 if (isBoss) { b.boss2239 = true; bp2239Fired++; }
                 b.life = lifeOverride > 0f ? lifeOverride : Mathf.Max(b.life, isBoss ? T2239.bp2239LifeS : 4.2f);
                 var strip = BloodPoolArt5.BloodBullet();
+                var b2fx = isBoss && Db2FxOn54() ? Db2FxBloodDrop54() : null; // HM-54: stronger boss blood droplet (drawn facing +X)
+                if (b2fx != null && b2fx.Length > 0) strip = b2fx;
                 if (strip != null && strip.Length > 0 && b.sr != null)
                 {
                     b.own1998 = true;
@@ -108,27 +111,34 @@ namespace Hellord
                     if (b.core != null) b.core.enabled = false;
                     b.sr.transform.localScale = Vector3.one;
                     b.sr.transform.localRotation = Quaternion.identity;
+                    if (strip == b2fx) { b.lanceRot2294 = true; AimLance2294(b); Db2FxShade54(b.sr, 5, 0.06f); }
                 }
             }
             return b;
         }
 
-        internal void SpawnBloodSplash5(Vector2 worldPos, float yOffset = 0.25f)
+        internal void SpawnBloodSplash5(Vector2 worldPos, float yOffset = 0.25f, bool bossFx = false)
         {
             var fr = BloodPoolArt5.SplashBurst();
+            var b2fx = bossFx && Db2FxOn54() ? Db2FxBloodSplash54() : null; // HM-54: stronger Centipede splash burst
+            if (b2fx != null && b2fx.Length > 0) fr = b2fx;
             if (fr == null || fr.Length == 0) return;
             var sr = NewSR("bp5_splash", transform, fr[0], T2239 != null ? T2239.bulletSort49 + 3 : 2003);
             sr.transform.position = new Vector3(worldPos.x, worldPos.y + yOffset, 0f);
             sr.transform.localScale = Vector3.one;
             sr.color = Color.white;
-            _bp5Splashes.Add(new BloodSplash5 { sr = sr, age = 0f, dur = fr.Length / 14f });
+            if (fr == b2fx) Db2FxShade54(sr, 5, 0.06f);
+            _bp5Splashes.Add(new BloodSplash5 { sr = sr, age = 0f, dur = fr.Length / (fr == b2fx ? 18f : 14f), fr = fr });
         }
 
         internal void LaunchClotOrb5(Vector2 start, Vector2 dir, float speed, float maxDist, float pauseDur, float dmg, float splitSpeed, bool twinWave, bool fromBoss)
         {
             var fr = BloodPoolArt5.ClotOrb();
+            var b2fx = fromBoss && Db2FxOn54() ? Db2FxClot54() : null; // HM-54: stronger Centipede clot orb
+            if (b2fx != null && b2fx.Length > 0) fr = b2fx;
             if (fr == null || fr.Length == 0) return;
             var sr = NewSR("bp5_clot", transform, fr[0], T2239 != null ? T2239.bulletSort49 + 2 : 2002);
+            if (fr == b2fx) Db2FxShade54(sr, 5, 0.06f, 0.6f, 14f);
             sr.transform.position = new Vector3(start.x, start.y, 0f);
             sr.transform.localScale = Vector3.one;
             sr.color = Color.white;
@@ -147,7 +157,8 @@ namespace Hellord
                 splitSpeed = splitSpeed,
                 paused = false,
                 twinWave = twinWave,
-                fromBoss = fromBoss
+                fromBoss = fromBoss,
+                fr = fr
             });
         }
 
@@ -241,10 +252,11 @@ namespace Hellord
                 bp5MireDragS += dt;
 
             // Update splash bursts
-            var spFr = BloodPoolArt5.SplashBurst();
+            var spFrDefault = BloodPoolArt5.SplashBurst();
             for (int i = _bp5Splashes.Count - 1; i >= 0; i--)
             {
                 var s = _bp5Splashes[i];
+                var spFr = s.fr ?? spFrDefault;
                 s.age += dt;
                 if (s.sr == null || s.age >= s.dur || spFr == null || spFr.Length == 0)
                 {
@@ -257,11 +269,12 @@ namespace Hellord
             }
 
             // Update splitting Clot Orbs (both Lantern Siphon & Centipede)
-            var cFr = BloodPoolArt5.ClotOrb();
+            var cFrDefault = BloodPoolArt5.ClotOrb();
             RoomBox44(out var rlo, out var rhi);
             for (int i = _bp5Clots.Count - 1; i >= 0; i--)
             {
                 var c = _bp5Clots[i];
+                var cFr = c.fr ?? cFrDefault;
                 c.age += dt;
                 if (c.sr == null) { _bp5Clots.RemoveAt(i); continue; }
                 if (cFr != null && cFr.Length > 0)
@@ -277,7 +290,7 @@ namespace Hellord
                     if ((c.pos - _heroPos).sqrMagnitude < 0.72f * 0.72f)
                     {
                         HurtHero(c.dmg, "blood_clot", false, false);
-                        SpawnBloodSplash5(c.pos, 0.1f);
+                        SpawnBloodSplash5(c.pos, 0.1f, c.fromBoss);
                         Destroy(c.sr.gameObject);
                         _bp5Clots.RemoveAt(i);
                         continue;
@@ -299,7 +312,7 @@ namespace Hellord
                     c.sr.transform.localScale = new Vector3(pulse, pulse, 1f);
                     if (c.pauseT >= c.pauseDur)
                     {
-                        SpawnBloodSplash5(c.pos, 0.1f);
+                        SpawnBloodSplash5(c.pos, 0.1f, c.fromBoss);
                         Vector2 perp = new Vector2(-c.dir.y, c.dir.x);
                         if (c.twinWave)
                         {

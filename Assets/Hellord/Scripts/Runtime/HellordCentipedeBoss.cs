@@ -29,6 +29,7 @@ namespace Hellord
         const int CpTrailCap = 512;
         const int CpSegCount = 6; // 5 body segments + 1 barbed tail
         const float CpSegSpacing = 1.35f;
+        const float CpSacFuse5 = 2.4f; // HM-54 timing pass: mire sacs burst after 2.4 s (was 3.2 s)
 
         int _cp5St;
         float _cp5T, _cp5AnimT, _cp5HeadAngle;
@@ -117,12 +118,14 @@ namespace Hellord
         {
             _cp5TrailHead = 0;
             _cp5TrailCount = 0;
-            // Pre-seed ~12 u of graceful S-curve trailing behind the head (upward/eastward)
-            int steps = 130;
+            // Pre-seed graceful S-curve trailing behind the head (HM-54: longer horizontal trail for bigger Batch 2 chain)
+            int steps = DiyuBossB2On54 ? 175 : 130;
             for (int i = steps; i >= 0; i--)
             {
                 float d = i * 0.10f;
-                Vector2 p = headPos + new Vector2(Mathf.Sin(d * 0.75f) * 1.1f, d * 0.45f);
+                Vector2 p = DiyuBossB2On54
+                    ? headPos + new Vector2(-d * 0.90f, Mathf.Sin(d * 0.55f) * 1.0f)
+                    : headPos + new Vector2(Mathf.Sin(d * 0.75f) * 1.1f, d * 0.45f);
                 BossClampCentipede5(ref p);
                 PushCentipedeTrail5(p);
             }
@@ -232,7 +235,8 @@ namespace Hellord
                 if (s == null || !s.alive) continue;
                 s.hitT -= dt;
                 if (_cp5SegFlash[i] > 0f) _cp5SegFlash[i] -= dt;
-                Vector2 pos = SampleCentipedeTrail5((i + 1) * CpSegSpacing, out var tan);
+                float segDist = DiyuBossB2Active54() ? Db2CentipedeDist54(i) : (i + 1) * CpSegSpacing;
+                Vector2 pos = SampleCentipedeTrail5(segDist, out var tan);
                 s.pos = pos;
                 float ang = Mathf.Atan2(tan.y, tan.x) * Mathf.Rad2Deg;
                 bool isTail = i == CpSegCount - 1;
@@ -265,7 +269,8 @@ namespace Hellord
         void UpdateCentipedeSegProxy5(Enemy e, float dt)
         {
             // Driven by SyncCentipedeSegments5 from UpdateCentipede5; just clean up if boss died
-            if (!BossAlive || !IsCentipede)
+            bool bossStillDying = _boss != null && _boss.dying && IsCentipede && DiyuBossB2Active54();
+            if ((!BossAlive && !bossStillDying) || !IsCentipede)
             {
                 e.alive = false; e.bp5 = 0;
                 if (e.sr != null) { e.sr.enabled = false; e.sr.gameObject.SetActive(false); }
@@ -280,7 +285,7 @@ namespace Hellord
             var s = AllocCentipedeSlot5();
             if (s == null) return;
             s.type = EType.Ghoul; s.elite = false; s.boss = false; s.nest = false; s.ws2239 = 0;
-            s.bp5 = 4; s.bp5T = 3.2f; s.animT = 0f;
+            s.bp5 = 4; s.bp5T = CpSacFuse5; s.animT = 0f;
             s.pos = pos;
             s.maxHp = s.hp = 38f * (1f + 0.12f * FloorIdx);
             s.radius = 0.65f; s.hitY = 0.65f; s.dmg = 10f; s.xp = 0;
@@ -296,7 +301,7 @@ namespace Hellord
             s.tr.rotation = Quaternion.identity;
             s.sr.sortingOrder = YSort(pos.y);
             HordeFX.Prepare(s.sr);
-            SpawnBloodSplash5(pos, 0.15f);
+            SpawnBloodSplash5(pos, 0.15f, true);
             cp5SacsPlanted++;
         }
 
@@ -314,7 +319,7 @@ namespace Hellord
             var fr = BloodPoolArt5.BloodSac();
             if (fr != null && fr.Length > 0) e.sr.sprite = fr[Mathf.FloorToInt(e.animT) % fr.Length];
             // Swell pulse as burst approaches
-            float urg = 1f - Mathf.Clamp01(e.bp5T / 3.2f);
+            float urg = 1f - Mathf.Clamp01(e.bp5T / CpSacFuse5);
             float sc = 1f + urg * 0.22f * Mathf.Abs(Mathf.Sin(e.animT * 2.2f));
             e.tr.localScale = new Vector3(sc, sc, 1f);
             e.sr.color = e.hitT > 0f ? new Color(1f, 0.85f, 0.85f, 1f) : (urg > 0.72f ? new Color(1f, 0.82f, 0.82f, 1f) : Color.white);
@@ -324,13 +329,13 @@ namespace Hellord
             if (e.bp5T <= 0f)
             {
                 // Burst into 6-way cross of ws_bullet_blood
-                SpawnBloodSplash5(e.pos, 0.25f);
+                SpawnBloodSplash5(e.pos, 0.25f, true);
                 float dmg = CentipedeBulletDmg5(0.90f);
                 float baseDeg = (e.id & 1) == 0 ? 0f : 30f;
                 for (int k = 0; k < 6; k++)
                 {
                     float rad = (baseDeg + k * 60f) * Mathf.Deg2Rad;
-                    FireBloodDroplet5(e.pos + Vector2.up * 0.35f, new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)), 4.1f, 0.24f, dmg, true);
+                    FireBloodDroplet5(e.pos + Vector2.up * 0.35f, new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)), 8.0f, 0.24f, dmg, true);
                 }
                 cp5SacsBurst++;
                 HellordAudio.Play("enemy_hit", 0.72f);
@@ -342,7 +347,7 @@ namespace Hellord
 
         void OnCentipedeSacKilled5(Enemy e)
         {
-            SpawnBloodSplash5(e.pos, 0.25f);
+            SpawnBloodSplash5(e.pos, 0.25f, true);
             cp5SacsKilled++;
             HellordAudio.Play("enemy_death", 1.15f);
             e.tr.localScale = Vector3.one;
@@ -488,7 +493,7 @@ namespace Hellord
                     if (_cp5T <= 0f || (e.pos - _cp5StartPos).magnitude < 0.6f)
                     {
                         _cp5Submerged = false;
-                        SpawnBloodSplash5(e.pos, 0.25f);
+                        SpawnBloodSplash5(e.pos, 0.25f, true);
                         ScreenShake.Add(1.4f, 0.16f);
                         HellordAudio.Play("oxhead_roar", 1.15f);
                         _cp5St = CpStSurgeRun;
@@ -509,7 +514,7 @@ namespace Hellord
                     _cp5WaveCd -= dt;
                     if (_cp5WaveCd <= 0f)
                     {
-                        _cp5WaveCd = p2 ? 0.26f : 0.30f;
+                        _cp5WaveCd = p2 ? 0.22f : 0.25f;
                         // Rolling cresting tide-wave perpendicular to travel with a clean central surf-gap
                         Vector2 fwd = (_cp5EndPos - _cp5StartPos).normalized;
                         Vector2 side = new Vector2(-fwd.y, fwd.x);
@@ -522,7 +527,7 @@ namespace Hellord
                         for (int k = 0; k < offsets.Length; k++)
                         {
                             Vector2 spPos = e.pos + fwd * offsets[k];
-                            FireBloodDroplet5(spPos, (waveDir + fwd * 0.15f).normalized, p2 ? 4.4f : 3.9f, 0.24f, dmg, true);
+                            FireBloodDroplet5(spPos, (waveDir + fwd * 0.15f).normalized, p2 ? 8.6f : 7.8f, 0.24f, dmg, true);
                         }
                     }
 
@@ -536,7 +541,7 @@ namespace Hellord
                             _cp5Perp = -_cp5Perp;
                             _cp5St = CpStSurgeSub;
                             _cp5T = 0.50f;
-                            SpawnBloodSplash5(e.pos, 0.2f);
+                            SpawnBloodSplash5(e.pos, 0.2f, true);
                         }
                         else EndCentipedeMove5(p2);
                     }
@@ -551,15 +556,15 @@ namespace Hellord
                     _cp5SubT -= dt;
                     if (_cp5SubT <= 0f)
                     {
-                        _cp5SubT = p2 ? 0.15f : 0.18f;
+                        _cp5SubT = p2 ? 0.11f : 0.13f;
                         if (_cp5SubI < 5 && _cp5Segs[_cp5SubI] != null && _cp5Segs[_cp5SubI].alive)
                         {
                             var seg = _cp5Segs[_cp5SubI];
                             _cp5SegFlash[_cp5SubI] = 0.22f;
-                            SampleCentipedeTrail5((_cp5SubI + 1) * CpSegSpacing, out var tan);
+                            SampleCentipedeTrail5(DiyuBossB2Active54() ? Db2CentipedeDist54(_cp5SubI) : (_cp5SubI + 1) * CpSegSpacing, out var tan);
                             Vector2 perp = new Vector2(-tan.y, tan.x);
                             float dmg = CentipedeBulletDmg5(0.85f);
-                            float spd = p2 ? 4.6f : 4.1f;
+                            float spd = p2 ? 8.8f : 8.0f;
                             FireBloodDroplet5(seg.pos + perp * 0.35f, perp, spd, 0.23f, dmg, true);
                             FireBloodDroplet5(seg.pos - perp * 0.35f, -perp, spd, 0.23f, dmg, true);
                             HellordAudio.Play("enemy_hit", 0.90f + _cp5SubI * 0.06f);
@@ -604,7 +609,7 @@ namespace Hellord
                     _cp5SubT -= dt;
                     if (_cp5SubT <= 0f && _cp5SubLeft > 0)
                     {
-                        _cp5SubT = p2 ? 0.28f : 0.34f;
+                        _cp5SubT = p2 ? 0.20f : 0.24f;
                         int total = p2 ? 5 : 3;
                         int k = total - _cp5SubLeft;
                         _cp5SubLeft--;
@@ -614,7 +619,8 @@ namespace Hellord
                         float rad = spread * Mathf.Deg2Rad;
                         float cs = Mathf.Cos(rad), sn = Mathf.Sin(rad);
                         Vector2 dir = new Vector2(aim.x * cs - aim.y * sn, aim.x * sn + aim.y * cs);
-                        LaunchClotOrb5(e.pos, dir, p2 ? 4.1f : 3.7f, Random.Range(3.8f, 5.0f), 0.26f, CentipedeBulletDmg5(0.9f), p2 ? 4.3f : 3.8f, true, true);
+                        // HM-54 timing pass (VH Dec 24: boss skill look too slow and weak): faster clot, brief 0.12 s swell before the split, faster twin-wave split droplets
+                        LaunchClotOrb5(DiyuBossB2Active54() ? DiyuBossB2CentipedeMouth54(false) : e.pos, dir, p2 ? 6.8f : 6.2f, Random.Range(3.8f, 5.0f), 0.12f, CentipedeBulletDmg5(0.9f), p2 ? 9.0f : 8.2f, true, true);
                         HellordAudio.Play("enemy_hit", 0.85f);
                     }
                     if (_cp5SubLeft <= 0)
@@ -660,7 +666,7 @@ namespace Hellord
                     _cp5SubLeft = p2 ? 2 : 1;
                     _cp5St = CpStSurgeSub;
                     _cp5T = 0.65f;
-                    SpawnBloodSplash5(e.pos, 0.25f);
+                    SpawnBloodSplash5(e.pos, 0.25f, true);
                     break;
                 }
                 case 1: // Rippling Segment Zipper
@@ -702,10 +708,10 @@ namespace Hellord
                         bullet = "ember_pearl",
                         colorHex = 0xa22633,
                         count = 1,
-                        speed = p2 ? 4.0f : 3.6f,
+                        speed = p2 ? 8.2f : 7.4f,
                         spreadDeg = 0f,
                         volleys = p2 ? 7 : 5,
-                        volleyGapS = p2 ? 0.34f : 0.40f,
+                        volleyGapS = p2 ? 0.27f : 0.31f,
                         radius = 0.24f,
                         dmgMul = 0.85f,
                         fireSfx = "enemy_hit",
@@ -741,6 +747,12 @@ namespace Hellord
                 b.wsShot2239 = true;
                 b.vis2003 = 1f;
                 StyleWsBullet2239(b);
+                var b2fx = Db2FxOn54() ? Db2FxBloodDrop54() : null; // HM-54: stronger Centipede bone-spout droplets
+                if (b2fx != null && b2fx.Length > 0 && b.sr != null)
+                {
+                    b.wsFr2239 = b2fx; b.wsAge2239 = 0f; b.sr.sprite = b2fx[0];
+                    b.lanceRot2294 = true; AimLance2294(b); Db2FxShade54(b.sr, 5, 0.06f);
+                }
                 b.wg2239 = (w.edgeU + 0.3f) / Mathf.Max(0.5f, p.speed);
                 b.life = Mathf.Max(b.life, T2239.bp2239LifeS);
                 ws2239Shots++;

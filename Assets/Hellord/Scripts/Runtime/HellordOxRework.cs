@@ -495,7 +495,7 @@ namespace Hellord
                     _oxSubT -= dt;
                     if (_oxSubT > 0f) return;
                     {
-                        Vector2 m = Muzzle2239;
+                        Vector2 m = DiyuBossB1CastFix53(0) ? DiyuBossB1Mouth53() : Muzzle2239; // HM-53 cast fix
                         // Track player + slight strafe-lead on each swing so lazy circle-strafing gets punished!
                         Vector2 lead = Lead2239(m, _p2_2239 ? T.oxFanSpeedP2 : T.oxFanSpeedP1) - m;
                         if (lead.sqrMagnitude > 0.01f)
@@ -609,7 +609,7 @@ namespace Hellord
                     _oxSubT -= dt;
                     if (_oxSubT > 0f) return;
                     {
-                        Vector2 m = Muzzle2239;
+                        Vector2 m = DiyuBossB1CastFix53(0) ? DiyuBossB1Mouth53() : Muzzle2239; // HM-53 cast fix
                         Vector2 target = Lead2239(m, T.oxOrbSpeed);
                         Vector2 d = target - m;
                         float distToTarget = d.magnitude;

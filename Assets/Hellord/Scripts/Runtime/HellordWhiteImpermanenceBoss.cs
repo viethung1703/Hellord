@@ -341,7 +341,7 @@ namespace Hellord
                     HellordAudio.Play("boss_roar", 1.18f);
 
                     // Spawn bespoke molten-spectral chain-whip slash wave at Color.white (14 fps)
-                    SpawnChainWhipArc8(_boss.pos + _wi8AimDir * 0.45f, _wi8AimDir);
+                    SpawnChainWhipArc8(DiyuBossB3Active55() ? DiyuBossB3BaiChainTip55() + _wi8AimDir * 0.15f : _boss.pos + _wi8AimDir * 0.45f, _wi8AimDir); // HM-55: from the chain-whip tip
 
                     // Wisp bursts at the two arc tips + forward center tip
                     Vector2 leftTip = _boss.pos + Rot49(_wi8AimDir, halfArcDeg * 0.78f) * (whipRange * 0.78f);
@@ -548,7 +548,7 @@ namespace Hellord
                 float stepDeg = 360f / slots;
                 float gapA = _wi8SpiralBaseDeg;
                 float gapB = _wi8SpiralBaseDeg + 180f;
-                float spd = _phase2 ? 4.35f : 3.90f;
+                float spd = _phase2 ? 8.2f : 7.4f; // HM-55 timing pass (VH Dec 24: boss skill look too slow and weak): soul-wisp spirals were 4.35 / 3.90
                 float curveDeg = _wi8SpiralDir * (_phase2 ? 24f : 20f);
 
                 for (int k = 0; k < slots; k++)
@@ -559,10 +559,10 @@ namespace Hellord
                     if (dA < 27f || dB < 27f) continue; // wide weave lanes
 
                     Vector2 dir = Rot49(Vector2.right, ang).normalized;
-                    FireSoulWisp8(_boss.pos + dir * 0.65f, dir, spd, curveDeg, 0.21f, BaiDmg8(0.85f), true, 4.8f);
+                    FireSoulWisp8(DiyuBossB3Active55() ? DiyuBossB3BaiMouth55(true) + dir * 0.15f : _boss.pos + dir * 0.65f, dir, spd, curveDeg, 0.21f, BaiDmg8(0.85f), true, 4.8f); // HM-55: from the open mouth
                 }
 
-                SpawnWispBurst8(_boss.pos, 0.55f, 0.95f);
+                SpawnWispBurst8(DiyuBossB3Active55() ? DiyuBossB3BaiMouth55(false) : _boss.pos, 0.0f, 0.95f); // HM-55: burst at the open mouth
                 _wi8SpiralBaseDeg += 42f;
                 _wi8SpiralDir = -_wi8SpiralDir; // alternate CW / CCW each wave
                 HellordAudio.Play("enemy_hit", 1.10f);

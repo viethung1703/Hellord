@@ -182,6 +182,8 @@ namespace Hellord
             b.boss2239 = fromBoss;
             b.life = Mathf.Max(b.life, life);
             var strip = BoilingOilArt7.OilDrop();
+            var b2fx = fromBoss && Db2FxOn54() && BossKind44 == 7 ? Db2FxOilDrop54() : null; // HM-54: stronger Yaksha oil drop
+            if (b2fx != null && b2fx.Length > 0) strip = b2fx;
             if (strip != null && strip.Length > 0 && b.sr != null)
             {
                 b.own1998 = true;
@@ -193,6 +195,7 @@ namespace Hellord
                 if (b.core != null) b.core.enabled = false;
                 b.sr.transform.localScale = Vector3.one * 0.95f; // 24x24 teardrop at 16 PPU -> ~1.4 u, chunky and readable
                 AimLance2294(b);
+                if (strip == b2fx) Db2FxShade54(b.sr, 7, 0.05f);
             }
             return b;
         }

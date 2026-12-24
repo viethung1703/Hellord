@@ -274,7 +274,7 @@ namespace Hellord
         void GorThrowBoulders2288()
         {
             var T = T2239; var e = _boss;
-            Vector2 m = Muzzle2239;
+            Vector2 m = DiyuBossB1CastFix53(3) ? DiyuBossB1Hand53() : Muzzle2239; // HM-53 cast fix: thrown from the fist
             Vector2 lead = Lead2239(m, T.gorBoulderSpeed) - m;
             float deg = lead.sqrMagnitude > 0.01f ? Mathf.Atan2(lead.y, lead.x) * Mathf.Rad2Deg : _gorAimDeg;
             int n = _p2_2239 ? T.gorBoulderCountP2 : T.gorBoulderCountP1;
@@ -283,7 +283,8 @@ namespace Hellord
             {
                 float a = deg + (i - (n - 1) * 0.5f) * T.gorBoulderSpreadDeg;
                 Vector2 d = Rot49(Vector2.right, a);
-                var b = GorFireFrost(m + d * 0.9f, d, T.gorBoulderSpeed, T.gorBoulderRadius, T.gorBoulderArt, 0x2ce8f5, 1.15f, 1);
+                var b = GorFireFrost(DiyuBossB1CastFix53(3) ? m : m + d * 0.9f, d, T.gorBoulderSpeed, // HM-53 gorilla cast: boulder starts on the fist
+                T.gorBoulderRadius, T.gorBoulderArt, 0x2ce8f5, 1.15f, 1);
                 if (b == null) continue;
                 b.bnc2239 = Mathf.Max(1, bnc);
                 b.oxSplit2277 = GorBoulderTag;
@@ -320,13 +321,14 @@ namespace Hellord
         void GorBreathPacket2288(float deg)
         {
             var T = T2239;
-            Vector2 m = Muzzle2239;
+            Vector2 m = DiyuBossB1CastFix53(3) ? DiyuBossB1Mouth53() : Muzzle2239; // HM-53 cast fix: breath from the mouth
             for (int i = -1; i <= 1; i++)
             {
                 float a = deg + i * T.gorBreathConeDeg * 0.5f;
                 Vector2 d = Rot49(Vector2.right, a);
                 float sp = T.gorBreathSpeed * (i == 0 ? 1f : 0.94f);
-                var b = GorFireFrost(m + d * 0.8f, d, sp, 0.18f, i == 0 ? "frost_ring" : "frost_mist", i == 0 ? 0x2ce8f5 : 0xc0cbdc, 0.9f, 1);
+                var b = GorFireFrost(DiyuBossB1CastFix53(3) ? m : m + d * 0.8f, d, sp, // HM-53 gorilla cast: first breath packet starts on the mouth
+                0.18f, i == 0 ? "frost_ring" : "frost_mist", i == 0 ? 0x2ce8f5 : 0xc0cbdc, 0.9f, 1);
                 if (b != null) b.life = 3.2f;
             }
         }
