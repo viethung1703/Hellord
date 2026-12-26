@@ -27,16 +27,17 @@ namespace Hellord
 
         // ---------------- Boss 9 Telemetry ----------------
         public int jc9Moves, jc9BrushSweeps, jc9SealsErupted, jc9TalismanWaves, jc9SlashArcs;
-        public readonly int[] jc9MoveCounts = new int[3];
+        public readonly int[] jc9MoveCounts = new int[4]; // HM-59: 4-skill rotation
         public float jc9Phase2T;
         public string jc9LastMove = "none";
 
-        const int JcStCool = 0, JcStBrush = 1, JcStSeals = 2, JcStTalisman = 3;
+        const int JcStCool = 0, JcStBrush = 1, JcStSeals = 2, JcStTalisman = 3; // HM-59: JcStRibbon = 4 (HellordJudgeCui59.cs)
         int _jc9St = JcStCool;
         int _jc9Sub;
         float _jc9T, _jc9SubT;
         int _jc9WavesLeft;
         int _jc9SweepsLeft;
+        int _jc9BeatIdx;
         int _jc9LastMove = -1;
         readonly List<int> _jc9Bag = new List<int>(6);
         Vector2 _jc9AimDir = Vector2.down;
@@ -69,7 +70,7 @@ namespace Hellord
             _jc9FanParity = 1;
             _jc9Bag.Clear();
             jc9Moves = jc9BrushSweeps = jc9SealsErupted = jc9TalismanWaves = jc9SlashArcs = 0;
-            for (int i = 0; i < 3; i++) jc9MoveCounts[i] = 0;
+            for (int i = 0; i < 4; i++) jc9MoveCounts[i] = 0;
             jc9Phase2T = 0f;
             jc9LastMove = "none";
         }
@@ -84,6 +85,7 @@ namespace Hellord
             _jc9Seals.Clear();
             foreach (var a in _jc9Arcs) if (a.sr != null) Destroy(a.sr.gameObject);
             _jc9Arcs.Clear();
+            CleanupCui59(); // HM-59
             ClearJudgementHallRoom9();
         }
 
@@ -156,7 +158,7 @@ namespace Hellord
                         sp = CuiPick9(b, f); cui9Anim = "brush"; cui9Frame = f;
                     }
                 }
-                else if (_jc9St == JcStSeals || _jc9St == JcStTalisman)
+                else if (_jc9St == JcStSeals || _jc9St == JcStTalisman || _jc9St == JcStRibbon)
                 {
                     var c = YamaArt9.CuiCast();
                     int f = Mathf.FloorToInt(_cui9StateT * 9.5f) % 6;
@@ -180,7 +182,7 @@ namespace Hellord
             }
 
             if (sp != null) _bossBody.sprite = sp;
-            _bossBody.flipX = faceWest;
+            if (!dead) _bossBody.flipX = ((_jc9St == JcStBrush && _jc9Sub >= 1) || _jc9St == JcStSeals || _jc9St == JcStTalisman || _jc9St == JcStRibbon) ? _jc9LockFaceWest : faceWest;
             _bossBody.color = Color.white;
         }
 
@@ -199,17 +201,18 @@ namespace Hellord
         {
             _jc9St = JcStCool;
             _jc9Sub = 0;
-            _jc9T = (_phase2 ? 1.08f : 1.38f) + extra;
+            _jc9T = ((_phase2 ? 1.08f : 1.38f) + extra) * T2239.jc9CoolMul;
         }
 
         int PickNextCuiMove9()
         {
-            // Shuffle-bag over all 3 moves so every move shows up cleanly with zero back-to-back repeats
+            // HM-59: shuffle-bag over all 4 moves so every move shows up cleanly with zero back-to-back repeats
             if (_jc9Bag.Count == 0)
             {
                 _jc9Bag.Add(0);
                 _jc9Bag.Add(1);
                 _jc9Bag.Add(2);
+                _jc9Bag.Add(3);
                 for (int i = _jc9Bag.Count - 1; i > 0; i--)
                 {
                     int j = Random.Range(0, i + 1);
@@ -231,6 +234,7 @@ namespace Hellord
         {
             UpdateInkSeals9(dt);
             UpdateBrushSlashArcs9(dt);
+            UpdateCuiFx59(dt); // HM-59
 
             if (!BossAlive) return;
 
@@ -265,22 +269,26 @@ namespace Hellord
             if (_jc9St == JcStBrush) UpdateCuiBrush9(dt);
             else if (_jc9St == JcStSeals) UpdateCuiSeals9(dt);
             else if (_jc9St == JcStTalisman) UpdateCuiTalismans9(dt);
+            else if (_jc9St == JcStRibbon) UpdateCuiRibbon59(dt); // HM-59
         }
 
+        bool _jc9LockFaceWest;
         void StartCuiMove9(int move)
         {
             jc9Moves++;
-            jc9MoveCounts[Mathf.Clamp(move, 0, 2)]++;
+            _jc9LockFaceWest = (_heroPos.x < _boss.pos.x);
+            jc9MoveCounts[Mathf.Clamp(move, 0, 3)]++;
             bp2239Patterns++;
 
             if (move == 0)
             {
-                // Move 0: Vermilion Brush Sweep (125 deg melee/mid-range cleave; P2 adds swift backhand sweep)
+                // Move 0: Crimson Verdict Cross-Slash (P1: 2-beat fan + cross-slash; P2: 3-beat execution combo)
                 _jc9St = JcStBrush;
                 _jc9Sub = 0;
-                _jc9SubT = 0.78f; // max close-in approach window
-                _jc9SweepsLeft = _phase2 ? 2 : 1;
-                jc9LastMove = "brush_sweep";
+                _jc9SubT = 0.56f; // brisk close-in approach
+                _jc9SweepsLeft = _phase2 ? 3 : 2;
+                _jc9BeatIdx = 0;
+                jc9LastMove = "crimson_cross_slash";
                 bp2239Last = "cui_brush";
             }
             else if (move == 1)
@@ -292,13 +300,17 @@ namespace Hellord
                 jc9LastMove = "ink_seals";
                 bp2239Last = "cui_seals";
             }
+            else if (move == 3)
+            {
+                StartCuiRibbon59(); // HM-59: Calligraphy Ribbon Sweep
+            }
             else
             {
-                // Move 2: Book-of-Death Talisman Decree (2 P1 / 3 P2 staggered talisman fans)
+                // Move 2: Book-of-Death Talisman Decree (tightened 2 crisp staggered talisman fans)
                 _jc9St = JcStTalisman;
                 _jc9Sub = 0;
-                _jc9SubT = 0.40f;
-                _jc9WavesLeft = _phase2 ? 3 : 2;
+                _jc9SubT = 0.36f;
+                _jc9WavesLeft = 2;
                 _jc9FanParity = -_jc9FanParity;
                 jc9LastMove = "talisman_decree";
                 bp2239Last = "cui_talisman";
@@ -312,13 +324,15 @@ namespace Hellord
             ScreenShake.Add(1.6f, 0.18f);
             HellordAudio.Play("boss_roar", 1.16f);
 
-            // Bespoke vermilion brush slash arc at Color.white (14 fps, YSort(_boss.pos.y) + 4)
-            SpawnBrushSlashArc9(DiyuBossB3Active55() ? DiyuBossB3CuiBrushTip55() + _jc9AimDir * 0.15f : _boss.pos + _jc9AimDir * 0.45f, _jc9AimDir); // HM-55: from the vermilion brush tip
+            // HM-59 v9: Crimson Verdict Cross-Slash combo (ReactionFX crimson cleave + razor-sharp white/gold/vermilion waves)
+            CuiCastFlare59(Vector2.zero, 0f, false, Color.white);
+            LaunchCrimsonSlashCombo59(_jc9BeatIdx++);
 
-            // Ink splatters at arc tips + forward center
-            Vector2 leftTip = _boss.pos + Rot49(_jc9AimDir, halfArcDeg * 0.76f) * (brushRange * 0.78f);
-            Vector2 rightTip = _boss.pos + Rot49(_jc9AimDir, -halfArcDeg * 0.76f) * (brushRange * 0.78f);
-            Vector2 midTip = _boss.pos + _jc9AimDir * (brushRange * 0.84f);
+            // Ink splatters at arc tips + forward center (HM-58: anchored to vermilion brush tip)
+            Vector2 brushOrg = DiyuBossB3Active55() ? DiyuBossB3CuiBrushTip55() : _boss.pos;
+            Vector2 leftTip = brushOrg + Rot49(_jc9AimDir, halfArcDeg * 0.76f) * (brushRange * 0.78f);
+            Vector2 rightTip = brushOrg + Rot49(_jc9AimDir, -halfArcDeg * 0.76f) * (brushRange * 0.78f);
+            Vector2 midTip = brushOrg + _jc9AimDir * (brushRange * 0.84f);
             ClampCuiPos9(ref leftTip, 0.4f);
             ClampCuiPos9(ref rightTip, 0.4f);
             ClampCuiPos9(ref midTip, 0.4f);
@@ -354,16 +368,21 @@ namespace Hellord
                     ClampCuiPos9(ref _boss.pos, 0.70f);
                     return;
                 }
-                _jc9AimDir = dH > 0.05f ? toH / dH : Vector2.down;
+                _jc9LockFaceWest = toH.x < 0f;
+                if (DiyuBossB3Active55() && _bossBody != null) _bossBody.flipX = _jc9LockFaceWest;
+                Vector2 brushTellOrg = DiyuBossB3Active55() ? DiyuBossB3CuiBrushTip55() : _boss.pos; // HM-58: align brush-sweep cone with brush tip
+                Vector2 toBrush = _heroPos - brushTellOrg;
+                _jc9AimDir = toBrush.sqrMagnitude > 0.0025f ? toBrush.normalized : (dH > 0.05f ? toH / dH : Vector2.down);
                 float deg = Mathf.Atan2(_jc9AimDir.y, _jc9AimDir.x) * Mathf.Rad2Deg;
                 float tell = 0.55f;
-                Sign2239("cone", _boss.pos, deg, brushRange, tell);
+                /* HM-58 v7: no floor cone warning on Vermilion Brush Sweep */
                 HellordAudio.Play("enemy_hit", 0.85f);
                 _jc9Sub = 1;
                 _jc9SubT = tell;
             }
             else if (_jc9Sub == 1)
             {
+                CuiCastFlare59(CuiBrushTip59(), 0.55f - _jc9SubT, true, Cui9ColCrimson, 1.38f); // HM-59 v9: blazing vermilion-gold brush flare
                 _jc9SubT -= dt;
                 if (_jc9SubT <= 0f)
                 {
@@ -371,12 +390,14 @@ namespace Hellord
                     _jc9SweepsLeft--;
                     if (_jc9SweepsLeft > 0)
                     {
-                        // Phase 2 swift second backhand sweep
+                        // Follow-up combo beat (keep facing locked through entire skill!)
                         Vector2 toH = _heroPos - _boss.pos;
-                        _jc9AimDir = toH.sqrMagnitude > 0.0025f ? toH.normalized : _jc9AimDir;
+                        Vector2 brushTellOrg2 = DiyuBossB3Active55() ? DiyuBossB3CuiBrushTip55() : _boss.pos; // HM-58: align 2nd sweep cone with brush tip
+                        Vector2 toBrush2 = _heroPos - brushTellOrg2;
+                        _jc9AimDir = toBrush2.sqrMagnitude > 0.0025f ? toBrush2.normalized : (toH.sqrMagnitude > 0.0025f ? toH.normalized : _jc9AimDir);
                         float deg = Mathf.Atan2(_jc9AimDir.y, _jc9AimDir.x) * Mathf.Rad2Deg;
                         float tell2 = 0.36f;
-                        Sign2239("cone", _boss.pos, deg, brushRange, tell2);
+                        /* HM-58 v7: no floor cone warning on Vermilion Brush Sweep 2 */
                         _jc9Sub = 3;
                         _jc9SubT = tell2;
                     }
@@ -389,12 +410,26 @@ namespace Hellord
             }
             else if (_jc9Sub == 3)
             {
+                CuiCastFlare59(CuiBrushTip59(), 0.34f - _jc9SubT, true, Cui9ColCrimson, 1.30f); // HM-59 v9
                 _jc9SubT -= dt;
                 if (_jc9SubT <= 0f)
                 {
                     ExecuteBrushSweep9(brushRange, halfArcDeg);
-                    _jc9Sub = 2;
-                    _jc9SubT = 0.62f; // punish window after P2 double sweep
+                    _jc9SweepsLeft--;
+                    if (_jc9SweepsLeft > 0)
+                    {
+                        Vector2 toH = _heroPos - _boss.pos;
+                        Vector2 brushTellOrg3 = DiyuBossB3Active55() ? DiyuBossB3CuiBrushTip55() : _boss.pos;
+                        Vector2 toBrush3 = _heroPos - brushTellOrg3;
+                        _jc9AimDir = toBrush3.sqrMagnitude > 0.0025f ? toBrush3.normalized : (toH.sqrMagnitude > 0.0025f ? toH.normalized : _jc9AimDir);
+                        _jc9Sub = 3;
+                        _jc9SubT = 0.32f;
+                    }
+                    else
+                    {
+                        _jc9Sub = 2;
+                        _jc9SubT = _phase2 ? 0.52f : 0.60f;
+                    }
                 }
             }
             else
@@ -404,25 +439,29 @@ namespace Hellord
             }
         }
 
-        // ---------------- Move 1: Calligraphy Ink-Seal Lines ----------------
+        // ---------------- Move 1: Death Sentence — Falling Execution Blades (HM-59 v9) ----------------
         void UpdateCuiSeals9(float dt)
         {
             if (_jc9Sub == 0)
             {
+                CuiCastFlare59(CuiBookPos59(), 0.34f - _jc9SubT, true, Cui9ColGold, 1.42f);
                 _jc9SubT -= dt;
                 if (_jc9SubT <= 0f)
                 {
+                    CuiCastFlare59(Vector2.zero, 0f, false, Color.white);
+                    PixelParticles.Burst(Cui9GoldBurst(), CuiBookPos59());
+
                     Arena2239(out var lo, out var hi);
                     Vector2 center = (lo + hi) * 0.5f;
-                    var spots = new List<Vector2>(5);
+                    var spots = new List<Vector2>(6);
 
                     Vector2 toH = _heroPos - _boss.pos;
                     Vector2 lineDir = toH.sqrMagnitude > 0.04f ? toH.normalized : Vector2.down;
 
                     if (!_phase2)
                     {
-                        // Phase 1: 4-seal calligraphy line painted through hero's lane
-                        Vector2 origin = _heroPos - lineDir * 2.25f;
+                        // Phase 1: 4 falling spectral Judge Blades sweeping through the hero's lane
+                        Vector2 origin = _heroPos - lineDir * 2.10f;
                         for (int k = 0; k < 4; k++)
                         {
                             Vector2 p = origin + lineDir * (k * 1.65f);
@@ -434,17 +473,18 @@ namespace Hellord
                     }
                     else
                     {
-                        // Phase 2: 5-seal X-cross centered on hero's predicted lane
-                        Vector2 xCenter = Vector2.Lerp(_heroPos + _heroVel37 * 0.30f, center, 0.22f);
+                        // Phase 2: 6 falling spectral Judge Blades (center + 5-point enclosing execution ring)
+                        Vector2 xCenter = Vector2.Lerp(_heroPos + _heroVel37 * 0.28f, center, 0.20f);
                         xCenter.x = Mathf.Clamp(xCenter.x, lo.x + 2.4f, hi.x - 2.4f);
                         xCenter.y = Mathf.Clamp(xCenter.y, lo.y + 2.1f, hi.y - 2.1f);
                         KitClamp2155(ref xCenter, 18);
                         spots.Add(xCenter);
-                        float arm = 2.05f;
-                        Vector2[] diag = { new Vector2(1f, 0.72f).normalized, new Vector2(-1f, 0.72f).normalized, new Vector2(1f, -0.72f).normalized, new Vector2(-1f, -0.72f).normalized };
-                        for (int k = 0; k < 4; k++)
+                        float arm = 2.25f;
+                        float baseA = Random.Range(0f, 72f);
+                        for (int k = 0; k < 5; k++)
                         {
-                            Vector2 p = xCenter + diag[k] * arm;
+                            float rad = (baseA + k * 72f) * Mathf.Deg2Rad;
+                            Vector2 p = xCenter + new Vector2(Mathf.Cos(rad) * arm, Mathf.Sin(rad) * arm * 0.78f);
                             p.x = Mathf.Clamp(p.x, lo.x + 1.35f, hi.x - 1.35f);
                             p.y = Mathf.Clamp(p.y, lo.y + 1.35f, hi.y - 1.35f);
                             KitClamp2155(ref p, 18);
@@ -452,38 +492,38 @@ namespace Hellord
                         }
                     }
 
-                    var tellFr = YamaArt9.SealTell();
-                    const float baseTell = 0.90f;
-                    const float stagger = 0.18f;
+                    var bladeFr = Jc9JudgeBlade();
+                    float baseTell = _phase2 ? 0.68f : 0.74f;
+                    float stagger  = _phase2 ? 0.16f : 0.20f;
                     for (int k = 0; k < spots.Count; k++)
                     {
                         Vector2 sp = spots[k];
-                        // Restrained dark-crimson calligraphy seal tell (NO red Sign2239 landing circle!)
-                        SpriteRenderer tSr = null;
-                        if (tellFr != null && tellFr.Length > 0)
+                        // Aerial hovering spectral Judge Blade — ZERO floor warning indicators!
+                        SpriteRenderer bSr = null;
+                        if (bladeFr != null && bladeFr.Length > 0)
                         {
-                            tSr = NewSR("jc9_seal_tell", transform, tellFr[0], T2239.bossWarnOrder948);
-                            tSr.transform.position = new Vector3(sp.x, sp.y, 0f);
-                            tSr.transform.localScale = Vector3.one * 0.98f;
-                            tSr.color = new Color(1f, 1f, 1f, 0.92f);
+                            bSr = NewSR("jc9v9_judge_blade", transform, bladeFr[0], YSort(sp.y) + 14);
+                            bSr.transform.position = new Vector3(sp.x, sp.y + 3.85f, 0f);
+                            bSr.transform.localScale = new Vector3(1.12f, 0.15f, 1f);
+                            bSr.color = Color.white;
                         }
                         _jc9Seals.Add(new InkSeal9
                         {
-                            tellSr = tSr,
+                            tellSr = bSr,
                             burstSr = null,
                             pos = sp,
                             t = 0f,
                             tellDur = baseTell + k * stagger,
-                            radius = 0.96f,
-                            dmg = CuiDmg9(1.00f),
+                            radius = 1.15f,
+                            dmg = CuiDmg9(1.05f),
                             erupted = false,
                             hitDone = false
                         });
                     }
 
-                    HellordAudio.Play("enemy_hit", 0.92f);
+                    HellordAudio.Play("boss_roar", 1.12f);
                     _jc9Sub = 1;
-                    _jc9SubT = baseTell + (spots.Count - 1) * stagger + 0.45f;
+                    _jc9SubT = baseTell + (spots.Count - 1) * stagger + 0.42f;
                 }
             }
             else
@@ -495,8 +535,10 @@ namespace Hellord
 
         void UpdateInkSeals9(float dt)
         {
-            var tellFr = YamaArt9.SealTell();
-            var burstFr = YamaArt9.SealBurst();
+            var bladeFr = Jc9JudgeBlade();
+            var ringFr  = Jc9ImpactRing();
+            const float hoverH = 3.85f;
+            const float dropDur = 0.11f;
 
             for (int i = _jc9Seals.Count - 1; i >= 0; i--)
             {
@@ -504,53 +546,95 @@ namespace Hellord
                 s.t += dt;
                 if (!s.erupted)
                 {
-                    if (s.tellSr != null && tellFr != null && tellFr.Length > 0)
+                    float left = s.tellDur - s.t;
+                    if (s.tellSr != null && bladeFr != null && bladeFr.Length > 0)
                     {
-                        float p = Mathf.Clamp01(s.t / Mathf.Max(0.01f, s.tellDur));
-                        int f = Mathf.Min(tellFr.Length - 1, Mathf.FloorToInt(s.t * 8f) % tellFr.Length);
-                        s.tellSr.sprite = tellFr[f];
-                        s.tellSr.color = new Color(1f, 1f, 1f, Mathf.Lerp(0.76f, 0.92f, p));
+                        s.tellSr.sprite = bladeFr[Mathf.FloorToInt(s.t * 14f) % bladeFr.Length];
+                        if (left > dropDur)
+                        {
+                            // Materialize + hover in the air, trembling right before the slam
+                            float pop = Mathf.Clamp01(s.t / 0.14f);
+                            float tremble = left < 0.28f ? Mathf.Sin(s.t * 68f) * 0.08f * (1f - (left - dropDur) / 0.17f) : 0f;
+                            float bob = Mathf.Sin(s.t * 9f + i) * 0.12f;
+                            s.tellSr.transform.position = new Vector3(s.pos.x + tremble, s.pos.y + hoverH + bob, 0f);
+                            s.tellSr.transform.localScale = new Vector3(1.12f * Mathf.Lerp(0.4f, 1f, pop), 1.12f * pop, 1f);
+                            s.tellSr.sortingOrder = YSort(s.pos.y) + 14;
+                        }
+                        else
+                        {
+                            // Blistering vertical slam straight into the marble floor!
+                            float u = Mathf.Clamp01(1f - left / dropDur);
+                            float y = Mathf.Lerp(s.pos.y + hoverH, s.pos.y, u * u);
+                            s.tellSr.transform.position = new Vector3(s.pos.x, y, 0f);
+                            s.tellSr.transform.localScale = new Vector3(0.88f, 1.38f, 1f);
+                            s.tellSr.sortingOrder = YSort(s.pos.y) + 14;
+                        }
                     }
+
                     if (s.t >= s.tellDur)
                     {
                         s.erupted = true;
                         s.t = 0f;
                         jc9SealsErupted++;
-                        if (s.tellSr != null) { Destroy(s.tellSr.gameObject); s.tellSr = null; }
-                        if (burstFr != null && burstFr.Length > 0)
+
+                        // Stick the execution blade upright into the floor briefly before shattering
+                        if (s.tellSr != null)
                         {
-                            s.burstSr = NewSR("jc9_seal_burst", transform, burstFr[0], YSort(s.pos.y) + 3);
+                            s.tellSr.transform.position = new Vector3(s.pos.x, s.pos.y, 0f);
+                            s.tellSr.transform.localScale = new Vector3(1.16f, 1.05f, 1f);
+                            s.tellSr.sortingOrder = YSort(s.pos.y) + 6;
+                        }
+                        if (ringFr != null && ringFr.Length > 0)
+                        {
+                            s.burstSr = NewSR("jc9v9_impact_ring", transform, ringFr[0], YSort(s.pos.y) + 5);
                             s.burstSr.transform.position = new Vector3(s.pos.x, s.pos.y, 0f);
-                            s.burstSr.transform.localScale = Vector3.one * 1.05f;
+                            s.burstSr.transform.localScale = Vector3.one * 1.24f;
                             s.burstSr.color = Color.white;
                         }
-                        SpawnInkBurst9(s.pos, 0.28f, 0.88f);
-                        ScreenShake.Add(1.1f, 0.12f);
-                        HellordAudio.Play("enemy_hit", 1.02f);
+
+                        PixelParticles.Burst(Cui9GoldBurst(), s.pos);
+                        ReactionFX.FrostShatter(s.pos, 7, 16f, Cui9ColGold, YSort(s.pos.y) + 8);
+                        ScreenShake.Add(1.45f, 0.13f);
+                        HellordAudio.Play("enemy_hit", 1.08f);
 
                         if (!s.hitDone && mode == Mode.Play && (_heroPos - s.pos).sqrMagnitude <= s.radius * s.radius)
                         {
                             s.hitDone = true;
-                            HurtHero(s.dmg, "cui_ink_seal");
+                            HurtHero(s.dmg, "cui_judge_blade");
                         }
                     }
                 }
                 else
                 {
-                    // One-shot 6-frame pillar burst @ 12 fps (0.50s)
-                    int f = Mathf.FloorToInt(s.t * 12f);
-                    if (!s.hitDone && s.t < 0.22f && mode == Mode.Play && (_heroPos - s.pos).sqrMagnitude <= s.radius * s.radius)
+                    // Impact ring plays 6 frames @ 15 fps (0.40 s); embedded blade shatters cleanly at 0.26 s
+                    if (!s.hitDone && s.t < 0.18f && mode == Mode.Play && (_heroPos - s.pos).sqrMagnitude <= s.radius * s.radius)
                     {
                         s.hitDone = true;
-                        HurtHero(s.dmg, "cui_ink_seal");
+                        HurtHero(s.dmg, "cui_judge_blade");
                     }
-                    if (s.burstSr == null || burstFr == null || f >= burstFr.Length)
+                    if (s.tellSr != null)
                     {
+                        if (s.t >= 0.26f)
+                        {
+                            ReactionFX.FrostShatter(s.pos + Vector2.up * 0.6f, 5, 11f, Cui9ColCrimson, YSort(s.pos.y) + 7);
+                            Destroy(s.tellSr.gameObject);
+                            s.tellSr = null;
+                        }
+                        else
+                        {
+                            float fade = 1f - Mathf.Clamp01((s.t - 0.14f) / 0.12f);
+                            s.tellSr.color = new Color(1f, 1f, 1f, fade);
+                        }
+                    }
+                    int f = Mathf.FloorToInt(s.t * 15f);
+                    if (s.burstSr == null || ringFr == null || f >= ringFr.Length)
+                    {
+                        if (s.tellSr != null) { Destroy(s.tellSr.gameObject); s.tellSr = null; }
                         if (s.burstSr != null) Destroy(s.burstSr.gameObject);
                         _jc9Seals.RemoveAt(i);
                         continue;
                     }
-                    s.burstSr.sprite = burstFr[f];
+                    s.burstSr.sprite = ringFr[f];
                 }
             }
         }
@@ -558,21 +642,24 @@ namespace Hellord
         // ---------------- Move 2: Book-of-Death Talisman Decree ----------------
         void UpdateCuiTalismans9(float dt)
         {
+            if (_jc9WavesLeft > 0 && _jc9SubT > 0f)
+                CuiCastFlare59(CuiBookPos59(), 0.36f - _jc9SubT, true, Cui9ColGold, 1.22f);
             _jc9SubT -= dt;
             if (_jc9SubT > 0f) return;
 
             if (_jc9WavesLeft > 0)
             {
+                CuiCastFlare59(Vector2.zero, 0f, false, Color.white);
                 _jc9WavesLeft--;
                 jc9TalismanWaves++;
 
                 Vector2 toH = _heroPos - _boss.pos;
                 Vector2 aim = toH.sqrMagnitude > 0.0025f ? toH.normalized : Vector2.down;
-                float spd = _phase2 ? 8.6f : 7.8f; // HM-55 timing pass (VH Dec 24: boss skill look too slow and weak): talisman fans were 4.65 / 4.15
+                float spd = (_phase2 ? 9.4f : 8.6f) * T2239.jc9SpeedMul;
 
-                // Staggered sweeping talisman fan with generous weave gaps between bolts
-                int count = _phase2 ? 7 : 6;
-                float totalArc = _phase2 ? 114f : 100f;
+                // Tightened sweeping talisman fan (1 of 4 skills; clears cleanly before next move)
+                int count = _phase2 ? 7 : 5;
+                float totalArc = _phase2 ? 108f : 88f;
                 float step = totalArc / Mathf.Max(1, count - 1);
                 float half = totalArc * 0.5f;
                 float offset = _jc9FanParity * (step * 0.35f);
@@ -581,18 +668,18 @@ namespace Hellord
                 {
                     float deg = -half + k * step + offset;
                     Vector2 dir = Rot49(aim, deg).normalized;
-                    FireTalisman9(DiyuBossB3Active55() ? DiyuBossB3CuiBook55(true) + dir * 0.15f : _boss.pos + dir * 0.65f, dir, spd, 0.21f, CuiDmg9(0.85f), true, 4.8f); // HM-55: from the raised open book
+                    FireTalisman9(DiyuBossB3Active55() ? DiyuBossB3CuiBook55(true) + dir * 0.15f : _boss.pos + dir * 0.65f, dir, spd, 0.21f, CuiDmg9(0.85f), true, 2.05f);
                 }
 
-                SpawnInkBurst9(DiyuBossB3Active55() ? DiyuBossB3CuiBook55(false) : _boss.pos + aim * 0.55f, DiyuBossB3Active55() ? 0f : 0.52f, 0.96f); // HM-55: burst at the raised book
+                PixelParticles.Burst(Cui9GoldBurst(), CuiBookPos59());
                 _jc9FanParity = -_jc9FanParity;
                 HellordAudio.Play("enemy_hit", 1.12f);
-                _jc9SubT = _phase2 ? 0.58f : 0.72f;
+                _jc9SubT = _phase2 ? 0.50f : 0.58f;
             }
             else
             {
-                // Fair breathing cooldown after the talisman volley
-                EnterCuiCool9(0.26f);
+                CuiCastFlare59(Vector2.zero, 0f, false, Color.white);
+                EnterCuiCool9(0.24f);
             }
         }
 

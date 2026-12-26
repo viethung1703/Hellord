@@ -176,12 +176,14 @@ namespace Hellord
             return _p2_2239 ? Random.Range(T.gorCoolP2Min, T.gorCoolP2Max) : Random.Range(T.gorCoolP1Min, T.gorCoolP1Max);
         }
 
+        bool _gorLockFaceWest;
         void StartGorMove2283(int mv)
         {
             var T = T2239; var e = _boss;
             Vector2 to = _heroPos - e.pos;
             Vector2 dir = to.sqrMagnitude > 0.01f ? to.normalized : Vector2.down;
             float deg = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            _gorLockFaceWest = to.x < 0f;
             sc2239Steps++; bp2239Patterns++; gorMoves2288++;
 
             switch (mv)
@@ -205,7 +207,7 @@ namespace Hellord
                             float a = deg + (i - (n - 1) * 0.5f) * T.gorFissureSpacingDeg + off;
                             _gorFisDeg.Add(a);
                             Vector2 st = e.pos + Rot49(Vector2.right, a) * 1.2f;
-                            Sign2239("lane", st, a, 11f, T.gorFissureTellS);
+                            /* HM-58 v7: no floor lane warning on Ice Fissure spell */
                         }
                     }
                     sc2239Last = "gor_fissure"; bp2239Last = "Permafrost Fissure"; sc2239Melee++;
@@ -215,16 +217,20 @@ namespace Hellord
                 case 2: // Frost Breath Sweep
                     _gorSt = GorStBreathTell;
                     _gorT = T.gorBreathTellS;
+                    if (DiyuBossB1CastFix53(3)) DiyuBossB1FaceDir53(3, to.x);
+                    Vector2 gorMouthVis = DiyuBossB1CastFix53(3) ? DiyuBossB1Mouth53(false) : e.pos; // HM-58: align breath warning cone with open mouth
                     {
+                        Vector2 toM = _heroPos - gorMouthVis;
+                        float mDeg = toM.sqrMagnitude > 1e-4f ? Mathf.Atan2(toM.y, toM.x) * Mathf.Rad2Deg : deg;
                         float side = Random.value < 0.5f ? -1f : 1f;
                         _gorSweepSpan = (_p2_2239 ? T.gorBreathSweepP2 : T.gorBreathSweepP1) * -side; // sweep back across the player toward the other side
-                        _gorSweepFrom = deg + side * T.gorBreathStartOffDeg;
+                        _gorSweepFrom = mDeg + side * T.gorBreathStartOffDeg;
                         _gorSweepDur = _p2_2239 ? T.gorBreathDurP2 : T.gorBreathDurP1;
                     }
                     sc2239Last = "gor_breath"; bp2239Last = "Frost Breath"; sc2239Pats++;
                     Play("roar", true);
                     HellordAudio.Play("frost_cleave", 0.75f);
-                    Sign2239("cone", e.pos + Rot49(Vector2.right, _gorSweepFrom) * 1.5f, _gorSweepFrom, 0f, T.gorBreathTellS);
+                    /* HM-58 v7: no floor cone warning on Frost Breath */
                     break;
 
                 case 3: // Frost Gate Cross-Lanes

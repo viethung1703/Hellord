@@ -144,7 +144,7 @@ namespace Hellord
                     {
                         if (_jc9Sub >= 1) { melee = true; windup = _jc9Sub == 1 || _jc9Sub == 3; tell = _jc9Sub == 3 ? 0.36f : 0.55f; }
                     }
-                    else if (_jc9St == JcStSeals || _jc9St == JcStTalisman)
+                    else if (_jc9St == JcStSeals || _jc9St == JcStTalisman || _jc9St == JcStRibbon) // HM-59
                     {
                         cast = true;
                         holdCast = true; // raised open book held for the whole cast skill
@@ -206,7 +206,14 @@ namespace Hellord
 
             if (sp != null) _bossBody.sprite = sp;
             db3Frame55 = f;
-            if (!dead) _bossBody.flipX = faceWest; // art faces right -> flipX when facing west
+            if (!dead)
+            {
+                if (kind == 8 && ((_wi8St == WiStWhip && _wi8Sub >= 1) || _wi8St == WiStCyclone || _wi8St == WiStSpirals))
+                    faceWest = _wi8LockFaceWest;
+                else if (kind == 9 && ((_jc9St == JcStBrush && _jc9Sub >= 1) || _jc9St == JcStSeals || _jc9St == JcStTalisman || _jc9St == JcStRibbon)) // HM-59
+                    faceWest = _jc9LockFaceWest;
+                _bossBody.flipX = faceWest; // art faces right -> flipX when facing west
+            }
         }
 
         /// <summary>True when sprite belongs to the current Diyu Boss Batch 3 strip set.</summary>
@@ -236,8 +243,8 @@ namespace Hellord
         Vector2 DiyuBossB3CuiBook55(bool bulletLift)
             => DiyuBossB3Mirror55(Db3Px55(86f, bulletLift ? 48f + 9.6f : 48f, 112f, 112f));
 
-        /// <summary>Judge Cui attack f3 vermilion brush tip, (89, 68) of 112x112.</summary>
+        /// <summary>Judge Cui attack f3/f4 vermilion brush tip, (89, 63) of 112x112.</summary>
         Vector2 DiyuBossB3CuiBrushTip55()
-            => DiyuBossB3Mirror55(Db3Px55(89f, 68f, 112f, 112f));
+            => DiyuBossB3Mirror55(Db3Px55(89f, 63f, 112f, 112f)); // HM-58: exact brush tip
     }
 }

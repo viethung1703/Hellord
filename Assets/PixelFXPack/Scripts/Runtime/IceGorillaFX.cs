@@ -325,7 +325,7 @@ namespace PixelFXPack
                     if (k.ph == IceGorillaPhase.Tell)
                     {
                         bool locked = k.tell - k.pt <= k.x1; float sr = Mathf.Max(6, Mathf.Floor(k.r * (0.25f + 0.75f * p) / 3f) * 3f);
-                        Craft.ShadowBlob(this, k.a, sr, (byte)(60 + 90 * p), k.seed, 0.18f, 1f); Border(k.a, k.r, p, locked ? k.pt - (k.tell - k.x1) : 1f, k.seed, !locked);
+                        Craft.ShadowBlob(this, k.a, sr, (byte)(60 + 90 * p), k.seed, 0.18f, 1f); if (!IceGorillaFX.HideTell) Border(k.a, k.r, p, locked ? k.pt - (k.tell - k.x1) : 1f, k.seed, !locked);
                         if (k.pt >= k.tell) { Go(ref k, IceGorillaPhase.Strike); IceGorillaFX.OnStrike?.Invoke(Hd(i), k.kind); }
                         return true;
                     }

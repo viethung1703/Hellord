@@ -125,9 +125,11 @@ namespace Hellord
             if (idle == null || idle.Length == 0) return;
 
             _zl10Clock += dt;
-            _bossBody.transform.localScale = Vector3.one;
+            // HM-59: VH "the king wheel is too small, make it bigger like other bosses". 64 px strips -> 1.5x (~96 px tall,
+            // matching the 112 px Diyu bosses). 1.5x stays crisp: the 2x camera zoom turns each art pixel into 3 screen px.
+            _bossBody.transform.localScale = Vector3.one * ZlScale59;
             _bossBody.transform.localRotation = Quaternion.identity;
-            _bossBody.transform.localPosition = new Vector3(0f, -(0.40f - 1f / 64f) * 64f / HArt.PPU, 0f);
+            _bossBody.transform.localPosition = new Vector3(0f, -(0.40f - 1f / 64f) * 64f / HArt.PPU, 0f); // unchanged: feet stay planted, body grows upward from the pivot
 
             bool dead = _boss.dying || !BossAlive;
             Sprite sp = null;
@@ -193,8 +195,24 @@ namespace Hellord
             }
 
             if (sp != null) _bossBody.sprite = sp;
-            _bossBody.flipX = faceWest;
+            if (!dead) _bossBody.flipX = ((_zl10St == ZlStCleave && _zl10Sub >= 1) || _zl10St == ZlStWheel || _zl10St == ZlStErupt) ? _zl10LockFaceWest : faceWest;
             _bossBody.color = Color.white;
+        }
+
+        // ---------------- HM-59 scale alignment ----------------
+        public const float ZlScale59 = 1.5f;
+        // Old 64 px sheets draw with a -1.5375 u local offset; scaling around the sprite pivot moves the drawn body.
+        // Drawn feet shift by (1 - scale) * offset. Skills are lifted by the same amount so they stay on the body.
+        static float ZlFxLift59 => 0f; // feet offset unchanged, pivot is at the feet -> no extra lift
+        /// <summary>Held dharma wheel beside the body (cast frames: wheel centre ~ (52, 22) px from cell left/top, mirrored by facing).</summary>
+        Vector2 ZlWheelHand59(Vector2 dir)
+        {
+            bool west = _bossBody != null && _bossBody.flipX;
+            float side = west ? -1f : 1f;
+            // wheel centre is ~20 px right and ~40 px above the feet on the 64 px cell
+            Vector2 off = new Vector2(side * 20f / HArt.PPU, 40f / HArt.PPU) * ZlScale59;
+            float baseOff = -(0.40f - 1f / 64f) * 64f / HArt.PPU; // same feet offset as the body sprite
+            return _boss.pos + off + Vector2.up * baseOff;
         }
 
         // ---------------- Boss 10 Helpers ----------------
@@ -212,7 +230,7 @@ namespace Hellord
         {
             _zl10St = ZlStCool;
             _zl10Sub = 0;
-            _zl10T = (_phase2 ? 1.12f : 1.42f) + extra;
+            _zl10T = ((_phase2 ? 1.12f : 1.42f) + extra) * T2239.zl10CoolMul;
         }
 
         int PickNextZlMove10()
@@ -280,9 +298,11 @@ namespace Hellord
             else if (_zl10St == ZlStErupt) UpdateZlErupt10(dt);
         }
 
+        bool _zl10LockFaceWest;
         void StartZlMove10(int move)
         {
             zl10Moves++;
+            _zl10LockFaceWest = (_heroPos.x < _boss.pos.x);
             zl10MoveCounts[Mathf.Clamp(move, 0, 2)]++;
             bp2239Patterns++;
 
@@ -329,7 +349,7 @@ namespace Hellord
             ScreenShake.Add(1.8f, 0.18f);
             HellordAudio.Play("boss_roar", 1.12f);
 
-            SpawnStaffCleaveArc10(_boss.pos + _zl10AimDir * 0.42f, _zl10AimDir);
+            SpawnStaffCleaveArc10(_boss.pos + _zl10AimDir * 0.42f * ZlScale59 + Vector2.up * ZlFxLift59, _zl10AimDir); // HM-59: aligned to bigger sprite
 
             // 120 deg sweeping melee arc hit (rollable via i-frames)
             Vector2 toH = _heroPos - _boss.pos;
@@ -343,7 +363,7 @@ namespace Hellord
 
         void UpdateZlCleave10(float dt)
         {
-            const float cleaveRange = 3.7f;
+            const float cleaveRange = 3.7f + 0.9f; // HM-59: reach follows the 1.5x bigger body/cleave arc
             const float halfArcDeg = 60.0f; // 120 deg arc
 
             if (_zl10Sub == 0)
@@ -359,9 +379,10 @@ namespace Hellord
                     return;
                 }
                 _zl10AimDir = dH > 0.05f ? toH / dH : Vector2.down;
+                _zl10LockFaceWest = _zl10AimDir.x < 0f;
                 float deg = Mathf.Atan2(_zl10AimDir.y, _zl10AimDir.x) * Mathf.Rad2Deg;
                 float tell = 0.52f;
-                Sign2239("cone", _boss.pos, deg, cleaveRange, tell);
+                /* HM-58 v7: no floor cone warning on Great Wheel Cleave */
                 HellordAudio.Play("enemy_hit", 0.86f);
                 _zl10Sub = 1;
                 _zl10SubT = tell;
@@ -377,9 +398,10 @@ namespace Hellord
                     {
                         Vector2 toH = _heroPos - _boss.pos;
                         _zl10AimDir = toH.sqrMagnitude > 0.0025f ? toH.normalized : _zl10AimDir;
+                        _zl10LockFaceWest = _zl10AimDir.x < 0f;
                         float deg = Mathf.Atan2(_zl10AimDir.y, _zl10AimDir.x) * Mathf.Rad2Deg;
                         float tell2 = 0.36f;
-                        Sign2239("cone", _boss.pos, deg, cleaveRange, tell2);
+                        /* HM-58 v7: no floor cone warning on Great Wheel Cleave 2 */
                         _zl10Sub = 3;
                         _zl10SubT = tell2;
                     }
@@ -420,21 +442,22 @@ namespace Hellord
             ClampZlPos10(ref apex, 1.15f);
 
             var sr = NewSR("zl10_boomerang_wheel", transform, fr[0], YSort(_boss.pos.y) + 6);
-            sr.transform.position = new Vector3(_boss.pos.x, _boss.pos.y + 0.35f, 0f);
-            sr.transform.localScale = Vector3.one * 1.12f;
+            Vector2 hand59 = ZlWheelHand59(dir); // HM-59: launch from the held wheel at hand height on the bigger sprite
+            sr.transform.position = new Vector3(hand59.x, hand59.y, 0f);
+            sr.transform.localScale = Vector3.one * 1.12f * 1.25f;
             sr.color = Color.white;
 
             _zl10Wheels.Add(new BoomerangWheel10
             {
                 sr = sr,
-                start = _boss.pos,
+                start = ZlWheelHand59(dir), // HM-59
                 apex = apex,
                 pos = _boss.pos,
                 bowSign = bowSign,
                 t = 0f,
-                outDur = _phase2 ? 0.96f : 1.06f,
-                hoverDur = 0.48f,
-                retDur = _phase2 ? 0.96f : 1.06f,
+                outDur = (_phase2 ? 0.96f : 1.06f) / Mathf.Max(0.5f, T2239.zl10WheelSpeedMul),
+                hoverDur = 0.42f,
+                retDur = (_phase2 ? 0.96f : 1.06f) / Mathf.Max(0.5f, T2239.zl10WheelSpeedMul),
                 hitCd = 0f,
                 dmg = ZlDmg10(1.05f),
                 hitRadius = 1.02f
@@ -546,7 +569,7 @@ namespace Hellord
                 }
 
                 w.pos = p;
-                w.sr.transform.position = new Vector3(p.x, p.y + 0.35f, 0f);
+                w.sr.transform.position = new Vector3(p.x, p.y, 0f); // HM-59: path already starts at hand height
                 w.sr.sortingOrder = YSort(p.y) + 6;
                 int f = Mathf.FloorToInt(w.t * 14f) % fr.Length;
                 w.sr.sprite = fr[f];
@@ -589,14 +612,8 @@ namespace Hellord
                         sp.y = Mathf.Clamp(sp.y, lo.y + 1.35f, hi.y - 1.35f);
                         KitClamp2155(ref sp, 18);
 
+                        // HM-58 v7: no pre-eruption floor warning ring on Six-Paths Gore Spokes
                         SpriteRenderer rSr = null;
-                        if (ringFr != null && ringFr.Length > 0)
-                        {
-                            rSr = NewSR("zl10_karma_ring", transform, ringFr[0], T2239.bossWarnOrder948);
-                            rSr.transform.position = new Vector3(sp.x, sp.y, 0f);
-                            rSr.transform.localScale = Vector3.one * 0.98f;
-                            rSr.color = new Color(1f, 1f, 1f, 0.90f);
-                        }
 
                         _zl10Spokes.Add(new GoreSpoke10
                         {
@@ -623,8 +640,8 @@ namespace Hellord
                 if (_zl10SubT <= 0f)
                 {
                     // Release a small ring of slow, readable zhuanlun_karma_orb_4f projectiles from King Wheel-Turner
-                    int orbCount = _phase2 ? 8 : 6;
-                    float orbSpd = _phase2 ? 3.45f : 3.10f;
+                    int orbCount = (_phase2 ? 8 : 6) + T2239.zl10ExtraOrbs;
+                    float orbSpd = (_phase2 ? 3.45f : 3.10f) * T2239.zl10OrbSpeedMul;
                     Vector2 toH = _heroPos - _boss.pos;
                     float baseDeg = toH.sqrMagnitude > 0.01f
                         ? Mathf.Atan2(toH.y, toH.x) * Mathf.Rad2Deg
@@ -635,7 +652,7 @@ namespace Hellord
                     {
                         float rad = (baseDeg + step * (k + 0.5f)) * Mathf.Deg2Rad;
                         Vector2 dir = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
-                        FireKarmaOrb10(_boss.pos + dir * 0.72f, dir, orbSpd, 0.24f, ZlDmg10(0.84f), true, 5.4f);
+                        FireKarmaOrb10(_boss.pos + dir * 0.72f * ZlScale59 + Vector2.up * ZlFxLift59, dir, orbSpd, 0.24f, ZlDmg10(0.84f), true, 5.4f); // HM-59: from the body/wheel height of the bigger sprite
                     }
                     zl10OrbRings++;
                     HellordAudio.Play("enemy_hit", 1.10f);
@@ -721,7 +738,7 @@ namespace Hellord
             var sr = NewSR("zl10_staff_cleave", transform, fr[0], YSort(_boss.pos.y) + 4);
             sr.transform.position = new Vector3(pos.x, pos.y, 0f);
             sr.transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
-            sr.transform.localScale = Vector3.one * 1.08f;
+            sr.transform.localScale = Vector3.one * 1.08f * ZlScale59; // HM-59
             sr.color = Color.white;
             _zl10Arcs.Add(new StaffCleaveArc10 { sr = sr, t = 0f });
         }

@@ -44,7 +44,10 @@ namespace Hellord
         bool HorseSlamHit53(bool west)
         {
             var T = HellordTuning.I; if (!HorseFace53) return false;
-            var c = _boss.pos + new Vector2((west ? -18f : 18f) / HArt.PPU, -4f / HArt.PPU);
+            // HM-58: new 96x96 Horse-Face attack f4 pestle head lands at (78,82) -> (+30,+12) px from pivot (48,94)
+            var c = DiyuBossB1CastFix53(2)
+                ? _boss.pos + new Vector2((west ? -30f : 30f) / HArt.PPU, 12f / HArt.PPU)
+                : _boss.pos + new Vector2((west ? -18f : 18f) / HArt.PPU, -4f / HArt.PPU);
             return (_heroPos - c).magnitude < T.horseSlamR53 / HArt.PPU;
         }
 
@@ -54,14 +57,16 @@ namespace Hellord
         {
             var T = HellordTuning.I; if (!HorseFace53) return;
             if (_sackF53 == null) _sackF53 = HArt.Strip("boss_horseface_rice_sack", 5, 52, 46, new Vector2(26, 23));
-            // offset_from_boss_pivot [21,-91] (top-left of a 52x46 cell) -> cell centre [47,-68] px, y up in world
-            var a = _boss.pos + new Vector2((west ? -47f : 47f) / HArt.PPU, 68f / HArt.PPU);
+            // HM-58: new 96x96 Horse-Face throws from forward hand/shoulder (74,48) -> (+26,+46) px from pivot (48,94)
+            var a = DiyuBossB1CastFix53(2)
+                ? _boss.pos + new Vector2((west ? -26f : 26f) / HArt.PPU, 46f / HArt.PPU)
+                : _boss.pos + new Vector2((west ? -47f : 47f) / HArt.PPU, 68f / HArt.PPU);
             var go = new GameObject("horse_sack53"); go.transform.SetParent(_room != null ? _room.Root : null, false);
             var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = _sackF53[0]; sr.flipX = west; sr.sortingOrder = 30000;
             go.transform.position = a;
             float d = (target - a).magnitude;
             float dur = Mathf.Clamp(d / Mathf.Max(1f, T.horseSackSpeed53), 0.55f, 1.35f);
-            if (HorseReworkActive) Sign2239("landing", target, 0f, 0f, dur);
+            /* HM-58 v7: no floor landing warning on Horse Rice Sack */
             _sacks53.Add(new Sack53 { sr = sr, a = a, b = target, dur = dur, h = T.horseSackArc53, west = west });
         }
 
@@ -92,9 +97,10 @@ namespace Hellord
             if (!HorseFace53) return;
             var T = HellordTuning.I; var e = _boss; float x = 0, y = 0;
             if (_anim == "roar" && T.horseLeapH53 > 0) { float k = Mathf.Clamp01(_animT / Mathf.Max(0.05f, T.horseLeapS53)); y = Mathf.Sin(k * Mathf.PI) * T.horseLeapH53; }
-            if (e.dying) x = (faceWest ? -T.horseDeathDx53 : T.horseDeathDx53) / HArt.PPU;
+            bool newHf = DiyuBossB1Active53(); // HM-58: skip old v138 death X offset and tiny 46px hurtbox on new 96x96 sprite
+            if (e.dying && !newHf) x = (faceWest ? -T.horseDeathDx53 : T.horseDeathDx53) / HArt.PPU;
             _bossBody.transform.localPosition = new Vector3(Mathf.Round(x * HArt.PPU) / HArt.PPU, Mathf.Round(y * HArt.PPU) / HArt.PPU, 0);
-            if (T.horseJsonBody53) { e.radius = 13f / HArt.PPU; e.hitY = 23f / HArt.PPU; } // body rect [-13,-46,26,46] from the pivot: half-width 13, centre 23 px up
+            if (T.horseJsonBody53 && !newHf) { e.radius = 13f / HArt.PPU; e.hitY = 23f / HArt.PPU; } // body rect [-13,-46,26,46] from the pivot: half-width 13, centre 23 px up
             if (_spinCd53 > 0) _spinCd53 -= dt;
             if (!e.dying && _anim.StartsWith("gore_loop") && _spinCd53 <= 0)
             {

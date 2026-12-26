@@ -199,12 +199,14 @@ namespace Hellord
             return _p2_2239 ? Random.Range(T.horseCoolP2Min, T.horseCoolP2Max) : Random.Range(T.horseCoolP1Min, T.horseCoolP1Max);
         }
 
+        bool _hfLockFaceWest;
         void StartHorseMove2292(int mv)
         {
             var T = T2239; var e = _boss;
             Vector2 to = _heroPos - e.pos;
             Vector2 dir = to.sqrMagnitude > 0.01f ? to.normalized : Vector2.down;
             float deg = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            _hfLockFaceWest = to.x < 0f;
             sc2239Steps++; bp2239Patterns++; horseMoves2292++;
 
             switch (mv)
@@ -230,7 +232,7 @@ namespace Hellord
                     sc2239Last = "horse_spiral"; bp2239Last = "Whirlwind Spiral"; sc2239Pats++; horseSpirals2292++;
                     Play("gore_windup_E", true);
                     HellordAudio.Play("oxhead_horn_windup", 1.15f);
-                    Sign2239(_p2_2239 ? "spiral4" : "spiral3", e.pos, 0f, 0f, T.horseSpiralTellS);
+                    /* HM-58 v7: no floor warning on Horse Soul-Spiral */
                     break;
 
                 case 2: // Piercing Cross-Volley (+ / x alternating 8-way lance waves)
@@ -242,7 +244,7 @@ namespace Hellord
                     sc2239Last = "horse_cross_lanes"; bp2239Last = "Piercing Cross-Volley"; sc2239Pats++; horseCrosses2292++;
                     Play("roar", true); // triggers Horse-Face's leap_in hop animation!
                     HellordAudio.Play("oxhead_roar", 1.2f);
-                    Sign2239("spiral4", e.pos, 0f, 0f, T.horseCrossTellS);
+                    /* HM-58 v7: no floor warning on Horse Cross-Volley */
                     break;
 
                 case 3: // Mortar Wall Barrage (themed Mortar Pit wall shooters, mode 4 shells)

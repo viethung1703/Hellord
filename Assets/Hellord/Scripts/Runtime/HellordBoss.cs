@@ -68,7 +68,7 @@ namespace Hellord
             if (_room == null || (_room.Name != ClipRoom && !OxPitKit2155.IsBossRoom(_room.Name))) { LoadRoom(ClipRoom); /* t2174: a kit boss arena counts as "already there" */ _heroPos = HellordRoom.Px(BossHeroStartX, BossHeroStartY); _hero.position = _heroPos; SnapCamera(); } // v0.8: already there when entered through the boss door
             _arenaOn = true; SetWalls(true);
             e.pos = HellordRoom.Px(BossStartX, BossStartY); _bossIntroT = BossIntro; e.type = EType.Elite; e.elite = true; e.boss = true;
-            e.maxHp = e.hp = SinBossHpMul818() * BossHp * (On2239 ? HellordTuning.I.bp2239HpMul : 1f) * (1 + HellordTuning.I.bossHpPerMinute * (runTime / 60f)) * (1 + HellordTuning.I.floorBossHpGrowth * FloorIdx); e.speed = HellordTuning.I.bossP1Speed * (1 + 0.04f * FloorIdx); e.radius = BossRadius; e.hitY = BossHurtY; e.dmg = 20; e.xp = 60; e.alive = true; e.dying = false;
+            e.maxHp = e.hp = SinBossHpMul818() * BossHp * (On2239 ? HellordTuning.I.bp2239HpMul : 1f) * (1 + HellordTuning.I.bossHpPerMinute * (runTime / 60f)) * (1 + HellordTuning.I.floorBossHpGrowth * FloorIdx); e.speed = HellordTuning.I.bossP1Speed * (1 + 0.04f * FloorIdx); e.radius = BossRadius * (IsKingWheelTurner ? ZlScale59 : 1f); e.hitY = BossHurtY * (IsKingWheelTurner ? ZlScale59 : 1f); e.dmg = 20; /* HM-59: King Wheel-Turner hurtbox follows the 1.5x bigger sprite */ e.xp = 60; e.alive = true; e.dying = false;
             SetBossLook37(); e.frames = _bossF; _phase2 = false; Play("roar", true); HellordAudio.Play("oxhead_roar"); _gs = Gate.Closed;
             e.burnT = e.chillT = e.shockT = e.bleedT = e.curseT = e.freezeT = e.orbitCd = e.auraCd = 0; e.chillHits = 0; e.iceBuild = 0; e.push = Vector2.zero; e.hitT = 0;
             _bossRoot.position = e.pos; _bossRoot.localScale = Vector3.one; _bossBody.transform.localPosition = Vector3.zero; /* t502u */ _bossRoot.gameObject.SetActive(true); _bossBody.gameObject.SetActive(true); _bossBody.enabled = true; _bossBody.color = Color.white;
@@ -161,7 +161,7 @@ namespace Hellord
                         if (TS.bossSweepRetrack && !_sweepRetracked && !_sweepFollow && _bsT <= _sweepTotal * 0.5f)
                         {
                             _sweepRetracked = true; StopH(ref _tellH); StopTimed46(); AimSweep(); float tl = Mathf.Max(TS.bossRetrackTellMin, _bsT);
-                            if (HellordTuning.I.crispTellsV46) TimedCone46(BossC, _sweepDeg, 65f, HornRangePx / 16f, tl); else _tellH = TellFX.ConeTelegraph(BossC, _sweepDeg, 130, HornRangePx, tl, _bossRoot, null, HellordTuning.I.bossWarnOrder948); _bsT = tl; Play("horn_windup", true); HellordAudio.Stop("oxhead_horn_windup"); HellordAudio.Play("oxhead_horn_windup");
+                            /* HM-58 v7: no floor cone warning on Sweep */ _bsT = tl; Play("horn_windup", true); HellordAudio.Stop("oxhead_horn_windup"); HellordAudio.Play("oxhead_horn_windup");
                         }
                     }
                     if (_bsT <= 0)
@@ -211,22 +211,27 @@ namespace Hellord
                 }
                 case BS.Recover: if (_animDone || BossAnimLoops) Play("idle"); if (_bsT <= 0) Go(BS.Walk, Random.Range(HellordTuning.I.bossWalkRestMin, HellordTuning.I.bossWalkRestMax) / Rage); break;
             }
-            if (_bs != BS.Stun && _bs != BS.Lunge && !_air44 && dist < (_bs == BS.Charge ? LanePx / 32f : BossContact)) HurtHero(e.dmg, _bs == BS.Charge ? "boss_charge" : "boss_contact", true); // v0.0.17: charge hits the full 56px lane // contact half-width 20px = Gore lane 40px
+            if (_bs != BS.Stun && _bs != BS.Lunge && !_air44 && dist < (_bs == BS.Charge ? LanePx / 32f : BossContact * (IsKingWheelTurner ? ZlScale59 : 1f))) HurtHero(e.dmg, _bs == BS.Charge ? "boss_charge" : "boss_contact", true); // v0.0.17: charge hits the full 56px lane // contact half-width 20px = Gore lane 40px
             // squash-stretch on the root (game side, per HELLORD_FX_MAP) - the SR child stays free for the pack's stun wobble
             _squash = Mathf.MoveTowards(_squash, 0, dt * 0.8f);
             _bossRoot.localScale = new Vector3(1 - _squash, 1 + _squash, 1);
             BossKitClamp2174(ref e.pos); // t2174: walk / every move stays inside the sloped kit floor
             _bossRoot.position = new Vector3(Snap(e.pos.x), Snap(e.pos.y), 0);
             _bossBody.sortingOrder = YSort(e.pos.y);
-            AnimateBoss(dt, _bs == BS.Charge || _bs == BS.ChargeTell || _bs == BS.Lunge || _bs == BS.LungeTell || OxCharging2277 ? _chargeDir.x < 0 : to.x < 0); UpdateGate(dt);
+            bool bossWest = (_bs == BS.Charge || _bs == BS.ChargeTell || _bs == BS.Lunge || _bs == BS.LungeTell || OxCharging2277) ? (_chargeDir.x < 0f)
+                : (_bs == BS.X44) ? _x44LockFaceWest
+                : (_bs == BS.Sweep || _bs == BS.Stomp) ? _bossLockFaceWest
+                : (to.x < 0f);
+            AnimateBoss(dt, bossWest); UpdateGate(dt);
         }
 
         void AimSweep() { Vector2 to = _heroPos - _boss.pos; _sweepDeg = Mathf.Atan2(_heroPos.y + 0.5f - BossC.y, to.x) * Mathf.Rad2Deg; } // aimed from the horns
+        bool _bossLockFaceWest;
         void BeginSweep(bool follow, float tell)
         {
-            _sweepFollow = follow; _sweepRetracked = follow; AimSweep();
+            _sweepFollow = follow; _sweepRetracked = follow; AimSweep(); _bossLockFaceWest = (_heroPos.x < _boss.pos.x);
             float tl = follow ? Mathf.Max(0.4f, tell / Rage) : Mathf.Max(0.5f, tell / Rage); _sweepTotal = tl;
-            StopH(ref _tellH); StopTimed46(); if (HellordTuning.I.crispTellsV46) TimedCone46(BossC, _sweepDeg, 65f, HornRangePx / 16f, tl); else _tellH = TellFX.ConeTelegraph(BossC, _sweepDeg, 130, HornRangePx, tl, _bossRoot, null, HellordTuning.I.bossWarnOrder948); Play("horn_windup", true); HellordAudio.Stop("oxhead_horn_windup"); HellordAudio.Play("oxhead_horn_windup");
+            StopH(ref _tellH); StopTimed46(); /* HM-58 v7: no floor cone warning on Sweep */ Play("horn_windup", true); HellordAudio.Stop("oxhead_horn_windup"); HellordAudio.Play("oxhead_horn_windup");
             Go(BS.Sweep, tl);
         }
         /// <summary>v0.0.27: a sweep is swapped for a lunge when the hero is out of the horn reach (always) or far-ish (chance), so a kiter gets caught up with.</summary>
@@ -244,22 +249,23 @@ namespace Hellord
             {
                 case BS.ChargeTell:
                 {
-                    _chargeDir = dir; Vector2 end = e.pos + dir * RayToWall(e.pos, dir);
-                    if (HellordTuning.I.crispTellsV46) TimedLane46(e.pos, end, LanePx, ChargeTell37()); else _lane.Begin(e.pos + Vector2.up * 0.5f, end + Vector2.up * 0.5f, LanePx, ChargeTell37()); // v0.7: outline-style tell (HellordLaneTell.cs)
+                    // HM-58 v7: KEEP floor lane warning for physical charge skills + keep v6 facing lock.
+                    _chargeDir = dir; _bossLockFaceWest = _chargeDir.x < 0f; Vector2 end = e.pos + dir * RayToWall(e.pos, dir);
+                    if (HellordTuning.I.crispTellsV46) TimedLane46(e.pos, end, LanePx, ChargeTell37()); else _lane.Begin(e.pos + Vector2.up * 0.5f, end + Vector2.up * 0.5f, LanePx, ChargeTell37());
                     Play(GoreSide ? "gore_windup_E" : "gore_windup_S", true);
                     Go(BS.ChargeTell, ChargeTell37()); break;
                 }
                 case BS.Sweep: BeginSweep(false, 0.75f); break;
                 case BS.LungeTell:
-                {   // v0.0.27: locked red lane from the boss to just past the hero's spot (max lungeMaxU); a sidestep dodges it
-                    var TL = HellordTuning.I; float len = Mathf.Min(TL.bossLungeMaxU, Mathf.Max(2f, to.magnitude + TL.bossLungeOvershootU)); _chargeDir = dir; _lungeLeft = len;
+                {   // HM-58 v7: KEEP floor lane warning for physical lunge/spear-thrust skills + keep v6 facing lock.
+                    var TL = HellordTuning.I; float len = Mathf.Min(TL.bossLungeMaxU, Mathf.Max(2f, to.magnitude + TL.bossLungeOvershootU)); _chargeDir = dir; _bossLockFaceWest = _chargeDir.x < 0f; _lungeLeft = len;
                     float tl = Mathf.Max(0.4f, TL.bossLungeTell / Rage), lw = TL.bossLungeHalfWidthU;
                     if (_spear) { len = Mathf.Min(TL.horseSpearLenU, RayToWall(e.pos, dir)); _lungeLeft = len; lw = TL.horseSpearHalfWidthU; tl = Mathf.Max(0.25f, (_spearFollow ? TL.horseComboTellS : TL.horseSpearTellS) / Rage); } // v0.0.37 Horse-Face spear thrust
                     if (HellordTuning.I.crispTellsV46) TimedLane46(e.pos, e.pos + dir * len, lw * 2f * 16f, tl); else _lane.Begin(e.pos + Vector2.up * 0.5f, e.pos + dir * len + Vector2.up * 0.5f, lw * 2f * 16f, tl);
                     Play(GoreSide ? "gore_windup_E" : "gore_windup_S", true); Go(BS.LungeTell, tl); break;
                 }
                 case BS.Stomp:
-                    _stompC = e.pos; for (int i = 0; i < 3; i++) _ringT[i] = -1; _squash = -0.15f; _st984 = false;
+                    _bossLockFaceWest = to.x < 0f; _stompC = e.pos; for (int i = 0; i < 3; i++) _ringT[i] = -1; _squash = -0.15f; _st984 = false;
                     if (HorseFace53 && HellordTuning.I.horseNoRings53 && HellordTuning.I.horseNoFootRings957) { _tellH = -1; float tw = 0.8f; After(tw, () => { if (_bs == BS.Stomp && _bossSpawned) { _squash = 0.12f; Play("stomp_strike", true); HellordAudio.Play("oxhead_stomp_strike"); HorseThrowSack53(_bossBody && _bossBody.flipX); } }); } /* t957u: no 20 px foot rings during the windup, sack throw kept on the same 0.8 s beat */
                     else if (Stomp984On && !HorseFace53) { _tellH = -1; Stomp984Begin(); } /* t974u: PixelBossWarn windup + wave bands, same strike beat */
                     else _tellH = TellFX.StompRings(e.pos, 3, HorseFace53 && HellordTuning.I.horseNoRings53 ? 20 : 112, 0.8f, 0.3f, 0.6f, null, HellordTuning.I.bossWarnOrder948) /* t948u under the boss */; Play("stomp_windup", true); /* t502u: Horse-Face throws a sack; rings shrink to a foot cue (still time the throw) */ HellordAudio.Play("oxhead_stomp_windup");

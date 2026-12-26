@@ -75,7 +75,7 @@ namespace Hellord
                 var oldM = GUI.matrix;
                 GUI.matrix = HellordUiScale.Anchored(UiL, 0); // t1962: top-left with the HP / XP / counters (shared UI scale)
                 if (_tmBadge1850 == null) _tmBadge1850 = new GUIStyle(_tmTab0) { fontSize = 8, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, clipping = TextClipping.Overflow };
-                if (GUI.Button(new Rect(4, 48, 56, 14), "TEST F1", _tmBadge1850)) { _tmOpen = true; _tmSel = 0; _tmResetArm53 = false; if (MenuMode53) _tmTab = TmPactTab53; }
+                if (!_hm57HideBadge && GUI.Button(new Rect(4, 48, 56, 14), "TEST F1", _tmBadge1850)) { _tmOpen = true; _tmSel = 0; _tmResetArm53 = false; if (MenuMode53) _tmTab = TmPactTab53; }
                 GUI.matrix = oldM;
             }
             else

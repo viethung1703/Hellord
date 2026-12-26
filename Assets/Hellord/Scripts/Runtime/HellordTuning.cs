@@ -160,7 +160,7 @@ namespace Hellord
         [Header("Floors v0.0.26")]
         [Tooltip("Per floor after the first: hunt/treasure kill goals grow by this fraction; boss attack cadence speeds up by floorBossPatternRate")] public float floorGoalGrowth = 0.2f, floorBossPatternRate = 0.10f; // v0.0.41 VH (was 0.12)
         [Tooltip("Floors per run; each is a set of rooms ending in the boss + stairs. 7 = every theme (Ox Pit / Frozen / Burning / Mortar / Pool of Blood / Mirror Hell / Boiling Oil Hell) once per run, shuffled")] [Range(1, 10)] public int floorCount = 10;
-        [Tooltip("Per floor after the first: enemy HP / contact damage / density / speed grow by this fraction; boss HP / damage by their own")] public float floorEnemyHpGrowth = 0.25f, floorEnemyDmgGrowth = 0.15f, floorDensityGrowth = 0.25f, floorSpeedGrowth = 0.02f, floorBossHpGrowth = 0.2f, floorBossDmgGrowth = 0.15f; // v0.0.41 VH (was 0.35,0.25,0.25,0.04,0.3,0.2)
+        [Tooltip("Per floor after the first: enemy HP / contact damage / density / speed grow by this fraction; boss HP / damage by their own")] public float floorEnemyHpGrowth = 0.25f, floorEnemyDmgGrowth = 0.15f, floorDensityGrowth = 0.25f, floorSpeedGrowth = 0.02f, floorBossHpGrowth = 0.28f, floorBossDmgGrowth = 0.15f; // v0.0.41 VH (was 0.35,0.25,0.25,0.04,0.3,0.2)
         [Tooltip("Floor palette: multiplies the room art + props (<= 1). Index = floor. Floor 1 is the untouched art. These reuse the existing room art, no new art")] public Color[] floorTints = { new Color(1f, 1f, 1f, 1f), new Color(0.92f, 0.97f, 1f, 1f), new Color(1f, 0.93f, 0.88f, 1f) }; // v0.0.37: near white - the room art is recoloured to a floor palette (Endesga 32 ramps) in code instead
         [Tooltip("Multiplies the hell-atmosphere grade per floor (so the palette also reads under the grade quad)")] public Color[] floorGradeMul = { new Color(1f, 1f, 1f, 1f), new Color(0.85f, 1.0f, 1.2f, 1f), new Color(1.12f, 0.85f, 0.7f, 1f) };
 
@@ -172,7 +172,7 @@ namespace Hellord
         [Tooltip("Multiplies every boss hit (horn, stomp, herd, bullets)")] public float bossDamageMul = 1.4f;
         [Tooltip("Boss phase 1: seconds between bullet patterns (was 1.5), phase 2 (was 1.35), bloodrage (was 1.2)")] public float bossP1PatternCooldown = 1.05f, bossP2PatternCooldown = 1.0f, bossRagePatternCooldown = 0.8f;
         [Tooltip("Boss phase 1 also uses the double ring (was phase 2 only), fires wider fans and 3 spiral arms")] public bool bossP1DoubleRing = true; public int bossP1FanCount = 11, bossP1SpiralArms = 3; public float bossP1SpiralInterval = 0.2f;
-        [Tooltip("Boss bullet speed multiplier, boss walk speed in phase 1 (was 1.3), phase 2 starts below this HP fraction (was 0.6)")] public float bossBulletSpeedMul = 1.1f, bossP1Speed = 2.3f /* v0.0.27: was 1.7 */, bossPhase2At = 0.65f;
+        [Tooltip("Boss bullet speed multiplier, boss walk speed in phase 1 (was 1.3), phase 2 starts below this HP fraction (was 0.6)")] public float bossBulletSpeedMul = 1.16f, bossP1Speed = 2.3f /* v0.0.27: was 1.7 */, bossPhase2At = 0.65f;
 
         [Header("Pacing pressure v0.0.42 - shrinking drops")]
         [Tooltip("Boss HP grows by this fraction per minute of run time (0 = off; was a hidden 0.05)")] public float bossHpPerMinute = 0f; // v0.0.42: VH no time-based HP growth, only per floor
@@ -646,12 +646,12 @@ namespace Hellord
     [Tooltip("Enable the reworked Ox-Head (Boss 1) Combo->Punish 4-move kit (no wall-shooters on Floor 1)")] public bool oxReworkOn = true;
     [Tooltip("Ox-Head moves per combo chain (Phase 1 / Phase 2), gap between moves in a chain (s), and recovery/punish window after a chain (s)")]
     public int oxChainP1 = 2, oxChainP2 = 3;
-    public float oxChainGapP1 = 0.42f, oxChainGapP2 = 0.32f, oxPunishP1 = 1.30f, oxPunishP2 = 1.05f;
+    public float oxChainGapP1 = 0.38f, oxChainGapP2 = 0.28f, oxPunishP1 = 1.12f, oxPunishP2 = 0.88f;
     [Tooltip("Move 1 Bull Charge + Ember Wake + Wall Burst: tell (s), speed (u/s), wake interval (s) & pre-0.72x speed, wall ring count & pre-0.72x speed, Phase 2 pause between chained charges (s)")]
-    public float oxChargeTellS = 0.43f, oxChargeSpeed = 20.0f, oxChargeWakeEveryS = 0.11f, oxChargeWakeSpeed = 5.8f, oxChargeBurstSpeed = 8.4f, oxChargeP2PauseS = 0.18f;
+    public float oxChargeTellS = 0.40f, oxChargeSpeed = 21.5f, oxChargeWakeEveryS = 0.11f, oxChargeWakeSpeed = 5.8f, oxChargeBurstSpeed = 8.4f, oxChargeP2PauseS = 0.18f;
     public int oxChargeBurstCount = 16;
     [Tooltip("Move 2 Relentless Cleaver Fans: tell (s), bullets per fan P1/P2, spread deg, swings P1/P2, gap P1/P2 (s), pre-0.72x bullet speed P1/P2")]
-    public float oxFanTellS = 0.40f, oxFanSpreadDeg = 82f, oxFanGapP1 = 0.27f, oxFanGapP2 = 0.22f, oxFanSpeedP1 = 9.8f, oxFanSpeedP2 = 10.8f;
+    public float oxFanTellS = 0.38f, oxFanSpreadDeg = 82f, oxFanGapP1 = 0.25f, oxFanGapP2 = 0.20f, oxFanSpeedP1 = 10.6f, oxFanSpeedP2 = 11.8f;
     public int oxFanCount = 7, oxFanCountP2 = 9, oxFanSwingsP1 = 3, oxFanSwingsP2 = 4;
     [Tooltip("Move 3 Hellfire Stomp: tell (s), solid roll-check ring count & pre-0.72x speed, delay to follow-up gapped ring (s), gapped ring count & speed, Phase 2 scorch patch radius & life (s)")]
     public float oxStompTellS = 0.48f, oxStompSolidSpeed = 9.5f, oxStompFollowDelayS = 0.32f, oxStompGapSpeed = 8.0f, oxStompScorchR = 2.4f, oxStompScorchLifeS = 3.6f;
@@ -662,31 +662,31 @@ namespace Hellord
     [Header("Ice Gorilla Boss 2 Rework v2 (Heavy Frozen Hell Brute / Terrain Shaper)")]
     [Tooltip("Enable the reworked Ice Gorilla (Boss 2) v2 terrain-shaper kit (keeps Frost Gate wall shooters). v1 Frost Zoner kit (leap ring / frost waves / fans) replaced Dec 21 after VH feedback: shards too big, cooldowns too fast, too similar to Ox-Head")] public bool gorillaReworkOn = true;
     [Tooltip("Cooldown / punish window after each move, seconds (random in min..max): P1 1.35-1.75, P2 1.05-1.30. First part is a breath pause (gorBreathPauseS) standing still, then slow stalking")]
-    public float gorCoolP1Min = 1.20f, gorCoolP1Max = 1.55f, gorCoolP2Min = 0.95f, gorCoolP2Max = 1.20f, gorBreathPauseS = 0.30f;
-    [Tooltip("Phase 2 occasional 2-move combo: chance per cooldown end, gap between the two moves (s)")] public float gorComboChanceP2 = 0.34f, gorComboGapS = 0.60f;
+    public float gorCoolP1Min = 0.98f, gorCoolP1Max = 1.28f, gorCoolP2Min = 0.78f, gorCoolP2Max = 1.02f, gorBreathPauseS = 0.26f;
+    [Tooltip("Phase 2 occasional 2-move combo: chance per cooldown end, gap between the two moves (s)")] public float gorComboChanceP2 = 0.48f, gorComboGapS = 0.50f;
     [Tooltip("Move 0 Ice Boulder Ricochet: tell (s), boulder count P1/P2, spread between neighbours (deg), pre-0.72x speed, hit radius, wall bounces P1/P2, boulder life (s), shatter shard count & pre-0.72x speed, boulder art key (never ice_sniper)")]
-    public float gorBoulderTellS = 0.75f, gorBoulderSpreadDeg = 18f, gorBoulderSpeed = 9.0f, gorBoulderRadius = 0.28f, gorBoulderLifeS = 8f, gorBoulderShatterSpeed = 6.8f;
-    public int gorBoulderCountP1 = 2, gorBoulderCountP2 = 3, gorBoulderBouncesP1 = 3, gorBoulderBouncesP2 = 4, gorBoulderShatterCount = 6;
+    public float gorBoulderTellS = 0.68f, gorBoulderSpreadDeg = 18f, gorBoulderSpeed = 10.2f, gorBoulderRadius = 0.28f, gorBoulderLifeS = 8f, gorBoulderShatterSpeed = 6.8f;
+    public int gorBoulderCountP1 = 3, gorBoulderCountP2 = 4, gorBoulderBouncesP1 = 3, gorBoulderBouncesP2 = 4, gorBoulderShatterCount = 6;
     public string gorBoulderArt = "frost_ring";
     [Tooltip("Move 1 Permafrost Fissure Slam: tell (s), lanes P1/P2, lane spacing (deg), pulses per lane, pulse gap (s), pulse spacing (u), node & shard pre-0.72x speeds, node life (s), TP_Ice patch radius (u) & life (s)")]
     public float gorFissureTellS = 0.78f, gorFissureSpacingDeg = 28f, gorFissurePulseGapS = 0.11f, gorFissureSpacingU = 2.0f, gorFissureNodeSpeed = 5.5f, gorFissureShardSpeed = 5.0f, gorFissureNodeLifeS = 2.2f, gorFissureIceR = 1.6f, gorFissureIceLifeS = 4.0f;
     public int gorFissureLanesP1 = 3, gorFissureLanesP2 = 5, gorFissurePulses = 5;
     [Tooltip("Move 2 Frost Breath Sweep: tell (s), start offset to one side of the player (deg), sweep span P1/P2 (deg), sweep duration P1/P2 (s), packet gap (s), cone width (deg), pre-0.72x speed")]
-    public float gorBreathTellS = 0.75f, gorBreathStartOffDeg = 55f, gorBreathSweepP1 = 115f, gorBreathSweepP2 = 155f, gorBreathDurP1 = 1.75f, gorBreathDurP2 = 2.10f, gorBreathPacketGapS = 0.11f, gorBreathConeDeg = 14f, gorBreathSpeed = 8.9f;
+    public float gorBreathTellS = 0.75f, gorBreathStartOffDeg = 55f, gorBreathSweepP1 = 115f, gorBreathSweepP2 = 155f, gorBreathDurP1 = 1.75f, gorBreathDurP2 = 2.10f, gorBreathPacketGapS = 0.11f, gorBreathConeDeg = 14f, gorBreathSpeed = 10.0f;
     [Tooltip("Move 3 Frost Gate Cross-Lanes: roar tell (s), wall-shooter charge (s), pre-0.72x lance speed, volleys P1, volley gap (s), P2 gap between the N pair and the W+E pair (s), Gorilla walk multiplier while lanes run")]
-    public float gorGateTellS = 0.70f, gorGateChargeS = 0.70f, gorGateShotSpeed = 8.2f, gorGateVolleyGapS = 0.55f, gorGateP2PairGapS = 0.9f, gorGateWalkMul = 0.70f;
+    public float gorGateTellS = 0.64f, gorGateChargeS = 0.64f, gorGateShotSpeed = 9.4f, gorGateVolleyGapS = 0.55f, gorGateP2PairGapS = 0.9f, gorGateWalkMul = 0.70f;
     public int gorGateVolleysP1 = 2;
 
     [Header("Horse-Face Rework (Boss 3 - Pestle Warden / Mortar Pit)")]
     [Tooltip("Enable the reworked Horse-Face (Boss 3) 6-move interleaved physical + Mortar Pit shooter kit (1x projectiles only)")] public bool horseReworkOn = true;
-    public float horseCoolP1Min = 1.15f, horseCoolP1Max = 1.45f, horseCoolP2Min = 0.90f, horseCoolP2Max = 1.15f, horseBreathPauseS = 0.28f;
-    public float horseComboChanceP2 = 0.30f, horseComboGapS = 0.55f;
+    public float horseCoolP1Min = 0.92f, horseCoolP1Max = 1.18f, horseCoolP2Min = 0.72f, horseCoolP2Max = 0.95f, horseBreathPauseS = 0.24f;
+    public float horseComboChanceP2 = 0.46f, horseComboGapS = 0.48f;
     public float horseWakeSpeed = 6.2f, horseSweepWaveSpeed = 8.8f;
-    public float horseSpiralTellS = 0.70f, horseSpiralGapS = 0.22f, horseSpiralSpeed = 6.8f;
+    public float horseSpiralTellS = 0.64f, horseSpiralGapS = 0.20f, horseSpiralSpeed = 7.9f;
     public int horseSpiralVolleysP1 = 6, horseSpiralVolleysP2 = 8;
-    public float horseCrossTellS = 0.58f, horseCrossGapS = 0.45f, horseCrossSpeed = 8.4f;
+    public float horseCrossTellS = 0.54f, horseCrossGapS = 0.40f, horseCrossSpeed = 9.6f;
     public float horseMortarTellS = 0.65f, horseMortarChargeS = 0.55f, horseMortarWalkMul = 0.75f;
-    public float horseSackTellS = 0.62f, horseSackGapS = 0.36f, horseSackPopSpeed = 5.6f;
+    public float horseSackTellS = 0.58f, horseSackGapS = 0.32f, horseSackPopSpeed = 6.6f;
     public int horseSackPopP1 = 6, horseSackPopP2 = 8;
 
     [Header("Qilin Chariot Rework (Boss 4 - Burning Hell)")]
@@ -697,14 +697,23 @@ namespace Hellord
         [Tooltip("Enable Boss 8 White Impermanence (Naihe Bridge / Ghost-Wind Hell) 3-move chain-whip / ghost-wind cyclone / spirit-lantern spiral kit")] public bool whiteImpermanenceReworkOn = true;
         [Tooltip("Enable Boss 9 Judge Cui (Ten-Kings Judgement Hall) 3-move vermilion brush sweep / calligraphy ink-seal lines / book-of-death talisman decree kit")] public bool judgeCuiReworkOn = true;
         [Tooltip("Enable Boss 10 King Wheel-Turner (Samsara Hall) 3-move relic staff cleave / boomerang blood-dharma wheel / six-paths gore eruption kit")] public bool zhuanlunReworkOn = true;
-    public float qilinCoolP1Min = 1.20f, qilinCoolP1Max = 1.50f, qilinCoolP2Min = 0.95f, qilinCoolP2Max = 1.20f, qilinBreathPauseS = 0.30f;
-    public float qilinComboChanceP2 = 0.28f, qilinComboGapS = 0.55f;
+    public float qilinCoolP1Min = 0.95f, qilinCoolP1Max = 1.22f, qilinCoolP2Min = 0.74f, qilinCoolP2Max = 0.98f, qilinBreathPauseS = 0.25f;
+    public float qilinComboChanceP2 = 0.45f, qilinComboGapS = 0.48f;
     public float qilinWakeSpeed = 3.6f;
-    public float qilinSpiralTellS = 0.72f, qilinSpiralGapS = 0.22f, qilinSpiralSpeed = 6.2f;
-    public int qilinSpiralVolleysP1 = 6, qilinSpiralVolleysP2 = 8;
-    public float qilinFanTellS = 0.65f, qilinFanGapS = 0.36f, qilinFanSpeed = 7.6f;
-    public float qilinStompTellS = 0.75f, qilinStompSpeed = 5.8f, qilinStompGapDeg = 60f;
-    public float qilinWallTellS = 0.65f, qilinWallChargeS = 0.60f, qilinWallSpeed = 6.0f, qilinWallWalkMul = 0.58f;
+    public float qilinSpiralTellS = 0.66f, qilinSpiralGapS = 0.20f, qilinSpiralSpeed = 7.4f;
+    public int qilinSpiralVolleysP1 = 7, qilinSpiralVolleysP2 = 9;
+    public float qilinFanTellS = 0.60f, qilinFanGapS = 0.32f, qilinFanSpeed = 8.8f;
+    public float qilinStompTellS = 0.68f, qilinStompSpeed = 6.9f, qilinStompGapDeg = 54f;
+    public float qilinWallTellS = 0.60f, qilinWallChargeS = 0.54f, qilinWallSpeed = 7.2f, qilinWallWalkMul = 0.62f;
+
+    [Header("Bosses 5-10 Balance Tuning (Cooldown & Speed Multipliers)")]
+    [Tooltip("Floor 5 Blood-Pool Centipede cooldown multiplier & projectile speed multiplier")] public float cp5CoolMul = 0.80f, cp5SpeedMul = 1.15f;
+    [Tooltip("Floor 6 Living Karma Mirror cooldown multiplier & projectile speed multiplier")] public float mj6CoolMul = 0.82f, mj6SpeedMul = 1.14f;
+    [Tooltip("Floor 7 Oil-Cauldron Yaksha cooldown multiplier & oil-drop speed multiplier")] public float cw7CoolMul = 0.85f, cw7SpeedMul = 1.12f;
+    [Tooltip("Floor 8 White Impermanence cooldown multiplier, speed multiplier, extra spiral wisps & extra cyclones")] public float wi8CoolMul = 0.62f, wi8SpeedMul = 1.30f; public int wi8ExtraWisps = 2, wi8ExtraCyclones = 1, wi8ExtraSpiralWaves = 1; public float wi8GapHalfDeg = 22f;
+    [Tooltip("Floor 3 Qilin Chariot extra magma mortars per cast & extra ricochet chariot wheels per cast")] public int qilinExtraMortars57 = 1, qilinExtraWheels57 = 1;
+    [Tooltip("Floor 9 Judge Cui cooldown multiplier, talisman speed multiplier & extra talismans per fan")] public float jc9CoolMul = 0.74f, jc9SpeedMul = 1.18f; public int jc9ExtraTalismans = 2;
+    [Tooltip("Floor 10 King Wheel-Turner cooldown multiplier, karma-orb speed multiplier, wheel speed multiplier & extra orbs per ring")] public float zl10CoolMul = 0.72f, zl10OrbSpeedMul = 1.55f, zl10WheelSpeedMul = 1.20f; public int zl10ExtraOrbs = 4;
     [Tooltip("t2239c Ox-Head patterns. kinds: 0 aimed burst (aim line), 1 ring with gap facing you (ring sign), 2 spiral (spiral sign), 3 fan (fan sign), 5 bouncing fan, 6 WALL SHOOTERS fire (boss holds the pose, each shooter fires count bullets across spreadDeg straight out of the wall, volleys x; lane signs), 7 landing burst (landing circle at your spot, ring of count bullets from it). Sounds = existing SFX hooks")]
     public BossPat2239[] bp2239Ox = {
         new BossPat2239 { name = "Horn Fan", kind = 3, bullet = "imp_gunner", colorHex = 0xf77622, anim = "horn_windup", sfx = "oxhead_horn_windup", fireSfx = "fireball_cast", fireSfxPitch = 1.3f, tellS = 0.9f, count = 3, speed = 6.2f, spreadDeg = 22f, volleys = 3, volleyGapS = 0.45f, radius = 0.2f, aimMode = 2 }, // t2267 bracketing fans

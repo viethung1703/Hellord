@@ -120,20 +120,7 @@ namespace Hellord
                 _gapDeg2239 = deg; _lane2239 = 0f;
                 if (Up2239 && (p.kind == 1 || p.layerKind == 1) && p.gapMode != 0) { _ringSide2239 = -_ringSide2239; _gapDeg2239 = deg; } // t2267 gap off the hero
                 if (!string.IsNullOrEmpty(p.sfx)) HellordAudio.Play(p.sfx, p.sfxPitch > 0f ? p.sfxPitch : -1f);
-                Vector2 f = _boss.pos; bool ok = true;
-                switch (p.kind)
-                {
-                    case 0: ok = Sign2239("aim", f, deg, T.bp2239SignAimU, tell); break;
-                    case 1: ok = Sign2239("ring_gap", f, Up2239 && p.gapMode != 0 ? RingGap2239(p, 0) : deg, 0f, tell); break;
-                    case 2: ok = Sign2239(Count2239(p) % 4 == 0 ? "spiral4" : "spiral3", f, 0f, 0f, tell); break;
-                    case 3: case 5: ok = Sign2239("cone", f, deg, 0f, tell); break;
-                    case 7:
-                        if (Up2239 && p.lineCount > 1) { ok = true; foreach (var c in SackLine2239(p)) { if (!Sign2239("landing", c, 0f, 0f, tell)) PWarn984(0, c, tell, 24f); } break; }
-                        ok = Sign2239("landing", _aim2239, 0f, 0f, tell); if (!ok) { PWarn984(0, _aim2239, tell, 24f); ok = true; } break;
-                    case 6: break; // the shooters draw their own lane signs
-                }
-                if (Up2239 && p.layerKind == 1) Sign2239("ring_gap", f, RingGap2239(p, 0), 0f, tell); // t2267 second layer gets its own ring sign
-                if (!ok) { if (p.kind == 0 || p.kind == 3 || p.kind == 5) PWarn984(1, BBMuzzle, tell, 72f, deg, Mathf.Max(16f, p.kind == 0 ? p.spreadDeg * 2f : p.spreadDeg)); else PWarn984(0, BBMuzzle, tell, 30f); }
+                /* HM-58 v7: no floor warnings on non-charge bullet patterns */
                 bp2239Patterns++; bp2239Last = p.name;
                 if (showDebug) Debug.Log("[t2239c] pattern " + p.name + " tell " + tell.ToString("0.00") + " p2 " + _p2_2239);
                 return;

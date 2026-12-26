@@ -200,7 +200,7 @@ namespace Hellord
                 }
             }
             if (sp != null) _bossBody.sprite = sp;
-            if (!dead) _bossBody.flipX = faceWest;
+            if (!dead) _bossBody.flipX = ((_cw7St == CwStCleave && _cw7Sub >= 1) || _cw7St == CwStGeyser || _cw7St == CwStRings) ? _cw7LockFaceWest : faceWest;
         }
         int NextCauldronWardenMove7()
         {
@@ -315,12 +315,14 @@ namespace Hellord
         {
             _cw7St = CwStCool;
             _cw7Sub = 0;
-            _cw7T = (_phase2 ? Random.Range(0.95f, 1.30f) : Random.Range(1.20f, 1.60f)) + extra;
+            _cw7T = ((_phase2 ? Random.Range(0.95f, 1.30f) : Random.Range(1.20f, 1.60f)) + extra) * T2239.cw7CoolMul;
         }
 
+        bool _cw7LockFaceWest;
         void StartCauldronWardenMove7(int mv, Vector2 alo, Vector2 ahi)
         {
             cw7Moves++;
+            _cw7LockFaceWest = (_heroPos.x < _boss.pos.x);
             cw7MoveCounts[mv]++;
             _cw7Sub = 0;
             _cw7SubT = 0f;
@@ -368,10 +370,14 @@ namespace Hellord
                 _cw7SubT -= dt;
                 if (dH <= 2.95f || _cw7SubT <= 0f)
                 {
+                    // HM-58 v2: anchor ground cleave cone cleanly to Yaksha's centered stance/ground pivot (matches melee hitbox & feels balanced, never lopsided at the off-center weapon stop)
                     _cw7AimDir = dH > 0.05f ? toH / dH : Vector2.down;
+                    _cw7LockFaceWest = _cw7AimDir.x < 0f;
+                    if (DiyuBossB2Active54() && _bossBody != null) _bossBody.flipX = _cw7LockFaceWest;
+                    Vector2 cleaveOrg = _boss.pos + Vector2.up * 0.45f;
                     float deg = Mathf.Atan2(_cw7AimDir.y, _cw7AimDir.x) * Mathf.Rad2Deg;
                     float tell = _phase2 ? 0.56f : 0.66f;
-                    Sign2239("cone", _boss.pos, deg, 3.2f, tell);
+                    /* HM-58 v7: no floor cone warning on Heavy Ladle Cleave */
                     _cw7Sub = 1;
                     _cw7SubT = tell;
                 }
@@ -395,8 +401,8 @@ namespace Hellord
                             HurtHero(WardenDmg7(1.25f), "warden_ladle_cleave");
                     }
 
-                    // Molten-oil crescent slash wave right on the strike
-                    SpawnOilCleaveArc7((DiyuBossB2Active54() ? DiyuBossB2YakshaLadleSlam54() : _boss.pos) + _cw7AimDir * 0.35f, _cw7AimDir); // HM-54: slammed ladle bowl
+                    // Molten-oil crescent slash wave right inside the balanced cleave cone (HM-58 v2)
+                    SpawnOilCleaveArc7(_boss.pos + Vector2.up * 0.45f + _cw7AimDir * 0.85f, _cw7AimDir);
 
                     // Sizzling 3-puddle oil trench + splashes along the cleave arc
                     for (int k = -1; k <= 1; k++)
@@ -464,14 +470,8 @@ namespace Hellord
                     {
                         Vector2 spPos = spots[i];
                         // HM-42 FX: no pink warn_landing ellipse on top; the bespoke dark bubbling oil seepage tell is the warning
+                        // HM-58 v7: no pre-eruption floor warning ring on Boiling Oil Geysers
                         SpriteRenderer tsr = null;
-                        if (tellFr != null && tellFr.Length > 0)
-                        {
-                            tsr = NewSR("cw7_geyser_tell", transform, tellFr[0], T2239.bossWarnOrder948) /* HM-42 fix: BaseOrder+40 (-31960) sat UNDER the floor (-29000), so tells were invisible */;
-                            tsr.transform.position = new Vector3(spPos.x, spPos.y, 0f);
-                            tsr.transform.localScale = Vector3.one * 1.0f;
-                            tsr.color = new Color(1f, 1f, 1f, 0.78f);
-                        }
                         _cw7Geysers.Add(new OilGeyser7
                         {
                             tellSr = tsr, eruptSr = null, pos = spPos,
@@ -578,8 +578,8 @@ namespace Hellord
                     Vector2 dir = Rot49(Vector2.right, ang).normalized;
                     // HM-42 fix: Fire49 applies the Gungeon-feel slow (x0.72) and the old ramp only overwrote velocity for 0.85 s,
                     // after which drops crawled at ~1.8 u/s and looked stalled. Now the ramp owns the speed for the drop's whole life.
-                    float startSpd = 5.4f; // HM-54 timing pass (VH Dec 24: boss skill look too slow and weak): was 3.3
-                    float endSpd = _phase2 ? 8.6f : 8.0f; // was 6.0 / 5.5
+                    float startSpd = 5.4f * T2239.cw7SpeedMul;
+                    float endSpd = (_phase2 ? 8.6f : 8.0f) * T2239.cw7SpeedMul;
                     Vector2 ringOrigin = DiyuBossB2Active54() ? DiyuBossB2YakshaLadleCast54(true) : _boss.pos; // HM-54: forward ladle bowl
                     var b = FireOilDrop7(ringOrigin + dir * 0.40f, dir, startSpd, 0.22f, WardenDmg7(0.85f), true, 4.8f);
                     if (b != null)

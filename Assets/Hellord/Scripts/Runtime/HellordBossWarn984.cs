@@ -43,10 +43,8 @@ namespace Hellord
         /// <summary>PatternWarnFX replacement. kind 0 = band around c (radial / ring / spiral / stomp burst), 1 = wedge (fan). False = shader off, caller uses PatternWarnFX.</summary>
         bool PWarn984(int kind, Vector2 c, float lead, float rPx, float aimDeg = 0, float arcDeg = 0)
         {
-            if (!PWarn984On) return false;
-            var w = new W984 { a = c, tot = lead > 0 ? lead : BBulletTell, seed = patternWarnShader984++ & 7, R = rPx };
-            if (kind == 1) { w.shape = 2; w.deg = aimDeg; w.half = arcDeg * 0.5f + 6f; } else { w.shape = 4; w.hw = 5f; }
-            _w984.Add(w); return true;
+            // HM-58 v7: no floor warnings on bullet patterns; return true so callers do not fall back to PatternWarnFX.
+            return true;
         }
         void Clear984() { _w984.Clear(); _st984 = false; foreach (var q in _w984Q) if (q) q.enabled = false; }
 
@@ -59,7 +57,7 @@ namespace Hellord
             if (_st984 && (_bs != BS.Stomp || !BossAlive)) _st984 = false;
             if (_st984 && Bs950Ok)
             {
-                if (_st984T < St984Tell) Q984(n++, 0, _stompC, St984Rpx, St984Sq, 0, 0, 0, _st984T / St984Tell, 6);
+                /* HM-58 v7: no pre-attack stomp floor warning ellipse (active shockwave rings below kept) */
                 for (int i = 0; i < 3; i++)
                 {
                     float rt = _ringT[i]; if (rt < 0 || rt > St984Grow) continue; float k = rt / St984Grow, r = St984Rpx * k;

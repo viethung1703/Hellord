@@ -48,20 +48,7 @@ namespace Hellord
         void WarnPattern(int pat, float rot)
         {
             EnsureBBullets(); float lead = BBulletTell;
-            if (PWarn984On) // t974u: PixelBossWarn instead of the PatternWarnFX polygon rings / fan lines
-            {
-                Vector2 d = _heroPos + Vector2.up * 0.6f - BBMuzzle;
-                if (pat == 0) PWarn984(0, BBMuzzle, lead, 24f);
-                else if (pat == 1) PWarn984(1, BBMuzzle, lead, 64f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg, (_raging ? 11f : 12f) * (BFan - 1));
-                else { PWarn984(0, BBMuzzle, lead, 18f); PWarn984(0, BBMuzzle, lead, 30f); }
-                return;
-            }
-            switch (pat)
-            {
-                case 0: PatternWarnFX.WarnRadialBurst(BBMuzzle, _raging ? 32 : 26, 4.8f * 16, rot, lead, false); break;
-                case 1: PatternWarnFX.WarnFan(BBMuzzle, _heroPos + Vector2.up * 0.6f, BFan, (_raging ? 11f : 12f) * (BFan - 1), (_raging ? 7.2f : 6.8f) * 16, BossBulletSize.Small, lead, false); break;
-                case 2: PatternWarnFX.WarnRing(BBMuzzle, 18, 3.6f * 16, rot, BossBulletSize.Small, lead, false); PatternWarnFX.WarnRing(BBMuzzle, 18, 5f * 16, rot + 10f, BossBulletSize.Small, lead, false); break;
-            }
+            /* HM-58 v7: no floor warnings on bullet patterns */
         }
         Vector2 BBMuzzle => _boss.pos + Vector2.up * 1.6f;
 
@@ -113,7 +100,7 @@ namespace Hellord
             }
             // rotating spiral while walking/recovering: 2 arms, 3 arms from phase 2 (continuous pressure, wide angular gaps)
             bool spiralOn = _bs == BS.Walk || _bs == BS.Recover;
-            if (spiralOn && !_spiralWas) { EnsureBBullets(); _spiralHold = BBulletTell; int arms0 = BArms; if (!PWarn984(0, BBMuzzle, BBulletTell, 20f)) PatternWarnFX.WarnSpiral(BBMuzzle, arms0, _spiralA + BBulletTell * (_raging ? 70f : 50f), _raging ? 70f : 50f, 1f, BSpiralInt, (_raging ? 4.4f : 3.8f) * 16, BossBulletSize.Small, BBulletTell, false); }
+            if (spiralOn && !_spiralWas) { EnsureBBullets(); _spiralHold = BBulletTell; /* HM-58 v7: no spiral floor warning */ }
             _spiralWas = spiralOn;
             if (spiralOn && _spiralHold > 0) { _spiralHold -= dt; _spiralA += dt * (_raging ? 70f : 50f); } // v0.0.21: spiral (re)start waits for its warning
             else if (spiralOn)
@@ -123,7 +110,7 @@ namespace Hellord
             }
         }
         float _stompRot;
-        void BBStompWarn() { EnsureBBullets(); _stompRot = Random.Range(0f, 360f); _stompWarned = true; if (!PWarn984(0, _stompC + Vector2.up * 0.3f, BBulletTell, 24f)) PatternWarnFX.WarnRadialBurst(_stompC + Vector2.up * 0.3f, _raging ? 24 : 18, 4.0f * 16, _stompRot, BBulletTell, false); }
+        void BBStompWarn() { EnsureBBullets(); _stompRot = Random.Range(0f, 360f); _stompWarned = true; /* HM-58 v7: no stomp bullet-burst floor warning */ }
         void BBStompBurst() { if (!_stompWarned) _stompRot = Random.Range(0f, 360f); _stompWarned = false; BBRadial(_stompC + Vector2.up * 0.3f, _raging ? 24 : 18, 4.0f, _stompRot, 2, 3); }
 
         void UpdateBBullets(float dt)

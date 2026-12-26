@@ -47,23 +47,11 @@ namespace Hellord
 
         // ======================================================================== public API (immediate; call every frame of the tell)
         /// <summary>Ground circle (MoneyMaker). drop = falling object: adds the growing drop shadow.</summary>
-        void TellCircle46(Vector2 c, float r, Color col, float p, int sub, bool drop = false)
-        {
-            if (!Crisp46) { p = Mathf.Clamp01(p); ZDisc(c, r * p, new Color(col.r, col.g, col.b, 0.3f), 0.6f, sub); ZRing(c, r, col, 0.6f, sub + 1); return; }
-            Touch46(drop ? KDrop : KCircle, c, Mathf.Max(2f, r * Px46), 0, 0, p, sub);
-        }
+        void TellCircle46(Vector2 c, float r, Color col, float p, int sub, bool drop = false) { /* HM-58 v7: no non-charge floor circle warnings */ }
         /// <summary>Ring closing onto c from radius R (MoneyMaker). gapDeg / gapHalfDeg: safe gap (no ring there, steel posts at its edges).</summary>
-        void TellRing46(Vector2 c, float R, Color col, float p, int sub, float gapDeg = 0f, float gapHalfDeg = 0f)
-        {
-            if (!Crisp46) { ZRing(c, R * (0.6f + 0.4f * Mathf.Clamp01(p)), col, 0.6f, sub); return; }
-            Touch46(KRing, c, Mathf.Max(24f, R * Px46), gapDeg, gapHalfDeg, p, sub);
-        }
+        void TellRing46(Vector2 c, float R, Color col, float p, int sub, float gapDeg = 0f, float gapHalfDeg = 0f) { /* HM-58 v7: no non-charge floor ring warnings */ }
         /// <summary>Cone from apex o (Hellord FX). halfDeg = half the opening.</summary>
-        void TellWedge46(Vector2 o, float deg, float halfDeg, float reach, Color col, float p, int sub)
-        {
-            if (!Crisp46) { ZWedge(o, deg, halfDeg, reach, new Color(col.r, col.g, col.b, 0.2f + 0.35f * Mathf.Clamp01(p)), sub); return; }
-            Touch46(KCone, o, Mathf.Max(8f, reach * Px46), Mathf.Repeat(deg, 360f), Mathf.Clamp(halfDeg, 3f, 175f), p, sub);
-        }
+        void TellWedge46(Vector2 o, float deg, float halfDeg, float reach, Color col, float p, int sub) { /* HM-58 v7: no non-charge floor cone warnings */ }
         /// <summary>Lane / charge from a to b, width wU units (Hellord FX). Closed at the source, round cap at the far end.</summary>
         void TellLane46(Vector2 a, Vector2 b, float wU, Color col, float p, int sub)
         {
@@ -74,7 +62,7 @@ namespace Hellord
         /// <summary>Self-timed HFX lane (replaces LaneTell.Begin for charges when the v0.0.46 tells are on).</summary>
         void TimedLane46(Vector2 a, Vector2 b, float widthPx, float seconds) => _tt46.Add(new TT46 { kind = KLane, a = a, b = b, w = widthPx / Px46, tot = Mathf.Max(0.2f, seconds) });
         /// <summary>Self-timed HFX cone (replaces TellFX.ConeTelegraph for the Ox horn sweep when the v0.0.46 tells are on).</summary>
-        void TimedCone46(Vector2 o, float deg, float halfDeg, float reachU, float seconds) => _tt46.Add(new TT46 { kind = KCone, a = o, deg = deg, half = halfDeg, reach = reachU, tot = Mathf.Max(0.2f, seconds) });
+        void TimedCone46(Vector2 o, float deg, float halfDeg, float reachU, float seconds) { /* HM-58 v7: no non-charge floor cone warnings */ }
         void StopTimed46() => _tt46.Clear();
         void Tells46Clear()
         {
@@ -145,7 +133,7 @@ namespace Hellord
                 if (p >= 1f) { _tt46.RemoveAt(i); continue; }
                 if (q.kind == KLane) TellLane46(q.a, q.b, q.w, Color.white, p, 1); else TellWedge46(q.a, q.deg, q.half, q.reach, Color.white, p, 1);
             }
-            IceGorillaFX.HideTell = QilinChariotFX.HideTell = PackHide46;
+            IceGorillaFX.HideTell = QilinChariotFX.HideTell = true; // HM-58 v7: suppress PixelFXPack non-charge floor tells
             float minP = HellordTuning.I.tellReleaseMinP46;
             for (int i = _ti46.Count - 1; i >= 0; i--)
             {

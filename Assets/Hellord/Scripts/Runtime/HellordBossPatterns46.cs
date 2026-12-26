@@ -84,6 +84,7 @@ namespace Hellord
         P46 Shot46(int pat, int look, Vector2 p, Vector2 v) { var b = New46(0, pat, look, p); b.v = v * BSpeedMul; return b; }
         void AddTell46(int shape, int pat, Vector2 a, Vector2 b, float r, float tot, float deg = 0, float gap = 0)
         {
+            return; // HM-58 v7: no floor warnings on non-charge bullet/AoE patterns
             // v0.0.46: crisp tells sit on the floor. Shots leave the muzzle (feet + 1.6) and hit the hero's chest (feet + 0.6), so a tell
             // that starts at the muzzle is drawn from the boss's feet and its far end 0.6 lower, i.e. the shot's ground shadow.
             if (Crisp46 && (a - BBMuzzle).sqrMagnitude < 1e-4f) { bool same = (b - a).sqrMagnitude < 1e-4f; a = _boss.pos; b = same ? a : b - Vector2.up * 0.6f; }

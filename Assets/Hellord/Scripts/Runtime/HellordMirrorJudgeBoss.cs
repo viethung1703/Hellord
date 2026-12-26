@@ -135,6 +135,7 @@ namespace Hellord
             _mj6Panes.Clear();
         }
 
+        bool _mj6LockFaceWest;
         void AnimateMirrorJudge6(float dt, bool faceWest)
         {
             if (!IsMirrorJudge || _bossBody == null) return;
@@ -145,7 +146,7 @@ namespace Hellord
                 ? 4 + (Mathf.FloorToInt(_mj6AnimT * 10f) % 4)
                 : (Mathf.FloorToInt(_mj6AnimT * 7f) % 4);
             _bossBody.sprite = fr[f];
-            _bossBody.flipX = faceWest;
+            _bossBody.flipX = (_mj6St != MjStCool) ? _mj6LockFaceWest : faceWest;
             _bossBody.transform.localScale = Vector3.one;
             _bossBody.transform.localRotation = Quaternion.identity;
         }
@@ -254,7 +255,7 @@ namespace Hellord
             {
                 _phase2 = true;
                 mj6Phase2T = Mathf.Max(0.01f, runTime - _bossSpawnT);
-                SpawnMirrorShatter6(_boss.pos, 0.7f, true);
+                SpawnMirrorShatter6(_boss.pos, MirrorCActive56() ? 3.2f : 0.7f, true); // HM-58: living mirror center
                 HellordAudio.Play("oxhead_phase_change");
             }
 
@@ -306,6 +307,7 @@ namespace Hellord
             _mj6Sub = 0;
             _mj6SubT = 0f;
             _mj6Casting = true;
+            _mj6LockFaceWest = (_heroPos.x < _boss.pos.x);
             Vector2 mid = (alo + ahi) * 0.5f;
             float rx = (ahi.x - alo.x) * 0.33f;
             float ry = (ahi.y - alo.y) * 0.31f;
@@ -333,6 +335,8 @@ namespace Hellord
 
                 var totFr = MirrorCourtArt6.Totem();
                 var sigFr = MirrorCourtArt6.SigilGround();
+                if (pts.Length > 0) _mj6LockFaceWest = pts[0].x < _boss.pos.x;
+                if (MirrorCActive56() && _bossBody != null && pts.Length > 0) _bossBody.flipX = _mj6LockFaceWest; // HM-58 v6: lock facing to first relay node for entire relay skill
                 _mj6RelayOrigin = MirrorCActive56() ? (MirrorCMouth56(false) - Vector2.up * 0.55f) : DiyuBossB2Active54() ? (DiyuBossB2JudgeBrush54(false) - Vector2.up * 0.55f) : _boss.pos; // HM-54: brush tip on open book; HM-56: open fanged mouth of the living karma mirror
                 for (int i = 0; i < pts.Length; i++)
                 {
@@ -354,14 +358,7 @@ namespace Hellord
                 Vector2 toH = _heroPos - lastP;
                 _mj6RelayExitDir = toH.sqrMagnitude > 0.1f ? toH.normalized : Vector2.down;
 
-                // Telegraph bounce path lines
-                Vector2 prev = _mj6RelayOrigin;
-                for (int i = 0; i < _mj6RelayNodes.Count; i++)
-                {
-                    AddRelayLine6(prev, _mj6RelayNodes[i].pos);
-                    prev = _mj6RelayNodes[i].pos;
-                }
-                AddRelayLine6(prev, prev + _mj6RelayExitDir * 9.5f);
+                // HM-58 v7: no floor bounce-path warning lines on Mirror Relay
 
                 _mj6T = 0.46f; // HM-54 timing pass: telegraph before firing the train (was 0.72 s), still readable from the bounce-path lines
                 _mj6ShotsLeft = _phase2 ? 9 : 6;
@@ -397,8 +394,8 @@ namespace Hellord
                     ce.nest = false;
                     ce.maxHp = ce.hp = Mathf.Max(45f, _boss.maxHp * 0.045f);
                     ce.speed = 0f;
-                    ce.radius = 0.85f;
-                    ce.hitY = 0.65f;
+                    ce.radius = MirrorCActive56() ? 1.4f : 0.85f; // HM-58: 112x112 living mirror clone hurtbox
+                    ce.hitY = MirrorCActive56() ? 2.6f : 0.65f;
                     ce.dmg = 0f;
                     ce.xp = 0;
                     if (clFr != null && clFr.Length > 0) { ce.frames = clFr; ce.sr.sprite = clFr[0]; }
@@ -638,7 +635,7 @@ namespace Hellord
                 {
                     var ce = _mj6Clones[i].e;
                     if (ce != null && ce.alive && ce.mc6 == 3)
-                        FireSymmetryPair6(ce.pos, _heroPos, spd, dmg * 0.85f);
+                        FireSymmetryPair6(MirrorCActive56() ? MirrorCMouthAt56(ce.pos, ce.sr != null && ce.sr.flipX, true) : ce.pos, _heroPos, spd, dmg * 0.85f); // HM-58: clone fires from open belly mouth
                 }
                 HellordAudio.Play("enemy_hit", 1.24f);
                 _mj6T = _phase2 ? 0.42f : 0.50f;
@@ -785,7 +782,7 @@ namespace Hellord
         {
             _mj6St = MjStCool;
             _mj6Casting = false;
-            _mj6T = coolS;
+            _mj6T = coolS * T2239.mj6CoolMul;
         }
     }
 }

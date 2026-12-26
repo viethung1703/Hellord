@@ -177,7 +177,7 @@ namespace Hellord
 
             var TT = HellordTuning.I;
             int fl = FloorIdx;
-            bool makeBailiff = ((_jh9SpawnToggle++) & 1) == 1;
+            bool makeBailiff = bossRoom9 || (((_jh9SpawnToggle++) & 1) == 1); // HM-59 v9: melee Bailiffs in Floor 9 boss room so yellow talismans belong to Judge Cui
             var fr = makeBailiff ? YamaArt9.HalberdBailiff() : YamaArt9.ScrollClerk();
             if (fr == null || fr.Length == 0) return;
 
@@ -367,12 +367,15 @@ namespace Hellord
                 e.jh9T -= dt;
                 if (e.jh9T <= 0f)
                 {
-                    // HM-48: wide 3-bolt crimson sweep (-25, 0, +25 deg) at lunge end
+                    // HM-48: wide 3-bolt sweep in normal rooms; skip talisman spam in Judge Cui's boss room (HM-59 v9)
                     Vector2 aimSw = e.jh9P.sqrMagnitude > 0.01f ? e.jh9P.normalized : dirH;
-                    for (int k = -1; k <= 1; k++)
+                    if (Cur == null || Cur.type != RoomType.Boss)
                     {
-                        Vector2 sd = Rot49(aimSw, k * 25f).normalized;
-                        FireTalisman9(e.pos + sd * 0.45f, sd, 4.55f, 0.21f, e.dmg * 0.82f, false, 2.6f);
+                        for (int k = -1; k <= 1; k++)
+                        {
+                            Vector2 sd = Rot49(aimSw, k * 25f).normalized;
+                            FireTalisman9(e.pos + sd * 0.45f, sd, 4.55f, 0.21f, e.dmg * 0.82f, false, 2.6f);
+                        }
                     }
                     SpawnInkBurst9(e.pos + aimSw * 0.40f, 0.38f, 0.88f);
                     e.jh9St = 3;

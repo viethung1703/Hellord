@@ -527,7 +527,7 @@ namespace Hellord
                         for (int k = 0; k < offsets.Length; k++)
                         {
                             Vector2 spPos = e.pos + fwd * offsets[k];
-                            FireBloodDroplet5(spPos, (waveDir + fwd * 0.15f).normalized, p2 ? 8.6f : 7.8f, 0.24f, dmg, true);
+                            FireBloodDroplet5(spPos, (waveDir + fwd * 0.15f).normalized, (p2 ? 8.6f : 7.8f) * T2239.cp5SpeedMul, 0.24f, dmg, true);
                         }
                     }
 
@@ -620,7 +620,7 @@ namespace Hellord
                         float cs = Mathf.Cos(rad), sn = Mathf.Sin(rad);
                         Vector2 dir = new Vector2(aim.x * cs - aim.y * sn, aim.x * sn + aim.y * cs);
                         // HM-54 timing pass (VH Dec 24: boss skill look too slow and weak): faster clot, brief 0.12 s swell before the split, faster twin-wave split droplets
-                        LaunchClotOrb5(DiyuBossB2Active54() ? DiyuBossB2CentipedeMouth54(false) : e.pos, dir, p2 ? 6.8f : 6.2f, Random.Range(3.8f, 5.0f), 0.12f, CentipedeBulletDmg5(0.9f), p2 ? 9.0f : 8.2f, true, true);
+                        LaunchClotOrb5(DiyuBossB2Active54() ? DiyuBossB2CentipedeMouth54(false) : e.pos, dir, (p2 ? 6.8f : 6.2f) * T2239.cp5SpeedMul, Random.Range(3.8f, 5.0f), 0.12f, CentipedeBulletDmg5(0.9f), (p2 ? 9.0f : 8.2f) * T2239.cp5SpeedMul, true, true);
                         HellordAudio.Play("enemy_hit", 0.85f);
                     }
                     if (_cp5SubLeft <= 0)
@@ -730,7 +730,7 @@ namespace Hellord
         {
             _cp5Submerged = false;
             _cp5St = CpStCool;
-            _cp5T = p2 ? Random.Range(0.75f, 1.05f) : Random.Range(1.05f, 1.35f);
+            _cp5T = (p2 ? Random.Range(0.75f, 1.05f) : Random.Range(1.05f, 1.35f)) * T2239.cp5CoolMul;
         }
 
         // ---------------- wsMode 6: Bone-Spout Dripping Curtain Lanes ----------------

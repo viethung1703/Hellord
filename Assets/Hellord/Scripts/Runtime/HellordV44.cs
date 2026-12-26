@@ -160,11 +160,9 @@ namespace Hellord
                 if (d.st == 1)
                 {
                     d.t += dt; float p = Mathf.Clamp01(d.t / Mathf.Max(0.1f, d.tell));
-                    if (T44.crispTellsV46 && (d.fx < 0 || PackHide46)) TellCircle46(d.p, d.r + 0.25f, d.kind == 1 ? E32(0xe43b44) : E32(0xc0cbdc), p, 4, true);
+                    /* HM-58 v7: no floor landing circle warning on Drop44 */
                     if (d.fx < 0)
                     {
-                        Color fill = d.kind == 1 ? E32(0xe43b44, 0.15f + 0.3f * p) : E32(0x181425, 0.2f + 0.35f * p), rim = d.kind == 1 ? E32(0xa22633, 0.85f) : E32(0xc0cbdc, 0.85f);
-                        if (!T44.crispTellsV46) { ZDisc(d.p, d.r * p, fill, 0.7f, 4); ZRing(d.p, d.r, rim, 0.7f, 5); }
                         if (d.kind == 0 && p > 0.6f) ZSeg(d.p + new Vector2(0, (1f - p) * 10f + 0.3f), d.p + new Vector2(0, (1f - p) * 10f + 1.3f), 0.3f, E32(0xc0cbdc, 0.9f), 6);
                         if (d.kind == 1 && p > 0.5f) ZDisc(d.p + new Vector2(0, (1f - p) * 12f), 0.4f, E32(0xe43b44), 1f, 6);
                     }
@@ -397,6 +395,7 @@ namespace Hellord
         {
             _enr44 = false; _air44 = false; _second44 = false; if (_bossBody) _bossBody.transform.localPosition = Vector3.zero;
         }
+        bool _x44LockFaceWest;
         void StartAtk44(char c)
         {
             var T = T44; var e = _boss;
@@ -405,7 +404,9 @@ namespace Hellord
                 _enr44 = true; Toast(IsGorilla ? "THE GORILLA IS ENRAGED!" : "THE CHARIOT IS ENRAGED!"); HellordAudio.Play("oxhead_roar", 0.85f); ScreenShake.Add(2f, 0.25f);
                 if (IsGorilla && !GorillaReworkActive) { var s = (T.gorillaCycleEnraged ?? "").ToUpperInvariant().Replace(" ", ""); if (s.Length > 0) { _cycle37 = s.ToCharArray(); _atk = 0; c = _cycle37[_atk++ % _cycle37.Length]; } }
             }
-            _atk44 = c; _ph44 = 0; _second44 = false; D2Atk1447(e); Vector2 to = _heroPos - e.pos; _dir44 = to.sqrMagnitude > 0.01f ? to.normalized : Vector2.down;
+            _atk44 = c; _ph44 = 0; _second44 = false; D2Atk1447(e); Vector2 to = _heroPos - e.pos; _dir44 = to.sqrMagnitude > 0.01f ? to.normalized : Vector2.down; _x44LockFaceWest = _dir44.x < 0f;
+            if (IsQilin) _qLockFaceWest = _x44LockFaceWest;
+            if (IsGorilla) _gorLockFaceWest = _x44LockFaceWest;
             if (IsGorilla)
             {
                 switch (c)
@@ -439,7 +440,11 @@ namespace Hellord
         }
         void SlideTell44(float tell, float halfW)
         {
+            // HM-58 v7: KEEP floor lane warning on physical charge/slide skills (Qilin Blazing Charge & Gorilla Belly Slide) + keep v6 facing lock.
             var e = _boss; _dir44 = (_heroPos - e.pos).sqrMagnitude > 0.01f ? (_heroPos - e.pos).normalized : Vector2.down; _chargeDir = _dir44;
+            _x44LockFaceWest = _dir44.x < 0f;
+            if (IsQilin) { _qLockFaceWest = _x44LockFaceWest; if (DiyuBossB1CastFix53(4)) DiyuBossB1FaceDir53(4, _dir44.x); }
+            if (IsGorilla) { _gorLockFaceWest = _x44LockFaceWest; if (DiyuBossB1CastFix53(3)) DiyuBossB1FaceDir53(3, _dir44.x); }
             _t44 = _tot44 = Mathf.Max(0.3f, tell / Rage); Vector2 end = e.pos + _dir44 * RayToWall(e.pos, _dir44);
             if (IsQilin && QilinReworkActive) { if (!Sign2239("lane", e.pos, Mathf.Atan2(_dir44.y, _dir44.x) * Mathf.Rad2Deg, RayToWall(e.pos, _dir44), _tot44)) TimedLane46(e.pos, end, halfW * 2f * 16f, _tot44); }
             else if (IsQilin && FXT44) _fxA44 = QilinChariotFX.ChargeTell(e.pos, _dir44, RayToWall(e.pos, _dir44), halfW, _tot44);
@@ -496,8 +501,7 @@ namespace Hellord
                 case 'G':
                     if (_ph44 == 0)
                     {
-                        if (_fxA44 < 0 && T.crispTellsV46) TellCircle46(e.pos, T.gSlamRingU, E32(0x2ce8f5), p, 4);
-                        else if (_fxA44 < 0) { ZDisc(e.pos, T.gSlamRingU * p, E32(0x3a4466, 0.25f), 0.6f, 4); ZRing(e.pos, T.gSlamRingU, E32(0xc0cbdc, 0.9f), 0.6f, 5); }
+                        /* HM-58 v7: no floor circle warning on Gorilla Slam */
                         _squash = Mathf.MoveTowards(_squash, -0.18f, dt);
                         if (_t44 <= 0)
                         {
@@ -518,10 +522,9 @@ namespace Hellord
                 case 'B':
                     if (_ph44 == 0)
                     {
-                        if (T.crispTellsV46 && (_fxA44 < 0 || PackHide46)) TellCircle46(_tgt44, T.gBoulderRadiusU + 0.25f, E32(0x2ce8f5), p * 0.5f, 4, true);
+                        /* HM-58 v7: no floor circle warning on Gorilla Boulder */
                         if (_fxA44 < 0)
                         {
-                            if (!T.crispTellsV46) { ZRing(_tgt44, T.gBoulderRadiusU, E32(0xc0cbdc, 0.5f + 0.4f * p), 0.7f, 5); ZDisc(_tgt44, T.gBoulderRadiusU * p * 0.5f, E32(0x181425, 0.3f), 0.7f, 4); }
                             ZDisc(e.pos + new Vector2(0, 2.5f + p), 0.6f + 0.4f * p, E32(0xc0cbdc), 1f, 8);
                         }
                         if (_t44 <= 0) { _ph44 = 1; _t44 = _tot44 = T.gBoulderFlightS; _from44 = e.pos + new Vector2(0, 3.5f); Play("horn_strike", true); HellordAudio.Play("oxhead_horn_strike", 0.7f); }
@@ -529,8 +532,7 @@ namespace Hellord
                     else
                     {
                         Vector2 pos = Vector2.Lerp(_from44, _tgt44, p) + Vector2.up * Mathf.Sin(p * Mathf.PI) * 3f;
-                        if (T.crispTellsV46 && (_fxA44 < 0 || PackHide46)) TellCircle46(_tgt44, T.gBoulderRadiusU + 0.25f, E32(0x2ce8f5), 0.5f + 0.5f * p, 4, true);
-                        if (_fxA44 < 0) { if (!T.crispTellsV46) { ZDisc(_tgt44, T.gBoulderRadiusU * p, E32(0x181425, 0.3f + 0.3f * p), 0.7f, 4); ZRing(_tgt44, T.gBoulderRadiusU, E32(0xffffff, 0.9f), 0.7f, 5); } ZDisc(pos, 1f, E32(0xc0cbdc), 1f, 9); ZRing(pos, 1f, E32(0x3a4466), 1f, 10); }
+                        if (_fxA44 < 0) { ZDisc(pos, 1f, E32(0xc0cbdc), 1f, 9); ZRing(pos, 1f, E32(0x3a4466), 1f, 10); }
                         if (_t44 <= 0)
                         {
                             if ((_heroPos - _tgt44).magnitude < T.gBoulderRadiusU + 0.25f * HeroHitK47) Hit44(BossDmg44(T.gBoulderDmgMul), "ice_boulder", true);
@@ -551,8 +553,7 @@ namespace Hellord
                         Vector2 shadow = Vector2.Lerp(_from44, _tgt44, p); e.pos = shadow; float lift = Mathf.Sin(p * Mathf.PI);
                         if (_bossBody) _bossBody.transform.localPosition = new Vector3(0, lift * T.gLeapHeightU, 0);
                         ZDisc(shadow, T.gLeapShadowU * Mathf.Lerp(1f, T.gLeapShadowPeakMul, lift), E32(0x181425, T.gLeapShadowAlpha), 0.6f, 4);
-                        if (_fxA44 < 0 && T.crispTellsV46) TellCircle46(_tgt44, T.gLeapRingU, E32(0x2ce8f5), locked ? 1f : lift * 0.8f, 4, true);
-                        else if (_fxA44 < 0) { ZRing(_tgt44, T.gLeapRingU, locked ? E32(0xffffff, 0.95f) : E32(0xc0cbdc, 0.5f), 0.6f, 5); if (locked) ZDisc(_tgt44, T.gLeapRingU, E32(0x3a4466, 0.25f), 0.6f, 4); }
+                        /* HM-58 v7: no floor circle warning on Gorilla Leap (shadow kept above) */
                         if (_t44 <= 0)
                         {
                             e.pos = ClampGorillaLeap2290(_tgt44); _air44 = false; if (_bossBody) _bossBody.transform.localPosition = Vector3.zero; _squash = 0.2f;
@@ -578,8 +579,7 @@ namespace Hellord
                 default:
                     if (_ph44 == 0)
                     {
-                        if (_fxA44 < 0 && T.crispTellsV46) TellRing46(e.pos, T.gRoarRadiusU, E32(0x2ce8f5), p, 4);
-                        else if (_fxA44 < 0) { ZDisc(e.pos, T.gRoarRadiusU * p, E32(0x3a4466, 0.2f), 0.6f, 4); ZRing(e.pos, T.gRoarRadiusU, E32(0xc0cbdc, 0.6f + 0.3f * p), 0.6f, 5); }
+                        /* HM-58 v7: no floor ring warning on Gorilla Roar */
                         if (_t44 <= 0)
                         {
                             if ((_heroPos - e.pos).magnitude < T.gRoarRadiusU) AddChill44(T.gRoarStacks);
@@ -624,8 +624,7 @@ namespace Hellord
                             for (int k = 0; k < n; k++)
                             {
                                 float a = (baseDeg + (n == 1 ? 0 : Mathf.Lerp(-T.qWheelSpreadDeg, T.qWheelSpreadDeg, k / (float)(n - 1)))) * Mathf.Deg2Rad; Vector2 d = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
-                                if (T.crispTellsV46) TellLane46(e.pos, e.pos + d * Mathf.Min(T.qWheelTellLenU, RayToBox44(e.pos, d)), T.qWheelRadiusU * 2f + 0.5f, E32(0xfeae34), p, 1);
-                                else ZSeg(e.pos, e.pos + d * T.qWheelTellLenU * p, T.qWheelRadiusU * 2f, E32(0xa22633, 0.25f + 0.25f * p), 1);
+                                /* HM-58 v7: no floor lane warning on Qilin Wheel */
                             }
                         }
                         if (_t44 <= 0)
@@ -647,8 +646,7 @@ namespace Hellord
                     if (_ph44 == 0)
                     {
                         float half = T.qBreathSweepDeg * 0.5f + T.qBreathHalfDeg;
-                        if ((_fxA44 < 0 || PackHide46) && T.crispTellsV46) TellWedge46(o, _deg44, half, reach, E32(0xe43b44), p, 0);
-                        else if (_fxA44 < 0) { ZWedge(o, _deg44, half, reach, E32(0xa22633, 0.15f + 0.1f * p), 0); ZWedge(o, _deg44 - T.qBreathSweepDeg * 0.5f, T.qBreathHalfDeg, reach, E32(0xe43b44, 0.35f), 2); }
+                        /* HM-58 v7: no floor wedge warning on Qilin Breath */
                         if (_t44 <= 0) { _ph44 = 1; _t44 = _tot44 = T.qBreathS; _tick44 = 0; Play("roar", true); HellordAudio.Play("fireball_impact", 0.6f); }
                     }
                     else

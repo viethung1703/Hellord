@@ -352,9 +352,7 @@ namespace Hellord
             w.aim = mode == 2 ? AimHeroShooter2239(w) : (mode == 1 || mode == 5 || mode == 6 || mode == 7) ? w.dir : AimShooter2239(w); // t2264: ice = locked on the hero, ox sweep = straight out of the wall
             if (w.aim != w.dir) { deg = Mathf.Atan2(w.aim.y, w.aim.x) * Mathf.Rad2Deg; len = RayToWall(st + w.aim * 0.05f, w.aim); }
             if (mode == 4) return; // t2264 mortar: no lane; each shell gets its own warn_landing ring
-            if (mode == 2) { if (!Sign2239("aim", st, deg, len, w.t) && !Sign2239("lane", st, deg, len, w.t)) PWarn984(1, st, w.t, Mathf.Min(len, 12f) * HArt.PPU, deg, 8f); return; }
-            if (mode == 3) len = Mathf.Min(len, 7f); // sweep: a short lane shows the hose's centre line, the arc itself is read from the stream
-            if (!Sign2239("lane", st, deg, len, w.t)) PWarn984(1, st, w.t, Mathf.Min(len, 12f) * HArt.PPU, deg, Mathf.Max(8f, p.spreadDeg));
+            /* HM-58 v7: no floor warnings on wall shooters */
         }
         void UpdateCombo2239(float dt)
         {
@@ -479,7 +477,7 @@ namespace Hellord
                 if (b == null) break;
                 b.boss2239 = true; b.wsShot2239 = true; b.wsIn2239 = true; StyleWsBullet2239(b); b.life = Mathf.Max(b.life, T.bp2239LifeS); ws2239Shots++; bp2239Fired++;
             }
-            Sign2239("lane", new Vector2(laneC, hi.y), -90f, hi.y - lo.y, 0.6f);
+            /* HM-58 v7: no floor lane warning on non-charge barrage */
             w.shotI++;
         }
 
@@ -518,7 +516,7 @@ namespace Hellord
                 var m = new Mort2239 { a = w.muzzle + w.dir * 0.3f, b = to, t = 0f, T = flight, dmg = BulletDmg2239(p), sparkDmg = BulletDmg2239(p) * T.bp2239WsMortarSparkDmgMul, idx = w.idx + k, pat = p };
                 m.vis = NewBullet49(true);
                 if (m.vis != null) { StyleWsShell2239(m.vis, p); }
-                if (!Sign2239("landing", to, 0f, 0f, flight)) PWarn984(0, to, flight, 24f);
+                /* HM-58 v7: no floor landing warning on sack throw */
                 _mort2239.Add(m); ws2239Shells++;
             }
         } // launch sound = the shooter's volley sound played by UpdateWallShooter2239

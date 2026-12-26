@@ -178,7 +178,7 @@ namespace Hellord
             }
 
             if (sp != null) _bossBody.sprite = sp;
-            _bossBody.flipX = faceWest;
+            if (!dead) _bossBody.flipX = ((_wi8St == WiStWhip && _wi8Sub >= 1) || _wi8St == WiStCyclone || _wi8St == WiStSpirals) ? _wi8LockFaceWest : faceWest;
             _bossBody.color = (_boss.hitT > 0f && !dead) ? Color.white : (_phase2 && !dead ? new Color(0.94f, 1f, 1f, 1f) : Color.white);
         }
 
@@ -197,7 +197,7 @@ namespace Hellord
         {
             _wi8St = WiStCool;
             _wi8Sub = 0;
-            _wi8T = (_phase2 ? 1.10f : 1.40f) + extra;
+            _wi8T = ((_phase2 ? 1.10f : 1.40f) + extra) * T2239.wi8CoolMul;
         }
 
         int PickNextBaiMove8()
@@ -265,9 +265,11 @@ namespace Hellord
             else if (_wi8St == WiStSpirals) UpdateBaiSpirals8(dt);
         }
 
+        bool _wi8LockFaceWest;
         void StartBaiMove8(int move)
         {
             wi8Moves++;
+            _wi8LockFaceWest = (_heroPos.x < _boss.pos.x);
             wi8MoveCounts[Mathf.Clamp(move, 0, 2)]++;
             bp2239Patterns++;
 
@@ -295,7 +297,7 @@ namespace Hellord
                 _wi8St = WiStSpirals;
                 _wi8Sub = 0;
                 _wi8SubT = 0.42f;
-                _wi8WavesLeft = _phase2 ? 3 : 2;
+                _wi8WavesLeft = (_phase2 ? 3 : 2) + T2239.wi8ExtraSpiralWaves;
                 _wi8SpiralBaseDeg = Random.Range(0f, 360f);
                 _wi8SpiralDir = -_wi8SpiralDir;
                 wi8LastMove = "lantern_spirals";
@@ -323,10 +325,14 @@ namespace Hellord
                     return;
                 }
                 // Lock aim & show brief 0.55s telegraph
-                _wi8AimDir = dH > 0.05f ? toH / dH : Vector2.down;
+                _wi8LockFaceWest = toH.x < 0f;
+                if (DiyuBossB3Active55() && _bossBody != null) _bossBody.flipX = _wi8LockFaceWest;
+                Vector2 whipTellOrg = DiyuBossB3Active55() ? DiyuBossB3BaiChainTip55() : _boss.pos; // HM-58: align chain-whip cone with whip tip
+                Vector2 toWhip = _heroPos - whipTellOrg;
+                _wi8AimDir = toWhip.sqrMagnitude > 0.0025f ? toWhip.normalized : (dH > 0.05f ? toH / dH : Vector2.down);
                 float deg = Mathf.Atan2(_wi8AimDir.y, _wi8AimDir.x) * Mathf.Rad2Deg;
                 float tell = 0.55f;
-                Sign2239("cone", _boss.pos, deg, whipRange, tell);
+                /* HM-58 v7: no floor cone warning on Soul-Chain Lantern Whip */
                 HellordAudio.Play("enemy_hit", 0.85f);
                 _wi8Sub = 1;
                 _wi8SubT = tell;
@@ -343,10 +349,11 @@ namespace Hellord
                     // Spawn bespoke molten-spectral chain-whip slash wave at Color.white (14 fps)
                     SpawnChainWhipArc8(DiyuBossB3Active55() ? DiyuBossB3BaiChainTip55() + _wi8AimDir * 0.15f : _boss.pos + _wi8AimDir * 0.45f, _wi8AimDir); // HM-55: from the chain-whip tip
 
-                    // Wisp bursts at the two arc tips + forward center tip
-                    Vector2 leftTip = _boss.pos + Rot49(_wi8AimDir, halfArcDeg * 0.78f) * (whipRange * 0.78f);
-                    Vector2 rightTip = _boss.pos + Rot49(_wi8AimDir, -halfArcDeg * 0.78f) * (whipRange * 0.78f);
-                    Vector2 midTip = _boss.pos + _wi8AimDir * (whipRange * 0.82f);
+                    // Wisp bursts at the two arc tips + forward center tip (HM-58: anchored to chain-whip origin)
+                    Vector2 whipOrg = DiyuBossB3Active55() ? DiyuBossB3BaiChainTip55() : _boss.pos;
+                    Vector2 leftTip = whipOrg + Rot49(_wi8AimDir, halfArcDeg * 0.78f) * (whipRange * 0.78f);
+                    Vector2 rightTip = whipOrg + Rot49(_wi8AimDir, -halfArcDeg * 0.78f) * (whipRange * 0.78f);
+                    Vector2 midTip = whipOrg + _wi8AimDir * (whipRange * 0.82f);
                     ClampBaiPos8(ref leftTip, 0.4f);
                     ClampBaiPos8(ref rightTip, 0.4f);
                     ClampBaiPos8(ref midTip, 0.4f);
@@ -382,7 +389,7 @@ namespace Hellord
                 _wi8SubT -= dt;
                 if (_wi8SubT <= 0f)
                 {
-                    int count = _phase2 ? 4 : 3;
+                    int count = (_phase2 ? 4 : 3) + T2239.wi8ExtraCyclones;
                     float tellDur = 0.95f;
                     float cycDur = 2.8f;
                     float radius = 0.95f;
@@ -418,19 +425,13 @@ namespace Hellord
                     {
                         Vector2 sp = spots[k];
                         // Restrained dark-teal floor tell (NO red Sign2239 landing circle!)
+                        // HM-58 v7: no pre-eruption floor warning swirl on Ghost-Wind Cyclones
                         SpriteRenderer tSr = null;
-                        if (tellFr != null && tellFr.Length > 0)
-                        {
-                            tSr = NewSR("wi8_wind_tell", transform, tellFr[0], T2239.bossWarnOrder948);
-                            tSr.transform.position = new Vector3(sp.x, sp.y, 0f);
-                            tSr.transform.localScale = Vector3.one * 0.96f;
-                            tSr.color = new Color(1f, 1f, 1f, 0.90f);
-                        }
                         // Pick a smooth curved drift vector
                         Vector2 toCenter = ((lo + hi) * 0.5f - sp);
                         Vector2 baseDir = toCenter.sqrMagnitude > 0.25f ? toCenter.normalized : Rot49(Vector2.right, k * 110f);
                         baseDir = Rot49(baseDir, Random.Range(-35f, 35f)).normalized;
-                        float driftSpd = _phase2 ? 2.15f : 1.75f;
+                        float driftSpd = (_phase2 ? 2.15f : 1.75f) * T2239.wi8SpeedMul;
                         float curveSign = (k & 1) == 0 ? 1f : -1f;
                         _wi8Cyclones.Add(new WindCyclone8
                         {
@@ -544,11 +545,11 @@ namespace Hellord
                 _wi8WavesLeft--;
                 wi8SpiralWaves++;
                 // Dual-spiral curving soul wisps with 2 wide 54 deg opposite weave lanes, alternating CW/CCW
-                int slots = 10;
+                int slots = 10 + T2239.wi8ExtraWisps;
                 float stepDeg = 360f / slots;
                 float gapA = _wi8SpiralBaseDeg;
                 float gapB = _wi8SpiralBaseDeg + 180f;
-                float spd = _phase2 ? 8.2f : 7.4f; // HM-55 timing pass (VH Dec 24: boss skill look too slow and weak): soul-wisp spirals were 4.35 / 3.90
+                float spd = (_phase2 ? 8.2f : 7.4f) * T2239.wi8SpeedMul;
                 float curveDeg = _wi8SpiralDir * (_phase2 ? 24f : 20f);
 
                 for (int k = 0; k < slots; k++)
@@ -556,7 +557,7 @@ namespace Hellord
                     float ang = _wi8SpiralBaseDeg + k * stepDeg;
                     float dA = Mathf.Abs(Mathf.DeltaAngle(ang, gapA));
                     float dB = Mathf.Abs(Mathf.DeltaAngle(ang, gapB));
-                    if (dA < 27f || dB < 27f) continue; // wide weave lanes
+                    if (dA < T2239.wi8GapHalfDeg || dB < T2239.wi8GapHalfDeg) continue; // wide weave lanes (HM-57: half-width tunable, was 27) // wide weave lanes
 
                     Vector2 dir = Rot49(Vector2.right, ang).normalized;
                     FireSoulWisp8(DiyuBossB3Active55() ? DiyuBossB3BaiMouth55(true) + dir * 0.15f : _boss.pos + dir * 0.65f, dir, spd, curveDeg, 0.21f, BaiDmg8(0.85f), true, 4.8f); // HM-55: from the open mouth

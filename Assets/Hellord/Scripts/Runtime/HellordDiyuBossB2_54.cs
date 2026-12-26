@@ -289,6 +289,8 @@ namespace Hellord
             else if (!dead)
             {
                 // Mirror Judge and Yaksha face SE/right in art -> flipX when facing west
+                if (kind == 7 && ((_cw7St == CwStCleave && _cw7Sub >= 1) || _cw7St == CwStGeyser || _cw7St == CwStRings))
+                    faceWest = _cw7LockFaceWest; // HM-58 v6: stay facing locked direction through windup & execution of all Yaksha skills
                 _bossBody.flipX = faceWest;
             }
         }
@@ -358,7 +360,7 @@ namespace Hellord
         /// <summary>Yaksha cast frame 4 forward ladle bowl at (72, 52) of 112x112.
         /// bulletLift=true compensates +0.6u (9.6 px) Fire49 bullet render lift.</summary>
         Vector2 DiyuBossB2YakshaLadleCast54(bool bulletLift)
-            => DiyuBossB2Mirror54(Db2Px54(72f, bulletLift ? 52f + 9.6f : 52f, 112f, 112f));
+            => DiyuBossB2Mirror54(Db2Px54(74f, bulletLift ? 54f + 9.6f : 54f, 112f, 112f)); // HM-58: exact cast f4 ladle bowl
 
         /// <summary>Yaksha attack frame 4 slammed ladle bowl at (96, 98) of 112x112 (no lift on cleave arc).</summary>
         Vector2 DiyuBossB2YakshaLadleSlam54()

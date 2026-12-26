@@ -191,12 +191,14 @@ namespace Hellord
             return mv;
         }
 
+        bool _oxLockFaceWest;
         void StartOxMove2277(int mv)
         {
             var T = T2239; var e = _boss;
             Vector2 to = _heroPos - e.pos;
             Vector2 dir = to.sqrMagnitude > 0.01f ? to.normalized : Vector2.down;
             float deg = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+            _oxLockFaceWest = to.x < 0f;
             sc2239Steps++; bp2239Patterns++; oxMoves2290++;
 
             switch (mv)
@@ -208,16 +210,20 @@ namespace Hellord
                     break;
 
                 case 1: // Move 2: Relentless Cleaver Fans (3x7 P1 / 4x9 P2 alternating spreads with strafe-lead)
+                    if (DiyuBossB1CastFix53(0)) DiyuBossB1FaceDir53(0, to.x);
+                    Vector2 fanOrg = DiyuBossB1CastFix53(0) ? DiyuBossB1Mouth53(false) : e.pos; // HM-58: align fire-fan warning cone with open mouth
+                    Vector2 toFan = _heroPos - fanOrg;
+                    float fanDeg = toFan.sqrMagnitude > 1e-4f ? Mathf.Atan2(toFan.y, toFan.x) * Mathf.Rad2Deg : deg;
                     _oxSt = OxStFanTell;
                     _oxT = T.oxFanTellS;
-                    _oxAimDeg = deg;
+                    _oxAimDeg = fanDeg;
                     _oxSubLeft = _p2_2239 ? T.oxFanSwingsP2 : T.oxFanSwingsP1;
                     _oxSubI = 0;
                     _oxSubT = 0f;
                     sc2239Last = "ox_fans"; bp2239Last = "Cleaver Fans"; sc2239Pats++;
                     Play("horn_windup", true);
                     HellordAudio.Play("oxhead_horn_windup");
-                    Sign2239("cone", e.pos, deg, 0f, T.oxFanTellS);
+                    /* HM-58 v7: no floor cone warning on Ox Cleave Fan */
                     break;
 
                 case 2: // Move 3: Ground Stomp Slam (classic Stomp984 melee shockwave + hitstop + 3 expanding wave bands + bullet rings)
@@ -268,10 +274,15 @@ namespace Hellord
                 dir = blend.sqrMagnitude > 0.01f ? blend.normalized : away;
                 lenU = RayToWall(e.pos, dir);
             }
+            // HM-58 v7: KEEP floor lane warning on Bull Charge + keep v6 facing lock.
             _chargeDir = dir;
+            _oxLockFaceWest = dir.x < 0f;
+            if (DiyuBossB1CastFix53(0)) DiyuBossB1FaceDir53(0, dir.x);
             _oxSt = OxStChargeTell;
             _oxT = tellS;
             _oxWakeT = 0.06f;
+            _squash = -0.18f;
+            TellFX.DustPuff(e.pos, 6, 12);
             Play(GoreSide ? "gore_windup_E" : "gore_windup_S", true);
             HellordAudio.Play("oxhead_lunge_windup");
             Sign2239("lane", e.pos, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg, Mathf.Clamp(lenU, 5f, 24f), tellS);
@@ -544,7 +555,7 @@ namespace Hellord
                         if (_p2_2239)
                         {
                             _oxScorches.Add(new OxScorch { c = e.pos, r = T.oxStompScorchR, t = 0f, life = T.oxStompScorchLifeS });
-                            Sign2239("landing", e.pos, 0f, 0f, T.oxStompScorchLifeS);
+                            /* HM-58 v7: no floor landing warning on Ox Stomp */
                         }
 
                         _oxSt = OxStStompWait;

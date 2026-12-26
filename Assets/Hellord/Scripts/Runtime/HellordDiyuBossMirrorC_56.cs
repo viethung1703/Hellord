@@ -149,7 +149,7 @@ namespace Hellord
 
             if (sp != null) _bossBody.sprite = sp;
             mc56Frame = f;
-            if (!dead) _bossBody.flipX = faceWest;
+            if (!dead) _bossBody.flipX = (_mj6St != MjStCool) ? _mj6LockFaceWest : faceWest;
         }
 
         /// <summary>True when sprite belongs to the living karma mirror strip set.</summary>
@@ -169,6 +169,14 @@ namespace Hellord
         /// <summary>Cast f3/f4 open fanged mouth, (58, 90) of 112x112. bulletLift compensates the +0.6 u bullet render lift.</summary>
         Vector2 MirrorCMouth56(bool bulletLift)
             => MirrorCMirror56(Mc56Px(58f, bulletLift ? 90f + 9.6f : 90f, 112f, 112f));
+
+        /// <summary>HM-58: open fanged mouth for any living karma mirror instance (e.g. Mirrored Twin clones).</summary>
+        static Vector2 MirrorCMouthAt56(Vector2 pos, bool flipX, bool bulletLift)
+        {
+            Vector2 off = Mc56Px(58f, bulletLift ? 90f + 9.6f : 90f, 112f, 112f);
+            if (flipX) off.x = -off.x;
+            return pos + off;
+        }
 
         /// <summary>Attack f3 claw tips, (52, 74) of 112x112.</summary>
         Vector2 MirrorCClaw56()
